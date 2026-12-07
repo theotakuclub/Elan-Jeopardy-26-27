@@ -1,0 +1,206 @@
+# Theming
+
+Every visual decision lives in `src/theme/`. Nothing else in the app contains a
+colour, a font, a size or an inline style. You can replace the whole folder and
+re-skin the site without touching `src/engine/` or `src/components/`.
+
+```
+src/theme/
+  tokens.css   every design decision: colours, fonts, type scale, spacing, radii, shadows, motion, layers
+  base.css     STRUCTURE only: grid, flex, positioning, overflow, what is shown for a given state
+  skin.css     SKIN: colour, type, borders, shadows, hover/focus states, transitions
+```
+
+`base.css` and `skin.css` read `var(--…)` and nothing else. If you find a raw
+hex code or a pixel value outside `tokens.css`, that is a bug.
+
+The original design is kept, unmodified apart from the deletions noted below, at
+`docs/reference/Jeopardy mockup.html`.
+
+---
+
+## How to replace this theme
+
+1. Keep the three file names. `src/main.tsx` imports them in order:
+   `tokens.css`, then `base.css`, then `skin.css`.
+2. Define **every token in the table below** in your `:root`. The components do
+   not care what the values are, but structure breaks if a token is missing —
+   especially `--board-columns`, `--board-rows`, `--team-columns` and
+   `--scoring-columns`.
+3. Style using the class names and `data-*` hooks listed below. The components
+   emit exactly these and nothing else; they will not grow a class for you.
+4. Leave `src/engine/` and `src/components/` alone. A pure restyle should show
+   up in `git diff` as changes under `src/theme/` only.
+
+A quick way to prove the wiring: change `--color-cell` in `tokens.css` and
+watch every board cell change at once.
+
+---
+
+## Class names
+
+Taken from the mockup. Added-by-the-app names are marked **(added)** and follow
+the same BEM style.
+
+### Shell
+
+| Class | Element |
+| --- | --- |
+| `.app` | The page shell: board, actions row, team bar. |
+| `.app__actions` **(added)** | Row holding the Final Jeopardy and Reset buttons. The mockup had the Final button alone; the reset control needed a home. |
+| `.final-button` | The big Final Jeopardy button. |
+| `.reset-button` **(added)** | "Reset game". Styled quiet so it never competes with Final Jeopardy. |
+
+### Board
+
+| Class | Element |
+| --- | --- |
+| `.board` | The 10 × 5 grid. Markup is grouped per category (header, then its five cells) because the grid flows by column. |
+| `.board__category` | A category header. |
+| `.board__cell` | One clickable point value. |
+| `.board__cell--used` | Modifier on a used cell, alongside `data-used="true"`. |
+
+### Question overlay
+
+| Class | Element |
+| --- | --- |
+| `.question-view` | The fullscreen overlay. Carries `data-type`. |
+| `.question-view__header` | Top bar. |
+| `.question-view__close` | "← Back" — returns **without** marking the cell used. |
+| `.question-view__heading` | Wraps the category and value. |
+| `.question-view__category` / `.question-view__value` | Category name, point value. |
+| `.question-view__actions` | Right-hand button group. |
+| `.question-view__award-button` | Opens the scoring sheet. Carries `data-awarded`. |
+| `.question-view__done` | "Home" — returns **and** marks the cell used. |
+| `.question-view__body` | Scrollable clue area. |
+| `.question-view__media` | Wraps images and the audio player. |
+| `.question-view__media--gallery` | Modifier applied automatically when a question has 2+ images. |
+| `.question-view__image` | One `<figure>`. |
+| `.question-view__image-frame` | The picture itself. In the mockup this was a placeholder `<div>`; the app renders an `<img>` with the same class, so both a dashed placeholder and a real picture are styled. |
+| `.question-view__image-number` | The 1,2,3… badge, shown only in gallery mode. |
+| `.question-view__audio` / `.question-view__audio-label` | Audio player card. |
+| `.question-view__prompt` | The clue text. |
+| `.question-view__answer` | Answer box. Carries `data-revealed`. |
+| `.question-view__reveal-button` | "Show answer". |
+| `.question-view__answer-label` / `.question-view__answer-text` | "Answer" label and the answer. |
+| `.question-view__answer-image` **(added)** | Optional picture beside a revealed answer (`answer.image` in the schema). |
+
+### Final Jeopardy overlay
+
+Mirrors the question overlay: `.final-view`, `.final-view__header`,
+`__close`, `__heading`, `__label`, `__category`, `__actions`, `__award-button`,
+`__done`, `__body`, `__prompt`, `__answer`, `__reveal-button`,
+`__answer-label`, `__answer-text`.
+
+| Class | Element |
+| --- | --- |
+| `.final-view__wager-button` **(added)** | "Enter wagers" / "Edit wagers". |
+| `.final-view__wager-notice` **(added)** | The message shown while wagers are still being collected, in place of the clue. |
+
+### Scoring sheet
+
+| Class | Element |
+| --- | --- |
+| `.scoring-panel` | Backdrop. Carries `data-mode`. |
+| `.scoring-panel__sheet` | The sheet docked to the bottom. |
+| `.scoring-panel__header` / `__title` / `__context` | Title and "Category · value". |
+| `.scoring-panel__rows` | Grid of team rows. |
+| `.scoring-panel__row` | One team. |
+| `.scoring-panel__team` / `__name` / `__score` | The label line: name on the left, current score on the right. |
+| `.scoring-panel__custom-input` | The typed amount. Carries `data-invalid`. |
+| `.scoring-panel__footer` / `__summary` / `__cancel` / `__submit` | Footer. `__summary` carries `data-invalid`. |
+
+### Teams
+
+| Class | Element |
+| --- | --- |
+| `.team-bar` | The bottom bar. |
+| `.team-card` | One team. |
+| `.team-card__name` | Editable name input. |
+| `.team-card__score` | The score. Carries `data-negative`. |
+
+### Added screens
+
+None of these exist in the mockup; they are built from the same tokens.
+
+| Class | Element |
+| --- | --- |
+| `.confirm-dialog`, `__sheet`, `__title`, `__text`, `__actions`, `__cancel`, `__confirm` | The "Reset the game?" confirmation. |
+| `.error-screen`, `__inner`, `__title`, `__intro`, `__list`, `__item`, `__file`, `__field`, `__problem`, `__hint` | Shown instead of the board when a JSON file is missing or malformed. |
+| `.loading-screen` | Shown while the data is being fetched. |
+
+---
+
+## Data attributes
+
+These are the state hooks. The components set them; the theme decides what they
+look like. **If you drop one from your CSS, that state stops being visible.**
+
+| Attribute | On | Values | Meaning |
+| --- | --- | --- | --- |
+| `data-type` | `.question-view` | `text`, `image`, `audio`, `image_audio` | Decides which media blocks are displayed. The components always render whatever media exists; **this attribute is what hides the rest.** |
+| `data-used` | `.board__cell` | `"true"` or absent | The question has been played. Also on `.final-button`. |
+| `data-revealed` | `.question-view__answer`, `.final-view__answer` | `"true"` / `"false"` | `false` shows only the reveal button; `true` shows the answer. |
+| `data-negative` | `.team-card__score`, `.scoring-panel__score` | `"true"` or absent | The score is below zero. |
+| `data-awarded` | `.question-view__award-button`, `.final-view__award-button` | `"true"` / `"false"` | Points have been submitted for this question. |
+| `data-stage` **(added)** | `.final-view` | `wager`, `clue` | `wager` hides the clue and answer and shows `.final-view__wager-notice`. |
+| `data-mode` **(added)** | `.scoring-panel` | `score`, `wager` | Which job the sheet is doing. No styling is attached by default; it is there as a hook. |
+| `data-invalid` **(added)** | `.scoring-panel__custom-input`, `.scoring-panel__summary` | `"true"` or absent | The typed amount could not be read. Nothing is submitted while this is set. |
+
+---
+
+## Token table
+
+Everything in `tokens.css`, grouped as the mockup grouped it.
+
+| Group | Tokens |
+| --- | --- |
+| Page background | `--page-background-image`, `--page-background-gradient`, `--page-background-color` |
+| Surfaces | `--color-surface`, `--color-surface-raised`, `--color-board-frame`, `--color-border`, `--color-border-strong`, `--color-backdrop` |
+| Board colour | `--color-category`, `--color-cell`, `--color-cell-hover`, `--color-cell-text`, `--color-cell-used`, `--color-cell-used-text` |
+| Text colour | `--color-text`, `--color-text-muted`, `--color-on-accent`, `--color-accent`, `--color-accent-hover`, `--color-negative`, `--color-positive`, `--color-placeholder` |
+| States | `--color-secondary-hover`, `--color-focus`, `--color-focus-on-accent`, `--color-input-bg`, `--color-media-bg`, `--color-transparent`, `--opacity-disabled` |
+| Font families | `--font-sans`, `--font-display`, `--font-clue`, `--font-mono` **(added)** |
+| Weight / leading | `--font-weight-regular`, `--font-weight-bold`, `--font-weight-black`, `--line-height-tight`, `--line-height-base`, `--letter-spacing-caps` |
+| Type scale | `--font-size-category`, `--font-size-cell`, `--font-size-final-button`, `--font-size-team-name`, `--font-size-team-score`, `--font-size-header`, `--font-size-header-value`, `--font-size-prompt`, `--font-size-prompt-media`, `--font-size-prompt-gallery`, `--font-size-answer`, `--font-size-answer-list`, `--font-size-image-number`, `--font-size-label`, `--font-size-button`, `--font-size-scoring-name`, `--font-size-scoring-score`, `--font-size-input`, `--font-size-screen-title` **(added)**, `--font-size-code` **(added)** |
+| Spacing | `--space-1` … `--space-6`, `--space-page`, `--space-frame-block`, `--space-frame-inline`, `--space-board-frame`, `--gap-board`, `--gap-panel`, `--gap-question`, `--gap-gallery` |
+| Sizing & layout | `--board-columns`, `--board-rows`, `--board-category-min-height`, `--team-columns`, `--scoring-columns`, `--control-height`, `--control-height-small`, `--final-button-height`, `--image-height`, `--image-aspect`, `--gallery-columns`, `--gallery-image-height`, `--gallery-aspect`, `--image-number-size`, `--audio-max-width`, `--prompt-max-width`, `--answer-max-width`, `--answer-min-height`, `--custom-input-min-width`, `--sheet-max-height`, `--answer-image-height` **(added)**, `--screen-max-width` **(added)**, `--confirm-max-width` **(added)** |
+| Borders & radius | `--border-width`, `--border-width-strong`, `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-xl`, `--radius-pill`, `--focus-ring-width`, `--focus-ring-offset` |
+| Shadows | `--shadow-board`, `--shadow-cell`, `--shadow-text-cell`, `--shadow-card`, `--shadow-overlay-bar`, `--shadow-sheet` |
+| Motion | `--duration-fast`, `--duration-base`, `--easing` |
+| Layers | `--z-overlay`, `--z-sheet` |
+
+Two media queries also live in `tokens.css` and change **tokens only**:
+
+- `prefers-reduced-motion: reduce` zeroes both durations.
+- `max-width: 1100px` drops to 4 team columns, 2 scoring columns and 3 gallery
+  columns. Above that — including the 1366 × 768 and 1920 × 1080 targets — the
+  full 8-across layout is used.
+
+The type scale is fluid (`clamp()` against both `vw` and `vh`), so the board
+fills the screen without scrolling at either target resolution.
+
+---
+
+## What was removed from the mockup
+
+The mockup carried a preview harness, marked "delete" in three places. All
+three are gone from the port:
+
+1. the `.preview-switcher` nav element,
+2. its CSS section (and the `--preview-*` / `--z-preview` tokens),
+3. the `<script>` at the bottom that switched between preview states.
+
+The demo scores and the hard-coded "used" cells in the mockup's markup are gone
+too — real game state replaces them. The mockup's category names and point
+values were kept as the seed dummy data.
+
+## Where the result differs from the mockup
+
+| Difference | Why |
+| --- | --- |
+| A "Reset game" button sits beside Final Jeopardy. | Required behaviour; the mockup has no control for it. It is deliberately quiet so the Final button still reads as the primary action. |
+| Used cells are clickable (they restore the question) instead of `disabled`. | The brief asks for un-marking a mis-marked cell. They look identical — the `--used` skin applies either way, and `disabled` carries no styling in the mockup. |
+| Final Jeopardy has a wager stage before the clue. | Required behaviour. It reuses the scoring sheet in `data-mode="wager"` and hides the clue via `data-stage="wager"`. |
+| The image frame is sometimes an `<img>`, not a `<div>` placeholder. | The mockup only ever showed placeholders. The same class is used, so dashed-placeholder styling still applies to anything that is not a picture. |
+| Error, loading and confirmation screens exist. | The mockup has no such state. They are built from the same tokens and follow the same BEM naming. |

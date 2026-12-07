@@ -1,0 +1,80 @@
+{
+  "id": "potpourri",
+  "name": "Potpourri",
+  "questions": [
+    {
+      "id": "pt-1",
+      "value": 200,
+      "type": "text",
+      "prompt": "This is the only number whose letters are in alphabetical order in English.",
+      "answer": {
+        "text": "What is forty?"
+      }
+    },
+    {
+      "id": "pt-2",
+      "value": 400,
+      "type": "audio",
+      "prompt": "Name the stringed instrument you hear in this clip.",
+      "media": {
+        "audio": {
+          "src": "media/audio/sitar-clip.wav"
+        }
+      },
+      "answer": {
+        "text": "What is the sitar?"
+      }
+    },
+    {
+      "id": "pt-3",
+      "value": 600,
+      "type": "image",
+      "prompt": "This flag belongs to the country in the answer.",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/answer-flag.svg",
+            "alt": "A simple two-colour flag"
+          }
+        ]
+      },
+      "answer": {
+        "text": "What is Austria?",
+        "image": {
+          "src": "media/images/answer-flag.svg",
+          "alt": "The flag of the answer country"
+        }
+      }
+    },
+    {
+      "id": "pt-4",
+      "value": 800,
+      "type": "image_audio",
+      "prompt": "Picture and sound together: name the festival.",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/cocktail.svg",
+            "alt": "A wide, shallow stemmed cocktail glass"
+          }
+        ],
+        "audio": {
+          "src": "media/audio/crowd-roar.wav",
+          "autoplay": false
+        }
+      },
+      "answer": {
+        "text": "What is New Year's Eve?"
+      }
+    },
+    {
+      "id": "pt-5",
+      "value": 1000,
+      "type": "text",
+      "prompt": "There are this many squares on a standard chessboard.",
+      "answer": {
+        "text": "What is 64?"
+      }
+    }
+  ]
+}

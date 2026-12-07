@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeopardy Board Mockup</title>
+<style>
+/* ==========================================================================
+   DESIGN TOKENS — every design decision lives here. Nothing below this block
+   uses a raw colour, font or size; it only reads var(--...).
+   Theme: soft light blue / cyan.
+   ========================================================================== */
+:root {
+  /* --- Page background (swap --page-background-image for a picture later) --- */
+  --page-background-image: none;
+  --page-background-gradient: linear-gradient(160deg, #eaf9fe 0%, #d2f0fa 55%, #bfe6f6 100%);
+  --page-background-color: #d6f1fa;
+
+  /* --- Colour: surfaces --- */
+  --color-surface: #ffffff;
+  --color-surface-raised: #f2fafd;
+  --color-board-frame: rgba(255, 255, 255, 0.55);
+  --color-border: #b7deed;
+  --color-border-strong: #3d93bd;
+  --color-backdrop: rgba(11, 53, 80, 0.45);
+
+  /* --- Colour: board --- */
+  --color-category: #0e6ea8;
+  --color-cell: #1a86c4;
+  --color-cell-hover: #0f75b0;
+  --color-cell-text: #ffffff;
+  --color-cell-used: #d3ebf5;
+  --color-cell-used-text: #8fb3c4;
+
+  /* --- Colour: text --- */
+  --color-text: #0b3550;
+  --color-text-muted: #3f6b82;
+  --color-on-accent: #ffffff;
+  --color-accent: #0e6ea8;
+  --color-accent-hover: #0b5f92;
+  --color-negative: #b8322a;
+  --color-positive: #1d7a45;
+  --color-placeholder: #557a8e;
+
+  /* --- Colour: states --- */
+  --color-secondary-hover: #e3f4fb;
+  --color-focus: #0b3550;
+  --color-focus-on-accent: #ffffff;
+  --color-input-bg: #ffffff;
+  --color-media-bg: #e9f6fb;
+  --color-transparent: transparent;
+  --opacity-disabled: 0.45;
+
+  /* --- Typography: families --- */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-clue: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+
+  /* --- Typography: weights, leading, tracking --- */
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+  --font-weight-black: 900;
+  --line-height-tight: 1.1;
+  --line-height-base: 1.3;
+  --letter-spacing-caps: 0.03em;
+
+  /* --- Typography: fluid type scale (readable across a room) --- */
+  --font-size-category: clamp(0.75rem, min(1vw, 2vh), 1.45rem);
+  --font-size-cell: clamp(1.25rem, min(2.4vw, 4.6vh), 3rem);
+  --font-size-final-button: clamp(1rem, min(1.5vw, 2.8vh), 1.9rem);
+  --font-size-team-name: clamp(0.85rem, min(1vw, 1.9vh), 1.3rem);
+  --font-size-team-score: clamp(1.2rem, min(2vw, 3.6vh), 2.5rem);
+  --font-size-header: clamp(1rem, min(1.6vw, 3vh), 2rem);
+  --font-size-header-value: clamp(1.25rem, min(2.2vw, 4vh), 2.75rem);
+  --font-size-prompt: clamp(1.5rem, min(3.8vw, 7vh), 5rem);
+  --font-size-prompt-media: clamp(1.25rem, min(2.4vw, 4.2vh), 3.25rem);
+  --font-size-prompt-gallery: clamp(1.1rem, min(1.8vw, 3.4vh), 2.5rem);
+  --font-size-answer: clamp(1.25rem, min(2.6vw, 4.6vh), 3.25rem);
+  --font-size-answer-list: clamp(1rem, min(1.7vw, 3vh), 2.25rem);
+  --font-size-image-number: clamp(1rem, min(1.6vw, 3vh), 2rem);
+  --font-size-label: clamp(0.75rem, min(0.9vw, 1.7vh), 1.1rem);
+  --font-size-button: clamp(0.85rem, min(1.05vw, 2vh), 1.35rem);
+  --font-size-scoring-name: clamp(0.85rem, min(1.05vw, 2vh), 1.35rem);
+  --font-size-scoring-score: clamp(1rem, min(1.5vw, 2.8vh), 1.9rem);
+  --font-size-input: clamp(1rem, min(1.05vw, 2vh), 1.35rem);
+
+  /* --- Spacing --- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-page: clamp(0.5rem, 0.8vw, 1.25rem);
+  --space-frame-block: clamp(0.75rem, 3vh, 2.5rem);
+  --space-frame-inline: clamp(1rem, 3.5vw, 4.5rem);
+  --space-board-frame: clamp(0.4rem, 0.8vw, 1rem);
+  --gap-board: clamp(3px, 0.35vw, 8px);
+  --gap-panel: clamp(0.4rem, 0.6vw, 0.9rem);
+  --gap-question: clamp(0.5rem, 1.6vh, 1.5rem);
+  --gap-gallery: clamp(0.5rem, 1vw, 1.25rem);
+
+  /* --- Sizing & layout --- */
+  --board-columns: 10;
+  --board-rows: 5;
+  --board-category-min-height: clamp(3.25rem, 8.5vh, 6.5rem);
+  --team-columns: 8;
+  --scoring-columns: 4;
+  --control-height: clamp(2.25rem, 4.6vh, 3.25rem);
+  --control-height-small: clamp(1.75rem, 3.6vh, 2.5rem);
+  --final-button-height: clamp(2.5rem, 5.5vh, 4.25rem);
+  --image-height: clamp(10rem, 50vh, 44rem);
+  --image-aspect: 16 / 9;
+  --gallery-columns: 4;
+  --gallery-image-height: clamp(5rem, 27vh, 24rem);
+  --gallery-aspect: 4 / 3;
+  --image-number-size: clamp(1.75rem, min(2.6vw, 4.6vh), 3.25rem);
+  --audio-max-width: 40rem;
+  --prompt-max-width: 48ch;
+  --answer-max-width: 64rem;
+  --answer-min-height: clamp(3.5rem, 8vh, 6rem);
+  --custom-input-min-width: 4.5rem;
+  --sheet-max-height: 92%;
+
+  /* --- Borders & radius --- */
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+  --focus-ring-width: 4px;
+  --focus-ring-offset: 3px;
+
+  /* --- Shadows --- */
+  --shadow-board: 0 10px 30px rgba(11, 53, 80, 0.12);
+  --shadow-cell: inset 0 -3px 0 rgba(8, 50, 80, 0.22);
+  --shadow-text-cell: 0 1px 0 rgba(8, 50, 80, 0.35);
+  --shadow-card: 0 2px 8px rgba(11, 53, 80, 0.08);
+  --shadow-overlay-bar: 0 2px 10px rgba(11, 53, 80, 0.08);
+  --shadow-sheet: 0 -8px 32px rgba(11, 53, 80, 0.2);
+
+  /* --- Motion --- */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --easing: ease-out;
+
+  /* --- Layers --- */
+  --z-overlay: 100;
+  --z-sheet: 200;
+
+  /* --- PREVIEW ONLY (delete with the switcher) --- */
+  --preview-height: 2.5rem;
+  --preview-bg: #262626;
+  --preview-text: #f2f2f2;
+  --preview-border: #5c5c5c;
+  --preview-active-bg: #f2f2f2;
+  --preview-active-text: #111111;
+  --preview-font-size: 0.85rem;
+  --z-preview: 1000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}
+
+/* Narrow-window fallback (below the 1366px target): only tokens change. */
+@media (max-width: 1100px) {
+  :root {
+    --team-columns: 4;
+    --scoring-columns: 2;
+    --gallery-columns: 3;
+  }
+}
+
+/* ==========================================================================
+   ===== STRUCTURE =====
+   Layout only: display, grid, positioning, sizing, overflow.
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; overflow: hidden; }
+[hidden] { display: none !important; }
+
+/* App shell: inset from the page edge so the page background shows around it.
+   Board grows; final button + team bar take their natural height. */
+.app {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: var(--space-page);
+  padding: var(--space-frame-block) var(--space-frame-inline);
+}
+
+/* Board: 10 columns; markup is grouped per category (header + 5 cells),
+   so the grid flows by column. */
+.board {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--board-columns), minmax(0, 1fr));
+  grid-template-rows: minmax(var(--board-category-min-height), auto) repeat(var(--board-rows), minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: var(--gap-board);
+  padding: var(--space-board-frame);
+}
+.board__category {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-2);
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.board__cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.final-button { width: 100%; min-height: var(--final-button-height); }
+
+.team-bar {
+  display: grid;
+  grid-template-columns: repeat(var(--team-columns), minmax(0, 1fr));
+  gap: var(--gap-panel);
+}
+.team-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: var(--space-2) var(--space-3); }
+.team-card__name { width: 100%; min-width: 0; }
+
+/* Fullscreen overlays: header + clue only. Scoring opens in the shared sheet. */
+.question-view,
+.final-view {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.question-view__header,
+.final-view__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-page);
+}
+.question-view__heading,
+.final-view__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+  margin: 0;
+}
+.question-view__close,
+.final-view__close { flex-shrink: 0; }
+.question-view__actions,
+.final-view__actions { display: flex; gap: var(--space-2); flex-shrink: 0; margin-inline-start: auto; }
+
+.question-view__body,
+.final-view__body {
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  justify-content: safe center;
+  gap: var(--gap-question);
+  padding: var(--space-4) var(--space-page);
+}
+
+/* Media visibility is driven by data-type on .question-view */
+.question-view__media { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap-gallery); width: 100%; }
+.question-view[data-type="text"] .question-view__media { display: none; }
+.question-view__image { display: none; position: relative; margin: 0; height: var(--image-height); aspect-ratio: var(--image-aspect); max-width: 100%; }
+.question-view[data-type="image"] .question-view__image,
+.question-view[data-type="image_audio"] .question-view__image { display: block; }
+.question-view__image-frame { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+/* Real images: <img class="question-view__image-frame"> with object-fit: contain */
+.question-view__image-number { display: none; position: absolute; top: var(--space-2); left: var(--space-2); width: var(--image-number-size); height: var(--image-number-size); align-items: center; justify-content: center; }
+
+/* Gallery modifier: several images, numbered so teams can match them.
+   Each image is as wide as fits N per row AND short enough for two rows. */
+.question-view__media--gallery .question-view__image {
+  height: auto;
+  aspect-ratio: var(--gallery-aspect);
+  flex: 0 1 min(calc((100% - (var(--gallery-columns) - 1) * var(--gap-gallery)) / var(--gallery-columns)), calc(var(--gallery-image-height) * (var(--gallery-aspect))));
+}
+.question-view__media--gallery .question-view__image-number { display: flex; }
+
+.question-view__audio { display: none; flex-direction: column; gap: var(--space-2); width: 100%; max-width: var(--audio-max-width); padding: var(--space-3) var(--space-4); }
+.question-view[data-type="audio"] .question-view__audio,
+.question-view[data-type="image_audio"] .question-view__audio { display: flex; }
+.question-view__audio audio { width: 100%; }
+
+.question-view__prompt,
+.final-view__prompt { max-width: var(--prompt-max-width); margin: 0; text-align: center; }
+
+/* Answer: hidden state shows only the reveal button; revealed shows the text */
+.question-view__answer,
+.final-view__answer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 100%;
+  max-width: var(--answer-max-width);
+  min-height: var(--answer-min-height);
+  padding: var(--space-3) var(--space-5);
+}
+.question-view__answer[data-revealed="false"] .question-view__answer-label,
+.question-view__answer[data-revealed="false"] .question-view__answer-text,
+.final-view__answer[data-revealed="false"] .final-view__answer-label,
+.final-view__answer[data-revealed="false"] .final-view__answer-text,
+.question-view__answer[data-revealed="true"] .question-view__reveal-button,
+.final-view__answer[data-revealed="true"] .final-view__reveal-button { display: none; }
+
+/* Scoring sheet (shared by question + final): backdrop, sheet docked to the bottom */
+.scoring-panel {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  display: flex;
+  align-items: flex-end;
+}
+.scoring-panel__sheet {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  max-height: var(--sheet-max-height);
+}
+.scoring-panel__header,
+.scoring-panel__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-page);
+}
+.scoring-panel__header { flex-wrap: wrap; }
+.scoring-panel__title { margin: 0; }
+.scoring-panel__footer { justify-content: flex-end; }
+.scoring-panel__summary { margin-right: auto; }
+.scoring-panel__rows {
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(var(--scoring-columns), minmax(0, 1fr));
+  gap: var(--gap-panel);
+  padding: var(--gap-panel) var(--space-page);
+}
+.scoring-panel__row { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-2) var(--space-3); }
+.scoring-panel__team { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); min-width: 0; }
+.scoring-panel__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scoring-panel__score { flex-shrink: 0; white-space: nowrap; }
+.scoring-panel__custom-input { width: 100%; min-width: var(--custom-input-min-width); }
+
+/* ==========================================================================
+   ===== SKIN =====
+   Colour, type, borders, shadows, states, transitions.
+   ========================================================================== */
+html { color-scheme: light; }
+body {
+  background-color: var(--page-background-color);
+  background-image: var(--page-background-image), var(--page-background-gradient);
+  background-size: cover;
+  background-position: center;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-button);
+  line-height: var(--line-height-base);
+}
+
+/* Shared control base */
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: var(--border-width-strong) solid var(--color-transparent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing), border-color var(--duration-fast) var(--easing), color var(--duration-fast) var(--easing);
+}
+button:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+input {
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: var(--border-width-strong) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-input-bg);
+  font-size: var(--font-size-input);
+}
+input::placeholder { color: var(--color-placeholder); }
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Board */
+.board {
+  border-radius: var(--radius-xl);
+  background: var(--color-board-frame);
+  box-shadow: var(--shadow-board);
+}
+.board__category {
+  background: var(--color-category);
+  border-radius: var(--radius-sm);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  font-size: var(--font-size-category);
+  font-weight: var(--font-weight-black);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+}
+.board__cell {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-cell);
+  box-shadow: var(--shadow-cell);
+  color: var(--color-cell-text);
+  font-family: var(--font-display);
+  font-size: var(--font-size-cell);
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--shadow-text-cell);
+}
+.board__cell:hover:not(:disabled) { background: var(--color-cell-hover); }
+.board__cell:focus-visible { outline-color: var(--color-focus-on-accent); outline-offset: calc(var(--focus-ring-width) * -1); }
+.board__cell--used,
+.board__cell[data-used="true"] {
+  background: var(--color-cell-used);
+  box-shadow: none;
+  color: var(--color-cell-used-text);
+  text-shadow: none;
+  opacity: 1;
+  cursor: default;
+}
+
+/* Final Jeopardy button */
+.final-button {
+  border-radius: var(--radius-lg);
+  background: var(--color-accent);
+  box-shadow: var(--shadow-card);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  font-size: var(--font-size-final-button);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+}
+.final-button:hover:not(:disabled) { background: var(--color-accent-hover); }
+
+/* Team bar */
+.team-card {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.team-card__name {
+  min-height: 0;
+  padding: var(--space-1) 0;
+  border: 0;
+  border-bottom: var(--border-width) dashed var(--color-border-strong);
+  border-radius: 0;
+  background: var(--color-transparent);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-team-name);
+  font-weight: var(--font-weight-bold);
+  text-overflow: ellipsis;
+}
+.team-card__name:hover { color: var(--color-text); }
+.team-card__name:focus-visible { outline-offset: var(--space-1); color: var(--color-text); }
+.team-card__score {
+  font-family: var(--font-display);
+  font-size: var(--font-size-team-score);
+  font-weight: var(--font-weight-black);
+  line-height: var(--line-height-tight);
+  font-variant-numeric: tabular-nums;
+}
+.team-card__score[data-negative="true"],
+.scoring-panel__score[data-negative="true"] { color: var(--color-negative); }
+
+/* Overlays share the page background */
+.question-view,
+.final-view {
+  background-color: var(--page-background-color);
+  background-image: var(--page-background-image), var(--page-background-gradient);
+  background-size: cover;
+  background-position: center;
+}
+.question-view__header,
+.final-view__header {
+  background: var(--color-surface);
+  border-bottom: var(--border-width) solid var(--color-border);
+  box-shadow: var(--shadow-overlay-bar);
+}
+.question-view__category,
+.final-view__category {
+  font-family: var(--font-display);
+  font-size: var(--font-size-header);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+}
+.question-view__value,
+.final-view__label {
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: var(--font-size-header-value);
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
+}
+.final-view__label { text-transform: uppercase; letter-spacing: var(--letter-spacing-caps); }
+
+/* Back (…__close): small, quiet; returns without marking the cell used */
+.question-view__close,
+.final-view__close {
+  min-height: var(--control-height-small);
+  padding: 0 var(--space-3);
+  border-color: var(--color-border-strong);
+  background: var(--color-transparent);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+}
+.question-view__close:hover,
+.final-view__close:hover { background: var(--color-secondary-hover); color: var(--color-text); }
+
+/* Secondary buttons: Award points, Cancel */
+.question-view__award-button,
+.final-view__award-button,
+.scoring-panel__cancel {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-accent);
+}
+.question-view__award-button:hover,
+.final-view__award-button:hover,
+.scoring-panel__cancel:hover { background: var(--color-secondary-hover); }
+.question-view__award-button[data-awarded="true"],
+.final-view__award-button[data-awarded="true"] { border-color: var(--color-positive); color: var(--color-positive); }
+
+/* Primary buttons: Home, Show answer, Submit */
+.question-view__done,
+.final-view__done,
+.question-view__reveal-button,
+.final-view__reveal-button,
+.scoring-panel__submit {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.question-view__done:hover,
+.final-view__done:hover,
+.question-view__reveal-button:hover,
+.final-view__reveal-button:hover,
+.scoring-panel__submit:hover { background: var(--color-accent-hover); }
+.question-view__done:focus-visible,
+.final-view__done:focus-visible,
+.question-view__reveal-button:focus-visible,
+.final-view__reveal-button:focus-visible,
+.scoring-panel__submit:focus-visible { outline-color: var(--color-focus); }
+.question-view__reveal-button,
+.final-view__reveal-button { padding: 0 var(--space-6); font-size: var(--font-size-header); }
+
+/* Media placeholders */
+.question-view__image-frame {
+  border: var(--border-width-strong) dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-media-bg);
+  color: var(--color-placeholder);
+  font-size: var(--font-size-label);
+}
+.question-view__image-number {
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  font-size: var(--font-size-image-number);
+  font-weight: var(--font-weight-black);
+  line-height: var(--line-height-tight);
+}
+.question-view__audio {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.question-view__audio-label,
+.question-view__answer-label,
+.final-view__answer-label {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+.question-view__audio-label { color: var(--color-text-muted); }
+
+/* Prompt */
+.question-view__prompt,
+.final-view__prompt {
+  font-family: var(--font-clue);
+  font-size: var(--font-size-prompt);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-base);
+  text-wrap: balance;
+}
+.question-view[data-type="image"] .question-view__prompt,
+.question-view[data-type="image_audio"] .question-view__prompt { font-size: var(--font-size-prompt-media); }
+.question-view__media--gallery ~ .question-view__prompt { font-size: var(--font-size-prompt-gallery); }
+
+/* Answer: dashed placeholder while hidden, solid blue once revealed */
+.question-view__answer,
+.final-view__answer {
+  border: var(--border-width-strong) dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  transition: background-color var(--duration-base) var(--easing);
+}
+.question-view__answer[data-revealed="true"],
+.final-view__answer[data-revealed="true"] {
+  border-style: solid;
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.question-view__answer-text,
+.final-view__answer-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-answer);
+  font-weight: var(--font-weight-black);
+  line-height: var(--line-height-tight);
+  text-align: center;
+  text-wrap: balance;
+}
+.question-view__media--gallery ~ .question-view__answer .question-view__answer-text { font-size: var(--font-size-answer-list); line-height: var(--line-height-base); }
+.question-view__answer-label,
+.final-view__answer-label { margin: 0; }
+
+/* Scoring sheet */
+.scoring-panel { background: var(--color-backdrop); }
+.scoring-panel__sheet {
+  border-top: var(--border-width-strong) solid var(--color-accent);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sheet);
+}
+.scoring-panel__header { border-bottom: var(--border-width) solid var(--color-border); }
+.scoring-panel__footer { border-top: var(--border-width) solid var(--color-border); }
+.scoring-panel__title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-header);
+  font-weight: var(--font-weight-black);
+}
+.scoring-panel__context,
+.scoring-panel__summary { color: var(--color-text-muted); }
+.scoring-panel__context { font-weight: var(--font-weight-bold); }
+.scoring-panel__row {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+.scoring-panel__name { font-size: var(--font-size-scoring-name); font-weight: var(--font-weight-bold); }
+.scoring-panel__score {
+  font-family: var(--font-display);
+  font-size: var(--font-size-scoring-score);
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
+}
+.scoring-panel__custom-input { font-variant-numeric: tabular-nums; }
+
+/* ==========================================================================
+   ===== PREVIEW SWITCHER (mockup only — delete this section, the
+   .preview-switcher element and the script at the bottom) =====
+   ========================================================================== */
+.preview-switcher {
+  position: relative;
+  z-index: var(--z-preview);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--preview-height);
+  padding: 0 var(--space-3);
+  overflow-x: auto;
+  background: var(--preview-bg);
+  border-bottom: var(--border-width) solid var(--preview-border);
+  color: var(--preview-text);
+  font-family: var(--font-sans);
+  font-size: var(--preview-font-size);
+}
+.preview-switcher__label { white-space: nowrap; font-weight: var(--font-weight-bold); }
+.preview-switcher button {
+  min-height: 0;
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--preview-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-transparent);
+  font-size: var(--preview-font-size);
+  font-weight: var(--font-weight-regular);
+  white-space: nowrap;
+}
+.preview-switcher button[aria-pressed="true"] { background: var(--preview-active-bg); color: var(--preview-active-text); }
+body:has(> .preview-switcher) .question-view,
+body:has(> .preview-switcher) .final-view,
+body:has(> .preview-switcher) .scoring-panel { top: var(--preview-height); }
+</style>
+</head>
+<body>
+
+<!-- ===== PREVIEW SWITCHER (mockup only — delete) ===== -->
+<nav class="preview-switcher" aria-label="Preview state">
+  <span class="preview-switcher__label">Preview state:</span>
+  <button type="button" data-state="board" aria-pressed="true">1 Board</button>
+  <button type="button" data-state="text" aria-pressed="false">2 Text question</button>
+  <button type="button" data-state="image" aria-pressed="false">3 Image question</button>
+  <button type="button" data-state="gallery" aria-pressed="false">4 Seven images</button>
+  <button type="button" data-state="audio" aria-pressed="false">5 Audio question</button>
+  <button type="button" data-state="answer" aria-pressed="false">6 Answer revealed</button>
+  <button type="button" data-state="award" aria-pressed="false">7 Award points</button>
+  <button type="button" data-state="final" aria-pressed="false">8 Final Jeopardy</button>
+  <button type="button" data-state="final-award" aria-pressed="false">9 Final: award points</button>
+</nav>
+
+<main class="app">
+
+  <!-- Board: each category is a header followed by its 5 cells (grid flows by column) -->
+  <section class="board" aria-label="Game board">
+    <h2 class="board__category">World Capitals</h2>
+    <button type="button" class="board__cell board__cell--used" data-used="true" disabled aria-label="World Capitals 100, used">100</button>
+    <button type="button" class="board__cell">200</button>
+    <button type="button" class="board__cell">300</button>
+    <button type="button" class="board__cell">400</button>
+    <button type="button" class="board__cell">500</button>
+
+    <h2 class="board__category">Science &amp; Nature</h2>
+    <button type="button" class="board__cell">100</button>
+    <button type="button" class="board__cell board__cell--used" data-used="true" disabled aria-label="Science and Nature 200, used">200</button>
+    <button type="button" class="board__cell">300</button>
+    <button type="button" class="board__cell">400</button>
+    <button type="button" class="board__cell">500</button>
+
+    <h2 class="board__category">Before &amp; After Movies That Never Got Made</h2>
+    <button type="button" class="board__cell">100</button>
+    <button type="button" class="board__cell">200</button>
+    <button type="button" class="board__cell">300</button>
+    <button type="button" class="board__cell">400</button>
+    <button type="button" class="board__cell">500</button>
+
+    <h2 class="board__category">Potent Potables</h2>
+    <button type="button" class="board__cell">100</button>
+    <button type="button" class="board__cell">200</button>
+    <button type="button" class="board__cell">300</button>
+    <button type="button" class="board__cell">400</button>
+    <button type="button" class="board__cell">500</button>
+
+    <h2 class="board__category">Rhymes With Orange</h2>
+    <button type="button" class="board__cell">100</button>
+    <button type="button" class="board__cell">200</button>
+    <button type="button" class="board__cell board__cell--used" data-used="true" disabled aria-label="Rhymes With Orange 300, used">300</button>
+    <button type="button" class="board__cell">400</button>
+    <button type="button" class="board__cell">500</button>
+
+    <h2 class="board__category">Famous Firsts in Space Exploration</h2>
+    <button type="button" class="board__cell">200</button>
+    <button type="button" class="board__cell">400</button>
+    <button type="button" class="board__cell">600</button>
+    <button type="button" class="board__cell">800</button>
+    <button type="button" class="board__cell">1000</button>
+
+    <h2 class="board__category">Wordplay</h2>
+    <button type="button" class="board__cell">200</button>
+    <button type="button" class="board__cell board__cell--used" data-used="true" disabled aria-label="Wordplay 400, used">400</button>
+    <button type="button" class="board__cell">600</button>
+    <button type="button" class="board__cell">800</button>
+    <button type="button" class="board__cell">1000</button>
+
+    <h2 class="board__category">Sports Trivia</h2>
+    <button type="button" class="board__cell">200</button>
+    <button type="button" class="board__cell">400</button>
+    <button type="button" class="board__cell">600</button>
+    <button type="button" class="board__cell">800</button>
+    <button type="button" class="board__cell">1000</button>
+
+    <h2 class="board__category">Things You'll Find in a Kitchen Junk Drawer</h2>
+    <button type="button" class="board__cell">200</button>
+    <button type="button" class="board__cell">400</button>
+    <button type="button" class="board__cell">600</button>
+    <button type="button" class="board__cell">800</button>
+    <button type="button" class="board__cell">1000</button>
+
+    <h2 class="board__category">Potpourri</h2>
+    <button type="button" class="board__cell">200</button>
+    <button type="button" class="board__cell">400</button>
+    <button type="button" class="board__cell">600</button>
+    <button type="button" class="board__cell">800</button>
+    <button type="button" class="board__cell board__cell--used" data-used="true" disabled aria-label="Potpourri 1000, used">1000</button>
+  </section>
+
+  <button type="button" class="final-button">Final Jeopardy</button>
+
+  <section class="team-bar" aria-label="Teams">
+    <div class="team-card"><input class="team-card__name" id="team-1-name" value="Quizzly Bears" aria-label="Team 1 name"><span class="team-card__score">0</span></div>
+    <div class="team-card"><input class="team-card__name" id="team-2-name" value="Ctrl Alt Defeat" aria-label="Team 2 name"><span class="team-card__score">400</span></div>
+    <div class="team-card"><input class="team-card__name" id="team-3-name" value="The Know-It-Owls" aria-label="Team 3 name"><span class="team-card__score">1200</span></div>
+    <div class="team-card"><input class="team-card__name" id="team-4-name" value="Les Quizérables" aria-label="Team 4 name"><span class="team-card__score" data-negative="true">-200</span></div>
+    <div class="team-card"><input class="team-card__name" id="team-5-name" value="Smarty Pints" aria-label="Team 5 name"><span class="team-card__score">800</span></div>
+    <div class="team-card"><input class="team-card__name" id="team-6-name" value="The Brainy Bunch From Room 204" aria-label="Team 6 name"><span class="team-card__score">2600</span></div>
+    <div class="team-card"><input class="team-card__name" id="team-7-name" value="Team 7" aria-label="Team 7 name"><span class="team-card__score">0</span></div>
+    <div class="team-card"><input class="team-card__name" id="team-8-name" value="Team 8" aria-label="Team 8 name"><span class="team-card__score">200</span></div>
+  </section>
+</main>
+
+<!-- ===== QUESTION VIEW (fullscreen): clue only; scoring opens in the sheet ===== -->
+<section class="question-view" data-type="text" role="dialog" aria-modal="true" aria-labelledby="question-heading" hidden>
+  <header class="question-view__header">
+    <button type="button" class="question-view__close" aria-label="Back to board without marking this question used">← Back</button>
+    <h2 class="question-view__heading" id="question-heading">
+      <span class="question-view__category">World Capitals</span>
+      <span class="question-view__value">400</span>
+    </h2>
+    <div class="question-view__actions">
+      <button type="button" class="question-view__award-button" data-awarded="false" aria-haspopup="dialog">Award points</button>
+      <button type="button" class="question-view__done">Home</button>
+    </div>
+  </header>
+
+  <div class="question-view__body">
+    <!-- Add the --gallery modifier when there is more than one image -->
+    <div class="question-view__media">
+      <figure class="question-view__image"><div class="question-view__image-frame" role="img" aria-label="Image 1">Image placeholder</div><span class="question-view__image-number" aria-hidden="true">1</span></figure>
+      <figure class="question-view__image" hidden><div class="question-view__image-frame" role="img" aria-label="Image 2">Image placeholder</div><span class="question-view__image-number" aria-hidden="true">2</span></figure>
+      <figure class="question-view__image" hidden><div class="question-view__image-frame" role="img" aria-label="Image 3">Image placeholder</div><span class="question-view__image-number" aria-hidden="true">3</span></figure>
+      <figure class="question-view__image" hidden><div class="question-view__image-frame" role="img" aria-label="Image 4">Image placeholder</div><span class="question-view__image-number" aria-hidden="true">4</span></figure>
+      <figure class="question-view__image" hidden><div class="question-view__image-frame" role="img" aria-label="Image 5">Image placeholder</div><span class="question-view__image-number" aria-hidden="true">5</span></figure>
+      <figure class="question-view__image" hidden><div class="question-view__image-frame" role="img" aria-label="Image 6">Image placeholder</div><span class="question-view__image-number" aria-hidden="true">6</span></figure>
+      <figure class="question-view__image" hidden><div class="question-view__image-frame" role="img" aria-label="Image 7">Image placeholder</div><span class="question-view__image-number" aria-hidden="true">7</span></figure>
+      <div class="question-view__audio">
+        <span class="question-view__audio-label">Audio clip</span>
+        <audio controls preload="none"></audio>
+      </div>
+    </div>
+    <p class="question-view__prompt">At about 3,600 metres above sea level, this city is the highest seat of national government in the world.</p>
+    <div class="question-view__answer" data-revealed="false" aria-live="polite">
+      <button type="button" class="question-view__reveal-button">Show answer</button>
+      <p class="question-view__answer-label">Answer</p>
+      <p class="question-view__answer-text">What is La Paz?</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FINAL JEOPARDY VIEW (fullscreen): same pattern as a question ===== -->
+<section class="final-view" role="dialog" aria-modal="true" aria-labelledby="final-heading" hidden>
+  <header class="final-view__header">
+    <button type="button" class="final-view__close" aria-label="Back to board without marking Final Jeopardy done">← Back</button>
+    <h2 class="final-view__heading" id="final-heading">
+      <span class="final-view__label">Final Jeopardy</span>
+      <span class="final-view__category">Famous Authors</span>
+    </h2>
+    <div class="final-view__actions">
+      <button type="button" class="final-view__award-button" data-awarded="false" aria-haspopup="dialog">Award points</button>
+      <button type="button" class="final-view__done">Home</button>
+    </div>
+  </header>
+
+  <div class="final-view__body">
+    <p class="final-view__prompt">His novel, published in two parts in 1605 and 1615, follows a self-made knight who mistakes windmills for giants.</p>
+    <div class="final-view__answer" data-revealed="false" aria-live="polite">
+      <button type="button" class="final-view__reveal-button">Show answer</button>
+      <p class="final-view__answer-label">Answer</p>
+      <p class="final-view__answer-text">Who is Miguel de Cervantes?</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SCORING SHEET (shared): one typed amount per team; nothing applies until Submit ===== -->
+<section class="scoring-panel" role="dialog" aria-modal="true" aria-labelledby="scoring-heading" hidden>
+  <div class="scoring-panel__sheet">
+    <header class="scoring-panel__header">
+      <h2 class="scoring-panel__title" id="scoring-heading">Award points</h2>
+      <span class="scoring-panel__context">World Capitals · 400</span>
+    </header>
+    <div class="scoring-panel__rows">
+      <div class="scoring-panel__row">
+        <label class="scoring-panel__team" for="amount-1"><span class="scoring-panel__name">Quizzly Bears</span><span class="scoring-panel__score">0</span></label>
+        <input class="scoring-panel__custom-input" id="amount-1" type="text" inputmode="numeric" pattern="[+-]?[0-9]+" placeholder="+400 or -400" autocomplete="off">
+      </div>
+      <div class="scoring-panel__row">
+        <label class="scoring-panel__team" for="amount-2"><span class="scoring-panel__name">Ctrl Alt Defeat</span><span class="scoring-panel__score">400</span></label>
+        <input class="scoring-panel__custom-input" id="amount-2" type="text" inputmode="numeric" pattern="[+-]?[0-9]+" placeholder="+400 or -400" autocomplete="off" value="+400">
+      </div>
+      <div class="scoring-panel__row">
+        <label class="scoring-panel__team" for="amount-3"><span class="scoring-panel__name">The Know-It-Owls</span><span class="scoring-panel__score">1200</span></label>
+        <input class="scoring-panel__custom-input" id="amount-3" type="text" inputmode="numeric" pattern="[+-]?[0-9]+" placeholder="+400 or -400" autocomplete="off">
+      </div>
+      <div class="scoring-panel__row">
+        <label class="scoring-panel__team" for="amount-4"><span class="scoring-panel__name">Les Quizérables</span><span class="scoring-panel__score" data-negative="true">-200</span></label>
+        <input class="scoring-panel__custom-input" id="amount-4" type="text" inputmode="numeric" pattern="[+-]?[0-9]+" placeholder="+400 or -400" autocomplete="off" value="-400">
+      </div>
+      <div class="scoring-panel__row">
+        <label class="scoring-panel__team" for="amount-5"><span class="scoring-panel__name">Smarty Pints</span><span class="scoring-panel__score">800</span></label>
+        <input class="scoring-panel__custom-input" id="amount-5" type="text" inputmode="numeric" pattern="[+-]?[0-9]+" placeholder="+400 or -400" autocomplete="off">
+      </div>
+      <div class="scoring-panel__row">
+        <label class="scoring-panel__team" for="amount-6"><span class="scoring-panel__name">The Brainy Bunch From Room 204</span><span class="scoring-panel__score">2600</span></label>
+        <input class="scoring-panel__custom-input" id="amount-6" type="text" inputmode="numeric" pattern="[+-]?[0-9]+" placeholder="+400 or -400" autocomplete="off">
+      </div>
+      <div class="scoring-panel__row">
+        <label class="scoring-panel__team" for="amount-7"><span class="scoring-panel__name">Team 7</span><span class="scoring-panel__score">0</span></label>
+        <input class="scoring-panel__custom-input" id="amount-7" type="text" inputmode="numeric" pattern="[+-]?[0-9]+" placeholder="+400 or -400" autocomplete="off">
+      </div>
+      <div class="scoring-panel__row">
+        <label class="scoring-panel__team" for="amount-8"><span class="scoring-panel__name">Team 8</span><span class="scoring-panel__score">200</span></label>
+        <input class="scoring-panel__custom-input" id="amount-8" type="text" inputmode="numeric" pattern="[+-]?[0-9]+" placeholder="+400 or -400" autocomplete="off">
+      </div>
+    </div>
+    <footer class="scoring-panel__footer">
+      <span class="scoring-panel__summary">Type +400 or -400 per team. Nothing changes until you press Submit.</span>
+      <button type="button" class="scoring-panel__cancel">Cancel</button>
+      <button type="button" class="scoring-panel__submit">Submit scores</button>
+    </footer>
+  </div>
+</section>
+
+<!-- ===== PREVIEW SWITCHER SCRIPT (mockup only — delete) ===== -->
+<script>
+{
+  const qv = document.querySelector('.question-view');
+  const fv = document.querySelector('.final-view');
+  const sheet = document.querySelector('.scoring-panel');
+  const media = qv.querySelector('.question-view__media');
+  const images = [...qv.querySelectorAll('.question-view__image')];
+  const qAnswer = qv.querySelector('.question-view__answer');
+  const fAnswer = fv.querySelector('.final-view__answer');
+  const awardBtns = [qv.querySelector('.question-view__award-button'), fv.querySelector('.final-view__award-button')];
+  const inputs = [...sheet.querySelectorAll('.scoring-panel__custom-input')];
+  const text = { cat: 'World Capitals', value: '400', prompt: 'At about 3,600 metres above sea level, this city is the highest seat of national government in the world.', answer: 'What is La Paz?' };
+  const states = {
+    text: { ...text, type: 'text' },
+    image: { type: 'image', cat: 'Famous Firsts in Space Exploration', value: '600', prompt: 'This lunar module, pictured here, carried the first two people to the surface of the Moon in 1969.', answer: 'What is Eagle?' },
+    gallery: { type: 'image', images: 7, cat: 'Sports Trivia', value: '1000', prompt: 'Match each stadium to the city it is in.', answer: ['London', 'Kolkata', 'Barcelona', 'Melbourne', 'Rio de Janeiro', 'New York', 'Munich'].map((c, i) => (i + 1 + ' ' + c).replace(/ /g, ' ')).join(' · ') },
+    audio: { type: 'audio', cat: 'Potpourri', value: '800', prompt: 'Name the stringed instrument you hear in this clip.', answer: 'What is the sitar?' },
+    answer: { ...text, type: 'text', revealed: true },
+    award: { ...text, type: 'text', sheet: true }
+  };
+  const sheetFor = (isFinal, cat, value) => {
+    sheet.querySelector('.scoring-panel__context').textContent = isFinal ? 'Final Jeopardy · ' + cat : cat + ' · ' + value;
+    sheet.querySelector('.scoring-panel__summary').textContent = isFinal
+      ? 'Type each team’s wager as +amount or -amount. Nothing changes until you press Submit.'
+      : 'Type +' + value + ' or -' + value + ' per team. Nothing changes until you press Submit.';
+    inputs.forEach(i => { i.placeholder = isFinal ? '+wager or -wager' : '+' + value + ' or -' + value; });
+  };
+  const buttons = document.querySelectorAll('.preview-switcher button');
+  const show = (name) => {
+    const s = states[name];
+    const isFinal = name === 'final' || name === 'final-award';
+    qv.hidden = !s;
+    fv.hidden = !isFinal;
+    sheet.hidden = !((s && s.sheet) || name === 'final-award');
+    fAnswer.dataset.revealed = 'false';
+    awardBtns.forEach(b => { b.dataset.awarded = 'false'; b.textContent = 'Award points'; });
+    if (isFinal) sheetFor(true, 'Famous Authors');
+    if (s) {
+      const count = s.images || 1;
+      qv.dataset.type = s.type;
+      media.classList.toggle('question-view__media--gallery', count > 1);
+      images.forEach((img, i) => { img.hidden = i >= count; });
+      qAnswer.dataset.revealed = String(!!s.revealed);
+      qv.querySelector('.question-view__category').textContent = s.cat;
+      qv.querySelector('.question-view__value').textContent = s.value;
+      qv.querySelector('.question-view__prompt').textContent = s.prompt;
+      qv.querySelector('.question-view__answer-text').textContent = s.answer;
+      sheetFor(false, s.cat, s.value);
+    }
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === name)));
+  };
+  buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.state)));
+  document.querySelectorAll('.question-view__close, .question-view__done, .final-view__close, .final-view__done').forEach(b => b.addEventListener('click', () => show('board')));
+  awardBtns.forEach(b => b.addEventListener('click', () => { sheet.hidden = false; }));
+  sheet.querySelector('.scoring-panel__cancel').addEventListener('click', () => { sheet.hidden = true; });
+  sheet.querySelector('.scoring-panel__submit').addEventListener('click', () => {
+    sheet.hidden = true;
+    awardBtns.forEach(b => { if (b.offsetParent !== null) { b.dataset.awarded = 'true'; b.textContent = 'Points submitted'; } });
+  });
+  qv.querySelector('.question-view__reveal-button').addEventListener('click', () => { qAnswer.dataset.revealed = 'true'; });
+  fv.querySelector('.final-view__reveal-button').addEventListener('click', () => { fAnswer.dataset.revealed = 'true'; });
+  document.querySelector('.final-button').addEventListener('click', () => show('final'));
+}
+</script>
+</body>
+</html>

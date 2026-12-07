@@ -1,0 +1,59 @@
+{
+  "id": "before-and-after",
+  "name": "Before & After Movies That Never Got Made",
+  "questions": [
+    {
+      "id": "ba-1",
+      "value": 100,
+      "type": "text",
+      "prompt": "A toy cowboy's adventures meet a shark-infested beach in this mash-up.",
+      "answer": {
+        "text": "What is Toy Story of the Jaws?"
+      }
+    },
+    {
+      "id": "ba-2",
+      "value": 200,
+      "type": "text",
+      "prompt": "A wizarding school term meets a sinking liner.",
+      "answer": {
+        "text": "What is Harry Potter and the Titanic?"
+      }
+    },
+    {
+      "id": "ba-3",
+      "value": 300,
+      "type": "text",
+      "prompt": "A boxing underdog meets a tornado-chasing crew.",
+      "answer": {
+        "text": "What is Rocky Twister?"
+      }
+    },
+    {
+      "id": "ba-4",
+      "value": 400,
+      "type": "image",
+      "prompt": "This poster mock-up hints at a dinosaur park crossed with a musical.",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/sheet-music.svg",
+            "alt": "A page of sheet music used as a poster mock-up"
+          }
+        ]
+      },
+      "answer": {
+        "text": "What is Jurassic Park and Recreation: The Musical?"
+      }
+    },
+    {
+      "id": "ba-5",
+      "value": 500,
+      "type": "text",
+      "prompt": "A ring-bearing journey meets a talking snowman's winter.",
+      "answer": {
+        "text": "What is The Lord of the Rings Frozen?"
+      }
+    }
+  ]
+}

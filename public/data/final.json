@@ -1,0 +1,11 @@
+{
+  "id": "final-authors",
+  "category": "Famous Authors",
+  "value": 0,
+  "type": "text",
+  "prompt": "His novel, published in two parts in 1605 and 1615, follows a self-made knight who mistakes windmills for giants.",
+  "answer": {
+    "text": "Who is Miguel de Cervantes?"
+  },
+  "notes": "Accept “Cervantes”. The novel is Don Quixote."
+}

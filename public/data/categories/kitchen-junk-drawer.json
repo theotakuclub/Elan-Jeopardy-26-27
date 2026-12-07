@@ -1,0 +1,70 @@
+{
+  "id": "kitchen-junk-drawer",
+  "name": "Things You'll Find in a Kitchen Junk Drawer",
+  "questions": [
+    {
+      "id": "kj-1",
+      "value": 200,
+      "type": "image",
+      "prompt": "Name three things visible in this drawer.",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/kitchen-drawer.svg",
+            "alt": "A drawer full of odds and ends"
+          }
+        ]
+      },
+      "answer": {
+        "text": "What are batteries, string and takeaway menus?"
+      }
+    },
+    {
+      "id": "kj-2",
+      "value": 400,
+      "type": "text",
+      "prompt": "This metal fastener holds paper together and is endlessly unbent in junk drawers.",
+      "answer": {
+        "text": "What is a paper clip?"
+      }
+    },
+    {
+      "id": "kj-3",
+      "value": 600,
+      "type": "image_audio",
+      "prompt": "Look at the drawer and listen: name the object being rattled.",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/kitchen-drawer.svg",
+            "alt": "A drawer full of odds and ends"
+          }
+        ],
+        "audio": {
+          "src": "media/audio/kitchen-clatter.wav"
+        }
+      },
+      "answer": {
+        "text": "What is a jar of loose change?"
+      }
+    },
+    {
+      "id": "kj-4",
+      "value": 800,
+      "type": "text",
+      "prompt": "Dead ones of these cylindrical power sources outnumber live ones in every junk drawer.",
+      "answer": {
+        "text": "What are batteries?"
+      }
+    },
+    {
+      "id": "kj-5",
+      "value": 1000,
+      "type": "text",
+      "prompt": "This sticky roll never has a findable end.",
+      "answer": {
+        "text": "What is sticky tape?"
+      }
+    }
+  ]
+}

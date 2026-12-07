@@ -1,0 +1,172 @@
+/* ==========================================================================
+   DESIGN TOKENS — every design decision lives here. Nothing in base.css or
+   skin.css uses a raw colour, font or size; they only read var(--...).
+   Theme: soft light blue / cyan.
+
+   Ported verbatim from docs/reference/"Jeopardy mockup.html".
+   The mockup's PREVIEW-ONLY tokens (--preview-*, --z-preview) are deleted.
+   ========================================================================== */
+:root {
+  /* --- Page background (swap --page-background-image for a picture later) --- */
+  --page-background-image: none;
+  --page-background-gradient: linear-gradient(160deg, #eaf9fe 0%, #d2f0fa 55%, #bfe6f6 100%);
+  --page-background-color: #d6f1fa;
+
+  /* --- Colour: surfaces --- */
+  --color-surface: #ffffff;
+  --color-surface-raised: #f2fafd;
+  --color-board-frame: rgba(255, 255, 255, 0.55);
+  --color-border: #b7deed;
+  --color-border-strong: #3d93bd;
+  --color-backdrop: rgba(11, 53, 80, 0.45);
+
+  /* --- Colour: board --- */
+  --color-category: #0e6ea8;
+  --color-cell: #1a86c4;
+  --color-cell-hover: #0f75b0;
+  --color-cell-text: #ffffff;
+  --color-cell-used: #d3ebf5;
+  --color-cell-used-text: #8fb3c4;
+
+  /* --- Colour: text --- */
+  --color-text: #0b3550;
+  --color-text-muted: #3f6b82;
+  --color-on-accent: #ffffff;
+  --color-accent: #0e6ea8;
+  --color-accent-hover: #0b5f92;
+  --color-negative: #b8322a;
+  --color-positive: #1d7a45;
+  --color-placeholder: #557a8e;
+
+  /* --- Colour: states --- */
+  --color-secondary-hover: #e3f4fb;
+  --color-focus: #0b3550;
+  --color-focus-on-accent: #ffffff;
+  --color-input-bg: #ffffff;
+  --color-media-bg: #e9f6fb;
+  --color-transparent: transparent;
+  --opacity-disabled: 0.45;
+
+  /* --- Typography: families --- */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-clue: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+
+  /* --- Typography: weights, leading, tracking --- */
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+  --font-weight-black: 900;
+  --line-height-tight: 1.1;
+  --line-height-base: 1.3;
+  --letter-spacing-caps: 0.03em;
+
+  /* --- Typography: fluid type scale (readable across a room) --- */
+  --font-size-category: clamp(0.75rem, min(1vw, 2vh), 1.45rem);
+  --font-size-cell: clamp(1.25rem, min(2.4vw, 4.6vh), 3rem);
+  --font-size-final-button: clamp(1rem, min(1.5vw, 2.8vh), 1.9rem);
+  --font-size-team-name: clamp(0.85rem, min(1vw, 1.9vh), 1.3rem);
+  --font-size-team-score: clamp(1.2rem, min(2vw, 3.6vh), 2.5rem);
+  --font-size-header: clamp(1rem, min(1.6vw, 3vh), 2rem);
+  --font-size-header-value: clamp(1.25rem, min(2.2vw, 4vh), 2.75rem);
+  --font-size-prompt: clamp(1.5rem, min(3.8vw, 7vh), 5rem);
+  --font-size-prompt-media: clamp(1.25rem, min(2.4vw, 4.2vh), 3.25rem);
+  --font-size-prompt-gallery: clamp(1.1rem, min(1.8vw, 3.4vh), 2.5rem);
+  --font-size-answer: clamp(1.25rem, min(2.6vw, 4.6vh), 3.25rem);
+  --font-size-answer-list: clamp(1rem, min(1.7vw, 3vh), 2.25rem);
+  --font-size-image-number: clamp(1rem, min(1.6vw, 3vh), 2rem);
+  --font-size-label: clamp(0.75rem, min(0.9vw, 1.7vh), 1.1rem);
+  --font-size-button: clamp(0.85rem, min(1.05vw, 2vh), 1.35rem);
+  --font-size-scoring-name: clamp(0.85rem, min(1.05vw, 2vh), 1.35rem);
+  --font-size-scoring-score: clamp(1rem, min(1.5vw, 2.8vh), 1.9rem);
+  --font-size-input: clamp(1rem, min(1.05vw, 2vh), 1.35rem);
+
+  /* --- Spacing --- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-page: clamp(0.5rem, 0.8vw, 1.25rem);
+  --space-frame-block: clamp(0.75rem, 3vh, 2.5rem);
+  --space-frame-inline: clamp(1rem, 3.5vw, 4.5rem);
+  --space-board-frame: clamp(0.4rem, 0.8vw, 1rem);
+  --gap-board: clamp(3px, 0.35vw, 8px);
+  --gap-panel: clamp(0.4rem, 0.6vw, 0.9rem);
+  --gap-question: clamp(0.5rem, 1.6vh, 1.5rem);
+  --gap-gallery: clamp(0.5rem, 1vw, 1.25rem);
+
+  /* --- Sizing & layout --- */
+  --board-columns: 10;
+  --board-rows: 5;
+  --board-category-min-height: clamp(3.25rem, 8.5vh, 6.5rem);
+  --team-columns: 8;
+  --scoring-columns: 4;
+  --control-height: clamp(2.25rem, 4.6vh, 3.25rem);
+  --control-height-small: clamp(1.75rem, 3.6vh, 2.5rem);
+  --final-button-height: clamp(2.5rem, 5.5vh, 4.25rem);
+  --image-height: clamp(10rem, 50vh, 44rem);
+  --image-aspect: 16 / 9;
+  --gallery-columns: 4;
+  --gallery-image-height: clamp(5rem, 27vh, 24rem);
+  --gallery-aspect: 4 / 3;
+  --image-number-size: clamp(1.75rem, min(2.6vw, 4.6vh), 3.25rem);
+  --audio-max-width: 40rem;
+  --prompt-max-width: 48ch;
+  --answer-max-width: 64rem;
+  --answer-min-height: clamp(3.5rem, 8vh, 6rem);
+  --custom-input-min-width: 4.5rem;
+  --sheet-max-height: 92%;
+
+  /* --- Borders & radius --- */
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+  --focus-ring-width: 4px;
+  --focus-ring-offset: 3px;
+
+  /* --- Shadows --- */
+  --shadow-board: 0 10px 30px rgba(11, 53, 80, 0.12);
+  --shadow-cell: inset 0 -3px 0 rgba(8, 50, 80, 0.22);
+  --shadow-text-cell: 0 1px 0 rgba(8, 50, 80, 0.35);
+  --shadow-card: 0 2px 8px rgba(11, 53, 80, 0.08);
+  --shadow-overlay-bar: 0 2px 10px rgba(11, 53, 80, 0.08);
+  --shadow-sheet: 0 -8px 32px rgba(11, 53, 80, 0.2);
+
+  /* --- Motion --- */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --easing: ease-out;
+
+  /* --- Layers --- */
+  --z-overlay: 100;
+  --z-sheet: 200;
+
+  /* --- Added by the app (not in the mockup). See docs/THEMING.md. --- */
+  --answer-image-height: clamp(4rem, 14vh, 10rem);
+  --screen-max-width: 60rem;
+  --confirm-max-width: 32rem;
+  --font-size-screen-title: clamp(1.25rem, min(2.2vw, 4vh), 2.5rem);
+  --font-size-code: clamp(0.8rem, min(1vw, 1.8vh), 1.15rem);
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}
+
+/* Narrow-window fallback (below the 1366px target): only tokens change. */
+@media (max-width: 1100px) {
+  :root {
+    --team-columns: 4;
+    --scoring-columns: 2;
+    --gallery-columns: 3;
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "world-capitals",
+  "name": "World Capitals",
+  "questions": [
+    {
+      "id": "wc-1",
+      "value": 100,
+      "type": "text",
+      "prompt": "This city on the Seine is the capital of France.",
+      "answer": {
+        "text": "What is Paris?"
+      }
+    },
+    {
+      "id": "wc-2",
+      "value": 200,
+      "type": "text",
+      "prompt": "At about 3,600 metres above sea level, this city is the highest seat of national government in the world.",
+      "answer": {
+        "text": "What is La Paz?"
+      },
+      "notes": "Sucre is Bolivia's constitutional capital — accept either with a nudge."
+    },
+    {
+      "id": "wc-3",
+      "value": 300,
+      "type": "image",
+      "prompt": "This capital city's old street plan is shown on the map here.",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/old-map.svg",
+            "alt": "A hand-drawn map of a walled old town"
+          }
+        ]
+      },
+      "answer": {
+        "text": "What is Prague?"
+      }
+    },
+    {
+      "id": "wc-4",
+      "value": 400,
+      "type": "text",
+      "prompt": "Purpose-built in the 1960s, this capital replaced Rio de Janeiro.",
+      "answer": {
+        "text": "What is Brasília?"
+      }
+    },
+    {
+      "id": "wc-5",
+      "value": 500,
+      "type": "text",
+      "prompt": "This capital shares its name with the country around it, and sits on an island.",
+      "answer": {
+        "text": "What is Singapore?"
+      },
+      "dailyDouble": true
+    }
+  ]
+}

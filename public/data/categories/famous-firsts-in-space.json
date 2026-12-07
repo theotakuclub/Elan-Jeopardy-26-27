@@ -1,0 +1,70 @@
+{
+  "id": "famous-firsts-in-space",
+  "name": "Famous Firsts in Space Exploration",
+  "questions": [
+    {
+      "id": "fs-1",
+      "value": 200,
+      "type": "text",
+      "prompt": "In 1961 this cosmonaut became the first person in space.",
+      "answer": {
+        "text": "Who is Yuri Gagarin?"
+      }
+    },
+    {
+      "id": "fs-2",
+      "value": 400,
+      "type": "text",
+      "prompt": "This was the first artificial satellite, launched in 1957.",
+      "answer": {
+        "text": "What is Sputnik 1?"
+      }
+    },
+    {
+      "id": "fs-3",
+      "value": 600,
+      "type": "image",
+      "prompt": "This lunar module, pictured here, carried the first two people to the surface of the Moon in 1969.",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/lunar-module.svg",
+            "alt": "A four-legged lunar landing craft"
+          }
+        ]
+      },
+      "answer": {
+        "text": "What is Eagle?"
+      }
+    },
+    {
+      "id": "fs-4",
+      "value": 800,
+      "type": "image_audio",
+      "prompt": "Look at the craft and listen to the transmission: name the mission that first carried humans around the Moon.",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/lunar-module.svg",
+            "alt": "A four-legged lunar landing craft"
+          }
+        ],
+        "audio": {
+          "src": "media/audio/mystery-chord.wav"
+        }
+      },
+      "answer": {
+        "text": "What is Apollo 8?"
+      }
+    },
+    {
+      "id": "fs-5",
+      "value": 1000,
+      "type": "text",
+      "prompt": "In 1963 she became the first woman in space.",
+      "answer": {
+        "text": "Who is Valentina Tereshkova?"
+      }
+    }
+  ]
+}

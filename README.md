@@ -1,0 +1,364 @@
+# Elan Jeopardy
+
+A locally hosted Jeopardy game for a host running one screen in front of a room:
+a 10 × 5 board, a Final Jeopardy round, and 8 teams whose scores the host
+controls by hand. No backend, no database, no network — the questions are JSON
+files you edit, and the whole thing is a static site.
+
+**Scoring is always manual.** Nothing is ever awarded or deducted automatically.
+
+---
+
+## Prerequisites
+
+- **Node.js 20.19+ or 22.12+** (developed on Node 24). `node -v` to check.
+- npm (ships with Node).
+
+Nothing else. No fonts, CDNs or external assets are used at any point.
+
+## Install and run
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+```
+
+Other commands:
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server with hot reload. |
+| `npm run build` | Type-check and build into `dist/`. |
+| `npm run preview` | Serve the built `dist/` locally — use this on game night. |
+| `npm test` | Engine unit tests. |
+| `npm run test:watch` | Tests in watch mode. |
+
+The layout is built for **1920 × 1080** and stays usable at **1366 × 768**. It
+fits one screen with no page scrolling.
+
+### Running it for a real game
+
+```bash
+npm run build && npm run preview
+```
+
+Then open the printed URL and press F11 for fullscreen. Scores, team names and
+used cells are saved to `localStorage`, so a refresh or an accidental browser
+close does not lose the game. "Reset game" (with a confirmation) clears it.
+
+---
+
+## How the host drives it
+
+| Action | What happens |
+| --- | --- |
+| Click a board cell | Opens the question fullscreen. |
+| **Show answer** | Reveals the answer. |
+| **Award points** | Opens the scoring sheet: one typed amount per team. Nothing changes until **Submit scores**. |
+| **Home** | Returns to the board **and** greys the cell out. |
+| **← Back** or `Esc` | Returns to the board and leaves the cell alone. |
+| Click a greyed-out cell | Puts it back on the board (for a cell marked by mistake). |
+| **Final Jeopardy** | Collects every team's wager first, then shows the clue. |
+| Team name field | Click and type. |
+
+In the scoring sheet, type `+400` to award and `-400` to deduct. A blank box
+means no change. Scores are allowed to go negative. `Esc` closes the sheet
+without applying anything.
+
+---
+
+## Project structure
+
+```
+public/
+  data/
+    board.json                  manifest: which categories, in what order
+    categories/<id>.json        one file per category, 5 questions each
+    final.json                  the Final Jeopardy question
+  media/
+    images/                     referenced by relative path from the JSON
+    audio/
+schema/
+  category.schema.json          JSON Schema, for editor validation
+  final.schema.json
+  board.schema.json
+src/
+  engine/                       PURE logic. No React, no CSS, no DOM.
+    constants.ts                QUESTIONS_PER_CATEGORY and friends
+    Category.ts                 the Category model
+    schema.ts                   Zod schemas
+    loader.ts                   fetch + validate, with readable errors
+    state.ts                    the reducer and every named action
+    scoring.ts                  parsing and applying awards
+    persistence.ts              localStorage
+  components/                   React. Structure only, styled by class name.
+  theme/
+    tokens.css                  every design decision
+    base.css                    structure
+    skin.css                    skin
+docs/
+  SCHEMA.md                     the question format, in full
+  THEMING.md                    every class name, data attribute and token
+  reference/Jeopardy mockup.html   the original design, kept for reference
+tests/                          engine unit tests
+```
+
+The two layers are kept strictly apart: `src/engine/` never imports React or
+CSS and is testable on its own; components never contain a colour, a font or an
+inline style. See [docs/THEMING.md](docs/THEMING.md).
+
+---
+
+## Adding or editing a category
+
+Everything is file-based. There is no admin screen and no database.
+
+### Step by step
+
+1. **Create the file.** `public/data/categories/indian-rivers.json`.
+   The file name is up to you; by convention it matches the category `id`.
+
+2. **Write the category.** It needs an `id` (a lowercase slug), a `name`, and
+   **exactly 5 questions**.
+
+   ```json
+   {
+     "id": "indian-rivers",
+     "name": "Indian Rivers",
+     "questions": [
+       {
+         "id": "ir-1",
+         "value": 100,
+         "type": "text",
+         "prompt": "This river rises at Gaumukh and meets the sea in the Sundarbans.",
+         "answer": { "text": "What is the Ganga?" }
+       },
+       {
+         "id": "ir-2",
+         "value": 200,
+         "type": "text",
+         "prompt": "Mumbai's Mithi river drains into this creek.",
+         "answer": { "text": "What is Mahim Creek?" }
+       },
+       {
+         "id": "ir-3",
+         "value": 300,
+         "type": "text",
+         "prompt": "This river flows through Hyderabad.",
+         "answer": { "text": "What is the Musi?" }
+       },
+       {
+         "id": "ir-4",
+         "value": 400,
+         "type": "text",
+         "prompt": "India's longest west-flowing river.",
+         "answer": { "text": "What is the Narmada?" }
+       },
+       {
+         "id": "ir-5",
+         "value": 500,
+         "type": "text",
+         "prompt": "This river is known as the Dakshina Ganga.",
+         "answer": { "text": "What is the Godavari?" },
+         "notes": "Host note: accept “Godavari”."
+       }
+     ]
+   }
+   ```
+
+   **Each category sets its own point values.** This one runs 100–500; another
+   can run 200–1000. Nothing assumes they match.
+
+3. **List it in the manifest.** `public/data/board.json`, in the position you
+   want it on the board (left to right):
+
+   ```json
+   {
+     "categories": [
+       "world-capitals.json",
+       "indian-rivers.json",
+       "…"
+     ]
+   }
+   ```
+
+4. **Reload the page.** That is the whole loop. In `npm run dev` the JSON is
+   re-fetched on reload; no restart needed.
+
+To **edit** a category, change its file and reload. To **remove** one, take it
+out of `board.json` (you can leave the file on disk).
+
+> Keep question `id`s stable. "Used" cells are remembered by
+> `category-id:question-id`, so renaming an id makes the app forget that cell
+> was played.
+
+### Image questions
+
+1. Drop the file into `public/media/images/`.
+2. Set `"type": "image"` and point `media.images` at it, **relative to
+   `public/`** — no leading slash:
+
+   ```json
+   {
+     "id": "ir-3",
+     "value": 300,
+     "type": "image",
+     "prompt": "Name the river in this photograph.",
+     "media": {
+       "images": [
+         { "src": "media/images/musi-river.jpg", "alt": "A river running through a city" }
+       ]
+     },
+     "answer": { "text": "What is the Musi?" }
+   }
+   ```
+
+`alt` is required — it describes the picture and is what shows if the file is
+missing.
+
+**Several images** (up to 7) switch on gallery mode automatically: they are
+laid out in a grid and numbered 1, 2, 3… so teams can match them.
+
+```json
+"media": {
+  "images": [
+    { "src": "media/images/river-1.jpg", "alt": "River 1" },
+    { "src": "media/images/river-2.jpg", "alt": "River 2" },
+    { "src": "media/images/river-3.jpg", "alt": "River 3" }
+  ]
+}
+```
+
+You can also attach a picture to the **answer** with `answer.image`.
+
+### Audio questions
+
+1. Drop the file into `public/media/audio/` (`.mp3`, `.wav`, `.ogg` — anything
+   the browser plays).
+2. Set `"type": "audio"` and point `media.audio` at it:
+
+   ```json
+   {
+     "id": "ir-4",
+     "value": 400,
+     "type": "audio",
+     "prompt": "Name the instrument in this clip.",
+     "media": { "audio": { "src": "media/audio/sitar-clip.wav" } },
+     "answer": { "text": "What is the sitar?" }
+   }
+   ```
+
+Add `"autoplay": true` to start it as the question opens — browsers may still
+hold it back until the host has clicked something on the page, so the controls
+are always shown.
+
+For **both** an image and audio, use `"type": "image_audio"` and supply both.
+
+The full format, with a worked example of every type and a table for every
+field, is in **[docs/SCHEMA.md](docs/SCHEMA.md)**.
+
+### Placeholder media
+
+The repo ships generated placeholders so every question type works out of the
+box: simple SVG cards in `public/media/images/` and short synthesised tones in
+`public/media/audio/`. Replace them with real files — the JSON is the only
+thing that needs to change.
+
+---
+
+## Changing the design
+
+All of it lives in `src/theme/`: `tokens.css` (every design decision),
+`base.css` (structure) and `skin.css` (skin). Components carry class names and
+`data-*` attributes and nothing else — no inline styles, no hard-coded colours.
+
+Change `--color-cell` in `tokens.css` and every board cell changes at once.
+
+**[docs/THEMING.md](docs/THEMING.md)** lists every class name, every data
+attribute, the full token table, and a step-by-step guide to replacing the
+theme outright. The original design mockup is kept, unmodified, at
+`docs/reference/Jeopardy mockup.html`.
+
+---
+
+## Tests
+
+```bash
+npm test
+```
+
+They cover the engine only — the part with no UI in it:
+
+- **scoring** — awarding, deducting, going negative, parsing what the host typed
+- **used cells** — marking, un-marking, Back vs. Home, Final Jeopardy's own key
+- **schema validation** — a valid file, the wrong number of questions, a missing
+  field, media that does not match the declared type, plus every shipped data
+  file
+- **loading** — missing files, malformed JSON, several problems at once
+- **persistence** — the localStorage round trip, and surviving junk in storage
+
+---
+
+## Troubleshooting
+
+### "The question data could not be loaded"
+
+The app refuses to start on bad data rather than showing a half-empty board.
+The error screen names the **file**, the **field** and the **problem**. Common
+causes:
+
+| Message | What to do |
+| --- | --- |
+| `questions — a category must have exactly 5 questions` | Count them. It must be exactly 5, no more, no fewer. |
+| `questions[2].answer — Invalid input` | Question 3 (counting from 0) has no `answer`. Every question needs `answer.text`. |
+| `(file) — is not valid JSON` | A trailing comma or a missing bracket. Open it in an editor — the position is in the message. |
+| `(file) — not found or unreadable (HTTP 404)` | The file named in `board.json` is not in `public/data/categories/`. Check the spelling, including `.json`. |
+| `type "image" requires at least one image` | You set `"type": "image"` but gave no `media.images`. |
+| `media.audio — type "text" must not carry audio` | The `type` and the media disagree. See the table in [docs/SCHEMA.md](docs/SCHEMA.md). |
+| `Unrecognized key…` | A typo in a field name (`anwser`, `promt`). Unknown fields are rejected on purpose, so a typo is never silently ignored. |
+| `must be a relative path, not an absolute URL` | Media paths are relative to `public/`: `media/images/x.jpg`, not `/media/…` or `https://…`. |
+
+Fix the file and reload — no restart needed.
+
+Point your editor at `schema/category.schema.json` to catch most of this as you
+type. In VS Code, add to `.vscode/settings.json`:
+
+```json
+{
+  "json.schemas": [
+    { "fileMatch": ["public/data/categories/*.json"], "url": "./schema/category.schema.json" },
+    { "fileMatch": ["public/data/final.json"], "url": "./schema/final.schema.json" },
+    { "fileMatch": ["public/data/board.json"], "url": "./schema/board.schema.json" }
+  ]
+}
+```
+
+### An image or audio file does not show up
+
+The path is relative to `public/`, with no leading slash:
+`media/images/eagle.png`, not `/media/images/eagle.png`. Check the file is
+really in `public/media/…` and that the case matches — it matters when served.
+
+### Audio does not play by itself
+
+Browsers block autoplay until the host has interacted with the page. Press the
+play button once; after that, `"autoplay": true` generally works for the rest of
+the session.
+
+### The board does not fit the screen
+
+It is sized for 1920 × 1080 and 1366 × 768. Press F11 for fullscreen. Below
+1100px wide the team bar drops to two rows of four. Very long category names
+wrap and shrink; if one still looks cramped, shorten it.
+
+### A score went in wrong
+
+Open the question again (or any question) and award the correction: typing
+`-400` for a team that should not have had it puts it back. Nothing is locked.
+If a cell was greyed out by mistake, click it to restore it.
+
+### Scores survived a reset I did not want
+
+"Reset game" asks for confirmation first and cannot be undone. If you are
+mid-game and only want to fix one thing, correct it with a scoring adjustment
+instead.

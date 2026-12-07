@@ -1,0 +1,59 @@
+{
+  "id": "potent-potables",
+  "name": "Potent Potables",
+  "questions": [
+    {
+      "id": "pp-1",
+      "value": 100,
+      "type": "text",
+      "prompt": "This drink is made by steeping leaves of Camellia sinensis in hot water.",
+      "answer": {
+        "text": "What is tea?"
+      }
+    },
+    {
+      "id": "pp-2",
+      "value": 200,
+      "type": "image",
+      "prompt": "Name the cocktail glass shown here.",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/cocktail.svg",
+            "alt": "A wide, shallow stemmed cocktail glass"
+          }
+        ]
+      },
+      "answer": {
+        "text": "What is a coupe?"
+      }
+    },
+    {
+      "id": "pp-3",
+      "value": 300,
+      "type": "text",
+      "prompt": "This Italian coffee is pulled under pressure in about 25 seconds.",
+      "answer": {
+        "text": "What is espresso?"
+      }
+    },
+    {
+      "id": "pp-4",
+      "value": 400,
+      "type": "text",
+      "prompt": "Mint, lime, sugar, rum and soda make this Cuban highball.",
+      "answer": {
+        "text": "What is a mojito?"
+      }
+    },
+    {
+      "id": "pp-5",
+      "value": 500,
+      "type": "text",
+      "prompt": "This Mexican spirit must be made from blue agave.",
+      "answer": {
+        "text": "What is tequila?"
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://elan-jeopardy.local/schema/final.schema.json",
+  "title": "Final Jeopardy question",
+  "description": "The question shape from category.schema.json, plus a category title.",
+  "allOf": [
+    { "$ref": "https://elan-jeopardy.local/schema/category.schema.json#/$defs/question" },
+    {
+      "type": "object",
+      "required": ["category"],
+      "properties": {
+        "category": { "type": "string", "minLength": 1, "description": "Shown beside the \"Final Jeopardy\" label." }
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "science-and-nature",
+  "name": "Science & Nature",
+  "questions": [
+    {
+      "id": "sn-1",
+      "value": 100,
+      "type": "text",
+      "prompt": "Water freezes at this temperature in degrees Celsius.",
+      "answer": {
+        "text": "What is 0?"
+      }
+    },
+    {
+      "id": "sn-2",
+      "value": 200,
+      "type": "image",
+      "prompt": "Name the part of the plant shown in this close-up.",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/leaf-macro.svg",
+            "alt": "A magnified view of a green leaf surface"
+          }
+        ]
+      },
+      "answer": {
+        "text": "What is a leaf (stoma)?"
+      }
+    },
+    {
+      "id": "sn-3",
+      "value": 300,
+      "type": "audio",
+      "prompt": "Identify the animal making this call.",
+      "media": {
+        "audio": {
+          "src": "media/audio/bird-call.wav"
+        }
+      },
+      "answer": {
+        "text": "What is a songbird?"
+      }
+    },
+    {
+      "id": "sn-4",
+      "value": 400,
+      "type": "text",
+      "prompt": "This gas makes up roughly 78 percent of the Earth's atmosphere.",
+      "answer": {
+        "text": "What is nitrogen?"
+      }
+    },
+    {
+      "id": "sn-5",
+      "value": 500,
+      "type": "text",
+      "prompt": "This scientist published the theory of general relativity in 1915.",
+      "answer": {
+        "text": "Who is Albert Einstein?"
+      }
+    }
+  ]
+}

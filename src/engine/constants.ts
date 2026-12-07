@@ -1,0 +1,22 @@
+/**
+ * Engine constants. Pure data — no React, no DOM, no CSS.
+ */
+
+/** Questions in every category. The board is CATEGORY_COUNT x QUESTIONS_PER_CATEGORY. */
+export const QUESTIONS_PER_CATEGORY = 5;
+
+/** Categories on the board. */
+export const CATEGORY_COUNT = 10;
+
+/** Teams in the bottom bar. */
+export const TEAM_COUNT = 8;
+
+/** Where the board manifest, category files and final question live (under /public). */
+export const DATA_ROOT = 'data';
+export const BOARD_MANIFEST_PATH = `${DATA_ROOT}/board.json`;
+export const CATEGORY_DIR = `${DATA_ROOT}/categories`;
+export const FINAL_PATH = `${DATA_ROOT}/final.json`;
+
+/** localStorage key and payload version. Bump the version to invalidate old saves. */
+export const STORAGE_KEY = 'elan-jeopardy:game-state';
+export const STORAGE_VERSION = 1;

@@ -1,0 +1,56 @@
+{
+  "id": "wordplay",
+  "name": "Wordplay",
+  "questions": [
+    {
+      "id": "wp-1",
+      "value": 200,
+      "type": "text",
+      "prompt": "A word that reads the same backwards, like “level”.",
+      "answer": {
+        "text": "What is a palindrome?"
+      }
+    },
+    {
+      "id": "wp-2",
+      "value": 400,
+      "type": "text",
+      "prompt": "“Listen” and “silent” are these: same letters, different order.",
+      "answer": {
+        "text": "What are anagrams?"
+      }
+    },
+    {
+      "id": "wp-3",
+      "value": 600,
+      "type": "text",
+      "prompt": "Words that sound alike but mean different things, like “bare” and “bear”.",
+      "answer": {
+        "text": "What are homophones?"
+      }
+    },
+    {
+      "id": "wp-4",
+      "value": 800,
+      "type": "audio",
+      "prompt": "This clip spells out a word in Morse-like beeps. Name the kind of puzzle.",
+      "media": {
+        "audio": {
+          "src": "media/audio/mystery-chord.wav"
+        }
+      },
+      "answer": {
+        "text": "What is a cryptogram?"
+      }
+    },
+    {
+      "id": "wp-5",
+      "value": 1000,
+      "type": "text",
+      "prompt": "A phrase like “jumbo shrimp”, where the two words contradict each other.",
+      "answer": {
+        "text": "What is an oxymoron?"
+      }
+    }
+  ]
+}

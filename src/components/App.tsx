@@ -1,0 +1,149 @@
+/**
+ * The app shell. Owns no game logic: it reads engine state and dispatches
+ * named actions. Every visual decision lives in src/theme/.
+ */
+import { useEffect } from 'react';
+import { awardsFromInputs, isFinalUsed } from '../engine';
+import type { Category, QuestionData } from '../engine';
+import { Board } from './Board';
+import { ConfirmDialog } from './ConfirmDialog';
+import { ErrorScreen } from './ErrorScreen';
+import { FinalView } from './FinalView';
+import { LoadingScreen } from './LoadingScreen';
+import { QuestionView } from './QuestionView';
+import { ScoringPanel } from './ScoringPanel';
+import { TeamBar } from './TeamBar';
+import { useGame } from './useGame';
+
+export function App() {
+  const { state, dispatch, content } = useGame();
+  const open = state.open;
+
+  // Escape closes the topmost layer only, and never marks a cell used —
+  // a stray key must not lose a score.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (state.resetConfirmOpen) {
+        dispatch({ type: 'CLOSE_RESET_CONFIRM' });
+      } else if (open?.scoringOpen) {
+        dispatch({ type: 'CLOSE_SCORING' });
+      } else if (open) {
+        dispatch({ type: 'CLOSE_VIEW' });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [dispatch, open, state.resetConfirmOpen]);
+
+  if (content.kind === 'loading') return <LoadingScreen />;
+  if (content.kind === 'error') return <ErrorScreen issues={content.issues} />;
+
+  const { categories, final } = content.content;
+
+  let openCategory: Category | undefined;
+  let openQuestion: QuestionData | undefined;
+  if (open?.kind === 'question') {
+    openCategory = categories.find((c) => c.id === open.categoryId);
+    openQuestion = openCategory?.questionById(open.questionId);
+  }
+
+  const scoringContext =
+    open?.kind === 'final'
+      ? `Final Jeopardy · ${final.category}`
+      : openCategory && openQuestion
+        ? `${openCategory.name} · ${openQuestion.value}`
+        : '';
+
+  const submitScores = (amounts: Record<string, string>) =>
+    dispatch({ type: 'AWARD_POINTS', awards: awardsFromInputs(amounts) });
+
+  return (
+    <>
+      <main className="app">
+        <Board
+          categories={categories}
+          state={state}
+          onOpen={(categoryId, questionId) => dispatch({ type: 'OPEN_QUESTION', categoryId, questionId })}
+          onRestore={(categoryId, questionId) => dispatch({ type: 'UNMARK_USED', categoryId, questionId })}
+        />
+
+        <div className="app__actions">
+          <button
+            type="button"
+            className="final-button"
+            data-used={isFinalUsed(state) ? 'true' : undefined}
+            onClick={() => dispatch({ type: 'OPEN_FINAL' })}
+          >
+            Final Jeopardy
+          </button>
+          <button type="button" className="reset-button" onClick={() => dispatch({ type: 'OPEN_RESET_CONFIRM' })}>
+            Reset game
+          </button>
+        </div>
+
+        <TeamBar teams={state.teams} onRename={(teamId, name) => dispatch({ type: 'SET_TEAM_NAME', teamId, name })} />
+      </main>
+
+      {open?.kind === 'question' && openCategory && openQuestion ? (
+        <QuestionView
+          category={openCategory}
+          question={openQuestion}
+          revealed={open.revealed}
+          awarded={open.awarded}
+          onBack={() => dispatch({ type: 'CLOSE_VIEW' })}
+          onDone={() => dispatch({ type: 'CLOSE_VIEW_AND_MARK_USED' })}
+          onReveal={() => dispatch({ type: 'REVEAL_ANSWER' })}
+          onAward={() => dispatch({ type: 'OPEN_SCORING' })}
+        />
+      ) : null}
+
+      {open?.kind === 'final' ? (
+        <FinalView
+          final={final}
+          stage={open.stage}
+          revealed={open.revealed}
+          awarded={open.awarded}
+          onBack={() => dispatch({ type: 'CLOSE_VIEW' })}
+          onDone={() => dispatch({ type: 'CLOSE_VIEW_AND_MARK_USED' })}
+          onReveal={() => dispatch({ type: 'REVEAL_ANSWER' })}
+          onAward={() => dispatch({ type: 'OPEN_SCORING' })}
+          onEnterWagers={() => dispatch({ type: 'EDIT_WAGERS' })}
+        />
+      ) : null}
+
+      {open?.scoringOpen ? (
+        <ScoringPanel
+          mode="score"
+          teams={state.teams}
+          context={scoringContext}
+          value={open.kind === 'question' ? openQuestion?.value : undefined}
+          wagers={open.kind === 'final' ? state.wagers : undefined}
+          onCancel={() => dispatch({ type: 'CLOSE_SCORING' })}
+          onSubmitScores={submitScores}
+        />
+      ) : null}
+
+      {open?.kind === 'final' && open.stage === 'wager' && !open.scoringOpen ? (
+        <ScoringPanel
+          mode="wager"
+          teams={state.teams}
+          context={scoringContext}
+          wagers={state.wagers}
+          onCancel={() => dispatch({ type: 'CLOSE_VIEW' })}
+          onSubmitWagers={(wagers) => dispatch({ type: 'SET_WAGERS', wagers })}
+        />
+      ) : null}
+
+      {state.resetConfirmOpen ? (
+        <ConfirmDialog
+          title="Reset the game?"
+          text="Every score goes back to 0, every used cell is cleared and the Final Jeopardy wagers are forgotten. Team names are reset too. This cannot be undone."
+          confirmLabel="Reset everything"
+          onCancel={() => dispatch({ type: 'CLOSE_RESET_CONFIRM' })}
+          onConfirm={() => dispatch({ type: 'RESET_GAME' })}
+        />
+      ) : null}
+    </>
+  );
+}

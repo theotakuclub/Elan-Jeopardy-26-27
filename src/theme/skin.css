@@ -1,0 +1,412 @@
+/* ==========================================================================
+   ===== SKIN =====
+   Colour, type, borders, shadows, states, transitions.
+   Ported from the mockup's SKIN section. Reads tokens only — no raw values.
+   The mockup's PREVIEW SWITCHER section is deleted.
+   ========================================================================== */
+html { color-scheme: light; }
+body {
+  background-color: var(--page-background-color);
+  background-image: var(--page-background-image), var(--page-background-gradient);
+  background-size: cover;
+  background-position: center;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-button);
+  line-height: var(--line-height-base);
+}
+
+/* Shared control base */
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: var(--border-width-strong) solid var(--color-transparent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing), border-color var(--duration-fast) var(--easing), color var(--duration-fast) var(--easing);
+}
+button:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+input {
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: var(--border-width-strong) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-input-bg);
+  font-size: var(--font-size-input);
+}
+input::placeholder { color: var(--color-placeholder); }
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Board */
+.board {
+  border-radius: var(--radius-xl);
+  background: var(--color-board-frame);
+  box-shadow: var(--shadow-board);
+}
+.board__category {
+  background: var(--color-category);
+  border-radius: var(--radius-sm);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  font-size: var(--font-size-category);
+  font-weight: var(--font-weight-black);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+}
+.board__cell {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-cell);
+  box-shadow: var(--shadow-cell);
+  color: var(--color-cell-text);
+  font-family: var(--font-display);
+  font-size: var(--font-size-cell);
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--shadow-text-cell);
+}
+.board__cell:hover:not(:disabled) { background: var(--color-cell-hover); }
+.board__cell:focus-visible { outline-color: var(--color-focus-on-accent); outline-offset: calc(var(--focus-ring-width) * -1); }
+.board__cell--used,
+.board__cell[data-used="true"] {
+  background: var(--color-cell-used);
+  box-shadow: none;
+  color: var(--color-cell-used-text);
+  text-shadow: none;
+  opacity: 1;
+  cursor: default;
+}
+/* A used cell stays greyed out but can be clicked once to restore it, so a
+   mis-marked cell is recoverable. It never re-opens the question. */
+.board__cell[data-used="true"]:hover { background: var(--color-cell-used); }
+
+/* Final Jeopardy button */
+.final-button {
+  border-radius: var(--radius-lg);
+  background: var(--color-accent);
+  box-shadow: var(--shadow-card);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  font-size: var(--font-size-final-button);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+}
+.final-button:hover:not(:disabled) { background: var(--color-accent-hover); }
+.final-button[data-used="true"] {
+  background: var(--color-cell-used);
+  box-shadow: none;
+  color: var(--color-cell-used-text);
+}
+
+/* ADDED: Reset game — quiet, like the overlay Back button, so it never
+   competes with Final Jeopardy. */
+.reset-button {
+  border-radius: var(--radius-lg);
+  border-color: var(--color-border-strong);
+  background: var(--color-transparent);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+}
+.reset-button:hover { background: var(--color-secondary-hover); color: var(--color-text); }
+
+/* Team bar */
+.team-card {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.team-card__name {
+  min-height: 0;
+  padding: var(--space-1) 0;
+  border: 0;
+  border-bottom: var(--border-width) dashed var(--color-border-strong);
+  border-radius: 0;
+  background: var(--color-transparent);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-team-name);
+  font-weight: var(--font-weight-bold);
+  text-overflow: ellipsis;
+}
+.team-card__name:hover { color: var(--color-text); }
+.team-card__name:focus-visible { outline-offset: var(--space-1); color: var(--color-text); }
+.team-card__score {
+  font-family: var(--font-display);
+  font-size: var(--font-size-team-score);
+  font-weight: var(--font-weight-black);
+  line-height: var(--line-height-tight);
+  font-variant-numeric: tabular-nums;
+}
+.team-card__score[data-negative="true"],
+.scoring-panel__score[data-negative="true"] { color: var(--color-negative); }
+
+/* Overlays share the page background */
+.question-view,
+.final-view {
+  background-color: var(--page-background-color);
+  background-image: var(--page-background-image), var(--page-background-gradient);
+  background-size: cover;
+  background-position: center;
+}
+.question-view__header,
+.final-view__header {
+  background: var(--color-surface);
+  border-bottom: var(--border-width) solid var(--color-border);
+  box-shadow: var(--shadow-overlay-bar);
+}
+.question-view__category,
+.final-view__category {
+  font-family: var(--font-display);
+  font-size: var(--font-size-header);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+}
+.question-view__value,
+.final-view__label {
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: var(--font-size-header-value);
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
+}
+.final-view__label { text-transform: uppercase; letter-spacing: var(--letter-spacing-caps); }
+
+/* Back (…__close): small, quiet; returns without marking the cell used */
+.question-view__close,
+.final-view__close {
+  min-height: var(--control-height-small);
+  padding: 0 var(--space-3);
+  border-color: var(--color-border-strong);
+  background: var(--color-transparent);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+}
+.question-view__close:hover,
+.final-view__close:hover { background: var(--color-secondary-hover); color: var(--color-text); }
+
+/* Secondary buttons: Award points, Enter wagers, Cancel */
+.question-view__award-button,
+.final-view__award-button,
+.final-view__wager-button,
+.scoring-panel__cancel,
+.confirm-dialog__cancel {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-accent);
+}
+.question-view__award-button:hover,
+.final-view__award-button:hover,
+.final-view__wager-button:hover,
+.scoring-panel__cancel:hover,
+.confirm-dialog__cancel:hover { background: var(--color-secondary-hover); }
+.question-view__award-button[data-awarded="true"],
+.final-view__award-button[data-awarded="true"] { border-color: var(--color-positive); color: var(--color-positive); }
+
+/* Primary buttons: Home, Show answer, Submit */
+.question-view__done,
+.final-view__done,
+.question-view__reveal-button,
+.final-view__reveal-button,
+.scoring-panel__submit {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.question-view__done:hover,
+.final-view__done:hover,
+.question-view__reveal-button:hover,
+.final-view__reveal-button:hover,
+.scoring-panel__submit:hover { background: var(--color-accent-hover); }
+.question-view__done:focus-visible,
+.final-view__done:focus-visible,
+.question-view__reveal-button:focus-visible,
+.final-view__reveal-button:focus-visible,
+.scoring-panel__submit:focus-visible { outline-color: var(--color-focus); }
+.question-view__reveal-button,
+.final-view__reveal-button { padding: 0 var(--space-6); font-size: var(--font-size-header); }
+
+/* Media placeholders */
+.question-view__image-frame {
+  border: var(--border-width-strong) dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-media-bg);
+  color: var(--color-placeholder);
+  font-size: var(--font-size-label);
+}
+/* A loaded picture gets the frame's shape but a solid edge. */
+img.question-view__image-frame { border-style: solid; border-color: var(--color-border); }
+.question-view__image-number {
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  font-size: var(--font-size-image-number);
+  font-weight: var(--font-weight-black);
+  line-height: var(--line-height-tight);
+}
+.question-view__audio {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.question-view__audio-label,
+.question-view__answer-label,
+.final-view__answer-label {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+.question-view__audio-label { color: var(--color-text-muted); }
+
+/* Prompt */
+.question-view__prompt,
+.final-view__prompt {
+  font-family: var(--font-clue);
+  font-size: var(--font-size-prompt);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-base);
+  text-wrap: balance;
+}
+.question-view[data-type="image"] .question-view__prompt,
+.question-view[data-type="image_audio"] .question-view__prompt { font-size: var(--font-size-prompt-media); }
+.question-view__media--gallery ~ .question-view__prompt { font-size: var(--font-size-prompt-gallery); }
+
+/* ADDED: the "collect the wagers first" message on Final Jeopardy. */
+.final-view__wager-notice {
+  color: var(--color-text-muted);
+  font-family: var(--font-clue);
+  font-size: var(--font-size-prompt-media);
+  text-wrap: balance;
+}
+
+/* Answer: dashed placeholder while hidden, solid blue once revealed */
+.question-view__answer,
+.final-view__answer {
+  border: var(--border-width-strong) dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  transition: background-color var(--duration-base) var(--easing);
+}
+.question-view__answer[data-revealed="true"],
+.final-view__answer[data-revealed="true"] {
+  border-style: solid;
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.question-view__answer-text,
+.final-view__answer-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-answer);
+  font-weight: var(--font-weight-black);
+  line-height: var(--line-height-tight);
+  text-align: center;
+  text-wrap: balance;
+}
+.question-view__media--gallery ~ .question-view__answer .question-view__answer-text { font-size: var(--font-size-answer-list); line-height: var(--line-height-base); }
+.question-view__answer-label,
+.final-view__answer-label { margin: 0; }
+/* ADDED */
+.question-view__answer-image { border-radius: var(--radius-md); }
+
+/* Scoring sheet */
+.scoring-panel { background: var(--color-backdrop); }
+.scoring-panel__sheet {
+  border-top: var(--border-width-strong) solid var(--color-accent);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sheet);
+}
+.scoring-panel__header { border-bottom: var(--border-width) solid var(--color-border); }
+.scoring-panel__footer { border-top: var(--border-width) solid var(--color-border); }
+.scoring-panel__title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-header);
+  font-weight: var(--font-weight-black);
+}
+.scoring-panel__context,
+.scoring-panel__summary { color: var(--color-text-muted); }
+.scoring-panel__context { font-weight: var(--font-weight-bold); }
+.scoring-panel__row {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+.scoring-panel__name { font-size: var(--font-size-scoring-name); font-weight: var(--font-weight-bold); }
+.scoring-panel__score {
+  font-family: var(--font-display);
+  font-size: var(--font-size-scoring-score);
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
+}
+.scoring-panel__custom-input { font-variant-numeric: tabular-nums; }
+/* A value the engine could not parse: flagged, and never submitted. */
+.scoring-panel__custom-input[data-invalid="true"] { border-color: var(--color-negative); color: var(--color-negative); }
+.scoring-panel__summary[data-invalid="true"] { color: var(--color-negative); font-weight: var(--font-weight-bold); }
+
+/* ==========================================================================
+   ADDED SCREENS (not in the mockup) — same tokens, same visual language.
+   ========================================================================== */
+.confirm-dialog { background: var(--color-backdrop); }
+.confirm-dialog__sheet {
+  border: var(--border-width-strong) solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sheet);
+}
+.confirm-dialog__title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-header);
+  font-weight: var(--font-weight-black);
+}
+.confirm-dialog__text { color: var(--color-text-muted); }
+.confirm-dialog__confirm { background: var(--color-negative); color: var(--color-on-accent); }
+.confirm-dialog__confirm:hover { background: var(--color-negative); border-color: var(--color-focus); }
+
+.loading-screen { color: var(--color-text-muted); font-size: var(--font-size-header); }
+.error-screen__inner {
+  border: var(--border-width-strong) solid var(--color-negative);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.error-screen__title {
+  color: var(--color-negative);
+  font-family: var(--font-display);
+  font-size: var(--font-size-screen-title);
+  font-weight: var(--font-weight-black);
+}
+.error-screen__intro { color: var(--color-text); }
+.error-screen__hint { color: var(--color-text-muted); font-size: var(--font-size-label); }
+.error-screen__item {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+.error-screen__file,
+.error-screen__field {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-code);
+  font-weight: var(--font-weight-bold);
+}
+.error-screen__file { color: var(--color-accent); }
+.error-screen__field { color: var(--color-text-muted); }
+.error-screen__problem { color: var(--color-text); }

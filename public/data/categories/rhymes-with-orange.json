@@ -1,0 +1,51 @@
+{
+  "id": "rhymes-with-orange",
+  "name": "Rhymes With Orange",
+  "questions": [
+    {
+      "id": "ro-1",
+      "value": 100,
+      "type": "text",
+      "prompt": "A deep narrow valley, and very nearly a rhyme for orange.",
+      "answer": {
+        "text": "What is a gorge?"
+      }
+    },
+    {
+      "id": "ro-2",
+      "value": 200,
+      "type": "text",
+      "prompt": "A blacksmith works at this, which also means to make or to fake.",
+      "answer": {
+        "text": "What is a forge?"
+      }
+    },
+    {
+      "id": "ro-3",
+      "value": 300,
+      "type": "text",
+      "prompt": "To eat greedily, or a mountain pass.",
+      "answer": {
+        "text": "What is gorge?"
+      }
+    },
+    {
+      "id": "ro-4",
+      "value": 400,
+      "type": "text",
+      "prompt": "A Welsh hill range, Blorenge, is one of very few true rhymes for this fruit.",
+      "answer": {
+        "text": "What is orange?"
+      }
+    },
+    {
+      "id": "ro-5",
+      "value": 500,
+      "type": "text",
+      "prompt": "To push forward suddenly — a surge, a rush, a ___.",
+      "answer": {
+        "text": "What is a lunge?"
+      }
+    }
+  ]
+}

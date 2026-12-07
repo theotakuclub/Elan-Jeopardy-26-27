@@ -1,0 +1,27 @@
+# CLAUDE.md: Jeopardy Website
+
+## Project
+A locally hosted Jeopardy game: 10 categories × 5 questions, a Final Jeopardy round, and 8 teams with manually controlled scores. The visual design will be added later by the owner.
+
+## Non-negotiable rules
+1. **Two-layer separation.** `src/engine/` holds pure logic and must never import React or CSS. `src/components/` renders unstyled structure only. All visual design lives in `src/theme/`. Never add inline styles, hard-coded colors, fonts, or visual decisions to components.
+2. **Never install anything without asking.** List what you want to install and why, wait for a clear yes, then install it yourself. Do not ask me to run installs manually.
+3. **Questions are data, not code.** All content lives in `public/data/*.json` and `public/media/`. Never hard-code question content in components or the engine.
+4. **Schema is the contract.** If you change the question shape, update all of these in the same change: the Zod schema, `schema/category.schema.json`, `docs/SCHEMA.md`, the dummy data, and the README.
+5. **All state changes go through named reducer actions.** No ad-hoc state mutation from components.
+6. **Scoring is always manual.** Never auto-award or auto-deduct points.
+7.  **The mockup is the design reference.** `docs/reference/Jeopardy mockup.html` defines the intended look and class names. When changing visuals, keep to it unless I say otherwise, and make all visual changes inside `src/theme/` only.
+
+## Working style
+- Keep things simple. Prefer the smallest change that works, and make it easy to extend later.
+- Explain a plan in 3-5 lines before making any multi-file change.
+- Run the tests and `npm run build` before declaring work finished.
+- Keep the README and docs accurate whenever behavior changes.
+- When something is ambiguous, ask one focused question instead of guessing.
+- Do not add features I didn't ask for (timers, buzzers, sound effects, Daily Doubles) unless requested. The architecture should make them easy to add, though.
+
+## Commands
+- `npm run dev`: local dev server
+- `npm run build` / `npm run preview`: production build and local preview
+- `npm test`: engine unit tests
+

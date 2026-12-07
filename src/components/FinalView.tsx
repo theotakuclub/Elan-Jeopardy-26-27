@@ -1,0 +1,86 @@
+/**
+ * The Final Jeopardy overlay. Same pattern as a question, plus a wager stage:
+ * data-stage="wager" keeps the clue hidden until the host has entered every
+ * team's wager (see base.css).
+ */
+import type { FinalQuestionData } from '../engine';
+
+interface FinalViewProps {
+  final: FinalQuestionData;
+  stage: 'wager' | 'clue';
+  revealed: boolean;
+  awarded: boolean;
+  onBack: () => void;
+  onDone: () => void;
+  onReveal: () => void;
+  onAward: () => void;
+  onEnterWagers: () => void;
+}
+
+export function FinalView({
+  final,
+  stage,
+  revealed,
+  awarded,
+  onBack,
+  onDone,
+  onReveal,
+  onAward,
+  onEnterWagers,
+}: FinalViewProps) {
+  return (
+    <section
+      className="final-view"
+      data-stage={stage}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="final-heading"
+    >
+      <header className="final-view__header">
+        <button
+          type="button"
+          className="final-view__close"
+          aria-label="Back to board without marking Final Jeopardy done"
+          onClick={onBack}
+        >
+          ← Back
+        </button>
+        <h2 className="final-view__heading" id="final-heading">
+          <span className="final-view__label">Final Jeopardy</span>
+          <span className="final-view__category">{final.category}</span>
+        </h2>
+        <div className="final-view__actions">
+          <button type="button" className="final-view__wager-button" aria-haspopup="dialog" onClick={onEnterWagers}>
+            {stage === 'wager' ? 'Enter wagers' : 'Edit wagers'}
+          </button>
+          <button
+            type="button"
+            className="final-view__award-button"
+            data-awarded={awarded ? 'true' : 'false'}
+            aria-haspopup="dialog"
+            onClick={onAward}
+          >
+            {awarded ? 'Points submitted' : 'Award points'}
+          </button>
+          <button type="button" className="final-view__done" onClick={onDone}>
+            Home
+          </button>
+        </div>
+      </header>
+
+      <div className="final-view__body">
+        <p className="final-view__wager-notice">
+          Collect every team’s wager first. Press “Enter wagers” to type them in — the clue stays hidden until you do.
+        </p>
+        <p className="final-view__prompt">{final.prompt}</p>
+        <div className="final-view__answer" data-revealed={revealed ? 'true' : 'false'} aria-live="polite">
+          <button type="button" className="final-view__reveal-button" onClick={onReveal}>
+            Show answer
+          </button>
+          <p className="final-view__answer-label">Answer</p>
+          <p className="final-view__answer-text">{final.answer.text}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
