@@ -233,10 +233,13 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 .question-view[data-answer="pairs"][data-revealed="true"] .question-view__match,
 .final-view[data-answer="pairs"][data-revealed="true"] .final-view__match { display: none; }
 
-/* The pairs lay out as a grid, so the answer box is allowed to be wider than
-   a line of answer text would be. */
-.question-view[data-answer="pairs"] .question-view__answer,
-.final-view[data-answer="pairs"] .final-view__answer { max-width: var(--answer-max-width-pairs); }
+/* Once the pairs are showing they lay out as a grid, so the answer box is
+   allowed to be wider than a line of answer text would be. Before that it is
+   just the dashed placeholder around the reveal button, and it keeps the
+   standard width — widening it there would draw a dashed box across the whole
+   screen. */
+.question-view[data-answer="pairs"][data-revealed="true"] .question-view__answer,
+.final-view[data-answer="pairs"][data-revealed="true"] .final-view__answer { max-width: var(--answer-max-width-pairs); }
 
 .question-view__pairs,
 .final-view__pairs {
