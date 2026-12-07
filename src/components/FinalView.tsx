@@ -1,8 +1,11 @@
 /**
- * The Final Jeopardy overlay. Same pattern as a question, plus a wager stage:
- * data-stage="wager" keeps the clue hidden until the host has entered every
- * team's wager (see base.css).
+ * The Final Jeopardy overlay. Same pattern as a question, with two differences:
+ *   - a wager stage: data-stage="wager" keeps the clue hidden until the host
+ *     has entered every team's wager (see base.css);
+ *   - scoring is settled by picking the single winning team, not by typing an
+ *     amount per team. See FinalResultPanel.
  */
+import { LONG_PROMPT_CHARS } from '../engine';
 import type { FinalQuestionData } from '../engine';
 
 interface FinalViewProps {
@@ -13,7 +16,7 @@ interface FinalViewProps {
   onBack: () => void;
   onDone: () => void;
   onReveal: () => void;
-  onAward: () => void;
+  onPickWinner: () => void;
   onEnterWagers: () => void;
 }
 
@@ -25,13 +28,14 @@ export function FinalView({
   onBack,
   onDone,
   onReveal,
-  onAward,
+  onPickWinner,
   onEnterWagers,
 }: FinalViewProps) {
   return (
     <section
       className="final-view"
       data-stage={stage}
+      data-prompt-length={(final.prompt?.length ?? 0) > LONG_PROMPT_CHARS ? 'long' : 'short'}
       role="dialog"
       aria-modal="true"
       aria-labelledby="final-heading"
@@ -58,9 +62,10 @@ export function FinalView({
             className="final-view__award-button"
             data-awarded={awarded ? 'true' : 'false'}
             aria-haspopup="dialog"
-            onClick={onAward}
+            disabled={stage === 'wager'}
+            onClick={onPickWinner}
           >
-            {awarded ? 'Points submitted' : 'Award points'}
+            {awarded ? 'Winner applied' : 'Pick winner'}
           </button>
           <button type="button" className="final-view__done" onClick={onDone}>
             Home

@@ -17,20 +17,22 @@ function memoryStorage(initial: Record<string, string> = {}): StorageLike & { da
 }
 
 describe('persistence', () => {
-  it('round-trips scores, names, used cells and wagers', () => {
+  it('round-trips scores, names, used cells, wagers and the final winner', () => {
     let state = createInitialState();
     state = reducer(state, { type: 'SET_TEAM_NAME', teamId: 'team-1', name: 'Quizzly Bears' });
     state = reducer(state, { type: 'AWARD_POINTS', awards: [{ teamId: 'team-1', amount: -200 }] });
     state = reducer(state, { type: 'MARK_USED', categoryId: 'potpourri', questionId: 'pt-2' });
     state = reducer(state, { type: 'SET_WAGERS', wagers: { 'team-1': 400 } });
+    state = reducer(state, { type: 'AWARD_FINAL', winnerTeamId: 'team-1' });
 
     const storage = memoryStorage();
     saveState(storage, state);
     const restored = loadState(storage);
 
-    expect(restored.teams[0]).toMatchObject({ name: 'Quizzly Bears', score: -200 });
+    expect(restored.teams[0]).toMatchObject({ name: 'Quizzly Bears', score: 200 });
     expect(restored.used).toEqual({ 'potpourri:pt-2': true });
     expect(restored.wagers).toEqual({ 'team-1': 400 });
+    expect(restored.finalResult).toBe('team-1');
   });
 
   it('never restores an open overlay', () => {

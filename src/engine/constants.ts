@@ -8,6 +8,14 @@ export const QUESTIONS_PER_CATEGORY = 5;
 /** Categories on the board. */
 export const CATEGORY_COUNT = 10;
 
+/**
+ * A prompt longer than this is reported to the theme as
+ * data-prompt-length="long". Match-the-following clues carry a list of options
+ * and need to be set smaller than a one-line clue; the theme decides by how
+ * much. Measured in characters of the raw prompt.
+ */
+export const LONG_PROMPT_CHARS = 120;
+
 /** Teams in the bottom bar. */
 export const TEAM_COUNT = 8;
 

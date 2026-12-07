@@ -8,6 +8,7 @@ import type { Category, QuestionData } from '../engine';
 import { Board } from './Board';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ErrorScreen } from './ErrorScreen';
+import { FinalResultPanel } from './FinalResultPanel';
 import { FinalView } from './FinalView';
 import { LoadingScreen } from './LoadingScreen';
 import { QuestionView } from './QuestionView';
@@ -107,20 +108,30 @@ export function App() {
           onBack={() => dispatch({ type: 'CLOSE_VIEW' })}
           onDone={() => dispatch({ type: 'CLOSE_VIEW_AND_MARK_USED' })}
           onReveal={() => dispatch({ type: 'REVEAL_ANSWER' })}
-          onAward={() => dispatch({ type: 'OPEN_SCORING' })}
+          onPickWinner={() => dispatch({ type: 'OPEN_SCORING' })}
           onEnterWagers={() => dispatch({ type: 'EDIT_WAGERS' })}
         />
       ) : null}
 
-      {open?.scoringOpen ? (
+      {open?.kind === 'question' && open.scoringOpen ? (
         <ScoringPanel
           mode="score"
           teams={state.teams}
           context={scoringContext}
-          value={open.kind === 'question' ? openQuestion?.value : undefined}
-          wagers={open.kind === 'final' ? state.wagers : undefined}
+          value={openQuestion?.value}
           onCancel={() => dispatch({ type: 'CLOSE_SCORING' })}
           onSubmitScores={submitScores}
+        />
+      ) : null}
+
+      {open?.kind === 'final' && open.stage === 'clue' && open.scoringOpen ? (
+        <FinalResultPanel
+          teams={state.teams}
+          wagers={state.wagers}
+          currentWinner={state.finalResult}
+          context={scoringContext}
+          onCancel={() => dispatch({ type: 'CLOSE_SCORING' })}
+          onApply={(winnerTeamId) => dispatch({ type: 'AWARD_FINAL', winnerTeamId })}
         />
       ) : null}
 

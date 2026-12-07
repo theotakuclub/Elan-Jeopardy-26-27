@@ -5,7 +5,7 @@
  */
 import { STORAGE_VERSION, TEAM_COUNT } from './constants';
 import { FINAL_CELL_KEY, cellKey } from './cellKey';
-import { applyAwards } from './scoring';
+import { applyAwards, finalAwards, invertAwards } from './scoring';
 import type { Action, GameState, OpenView, Team } from './types';
 
 export function createTeams(count: number = TEAM_COUNT): Team[] {
@@ -23,6 +23,7 @@ export function createInitialState(teamCount: number = TEAM_COUNT): GameState {
     used: {},
     open: null,
     wagers: {},
+    finalResult: null,
     resetConfirmOpen: false,
   };
 }
@@ -96,13 +97,41 @@ export function reducer(state: GameState, action: Action): GameState {
       return { ...state, teams, open };
     }
 
-    case 'SET_WAGERS':
+    case 'AWARD_FINAL': {
+      // Undo a previously applied winner first, so picking again corrects the
+      // result instead of stacking a second round of wagers on top of it.
+      let teams = state.teams;
+      if (state.finalResult) {
+        teams = applyAwards(teams, invertAwards(finalAwards(teams, state.wagers, state.finalResult)));
+      }
+      teams = applyAwards(teams, finalAwards(teams, state.wagers, action.winnerTeamId));
       return {
         ...state,
+        teams,
+        finalResult: action.winnerTeamId,
+        open: state.open ? { ...state.open, scoringOpen: false, awarded: true } : null,
+      };
+    }
+
+    case 'SET_WAGERS': {
+      // Changing the wagers after a winner was applied would leave the scores
+      // settled on amounts that no longer exist, so undo the result first —
+      // with the OLD wagers — and make the host pick the winner again.
+      const teams = state.finalResult
+        ? applyAwards(state.teams, invertAwards(finalAwards(state.teams, state.wagers, state.finalResult)))
+        : state.teams;
+      return {
+        ...state,
+        teams,
+        finalResult: null,
         wagers: { ...action.wagers },
         // Entering wagers moves Final Jeopardy on to the clue.
-        open: state.open?.kind === 'final' ? { ...state.open, stage: 'clue', scoringOpen: false } : state.open,
+        open:
+          state.open?.kind === 'final'
+            ? { ...state.open, stage: 'clue', scoringOpen: false, awarded: false }
+            : state.open,
       };
+    }
 
     case 'EDIT_WAGERS':
       // Go back to the wager stage so the host can correct a typo.

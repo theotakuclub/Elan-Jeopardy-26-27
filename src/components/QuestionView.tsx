@@ -3,6 +3,7 @@
  * data-type on the root element, exactly as in the mockup — this component
  * renders what exists and lets the theme decide what shows.
  */
+import { LONG_PROMPT_CHARS } from '../engine';
 import type { Category, QuestionData } from '../engine';
 import { mediaUrl } from './paths';
 
@@ -35,6 +36,7 @@ export function QuestionView({
     <section
       className="question-view"
       data-type={question.type}
+      data-prompt-length={(question.prompt?.length ?? 0) > LONG_PROMPT_CHARS ? 'long' : 'short'}
       role="dialog"
       aria-modal="true"
       aria-labelledby="question-heading"

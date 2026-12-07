@@ -9,7 +9,7 @@ A locally hosted Jeopardy game: 10 categories × 5 questions, a Final Jeopardy r
 3. **Questions are data, not code.** All content lives in `public/data/*.json` and `public/media/`. Never hard-code question content in components or the engine.
 4. **Schema is the contract.** If you change the question shape, update all of these in the same change: the Zod schema, `schema/category.schema.json`, `docs/SCHEMA.md`, the dummy data, and the README.
 5. **All state changes go through named reducer actions.** No ad-hoc state mutation from components.
-6. **Scoring is always manual.** Never auto-award or auto-deduct points.
+6. **Scoring is always manual, with one exception.** Never auto-award or auto-deduct points on board questions. Final Jeopardy is the exception: the host picks the single winning team and the engine applies the wagers (the winner takes the whole pot of every team's wager, everyone else loses what they bet). Even there, nothing happens until the host picks a winner and presses apply.
 7.  **The mockup is the design reference.** `docs/reference/Jeopardy mockup.html` defines the intended look and class names. When changing visuals, keep to it unless I say otherwise, and make all visual changes inside `src/theme/` only.
 
 ## Working style

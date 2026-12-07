@@ -58,12 +58,36 @@ close does not lose the game. "Reset game" (with a confirmation) clears it.
 | **Home** | Returns to the board **and** greys the cell out. |
 | **← Back** or `Esc` | Returns to the board and leaves the cell alone. |
 | Click a greyed-out cell | Puts it back on the board (for a cell marked by mistake). |
-| **Final Jeopardy** | Collects every team's wager first, then shows the clue. |
+| **Final Jeopardy** | Collects every team's wager first, then shows the clue. Scored by picking the winner — see below. |
 | Team name field | Click and type. |
 
 In the scoring sheet, type `+400` to award and `-400` to deduct. A blank box
 means no change. Scores are allowed to go negative. `Esc` closes the sheet
 without applying anything.
+
+### Final Jeopardy
+
+Final Jeopardy is the one round the app does the arithmetic for, because only
+one team can win it. Every team's wager goes into a pot; the winner takes the
+whole pot and everyone else loses what they bet.
+
+1. Press **Final Jeopardy**. The clue stays hidden and the wager sheet opens
+   first — type each team's wager and press **Save wagers**. (**Edit wagers**
+   reopens it if someone mis-heard a number.)
+2. The clue appears. Press **Show answer** when the teams are done.
+3. Press **Pick winner**, select the one team that got it right, and press
+   **Apply result**. That team gains **the pot — every team's wager added up,
+   its own included**; every other team loses the wager it made. A team that
+   wagered 0 loses nothing.
+
+   With wagers of 100, 200, … 800, the pot is 3600: the winner goes up 3600 and
+   the other seven go down by their own wager. The sheet shows the exact numbers
+   before you apply anything.
+
+Nothing is applied until you press Apply. If you pick the wrong team, press
+**Pick winner** again and choose another — the previous result is undone first,
+so the scores land exactly where they would have if you had picked correctly
+the first time. Re-entering the wagers also undoes an applied result.
 
 ---
 

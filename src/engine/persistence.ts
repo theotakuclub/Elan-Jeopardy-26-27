@@ -1,7 +1,8 @@
 /**
  * Saving the game to localStorage so a refresh never wipes a game in progress.
- * Only durable facts are saved: team names, scores, used cells and final
- * wagers. Which overlay happens to be open is deliberately NOT saved.
+ * Only durable facts are saved: team names, scores, used cells, final wagers
+ * and the Final Jeopardy winner. Which overlay happens to be open is
+ * deliberately NOT saved.
  */
 import { STORAGE_KEY, STORAGE_VERSION } from './constants';
 import { createInitialState } from './state';
@@ -13,6 +14,7 @@ interface PersistedState {
   teams: Array<{ id: string; name: string; score: number }>;
   used: Record<string, true>;
   wagers: Record<string, number>;
+  finalResult: string | null;
 }
 
 /** Minimal storage surface, so tests can pass a fake. */
@@ -28,6 +30,7 @@ export function toPersisted(state: GameState): PersistedState {
     teams: state.teams.map((t) => ({ id: t.id, name: t.name, score: t.score })),
     used: state.used,
     wagers: state.wagers,
+    finalResult: state.finalResult,
   };
 }
 
@@ -62,6 +65,7 @@ export function loadState(storage: StorageLike, fallback: GameState = createInit
       teams: parsed.teams.map((t) => ({ ...t })),
       used: { ...parsed.used },
       wagers: { ...(parsed.wagers ?? {}) },
+      finalResult: parsed.finalResult ?? null,
       open: null,
       resetConfirmOpen: false,
     };

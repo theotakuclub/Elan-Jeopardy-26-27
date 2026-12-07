@@ -71,6 +71,7 @@
   --font-size-prompt: clamp(1.5rem, min(3.8vw, 7vh), 5rem);
   --font-size-prompt-media: clamp(1.25rem, min(2.4vw, 4.2vh), 3.25rem);
   --font-size-prompt-gallery: clamp(1.1rem, min(1.8vw, 3.4vh), 2.5rem);
+  --font-size-prompt-long: clamp(1rem, min(1.5vw, 2.7vh), 2rem);
   --font-size-answer: clamp(1.25rem, min(2.6vw, 4.6vh), 3.25rem);
   --font-size-answer-list: clamp(1rem, min(1.7vw, 3vh), 2.25rem);
   --font-size-image-number: clamp(1rem, min(1.6vw, 3vh), 2rem);
@@ -108,7 +109,7 @@
   --image-height: clamp(10rem, 50vh, 44rem);
   --image-aspect: 16 / 9;
   --gallery-columns: 4;
-  --gallery-image-height: clamp(5rem, 27vh, 24rem);
+  --gallery-image-height: clamp(5rem, 24vh, 24rem);
   --gallery-aspect: 4 / 3;
   --image-number-size: clamp(1.75rem, min(2.6vw, 4.6vh), 3.25rem);
   --audio-max-width: 40rem;
@@ -152,6 +153,7 @@
   --confirm-max-width: 32rem;
   --font-size-screen-title: clamp(1.25rem, min(2.2vw, 4vh), 2.5rem);
   --font-size-code: clamp(0.8rem, min(1vw, 1.8vh), 1.15rem);
+  --radio-size: clamp(1rem, 1.8vh, 1.5rem);
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 

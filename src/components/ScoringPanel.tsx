@@ -1,8 +1,11 @@
 /**
- * The shared scoring sheet. One typed amount per team; NOTHING is applied
- * until the host presses Submit. Used in two modes:
- *   mode="score"  — signed point adjustments (AWARD_POINTS)
+ * The scoring sheet. One typed amount per team; NOTHING is applied until the
+ * host presses Submit. Two modes:
+ *   mode="score"  — signed point adjustments on a board question (AWARD_POINTS)
  *   mode="wager"  — Final Jeopardy wagers collected before the clue (SET_WAGERS)
+ *
+ * Final Jeopardy is not scored here: it is settled by picking the one winning
+ * team in FinalResultPanel.
  */
 import { useMemo, useState } from 'react';
 import type { Team } from '../engine';
@@ -17,7 +20,7 @@ interface ScoringPanelProps {
   context: string;
   /** The question's value; drives the placeholder in score mode. */
   value?: number;
-  /** Final wagers, used to suggest each team's amount when scoring the final. */
+  /** Wagers already entered, used to prefill the boxes when editing them. */
   wagers?: Record<string, number>;
   onCancel: () => void;
   onSubmitScores?: (amounts: Record<string, string>) => void;
@@ -56,12 +59,11 @@ export function ScoringPanel({
   const title = isWager ? 'Enter wagers' : 'Award points';
   const submitLabel = isWager ? 'Save wagers' : 'Submit scores';
 
-  const placeholderFor = (teamId: string): string => {
-    if (isWager) return 'Wager';
-    const suggested = wagers?.[teamId];
-    if (suggested !== undefined) return `+${suggested} or -${suggested}`;
-    return value !== undefined ? `+${value} or -${value}` : '+100 or -100';
-  };
+  const placeholder = isWager
+    ? 'Wager'
+    : value !== undefined
+      ? `+${value} or -${value}`
+      : '+100 or -100';
 
   const summary = (() => {
     if (showErrors && invalid.size > 0) {
@@ -121,7 +123,7 @@ export function ScoringPanel({
                   type="text"
                   inputMode="numeric"
                   pattern={isWager ? '[0-9]+' : '[+-]?[0-9]+'}
-                  placeholder={placeholderFor(team.id)}
+                  placeholder={placeholder}
                   autoComplete="off"
                   data-invalid={isInvalid ? 'true' : undefined}
                   aria-invalid={isInvalid || undefined}

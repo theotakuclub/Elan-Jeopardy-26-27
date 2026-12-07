@@ -288,6 +288,11 @@ img.question-view__image-frame { border-style: solid; border-color: var(--color-
 .question-view[data-type="image"] .question-view__prompt,
 .question-view[data-type="image_audio"] .question-view__prompt { font-size: var(--font-size-prompt-media); }
 .question-view__media--gallery ~ .question-view__prompt { font-size: var(--font-size-prompt-gallery); }
+/* ADDED: a clue carrying a list of options to match needs to be set smaller
+   than a one-line clue, or it pushes the answer box off the screen. Such a
+   clue always has a list for an answer too, so that shrinks with it. */
+.question-view[data-prompt-length="long"] .question-view__prompt,
+.final-view[data-prompt-length="long"] .final-view__prompt { font-size: var(--font-size-prompt-long); }
 
 /* ADDED: the "collect the wagers first" message on Final Jeopardy. */
 .final-view__wager-notice {
@@ -322,6 +327,8 @@ img.question-view__image-frame { border-style: solid; border-color: var(--color-
   text-wrap: balance;
 }
 .question-view__media--gallery ~ .question-view__answer .question-view__answer-text { font-size: var(--font-size-answer-list); line-height: var(--line-height-base); }
+.question-view[data-prompt-length="long"] .question-view__answer-text,
+.final-view[data-prompt-length="long"] .final-view__answer-text { font-size: var(--font-size-answer-list); line-height: var(--line-height-base); }
 .question-view__answer-label,
 .final-view__answer-label { margin: 0; }
 /* ADDED */
@@ -358,6 +365,21 @@ img.question-view__image-frame { border-style: solid; border-color: var(--color-
   font-variant-numeric: tabular-nums;
 }
 .scoring-panel__custom-input { font-variant-numeric: tabular-nums; }
+
+/* ADDED: the winner picker. The chosen row is pulled out in the accent colour
+   so the host can see at a glance who is about to be scored. */
+.scoring-panel__winner-radio { accent-color: var(--color-accent); }
+.scoring-panel__wager {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.scoring-panel__row[data-selected="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-secondary-hover);
+}
+.scoring-panel__row[data-selected="true"] .scoring-panel__wager { color: var(--color-positive); }
 /* A value the engine could not parse: flagged, and never submitted. */
 .scoring-panel__custom-input[data-invalid="true"] { border-color: var(--color-negative); color: var(--color-negative); }
 .scoring-panel__summary[data-invalid="true"] { color: var(--color-negative); font-weight: var(--font-weight-bold); }

@@ -34,7 +34,9 @@ export type OpenView =
       /** "wager" collects per-team wagers; "clue" shows the question. */
       stage: 'wager' | 'clue';
       revealed: boolean;
+      /** Is the winner picker on top of the overlay? */
       scoringOpen: boolean;
+      /** Has a winner been applied? (drives data-awarded) */
       awarded: boolean;
     };
 
@@ -47,6 +49,11 @@ export interface GameState {
   open: OpenView | null;
   /** Final Jeopardy wagers the host entered, by team id. */
   wagers: Record<string, number>;
+  /**
+   * The team that won Final Jeopardy, if one has been picked. Kept so the
+   * host can correct a mis-click: applying a new winner first undoes this one.
+   */
+  finalResult: string | null;
   /** Is the "Reset game" confirmation showing? */
   resetConfirmOpen: boolean;
 }
@@ -58,6 +65,7 @@ export type Action =
   | { type: 'OPEN_SCORING' }
   | { type: 'CLOSE_SCORING' }
   | { type: 'AWARD_POINTS'; awards: Award[] }
+  | { type: 'AWARD_FINAL'; winnerTeamId: string }
   | { type: 'SET_WAGERS'; wagers: Record<string, number> }
   | { type: 'EDIT_WAGERS' }
   | { type: 'CLOSE_VIEW' }

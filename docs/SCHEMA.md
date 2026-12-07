@@ -64,7 +64,7 @@ ascend — whatever you write is what the cell shows.
 | `id` | slug | yes | Unique **within its category**. Used to remember which cells are used, so changing an id forgets that cell's state. |
 | `value` | integer | yes | Points on the board cell. May be any whole number. |
 | `type` | `"text"` \| `"image"` \| `"audio"` \| `"image_audio"` | yes | Decides what the overlay shows. Must agree with `media` — see below. |
-| `prompt` | string | no* | The clue. Required for `text`; optional when there is media. |
+| `prompt` | string | no* | The clue. Required for `text`; optional when there is media. `\n` starts a new line, so a match-the-following clue can list its options separately. Over 120 characters the theme sets the clue and the answer smaller so they still fit one screen. |
 | `media` | object | no* | `{ images?, audio? }`. Required by every type except `text`. |
 | `media.images` | MediaImage[] | no | 1–7 images. **One** renders full size; **two or more** switch on numbered gallery mode. |
 | `media.audio` | MediaAudio | no | `{ src, autoplay? }`. |

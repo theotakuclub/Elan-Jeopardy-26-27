@@ -134,7 +134,14 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 .question-view__audio audio { width: 100%; }
 
 .question-view__prompt,
-.final-view__prompt { max-width: var(--prompt-max-width); margin: 0; text-align: center; }
+.final-view__prompt {
+  max-width: var(--prompt-max-width);
+  margin: 0;
+  text-align: center;
+  /* Prompts may carry \n to lay a match-the-following list out over several
+     lines; pre-line honours those breaks and still collapses stray spaces. */
+  white-space: pre-line;
+}
 
 /* Answer: hidden state shows only the reveal button; revealed shows the text */
 .question-view__answer,
@@ -204,6 +211,13 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 .scoring-panel__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .scoring-panel__score { flex-shrink: 0; white-space: nowrap; }
 .scoring-panel__custom-input { width: 100%; min-width: var(--custom-input-min-width); }
+
+/* ADDED: Final Jeopardy is settled by picking one winner, so its rows carry a
+   radio and the wager outcome instead of a typed amount. */
+.scoring-panel__outcome { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.scoring-panel__winner-radio { flex-shrink: 0; width: var(--radio-size); height: var(--radio-size); min-height: 0; margin: 0; }
+.scoring-panel__wager { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scoring-panel[data-mode="winner"] .scoring-panel__row { cursor: pointer; }
 
 /* ==========================================================================
    ADDED SCREENS (not in the mockup): reset confirmation, loading, data errors.

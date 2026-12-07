@@ -96,6 +96,7 @@ Mirrors the question overlay: `.final-view`, `.final-view__header`,
 | --- | --- |
 | `.final-view__wager-button` **(added)** | "Enter wagers" / "Edit wagers". |
 | `.final-view__wager-notice` **(added)** | The message shown while wagers are still being collected, in place of the clue. |
+| `.final-view__award-button` | Reused for "Pick winner" / "Winner applied". Final Jeopardy is settled by choosing the one winning team, not by typing amounts, so the button opens the winner picker rather than the scoring sheet. Disabled until the wagers are in. |
 
 ### Scoring sheet
 
@@ -108,6 +109,9 @@ Mirrors the question overlay: `.final-view`, `.final-view__header`,
 | `.scoring-panel__row` | One team. |
 | `.scoring-panel__team` / `__name` / `__score` | The label line: name on the left, current score on the right. |
 | `.scoring-panel__custom-input` | The typed amount. Carries `data-invalid`. |
+| `.scoring-panel__outcome` **(added)** | In winner mode, the radio and the wager outcome. Replaces the typed input on that row. |
+| `.scoring-panel__winner-radio` **(added)** | Picks the winning team. |
+| `.scoring-panel__wager` **(added)** | "Takes the pot +3600" / "Loses -400" / "No wager" for that team. |
 | `.scoring-panel__footer` / `__summary` / `__cancel` / `__submit` | Footer. `__summary` carries `data-invalid`. |
 
 ### Teams
@@ -144,7 +148,9 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-negative` | `.team-card__score`, `.scoring-panel__score` | `"true"` or absent | The score is below zero. |
 | `data-awarded` | `.question-view__award-button`, `.final-view__award-button` | `"true"` / `"false"` | Points have been submitted for this question. |
 | `data-stage` **(added)** | `.final-view` | `wager`, `clue` | `wager` hides the clue and answer and shows `.final-view__wager-notice`. |
-| `data-mode` **(added)** | `.scoring-panel` | `score`, `wager` | Which job the sheet is doing. No styling is attached by default; it is there as a hook. |
+| `data-mode` **(added)** | `.scoring-panel` | `score`, `wager`, `winner` | Which job the sheet is doing. `winner` is the Final Jeopardy picker: it makes the whole row clickable. |
+| `data-selected` **(added)** | `.scoring-panel__row` | `"true"` or absent | In winner mode, this is the team about to win the round. |
+| `data-prompt-length` **(added)** | `.question-view`, `.final-view` | `short`, `long` | Whether the clue is longer than `LONG_PROMPT_CHARS` (120). A match-the-following clue carries a list of options and a list for an answer; `long` sets both smaller so the answer box still fits one screen. The component reports the fact; the theme decides the size. |
 | `data-invalid` **(added)** | `.scoring-panel__custom-input`, `.scoring-panel__summary` | `"true"` or absent | The typed amount could not be read. Nothing is submitted while this is set. |
 
 ---
@@ -162,8 +168,9 @@ Everything in `tokens.css`, grouped as the mockup grouped it.
 | States | `--color-secondary-hover`, `--color-focus`, `--color-focus-on-accent`, `--color-input-bg`, `--color-media-bg`, `--color-transparent`, `--opacity-disabled` |
 | Font families | `--font-sans`, `--font-display`, `--font-clue`, `--font-mono` **(added)** |
 | Weight / leading | `--font-weight-regular`, `--font-weight-bold`, `--font-weight-black`, `--line-height-tight`, `--line-height-base`, `--letter-spacing-caps` |
-| Type scale | `--font-size-category`, `--font-size-cell`, `--font-size-final-button`, `--font-size-team-name`, `--font-size-team-score`, `--font-size-header`, `--font-size-header-value`, `--font-size-prompt`, `--font-size-prompt-media`, `--font-size-prompt-gallery`, `--font-size-answer`, `--font-size-answer-list`, `--font-size-image-number`, `--font-size-label`, `--font-size-button`, `--font-size-scoring-name`, `--font-size-scoring-score`, `--font-size-input`, `--font-size-screen-title` **(added)**, `--font-size-code` **(added)** |
+| Type scale | `--font-size-prompt-long` **(added)**, `--font-size-category`, `--font-size-cell`, `--font-size-final-button`, `--font-size-team-name`, `--font-size-team-score`, `--font-size-header`, `--font-size-header-value`, `--font-size-prompt`, `--font-size-prompt-media`, `--font-size-prompt-gallery`, `--font-size-answer`, `--font-size-answer-list`, `--font-size-image-number`, `--font-size-label`, `--font-size-button`, `--font-size-scoring-name`, `--font-size-scoring-score`, `--font-size-input`, `--font-size-screen-title` **(added)**, `--font-size-code` **(added)** |
 | Spacing | `--space-1` … `--space-6`, `--space-page`, `--space-frame-block`, `--space-frame-inline`, `--space-board-frame`, `--gap-board`, `--gap-panel`, `--gap-question`, `--gap-gallery` |
+| Controls | `--radio-size` **(added)** |
 | Sizing & layout | `--board-columns`, `--board-rows`, `--board-category-min-height`, `--team-columns`, `--scoring-columns`, `--control-height`, `--control-height-small`, `--final-button-height`, `--image-height`, `--image-aspect`, `--gallery-columns`, `--gallery-image-height`, `--gallery-aspect`, `--image-number-size`, `--audio-max-width`, `--prompt-max-width`, `--answer-max-width`, `--answer-min-height`, `--custom-input-min-width`, `--sheet-max-height`, `--answer-image-height` **(added)**, `--screen-max-width` **(added)**, `--confirm-max-width` **(added)** |
 | Borders & radius | `--border-width`, `--border-width-strong`, `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-xl`, `--radius-pill`, `--focus-ring-width`, `--focus-ring-offset` |
 | Shadows | `--shadow-board`, `--shadow-cell`, `--shadow-text-cell`, `--shadow-card`, `--shadow-overlay-bar`, `--shadow-sheet` |
@@ -202,5 +209,8 @@ values were kept as the seed dummy data.
 | A "Reset game" button sits beside Final Jeopardy. | Required behaviour; the mockup has no control for it. It is deliberately quiet so the Final button still reads as the primary action. |
 | Used cells are clickable (they restore the question) instead of `disabled`. | The brief asks for un-marking a mis-marked cell. They look identical — the `--used` skin applies either way, and `disabled` carries no styling in the mockup. |
 | Final Jeopardy has a wager stage before the clue. | Required behaviour. It reuses the scoring sheet in `data-mode="wager"` and hides the clue via `data-stage="wager"`. |
+| Final Jeopardy is scored by picking one winner, not by typing per-team amounts. | Owner's decision: only one team wins the round, so the host selects it and the engine applies the wagers — the winner takes the whole pot, everyone else loses what they bet. Reuses the scoring sheet's markup in `data-mode="winner"`. |
+| Long clues and answers are set smaller than the mockup's. | The mockup's gallery assumed a one-line clue. A match-the-following clue adds a list of options and a list for an answer, which pushed the answer box off a 1366 x 768 screen. `data-prompt-length="long"` shrinks both, and `--gallery-image-height` dropped from 27vh to 24vh. |
+| Clue text honours `\n`. | `white-space: pre-line` on the prompt, so a match-the-following clue can put its options on their own line. |
 | The image frame is sometimes an `<img>`, not a `<div>` placeholder. | The mockup only ever showed placeholders. The same class is used, so dashed-placeholder styling still applies to anything that is not a picture. |
 | Error, loading and confirmation screens exist. | The mockup has no such state. They are built from the same tokens and follow the same BEM naming. |
