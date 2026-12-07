@@ -9,7 +9,8 @@
  *   - public/data/**         (the dummy data)
  */
 import { z } from 'zod';
-import { QUESTIONS_PER_CATEGORY } from './constants';
+import { MAX_IMAGES_PER_QUESTION, MAX_MATCH_ROWS, QUESTIONS_PER_CATEGORY } from './constants';
+import { alphaLabel, numericLabel } from './match';
 
 /** A slug: lowercase letters, digits and single dashes. */
 const slug = z
@@ -28,6 +29,12 @@ export const MediaImageSchema = z
   .object({
     src: relativePath,
     alt: z.string().min(1, 'alt text is required so the host knows what the image shows'),
+    /**
+     * What the badge on this picture reads. Defaults to its position (1, 2, 3…).
+     * Set it to letter a second group — "A", "B", "C" — so a question can show
+     * two sets of pictures to match against each other.
+     */
+    label: z.string().min(1).max(3).optional(),
   })
   .strict();
 
@@ -41,19 +48,65 @@ export const MediaAudioSchema = z
 export const MediaSchema = z
   .object({
     /** One or more images. Two or more switch the question view into gallery mode. */
-    images: z.array(MediaImageSchema).min(1).max(7).optional(),
+    images: z.array(MediaImageSchema).min(1).max(MAX_IMAGES_PER_QUESTION).optional(),
     audio: MediaAudioSchema.optional(),
   })
   .strict();
 
 export const AnswerSchema = z
   .object({
-    text: z.string().min(1),
+    /** The answer in words. Optional only when `pairs` shows it instead. */
+    text: z.string().min(1).optional(),
     image: MediaImageSchema.optional(),
+    /**
+     * The answer to a matching question, as pairs of labels: [["1", "D"], …].
+     * Each label names a picture badge or an option, so revealing the answer
+     * can line the two up instead of reciting "1 D · 2 F".
+     */
+    pairs: z.array(z.tuple([z.string().min(1), z.string().min(1)])).min(1).max(MAX_IMAGES_PER_QUESTION).optional(),
   })
   .strict();
 
 export const QuestionTypeSchema = z.enum(['text', 'image', 'audio', 'image_audio']);
+
+/** How a group of options is labelled: 1, 2, 3… or A, B, C… */
+export const LabelStyleSchema = z.enum(['numeric', 'alpha']);
+
+/**
+ * One labelled group of options. This is the standard building block every
+ * matching question is made of, whether its other half is a second group of
+ * text or a gallery of numbered pictures.
+ */
+export const MatchGroupSchema = z
+  .object({
+    labels: LabelStyleSchema,
+    items: z.array(z.string().min(1)).min(2).max(MAX_MATCH_ROWS),
+  })
+  .strict();
+
+/**
+ * The options a matching question asks teams to pair up: one or two labelled
+ * groups, shown under the prompt.
+ *
+ * Two groups render as two columns — use it when both halves are text.
+ * One group renders as a single wrapping row — use it when the other half is
+ * the numbered picture gallery, so the letters pair with the picture numbers.
+ */
+export const MatchSchema = z
+  .object({
+    groups: z.array(MatchGroupSchema).min(1).max(2),
+  })
+  .strict()
+  .superRefine((match, ctx) => {
+    const styles = match.groups.map((g) => g.labels);
+    if (new Set(styles).size !== styles.length) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['groups'],
+        message: 'two groups must use different label styles, or their labels collide',
+      });
+    }
+  });
 
 const QuestionObject = z
   .object({
@@ -62,6 +115,8 @@ const QuestionObject = z
     type: QuestionTypeSchema,
     prompt: z.string().min(1).optional(),
     media: MediaSchema.optional(),
+    /** Optional two-column list of options to match. */
+    match: MatchSchema.optional(),
     answer: AnswerSchema,
     notes: z.string().optional(),
     /** Supported by the schema but not acted on yet. */
@@ -88,10 +143,43 @@ function checkQuestionShape(q: z.infer<typeof QuestionObject>, ctx: z.Refinement
   if (!needsAudio && hasAudio) {
     ctx.addIssue({ code: 'custom', path: ['media', 'audio'], message: `type "${q.type}" must not carry audio; use type "audio" or "image_audio"` });
   }
-  if (q.type === 'text' && !q.prompt) {
-    ctx.addIssue({ code: 'custom', path: ['prompt'], message: 'a text question must have a prompt' });
+  const pairs = q.answer?.pairs;
+  if (!q.answer?.text && !pairs) {
+    ctx.addIssue({ code: 'custom', path: ['answer', 'text'], message: 'an answer needs text, pairs, or both' });
   }
-  if (!q.prompt && !hasImage && !hasAudio) {
+  if (pairs) {
+    // Every label in a pair must name a picture badge or an option, exactly once.
+    const labels = new Set<string>();
+    (q.media?.images ?? []).forEach((img, i) => labels.add(img.label ?? numericLabel(i)));
+    (q.match?.groups ?? []).forEach((group) => {
+      group.items.forEach((_item, i) =>
+        labels.add(group.labels === 'alpha' ? alphaLabel(i) : numericLabel(i)),
+      );
+    });
+    const used = new Set<string>();
+    pairs.forEach(([left, right], i) => {
+      for (const [side, label] of [['left', left], ['right', right]] as const) {
+        if (!labels.has(label)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['answer', 'pairs', i],
+            message: `${side} label "${label}" does not name any picture or option in this question`,
+          });
+        } else if (used.has(label)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['answer', 'pairs', i],
+            message: `label "${label}" is paired more than once`,
+          });
+        }
+        used.add(label);
+      }
+    });
+  }
+  if (q.type === 'text' && !q.prompt && !q.match) {
+    ctx.addIssue({ code: 'custom', path: ['prompt'], message: 'a text question must have a prompt or a match table' });
+  }
+  if (!q.prompt && !hasImage && !hasAudio && !q.match) {
     ctx.addIssue({ code: 'custom', path: ['prompt'], message: 'a question needs a prompt, media, or both' });
   }
 }
@@ -128,6 +216,9 @@ export const BoardManifestSchema = z
   })
   .strict();
 
+export type LabelStyle = z.infer<typeof LabelStyleSchema>;
+export type MatchGroupData = z.infer<typeof MatchGroupSchema>;
+export type MatchData = z.infer<typeof MatchSchema>;
 export type MediaImageData = z.infer<typeof MediaImageSchema>;
 export type MediaAudioData = z.infer<typeof MediaAudioSchema>;
 export type QuestionData = z.infer<typeof QuestionSchema>;

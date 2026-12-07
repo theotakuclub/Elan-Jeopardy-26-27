@@ -5,16 +5,28 @@
   "description": "One category: an id, a display name and exactly five questions. Point values are per-category and are NOT shared between categories.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "questions"],
+  "required": [
+    "id",
+    "name",
+    "questions"
+  ],
   "properties": {
-    "id": { "$ref": "#/$defs/slug" },
-    "name": { "type": "string", "minLength": 1, "description": "Shown in the board header, upper-cased by the theme." },
+    "id": {
+      "$ref": "#/$defs/slug"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Shown in the board header, upper-cased by the theme."
+    },
     "questions": {
       "type": "array",
       "minItems": 5,
       "maxItems": 5,
       "description": "Exactly QUESTIONS_PER_CATEGORY (5) questions, in board order top to bottom.",
-      "items": { "$ref": "#/$defs/question" }
+      "items": {
+        "$ref": "#/$defs/question"
+      }
     }
   },
   "$defs": {
@@ -33,33 +45,76 @@
     "mediaImage": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["src", "alt"],
+      "required": [
+        "src",
+        "alt"
+      ],
       "properties": {
-        "src": { "$ref": "#/$defs/relativePath" },
-        "alt": { "type": "string", "minLength": 1, "description": "Describes the picture. Required." }
+        "src": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Describes the picture. Required."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3,
+          "description": "What the badge on this picture reads. Defaults to its position (1, 2, 3...). Use \"A\", \"B\", \"C\" to letter a second group of pictures to match against the first."
+        }
       }
     },
     "mediaAudio": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["src"],
+      "required": [
+        "src"
+      ],
       "properties": {
-        "src": { "$ref": "#/$defs/relativePath" },
-        "autoplay": { "type": "boolean", "default": false, "description": "Start the clip as soon as the question opens." }
+        "src": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "autoplay": {
+          "type": "boolean",
+          "default": false,
+          "description": "Start the clip as soon as the question opens."
+        }
       }
     },
     "question": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "value", "type", "answer"],
+      "required": [
+        "id",
+        "value",
+        "type",
+        "answer"
+      ],
       "properties": {
-        "id": { "$ref": "#/$defs/slug", "description": "Unique within its category." },
-        "value": { "type": "integer", "description": "Points shown on the board cell." },
+        "id": {
+          "$ref": "#/$defs/slug",
+          "description": "Unique within its category."
+        },
+        "value": {
+          "type": "integer",
+          "description": "Points shown on the board cell."
+        },
         "type": {
-          "enum": ["text", "image", "audio", "image_audio"],
+          "enum": [
+            "text",
+            "image",
+            "audio",
+            "image_audio"
+          ],
           "description": "Drives data-type on the question overlay, which decides what the theme shows."
         },
-        "prompt": { "type": "string", "minLength": 1, "description": "The clue. Required for type \"text\"; optional when there is media." },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The clue. Required for type \"text\"; optional when there is media."
+        },
         "media": {
           "type": "object",
           "additionalProperties": false,
@@ -67,43 +122,236 @@
             "images": {
               "type": "array",
               "minItems": 1,
-              "maxItems": 7,
-              "items": { "$ref": "#/$defs/mediaImage" },
-              "description": "One image renders full size; two or more switch on numbered gallery mode."
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/mediaImage"
+              },
+              "description": "One image renders full size; two or more switch on numbered gallery mode. Eight or more are laid out denser."
             },
-            "audio": { "$ref": "#/$defs/mediaAudio" }
+            "audio": {
+              "$ref": "#/$defs/mediaAudio"
+            }
           }
         },
         "answer": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["text"],
+          "required": [],
           "properties": {
-            "text": { "type": "string", "minLength": 1 },
-            "image": { "$ref": "#/$defs/mediaImage", "description": "Optional picture shown with the revealed answer." }
-          }
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The answer in words. Optional only when `pairs` shows it instead."
+            },
+            "image": {
+              "$ref": "#/$defs/mediaImage",
+              "description": "Optional picture shown with the revealed answer."
+            },
+            "pairs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "description": "The answer to a matching question, as pairs of labels: [[\"1\",\"D\"], ...]. Each label names a picture badge or an option, so revealing the answer lines the two up instead of reciting them. Every label must exist in this question and be paired at most once.",
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "text"
+              ]
+            },
+            {
+              "required": [
+                "pairs"
+              ]
+            }
+          ]
         },
-        "notes": { "type": "string", "description": "Host-only. Never rendered." },
-        "dailyDouble": { "type": "boolean", "description": "Accepted by the schema; the game does not act on it yet." }
+        "notes": {
+          "type": "string",
+          "description": "Host-only. Never rendered."
+        },
+        "dailyDouble": {
+          "type": "boolean",
+          "description": "Accepted by the schema; the game does not act on it yet."
+        },
+        "match": {
+          "$ref": "#/$defs/match"
+        }
       },
       "allOf": [
         {
-          "if": { "properties": { "type": { "const": "text" } }, "required": ["type"] },
-          "then": { "required": ["prompt"], "not": { "required": ["media"] } }
+          "if": {
+            "properties": {
+              "type": {
+                "const": "text"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "media"
+              ]
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "prompt"
+                ]
+              },
+              {
+                "required": [
+                  "match"
+                ]
+              }
+            ]
+          }
         },
         {
-          "if": { "properties": { "type": { "const": "image" } }, "required": ["type"] },
-          "then": { "required": ["media"], "properties": { "media": { "required": ["images"], "not": { "required": ["audio"] } } } }
+          "if": {
+            "properties": {
+              "type": {
+                "const": "image"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "media"
+            ],
+            "properties": {
+              "media": {
+                "required": [
+                  "images"
+                ],
+                "not": {
+                  "required": [
+                    "audio"
+                  ]
+                }
+              }
+            }
+          }
         },
         {
-          "if": { "properties": { "type": { "const": "audio" } }, "required": ["type"] },
-          "then": { "required": ["media"], "properties": { "media": { "required": ["audio"], "not": { "required": ["images"] } } } }
+          "if": {
+            "properties": {
+              "type": {
+                "const": "audio"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "media"
+            ],
+            "properties": {
+              "media": {
+                "required": [
+                  "audio"
+                ],
+                "not": {
+                  "required": [
+                    "images"
+                  ]
+                }
+              }
+            }
+          }
         },
         {
-          "if": { "properties": { "type": { "const": "image_audio" } }, "required": ["type"] },
-          "then": { "required": ["media"], "properties": { "media": { "required": ["images", "audio"] } } }
+          "if": {
+            "properties": {
+              "type": {
+                "const": "image_audio"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "media"
+            ],
+            "properties": {
+              "media": {
+                "required": [
+                  "images",
+                  "audio"
+                ]
+              }
+            }
+          }
         }
       ]
+    },
+    "match": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "groups"
+      ],
+      "description": "The options teams must pair up. Two groups render as two columns (both halves are text); one group renders as a wrapping row under the numbered picture gallery. Two groups must use different label styles.",
+      "properties": {
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/matchGroup"
+          }
+        }
+      }
+    },
+    "labelStyle": {
+      "enum": [
+        "numeric",
+        "alpha"
+      ],
+      "description": "How a group of options is labelled: 1, 2, 3... or A, B, C..."
+    },
+    "matchGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "labels",
+        "items"
+      ],
+      "description": "One labelled group of options \u2014 the standard building block every matching question is made of.",
+      "properties": {
+        "labels": {
+          "$ref": "#/$defs/labelStyle"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
     }
   }
 }

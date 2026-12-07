@@ -3,6 +3,7 @@ export * from './constants';
 export * from './schema';
 export * from './Category';
 export * from './cellKey';
+export * from './match';
 export * from './scoring';
 export * from './state';
 export * from './types';

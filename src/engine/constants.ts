@@ -16,6 +16,15 @@ export const CATEGORY_COUNT = 10;
  */
 export const LONG_PROMPT_CHARS = 120;
 
+/**
+ * How many pictures one question may carry. The gallery lays them out in rows;
+ * past this they are too small to read across a room.
+ */
+export const MAX_IMAGES_PER_QUESTION = 16;
+
+/** How many rows a two-column matching table may have. */
+export const MAX_MATCH_ROWS = 12;
+
 /** Teams in the bottom bar. */
 export const TEAM_COUNT = 8;
 

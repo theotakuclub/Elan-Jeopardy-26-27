@@ -6,7 +6,7 @@
       "id": "mtf-2",
       "value": 200,
       "type": "image",
-      "prompt": "Gachiakuta: match each numbered picture to its character.\n\nBundus · Enjin · Guita Hebby · Riyo Reaper · Rudo · Zanka",
+      "prompt": "Gachiakuta: match each numbered vital instrument to the lettered character who wields it.",
       "media": {
         "images": [
           {
@@ -32,33 +32,139 @@
           {
             "src": "media/images/match-the-following/200/vital_instrument_gloves.jpeg",
             "alt": "Gachiakuta vital instrument 6: a pair of gloves"
+          },
+          {
+            "src": "media/images/match-the-following/200/bundus_prosthetic_arm.jpeg",
+            "alt": "Gachiakuta character A",
+            "label": "A"
+          },
+          {
+            "src": "media/images/match-the-following/200/enjin_umbrella.jpeg",
+            "alt": "Gachiakuta character B",
+            "label": "B"
+          },
+          {
+            "src": "media/images/match-the-following/200/guita_onesie.jpeg",
+            "alt": "Gachiakuta character C",
+            "label": "C"
+          },
+          {
+            "src": "media/images/match-the-following/200/riyo_scizzor.jpeg",
+            "alt": "Gachiakuta character D",
+            "label": "D"
+          },
+          {
+            "src": "media/images/match-the-following/200/rudo_gloves.jpeg",
+            "alt": "Gachiakuta character E",
+            "label": "E"
+          },
+          {
+            "src": "media/images/match-the-following/200/zanka_staff.jpeg",
+            "alt": "Gachiakuta character F",
+            "label": "F"
           }
         ]
       },
       "answer": {
-        "text": "1 Riyo Reaper · 2 Zanka · 3 Enjin · 4 Bundus · 5 Guita Hebby · 6 Rudo"
+        "pairs": [
+          [
+            "1",
+            "D"
+          ],
+          [
+            "2",
+            "F"
+          ],
+          [
+            "3",
+            "B"
+          ],
+          [
+            "4",
+            "A"
+          ],
+          [
+            "5",
+            "C"
+          ],
+          [
+            "6",
+            "E"
+          ]
+        ]
       },
-      "notes": "One point per correct match. The six character pictures from the doc are not in the gallery because a question holds at most 7 images."
+      "notes": "One point per correct match. Pictures 1-6 are the instruments, A-F the characters."
     },
     {
       "id": "mtf-1",
       "value": 400,
       "type": "text",
-      "prompt": "Hunter x Hunter: match each Nen type to the personality Hisoka says goes with it.\n\n1 Enhancer · 2 Emitter · 3 Conjurer · 4 Manipulator · 5 Transmuter · 6 Specialist\n\nA Whimsical liars · B Argumentative · C Simple and determined · D Independent and individualistic · E Short-tempered · F High-strung and nervous",
+      "prompt": "Hunter x Hunter: match each Nen type to the personality Hisoka says goes with it.",
       "answer": {
-        "text": "1 C (Enhancer: simple and determined) · 2 E (Emitter: short-tempered) · 3 F (Conjurer: high-strung and nervous) · 4 B (Manipulator: argumentative) · 5 A (Transmuter: whimsical liars) · 6 D (Specialist: independent and individualistic)"
+        "pairs": [
+          [
+            "1",
+            "C"
+          ],
+          [
+            "2",
+            "E"
+          ],
+          [
+            "3",
+            "F"
+          ],
+          [
+            "4",
+            "B"
+          ],
+          [
+            "5",
+            "A"
+          ],
+          [
+            "6",
+            "D"
+          ]
+        ]
       },
-      "notes": "Suggested scoring: one point per correct match."
+      "notes": "Suggested scoring: one point per correct match.",
+      "match": {
+        "groups": [
+          {
+            "labels": "numeric",
+            "items": [
+              "Enhancer",
+              "Emitter",
+              "Conjurer",
+              "Manipulator",
+              "Transmuter",
+              "Specialist"
+            ]
+          },
+          {
+            "labels": "alpha",
+            "items": [
+              "Whimsical liars",
+              "Argumentative",
+              "Simple and determined",
+              "Independent and individualistic",
+              "Short-tempered",
+              "High-strung and nervous"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "mtf-3",
       "value": 600,
       "type": "image",
-      "prompt": "JoJo's Bizarre Adventure: match each numbered picture to its part.\n\nPhantom Blood · Battle Tendency · Stardust Crusaders · Diamond is Unbreakable · Golden Wind · Stone Ocean · Steel Ball Run",
+      "prompt": "JoJo's Bizarre Adventure: match each numbered picture to its lettered part.",
       "media": {
         "images": [
           {
-            "src": "media/images/match-the-following/600/jjba_part2.png",
+            "src": "media/images/match-the-following/600/jjba_part5.png",
             "alt": "JoJo clue picture 1"
           },
           {
@@ -66,37 +172,82 @@
             "alt": "JoJo clue picture 2"
           },
           {
-            "src": "media/images/match-the-following/600/jjba_part3.png",
+            "src": "media/images/match-the-following/600/jjba_part7.png",
             "alt": "JoJo clue picture 3"
           },
           {
-            "src": "media/images/match-the-following/600/jjba_part4.png",
+            "src": "media/images/match-the-following/600/jjba_part3.png",
             "alt": "JoJo clue picture 4"
           },
           {
-            "src": "media/images/match-the-following/600/jjba_part5.png",
+            "src": "media/images/match-the-following/600/jjba_part6.png",
             "alt": "JoJo clue picture 5"
           },
           {
-            "src": "media/images/match-the-following/600/jjba_part6.png",
+            "src": "media/images/match-the-following/600/jjba_part2.png",
             "alt": "JoJo clue picture 6"
           },
           {
-            "src": "media/images/match-the-following/600/jjba_part7.png",
+            "src": "media/images/match-the-following/600/jjba_part4.png",
             "alt": "JoJo clue picture 7"
           }
         ]
       },
       "answer": {
-        "text": "1 Part 2 Battle Tendency · 2 Part 1 Phantom Blood · 3 Part 3 Stardust Crusaders · 4 Part 4 Diamond is Unbreakable · 5 Part 5 Golden Wind · 6 Part 6 Stone Ocean · 7 Part 7 Steel Ball Run"
+        "pairs": [
+          [
+            "1",
+            "E"
+          ],
+          [
+            "2",
+            "A"
+          ],
+          [
+            "3",
+            "G"
+          ],
+          [
+            "4",
+            "C"
+          ],
+          [
+            "5",
+            "F"
+          ],
+          [
+            "6",
+            "B"
+          ],
+          [
+            "7",
+            "D"
+          ]
+        ]
       },
-      "notes": "One point per correct match."
+      "notes": "One point per correct match.",
+      "match": {
+        "groups": [
+          {
+            "labels": "alpha",
+            "items": [
+              "Phantom Blood",
+              "Battle Tendency",
+              "Stardust Crusaders",
+              "Diamond is Unbreakable",
+              "Golden Wind",
+              "Stone Ocean",
+              "Steel Ball Run"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "mtf-4",
       "value": 800,
       "type": "image",
-      "prompt": "Re:Zero: match each of Subaru's death scenes to its death number.\n\n1 · 11 · 19 · 22 · 25 · 42 · 45",
+      "prompt": "Re:Zero: match each numbered death scene to its lettered death number.",
       "media": {
         "images": [
           {
@@ -130,15 +281,60 @@
         ]
       },
       "answer": {
-        "text": "1 → Death 22 · 2 → Death 11 · 3 → Death 1 · 4 → Death 25 · 5 → Death 19 · 6 → Death 42 · 7 → Death 45"
+        "pairs": [
+          [
+            "1",
+            "D"
+          ],
+          [
+            "2",
+            "B"
+          ],
+          [
+            "3",
+            "A"
+          ],
+          [
+            "4",
+            "E"
+          ],
+          [
+            "5",
+            "C"
+          ],
+          [
+            "6",
+            "F"
+          ],
+          [
+            "7",
+            "G"
+          ]
+        ]
       },
-      "notes": "One point per correct match."
+      "notes": "One point per correct match.",
+      "match": {
+        "groups": [
+          {
+            "labels": "alpha",
+            "items": [
+              "Death 1",
+              "Death 11",
+              "Death 19",
+              "Death 22",
+              "Death 25",
+              "Death 42",
+              "Death 45"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "mtf-5",
       "value": 1000,
       "type": "image",
-      "prompt": "Gintama: match each numbered picture to its film or arc.\n\nBe Forever Yorozuya · Benizakura · Enchousen · Porori-hen (Slip arc) · Soul Switch arc · The Final · The Semi-Final",
+      "prompt": "Gintama: match each numbered picture to its lettered film or arc.",
       "media": {
         "images": [
           {
@@ -172,9 +368,54 @@
         ]
       },
       "answer": {
-        "text": "1 Soul Switch arc · 2 Be Forever Yorozuya · 3 Enchousen · 4 Porori-hen (Slip arc) · 5 The Final · 6 The Semi-Final · 7 Benizakura"
+        "pairs": [
+          [
+            "1",
+            "E"
+          ],
+          [
+            "2",
+            "A"
+          ],
+          [
+            "3",
+            "C"
+          ],
+          [
+            "4",
+            "D"
+          ],
+          [
+            "5",
+            "F"
+          ],
+          [
+            "6",
+            "G"
+          ],
+          [
+            "7",
+            "B"
+          ]
+        ]
       },
-      "notes": "One point per correct match."
+      "notes": "One point per correct match.",
+      "match": {
+        "groups": [
+          {
+            "labels": "alpha",
+            "items": [
+              "Be Forever Yorozuya",
+              "Benizakura",
+              "Enchousen",
+              "Porori-hen (Slip arc)",
+              "Soul Switch arc",
+              "The Final",
+              "The Semi-Final"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

@@ -77,13 +77,25 @@ the same BEM style.
 | `.question-view__media--gallery` | Modifier applied automatically when a question has 2+ images. |
 | `.question-view__image` | One `<figure>`. |
 | `.question-view__image-frame` | The picture itself. In the mockup this was a placeholder `<div>`; the app renders an `<img>` with the same class, so both a dashed placeholder and a real picture are styled. |
-| `.question-view__image-number` | The 1,2,3… badge, shown only in gallery mode. |
+| `.question-view__image-number` | The badge on a picture — its position, or the image's own `label` (`A`, `B`, `C`…) when it has one. Shown only in gallery mode. |
+| `.question-view__match` **(added)** | The options teams must pair up. Carries `data-groups`. |
+| `.question-view__match-group` **(added)** | One labelled group. Carries `data-labels`. |
+| `.question-view__match-item` **(added)** | One option: its label and its text. |
+| `.question-view__match-label` **(added)** | The generated `1` / `A`. |
+| `.question-view__match-text` **(added)** | The option itself. |
 | `.question-view__audio` / `.question-view__audio-label` | Audio player card. |
 | `.question-view__prompt` | The clue text. |
 | `.question-view__answer` | Answer box. Carries `data-revealed`. |
 | `.question-view__reveal-button` | "Show answer". |
 | `.question-view__answer-label` / `.question-view__answer-text` | "Answer" label and the answer. |
 | `.question-view__answer-image` **(added)** | Optional picture beside a revealed answer (`answer.image` in the schema). |
+| `.question-view__pairs` **(added)** | A matching question's revealed answer, as the pairs themselves. Carries `data-kind`. |
+| `.question-view__pair` **(added)** | One pair: left side, arrow, right side. |
+| `.question-view__pair-side` **(added)** | One side of a pair. Carries `data-kind`. |
+| `.question-view__pair-label` **(added)** | That side's `1` / `D`. |
+| `.question-view__pair-image` **(added)** | That side's picture. |
+| `.question-view__pair-text` **(added)** | That side's phrase. |
+| `.question-view__pair-arrow` **(added)** | The arrow between the two sides. |
 
 ### Final Jeopardy overlay
 
@@ -96,6 +108,8 @@ Mirrors the question overlay: `.final-view`, `.final-view__header`,
 | --- | --- |
 | `.final-view__wager-button` **(added)** | "Enter wagers" / "Edit wagers". |
 | `.final-view__wager-notice` **(added)** | The message shown while wagers are still being collected, in place of the clue. |
+| `.final-view__match`, `__match-group`, `__match-item`, `__match-label`, `__match-text` **(added)** | As the question overlay's, for a Final Jeopardy matching clue. Hidden during the wager stage along with the clue. |
+| `.final-view__pairs`, `__pair`, `__pair-side`, `__pair-label`, `__pair-image`, `__pair-text`, `__pair-arrow` **(added)** | As the question overlay's. |
 | `.final-view__award-button` | Reused for "Pick winner" / "Winner applied". Final Jeopardy is settled by choosing the one winning team, not by typing amounts, so the button opens the winner picker rather than the scoring sheet. Disabled until the wagers are in. |
 
 ### Scoring sheet
@@ -144,12 +158,18 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | --- | --- | --- | --- |
 | `data-type` | `.question-view` | `text`, `image`, `audio`, `image_audio` | Decides which media blocks are displayed. The components always render whatever media exists; **this attribute is what hides the rest.** |
 | `data-used` | `.board__cell` | `"true"` or absent | The question has been played. Also on `.final-button`. |
-| `data-revealed` | `.question-view__answer`, `.final-view__answer` | `"true"` / `"false"` | `false` shows only the reveal button; `true` shows the answer. |
+| `data-revealed` | `.question-view__answer`, `.final-view__answer`, and **(added)** the `.question-view` / `.final-view` root | `"true"` / `"false"` | `false` shows only the reveal button; `true` shows the answer. It is on the root as well so the clue can step aside when the answer takes its place. |
 | `data-negative` | `.team-card__score`, `.scoring-panel__score` | `"true"` or absent | The score is below zero. |
 | `data-awarded` | `.question-view__award-button`, `.final-view__award-button` | `"true"` / `"false"` | Points have been submitted for this question. |
 | `data-stage` **(added)** | `.final-view` | `wager`, `clue` | `wager` hides the clue and answer and shows `.final-view__wager-notice`. |
 | `data-mode` **(added)** | `.scoring-panel` | `score`, `wager`, `winner` | Which job the sheet is doing. `winner` is the Final Jeopardy picker: it makes the whole row clickable. |
 | `data-selected` **(added)** | `.scoring-panel__row` | `"true"` or absent | In winner mode, this is the team about to win the round. |
+| `data-image-count` **(added)** | `.question-view__media` | the number of pictures | Eight or more switch the gallery to denser columns and shorter pictures, so two rows still fit one screen. |
+| `data-groups` **(added)** | `.question-view__match`, `.final-view__match` | `1`, `2` | How many labelled groups of options. **`2` lays them out as two columns** (both halves are text); **`1` lays the group out as a wrapping row** under the numbered picture gallery. |
+| `data-answer` **(added)** | `.question-view`, `.final-view` | `pairs` or absent | This question answers by lining up pairs. Together with `data-revealed="true"` it hides the clue gallery and the option list, which hold the same pictures. |
+| `data-kind` **(added)** | `.question-view__pairs`, `.final-view__pairs` | `images`, `mixed`, `text` | What the pairs are made of. Each wants a different column width: two pictures, a picture against a phrase, or two phrases. |
+| `data-kind` **(added)** | `.question-view__pair-side`, `.final-view__pair-side` | `image`, `text` | What this side of the pair shows. |
+| `data-labels` **(added)** | `.question-view__match-group`, `.final-view__match-group` | `numeric`, `alpha` | How that group is labelled. No styling is attached by default; it is there as a hook. |
 | `data-prompt-length` **(added)** | `.question-view`, `.final-view` | `short`, `long` | Whether the clue is longer than `LONG_PROMPT_CHARS` (120). A match-the-following clue carries a list of options and a list for an answer; `long` sets both smaller so the answer box still fits one screen. The component reports the fact; the theme decides the size. |
 | `data-invalid` **(added)** | `.scoring-panel__custom-input`, `.scoring-panel__summary` | `"true"` or absent | The typed amount could not be read. Nothing is submitted while this is set. |
 
@@ -171,6 +191,9 @@ Everything in `tokens.css`, grouped as the mockup grouped it.
 | Type scale | `--font-size-prompt-long` **(added)**, `--font-size-category`, `--font-size-cell`, `--font-size-final-button`, `--font-size-team-name`, `--font-size-team-score`, `--font-size-header`, `--font-size-header-value`, `--font-size-prompt`, `--font-size-prompt-media`, `--font-size-prompt-gallery`, `--font-size-answer`, `--font-size-answer-list`, `--font-size-image-number`, `--font-size-label`, `--font-size-button`, `--font-size-scoring-name`, `--font-size-scoring-score`, `--font-size-input`, `--font-size-screen-title` **(added)**, `--font-size-code` **(added)** |
 | Spacing | `--space-1` … `--space-6`, `--space-page`, `--space-frame-block`, `--space-frame-inline`, `--space-board-frame`, `--gap-board`, `--gap-panel`, `--gap-question`, `--gap-gallery` |
 | Controls | `--radio-size` **(added)** |
+| Revealed pairs | `--answer-max-width-pairs` (`none`: the pairs run the full width of the clue area), `--pair-chrome-width`, `--pair-min-width-mixed`, `--pair-min-width-images`, `--pair-min-width-text`, `--pair-image-height`, `--pair-image-width`, `--gap-pairs`, `--gap-pair`, `--font-size-pair`, `--font-size-pair-arrow` — all **added** |
+| Matching options | `--match-max-width`, `--match-label-width`, `--gap-match-row`, `--gap-match-column`, `--gap-match-label`, `--font-size-match` — all **added** |
+| Dense gallery | `--gallery-columns-dense`, `--gallery-image-height-dense` — both **added** |
 | Sizing & layout | `--board-columns`, `--board-rows`, `--board-category-min-height`, `--team-columns`, `--scoring-columns`, `--control-height`, `--control-height-small`, `--final-button-height`, `--image-height`, `--image-aspect`, `--gallery-columns`, `--gallery-image-height`, `--gallery-aspect`, `--image-number-size`, `--audio-max-width`, `--prompt-max-width`, `--answer-max-width`, `--answer-min-height`, `--custom-input-min-width`, `--sheet-max-height`, `--answer-image-height` **(added)**, `--screen-max-width` **(added)**, `--confirm-max-width` **(added)** |
 | Borders & radius | `--border-width`, `--border-width-strong`, `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-xl`, `--radius-pill`, `--focus-ring-width`, `--focus-ring-offset` |
 | Shadows | `--shadow-board`, `--shadow-cell`, `--shadow-text-cell`, `--shadow-card`, `--shadow-overlay-bar`, `--shadow-sheet` |

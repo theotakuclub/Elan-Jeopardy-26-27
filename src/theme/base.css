@@ -128,6 +128,21 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 }
 .question-view__media--gallery .question-view__image-number { display: flex; }
 
+/* ADDED: a dense gallery (8+ pictures, e.g. two sets to match against each
+   other) uses more, shorter columns so it still fits two rows on one screen. */
+.question-view__media[data-image-count="8"],
+.question-view__media[data-image-count="9"],
+.question-view__media[data-image-count="10"],
+.question-view__media[data-image-count="11"],
+.question-view__media[data-image-count="12"],
+.question-view__media[data-image-count="13"],
+.question-view__media[data-image-count="14"],
+.question-view__media[data-image-count="15"],
+.question-view__media[data-image-count="16"] {
+  --gallery-columns: var(--gallery-columns-dense);
+  --gallery-image-height: var(--gallery-image-height-dense);
+}
+
 .question-view__audio { display: none; flex-direction: column; gap: var(--space-2); width: 100%; max-width: var(--audio-max-width); padding: var(--space-3) var(--space-4); }
 .question-view[data-type="audio"] .question-view__audio,
 .question-view[data-type="image_audio"] .question-view__audio { display: flex; }
@@ -159,10 +174,103 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 .question-view__answer[data-revealed="false"] .question-view__answer-label,
 .question-view__answer[data-revealed="false"] .question-view__answer-text,
 .question-view__answer[data-revealed="false"] .question-view__answer-image,
+.question-view__answer[data-revealed="false"] .question-view__pairs,
+.final-view__answer[data-revealed="false"] .final-view__pairs,
 .final-view__answer[data-revealed="false"] .final-view__answer-label,
 .final-view__answer[data-revealed="false"] .final-view__answer-text,
 .question-view__answer[data-revealed="true"] .question-view__reveal-button,
 .final-view__answer[data-revealed="true"] .final-view__reveal-button { display: none; }
+
+/* ADDED: the options a matching question asks teams to pair up. One group is
+   a wrapping row, to sit under the numbered picture gallery; two groups stand
+   side by side as columns. Same markup either way. */
+.question-view__match,
+.final-view__match {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-match-row);
+  width: 100%;
+  max-width: var(--match-max-width);
+}
+.question-view__match-group,
+.final-view__match-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--gap-match-column);
+  row-gap: var(--gap-match-row);
+  min-width: 0;
+}
+.question-view__match-item,
+.final-view__match-item { display: flex; align-items: baseline; gap: var(--gap-match-label); min-width: 0; }
+
+/* Two groups: columns, side by side. */
+.question-view__match[data-groups="2"],
+.final-view__match[data-groups="2"] {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+  column-gap: var(--gap-match-column);
+}
+.question-view__match[data-groups="2"] .question-view__match-group,
+.final-view__match[data-groups="2"] .final-view__match-group {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+/* The label column stays a fixed width so the options line up under each other. */
+.question-view__match[data-groups="2"] .question-view__match-label,
+.final-view__match[data-groups="2"] .final-view__match-label { min-width: var(--match-label-width); }
+
+/* Final Jeopardy keeps its table hidden until the wagers are in, like the clue. */
+.final-view[data-stage="wager"] .final-view__match { display: none; }
+
+/* ADDED: the revealed answer of a matching question, shown as the pairs
+   themselves. Once they are up they carry the same pictures as the clue, so
+   the clue gallery and the option list step out of the way. */
+.question-view[data-answer="pairs"][data-revealed="true"] .question-view__media,
+.question-view[data-answer="pairs"][data-revealed="true"] .question-view__match,
+.final-view[data-answer="pairs"][data-revealed="true"] .final-view__match { display: none; }
+
+/* The pairs lay out as a grid, so the answer box is allowed to be wider than
+   a line of answer text would be. */
+.question-view[data-answer="pairs"] .question-view__answer,
+.final-view[data-answer="pairs"] .final-view__answer { max-width: var(--answer-max-width-pairs); }
+
+.question-view__pairs,
+.final-view__pairs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--pair-min-width-mixed), 1fr));
+  justify-content: center;
+  gap: var(--gap-pairs) var(--gap-pair);
+  width: 100%;
+}
+/* Both sides a picture, or both sides a phrase: each needs its own width. */
+.question-view__pairs[data-kind="images"],
+.final-view__pairs[data-kind="images"] {
+  grid-template-columns: repeat(auto-fit, minmax(var(--pair-min-width-images), 1fr));
+}
+.question-view__pairs[data-kind="text"],
+.final-view__pairs[data-kind="text"] {
+  grid-template-columns: repeat(auto-fit, minmax(var(--pair-min-width-text), 1fr));
+}
+.question-view__pair,
+.final-view__pair { display: flex; align-items: center; justify-content: center; gap: var(--gap-pair); min-width: 0; }
+.question-view__pair-side,
+.final-view__pair-side { display: flex; align-items: center; gap: var(--gap-pair); min-width: 0; }
+.question-view__pair-side[data-kind="text"],
+.final-view__pair-side[data-kind="text"] { flex: 1 1 0; }
+.question-view__pair-text,
+.final-view__pair-text { min-width: 0; overflow-wrap: break-word; }
+/* Sized by the token, but allowed to give way rather than spill out of its
+   column if the content is ever wider than the track. */
+.question-view__pair-image,
+.final-view__pair-image { flex: 0 1 var(--pair-image-width); height: var(--pair-image-height); width: var(--pair-image-width); min-width: 0; max-width: 100%; object-fit: contain; }
+.question-view__pair-label,
+.final-view__pair-label { flex-shrink: 0; }
+.question-view__pair-arrow,
+.final-view__pair-arrow { flex-shrink: 0; }
 
 /* ADDED: optional picture alongside the revealed answer. */
 .question-view__answer-image { height: var(--answer-image-height); max-width: 100%; object-fit: contain; }

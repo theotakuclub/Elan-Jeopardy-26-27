@@ -66,10 +66,12 @@ ascend — whatever you write is what the cell shows.
 | `type` | `"text"` \| `"image"` \| `"audio"` \| `"image_audio"` | yes | Decides what the overlay shows. Must agree with `media` — see below. |
 | `prompt` | string | no* | The clue. Required for `text`; optional when there is media. `\n` starts a new line, so a match-the-following clue can list its options separately. Over 120 characters the theme sets the clue and the answer smaller so they still fit one screen. |
 | `media` | object | no* | `{ images?, audio? }`. Required by every type except `text`. |
-| `media.images` | MediaImage[] | no | 1–7 images. **One** renders full size; **two or more** switch on numbered gallery mode. |
+| `media.images` | MediaImage[] | no | 1–16 images. **One** renders full size; **two or more** switch on numbered gallery mode; **eight or more** are laid out denser so two rows still fit. |
+| `match` | object | no | The options teams must pair up — see below. |
 | `media.audio` | MediaAudio | no | `{ src, autoplay? }`. |
-| `answer` | object | yes | `{ text, image? }`. |
-| `answer.text` | string | yes | Revealed by "Show answer". |
+| `answer` | object | yes | `{ text?, image?, pairs? }` — needs `text`, `pairs`, or both. |
+| `answer.text` | string | no* | Revealed by "Show answer". Required unless `answer.pairs` is given. |
+| `answer.pairs` | [string, string][] | no* | The answer to a matching question — see below. |
 | `answer.image` | MediaImage | no | Optional picture shown beside the revealed answer. |
 | `notes` | string | no | Host-only. Never rendered anywhere. |
 | `dailyDouble` | boolean | no | Accepted and preserved, but the game does not act on it yet. |
@@ -80,6 +82,7 @@ ascend — whatever you write is what the cell shows.
 | --- | --- | --- | --- |
 | `src` | string | yes | Relative path under `public/`, e.g. `media/images/eagle.png`. No leading `/`, no `http://`. |
 | `alt` | string | yes | What the picture shows. Required — it is also the fallback if the file is missing. |
+| `label` | string | no | What the badge reads. Defaults to the picture's position (1, 2, 3…). Set `"A"`, `"B"`, `"C"`… to letter a second group, so one question can show two sets of pictures to match against each other. |
 
 ### MediaAudio
 
@@ -92,7 +95,7 @@ ascend — whatever you write is what the cell shows.
 
 | `type` | `media.images` | `media.audio` | `prompt` |
 | --- | --- | --- | --- |
-| `text` | must be absent | must be absent | **required** |
+| `text` | must be absent | must be absent | **required**, unless the question carries a `match` table instead |
 | `image` | **required** (1–7) | must be absent | optional |
 | `audio` | must be absent | **required** | optional |
 | `image_audio` | **required** (1–7) | **required** | optional |
@@ -187,6 +190,95 @@ silently dropping your answer.
   "answer": { "text": "What is a jar of loose change?" }
 }
 ```
+
+### Matching options (`match`)
+
+Every matching question is built from the same piece: a **labelled group of
+options**. A group has a `labels` style — `numeric` (1, 2, 3…) or `alpha`
+(A, B, C…) — and its `items`. The labels are generated, so the data holds only
+the option text.
+
+A question carries one or two groups:
+
+| Groups | Use it when | How it renders |
+| --- | --- | --- |
+| **two** | both halves of the question are text | two columns side by side, rows aligned |
+| **one** | the other half is the numbered picture gallery | a single wrapping row under the pictures |
+
+Two groups must use **different** label styles, or their labels would collide.
+
+**Two text groups** — Hunter x Hunter:
+
+```json
+{
+  "id": "mtf-1",
+  "value": 400,
+  "type": "text",
+  "prompt": "Hunter x Hunter: match each Nen type to the personality Hisoka says goes with it.",
+  "match": {
+    "groups": [
+      { "labels": "numeric", "items": ["Enhancer", "Emitter", "Conjurer"] },
+      { "labels": "alpha", "items": ["Whimsical liars", "Argumentative", "Simple and determined"] }
+    ]
+  },
+  "answer": { "text": "1 C · 2 A · 3 B" }
+}
+```
+
+**One lettered group against the pictures** — the gallery supplies 1, 2, 3…,
+so the options only need A, B, C…:
+
+```json
+{
+  "id": "mtf-3",
+  "value": 600,
+  "type": "image",
+  "prompt": "JoJo's Bizarre Adventure: match each numbered picture to its lettered part.",
+  "media": { "images": [ /* seven pictures, badged 1-7 */ ] },
+  "match": {
+    "groups": [
+      { "labels": "alpha", "items": ["Phantom Blood", "Battle Tendency", "Stardust Crusaders"] }
+    ]
+  },
+  "answer": { "text": "1 C · 2 A · 3 B" }
+}
+```
+
+### Two sets of pictures to match (`label`)
+
+When **both** halves are pictures, there is no `match` block at all: give the
+second set of pictures explicit `label`s and the same pairing falls out.
+
+```json
+"media": {
+  "images": [
+    { "src": "media/images/mtf/200/instrument-1.jpeg", "alt": "A pair of scissors" },
+    { "src": "media/images/mtf/200/instrument-2.jpeg", "alt": "A staff" },
+    { "src": "media/images/mtf/200/character-a.jpeg", "alt": "Character A", "label": "A" },
+    { "src": "media/images/mtf/200/character-b.jpeg", "alt": "Character B", "label": "B" }
+  ]
+}
+```
+
+### The answer to a matching question (`answer.pairs`)
+
+Rather than reciting "1 D · 2 F · 3 B", a matching question states its answer
+as **pairs of labels**, and revealing it lines the two sides up — picture
+beside picture, or picture beside the phrase it goes with, an arrow between.
+
+```json
+"answer": {
+  "pairs": [["1", "E"], ["2", "A"], ["3", "G"], ["4", "C"], ["5", "F"], ["6", "B"], ["7", "D"]]
+}
+```
+
+Each label names something in the same question — a picture badge (`"1"`, or
+the picture's own `label`) or an option in a `match` group. Both are checked at
+load time: a label that names nothing, or one paired twice, is an error.
+
+`answer.text` may be left out entirely when `pairs` is present; the pairs are
+the answer. Revealing them hides the clue gallery and the option list, since
+they hold the same pictures.
 
 ### An answer with a picture
 

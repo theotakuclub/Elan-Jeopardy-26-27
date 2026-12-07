@@ -154,6 +154,31 @@
   --font-size-screen-title: clamp(1.25rem, min(2.2vw, 4vh), 2.5rem);
   --font-size-code: clamp(0.8rem, min(1vw, 1.8vh), 1.15rem);
   --radio-size: clamp(1rem, 1.8vh, 1.5rem);
+  --match-max-width: 72rem;
+  --gap-match-row: clamp(0.15rem, 0.8vh, 0.6rem);
+  --gap-match-column: clamp(0.75rem, 2.5vw, 3rem);
+  --gap-match-label: clamp(0.4rem, 0.8vw, 0.9rem);
+  --match-label-width: 1.5em;
+  /* Revealed answer of a matching question: the pairs, lined up. */
+  /* The pairs are a grid of pictures, so their answer box runs the full width
+     of the clue area rather than being capped like a line of answer text. */
+  --answer-max-width-pairs: none;
+  /* Derived from the picture size, so a column is always wide enough to hold
+     a whole pair however big the pictures are. */
+  --pair-chrome-width: 9rem;
+  --pair-min-width-mixed: calc(var(--pair-image-width) + var(--pair-chrome-width) + 7rem);
+  --pair-min-width-images: calc(2 * var(--pair-image-width) + var(--pair-chrome-width));
+  --pair-min-width-text: 34rem;
+  --pair-image-height: clamp(3rem, 16vh, 11rem);
+  --pair-image-width: clamp(5rem, 11vw, 14rem);
+  --gap-pairs: clamp(0.4rem, 1.2vh, 1.1rem);
+  --gap-pair: clamp(0.3rem, 0.6vw, 0.7rem);
+  --font-size-pair: clamp(0.85rem, min(1.35vw, 2.5vh), 1.75rem);
+  --font-size-pair-arrow: clamp(1rem, min(1.6vw, 3vh), 2.1rem);
+  --font-size-match: clamp(0.9rem, min(1.5vw, 2.6vh), 1.9rem);
+  /* Galleries of 8 or more: smaller pictures, more per row, so two rows still fit. */
+  --gallery-columns-dense: 6;
+  --gallery-image-height-dense: clamp(4rem, 21vh, 18rem);
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 

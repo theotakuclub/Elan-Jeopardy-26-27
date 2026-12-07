@@ -1,7 +1,19 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CategorySchema, QUESTIONS_PER_CATEGORY, validateCategory, validateFinal } from '../src/engine';
+import {
+  CategorySchema,
+  QUESTIONS_PER_CATEGORY,
+  alphaLabel,
+  labelFor,
+  labelGroups,
+  matchGroupCount,
+  numericLabel,
+  pairsKind,
+  resolvePairs,
+  validateCategory,
+  validateFinal,
+} from '../src/engine';
 
 const DATA = join(process.cwd(), 'public', 'data');
 
@@ -193,5 +205,211 @@ describe('the shipped dummy data', () => {
       for (const q of raw.questions) types.add(q.type);
     }
     expect([...types].sort()).toEqual(['audio', 'image', 'image_audio', 'text']);
+  });
+});
+
+describe('matching questions', () => {
+  const nen = {
+    groups: [
+      { labels: 'numeric' as const, items: ['Enhancer', 'Emitter'] },
+      { labels: 'alpha' as const, items: ['Whimsical liars', 'Argumentative'] },
+    ],
+  };
+
+  it('labels each group in its own style', () => {
+    expect(labelGroups(nen)).toEqual([
+      [
+        { label: '1', text: 'Enhancer' },
+        { label: '2', text: 'Emitter' },
+      ],
+      [
+        { label: 'A', text: 'Whimsical liars' },
+        { label: 'B', text: 'Argumentative' },
+      ],
+    ]);
+    expect(matchGroupCount(nen)).toBe(2);
+  });
+
+  it('a lone lettered group pairs with the numbered pictures', () => {
+    const options = { groups: [{ labels: 'alpha' as const, items: ['Phantom Blood', 'Golden Wind'] }] };
+    expect(matchGroupCount(options)).toBe(1);
+    expect(labelGroups(options)[0][1]).toEqual({ label: 'B', text: 'Golden Wind' });
+  });
+
+  it('uses the same rules for picture badges and option labels', () => {
+    expect(labelFor('numeric', 0)).toBe('1');
+    expect(labelFor('alpha', 0)).toBe('A');
+    expect(alphaLabel(25)).toBe('Z');
+    expect(alphaLabel(26)).toBe('AA');
+    expect(numericLabel(0)).toBe('1');
+  });
+
+  it('accepts a question whose clue is a match block with no prompt', () => {
+    const ok = validCategory();
+    delete (ok.questions[0] as Record<string, unknown>).prompt;
+    (ok.questions[0] as Record<string, unknown>).match = nen;
+    expect(validateCategory('categories/ok.json', ok).ok).toBe(true);
+  });
+
+  it('rejects an empty option', () => {
+    const bad = validCategory();
+    (bad.questions[0] as Record<string, unknown>).match = {
+      groups: [{ labels: 'numeric', items: ['a', ''] }],
+    };
+    expect(validateCategory('categories/bad.json', bad).ok).toBe(false);
+  });
+
+  it('rejects two groups sharing a label style, whose labels would collide', () => {
+    const bad = validCategory();
+    (bad.questions[0] as Record<string, unknown>).match = {
+      groups: [
+        { labels: 'alpha', items: ['a', 'b'] },
+        { labels: 'alpha', items: ['c', 'd'] },
+      ],
+    };
+    const result = validateCategory('categories/bad.json', bad);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.issues[0].problem).toContain('different label styles');
+  });
+
+  it('rejects more than two groups', () => {
+    const bad = validCategory();
+    (bad.questions[0] as Record<string, unknown>).match = {
+      groups: [
+        { labels: 'numeric', items: ['a', 'b'] },
+        { labels: 'alpha', items: ['c', 'd'] },
+        { labels: 'numeric', items: ['e', 'f'] },
+      ],
+    };
+    expect(validateCategory('categories/bad.json', bad).ok).toBe(false);
+  });
+
+  it('accepts labelled images, and more than seven of them', () => {
+    const ok = validCategory();
+    ok.questions[0] = validQuestion({
+      type: 'image',
+      media: {
+        images: Array.from({ length: 12 }, (_, i) => ({
+          src: `media/images/x-${i}.jpeg`,
+          alt: `X${i}`,
+          ...(i >= 6 ? { label: alphaLabel(i - 6) } : {}),
+        })),
+      },
+    });
+    expect(validateCategory('categories/ok.json', ok).ok).toBe(true);
+  });
+
+  it('still rejects more images than a gallery can lay out', () => {
+    const bad = validCategory();
+    bad.questions[0] = validQuestion({
+      type: 'image',
+      media: { images: Array.from({ length: 17 }, (_, i) => ({ src: `media/images/x-${i}.jpeg`, alt: `X${i}` })) },
+    });
+    expect(validateCategory('categories/bad.json', bad).ok).toBe(false);
+  });
+});
+
+describe('matching answers shown as pairs', () => {
+  const question = {
+    media: {
+      images: [
+        { src: 'media/images/i1.jpeg', alt: 'One' },
+        { src: 'media/images/i2.jpeg', alt: 'Two' },
+      ],
+    },
+    match: { groups: [{ labels: 'alpha' as const, items: ['Golden Wind', 'Phantom Blood'] }] },
+    answer: { pairs: [['1', 'B'], ['2', 'A']] as ReadonlyArray<readonly [string, string]> },
+  };
+
+  it('resolves each label to the picture or option it names', () => {
+    const pairs = resolvePairs(question);
+    expect(pairs).toHaveLength(2);
+    expect(pairs[0].left).toMatchObject({ kind: 'image', label: '1' });
+    expect(pairs[0].right).toEqual({ kind: 'text', label: 'B', text: 'Phantom Blood' });
+    expect(pairs[1].right).toEqual({ kind: 'text', label: 'A', text: 'Golden Wind' });
+  });
+
+  it('reports what the pairs are made of, so the theme can size them', () => {
+    const bothImages = {
+      media: {
+        images: [
+          { src: 'media/images/i1.jpeg', alt: 'One' },
+          { src: 'media/images/c1.jpeg', alt: 'A', label: 'A' },
+        ],
+      },
+      answer: { pairs: [['1', 'A']] as ReadonlyArray<readonly [string, string]> },
+    };
+    expect(pairsKind(resolvePairs(bothImages))).toBe('images');
+    expect(pairsKind(resolvePairs(question))).toBe('mixed');
+    expect(
+      pairsKind([
+        { left: { kind: 'text', label: '1', text: 'a' }, right: { kind: 'text', label: 'A', text: 'b' } },
+      ]),
+    ).toBe('text');
+  });
+
+  it('returns nothing when the question has no pairs, so the text is used', () => {
+    expect(resolvePairs({ answer: {} })).toEqual([]);
+  });
+
+  it('accepts an answer with pairs and no text', () => {
+    const ok = validCategory();
+    ok.questions[0] = {
+      id: 'q-1',
+      value: 100,
+      type: 'text',
+      prompt: 'Match them up.',
+      match: {
+        groups: [
+          { labels: 'numeric', items: ['Enhancer', 'Emitter'] },
+          { labels: 'alpha', items: ['Whimsical liars', 'Argumentative'] },
+        ],
+      },
+      answer: { pairs: [['1', 'B'], ['2', 'A']] },
+    } as never;
+    expect(validateCategory('categories/ok.json', ok).ok).toBe(true);
+  });
+
+  it('rejects an answer with neither text nor pairs', () => {
+    const bad = validCategory();
+    (bad.questions[0] as Record<string, unknown>).answer = {};
+    const result = validateCategory('categories/bad.json', bad);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.issues.some((i) => i.problem.includes('text, pairs, or both'))).toBe(true);
+  });
+
+  it('rejects a pair naming a label that does not exist', () => {
+    const bad = validCategory();
+    (bad.questions[0] as Record<string, unknown>).match = {
+      groups: [{ labels: 'alpha', items: ['Golden Wind', 'Phantom Blood'] }],
+    };
+    (bad.questions[0] as Record<string, unknown>).answer = { pairs: [['1', 'Z']] };
+    const result = validateCategory('categories/bad.json', bad);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.issues[0].problem).toContain('does not name any picture or option');
+  });
+
+  it('rejects the same label being paired twice', () => {
+    const bad = validCategory();
+    (bad.questions[0] as Record<string, unknown>).match = {
+      groups: [
+        { labels: 'numeric', items: ['one', 'two'] },
+        { labels: 'alpha', items: ['x', 'y'] },
+      ],
+    };
+    (bad.questions[0] as Record<string, unknown>).answer = { pairs: [['1', 'A'], ['1', 'B']] };
+    const result = validateCategory('categories/bad.json', bad);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.issues.some((i) => i.problem.includes('paired more than once'))).toBe(true);
+  });
+
+  it('every shipped matching question resolves all of its pairs', () => {
+    const raw = JSON.parse(
+      readFileSync(join(DATA, 'categories', 'match-the-following.json'), 'utf8'),
+    ) as { questions: Array<{ id: string; answer: { pairs?: Array<[string, string]> } }> };
+    for (const q of raw.questions) {
+      expect(q.answer.pairs, `${q.id} has no pairs`).toBeDefined();
+      expect(resolvePairs(q as never), `${q.id} failed to resolve`).toHaveLength(q.answer.pairs!.length);
+    }
   });
 });

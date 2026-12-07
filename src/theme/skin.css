@@ -294,6 +294,25 @@ img.question-view__image-frame { border-style: solid; border-color: var(--color-
 .question-view[data-prompt-length="long"] .question-view__prompt,
 .final-view[data-prompt-length="long"] .final-view__prompt { font-size: var(--font-size-prompt-long); }
 
+/* ADDED: the matching options. The label is the thing teams call out, so it
+   carries the accent colour; the option itself reads as clue text. */
+.question-view__match,
+.final-view__match {
+  font-family: var(--font-clue);
+  font-size: var(--font-size-match);
+  line-height: var(--line-height-base);
+}
+.question-view__match-label,
+.final-view__match-label {
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.question-view__match-text,
+.final-view__match-text { color: var(--color-text); }
+
 /* ADDED: the "collect the wagers first" message on Final Jeopardy. */
 .final-view__wager-notice {
   color: var(--color-text-muted);
@@ -333,6 +352,34 @@ img.question-view__image-frame { border-style: solid; border-color: var(--color-
 .final-view__answer-label { margin: 0; }
 /* ADDED */
 .question-view__answer-image { border-radius: var(--radius-md); }
+
+/* ADDED: the revealed pairs. They sit inside the solid accent answer box, so
+   everything here reads on the accent colour. */
+.question-view__pairs,
+.final-view__pairs { font-size: var(--font-size-pair); }
+.question-view__pair-label,
+.final-view__pair-label {
+  font-family: var(--font-display);
+  font-size: var(--font-size-pair);
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
+  min-width: var(--match-label-width);
+  text-align: end;
+}
+.question-view__pair-text,
+.final-view__pair-text {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+.question-view__pair-arrow,
+.final-view__pair-arrow { font-size: var(--font-size-pair-arrow); opacity: var(--opacity-disabled); }
+.question-view__pair-image,
+.final-view__pair-image {
+  border: var(--border-width) solid var(--color-on-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
 
 /* Scoring sheet */
 .scoring-panel { background: var(--color-backdrop); }

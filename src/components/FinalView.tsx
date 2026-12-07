@@ -5,8 +5,10 @@
  *   - scoring is settled by picking the single winning team, not by typing an
  *     amount per team. See FinalResultPanel.
  */
-import { LONG_PROMPT_CHARS } from '../engine';
+import { LONG_PROMPT_CHARS, resolvePairs } from '../engine';
 import type { FinalQuestionData } from '../engine';
+import { MatchOptions } from './MatchOptions';
+import { MatchPairs } from './MatchPairs';
 
 interface FinalViewProps {
   final: FinalQuestionData;
@@ -31,11 +33,14 @@ export function FinalView({
   onPickWinner,
   onEnterWagers,
 }: FinalViewProps) {
+  const pairs = resolvePairs(final);
   return (
     <section
       className="final-view"
       data-stage={stage}
       data-prompt-length={(final.prompt?.length ?? 0) > LONG_PROMPT_CHARS ? 'long' : 'short'}
+      data-revealed={revealed ? 'true' : 'false'}
+      data-answer={pairs.length > 0 ? 'pairs' : undefined}
       role="dialog"
       aria-modal="true"
       aria-labelledby="final-heading"
@@ -78,12 +83,14 @@ export function FinalView({
           Collect every team’s wager first. Press “Enter wagers” to type them in — the clue stays hidden until you do.
         </p>
         <p className="final-view__prompt">{final.prompt}</p>
+        {final.match ? <MatchOptions match={final.match} block="final-view" /> : null}
         <div className="final-view__answer" data-revealed={revealed ? 'true' : 'false'} aria-live="polite">
           <button type="button" className="final-view__reveal-button" onClick={onReveal}>
             Show answer
           </button>
           <p className="final-view__answer-label">Answer</p>
-          <p className="final-view__answer-text">{final.answer.text}</p>
+          {pairs.length > 0 ? <MatchPairs pairs={pairs} block="final-view" /> : null}
+          {final.answer.text ? <p className="final-view__answer-text">{final.answer.text}</p> : null}
         </div>
       </div>
     </section>

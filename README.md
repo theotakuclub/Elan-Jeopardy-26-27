@@ -53,7 +53,7 @@ close does not lose the game. "Reset game" (with a confirmation) clears it.
 | Action | What happens |
 | --- | --- |
 | Click a board cell | Opens the question fullscreen. |
-| **Show answer** | Reveals the answer. |
+| **Show answer** | Reveals the answer. For a matching question it lines the pairs up — each picture beside the one it goes with — instead of reciting "1 D · 2 F". |
 | **Award points** | Opens the scoring sheet: one typed amount per team. Nothing changes until **Submit scores**. |
 | **Home** | Returns to the board **and** greys the cell out. |
 | **← Back** or `Esc` | Returns to the board and leaves the cell alone. |
@@ -240,8 +240,38 @@ out of `board.json` (you can leave the file on disk).
 `alt` is required — it describes the picture and is what shows if the file is
 missing.
 
-**Several images** (up to 7) switch on gallery mode automatically: they are
-laid out in a grid and numbered 1, 2, 3… so teams can match them.
+**Several images** (up to 16) switch on gallery mode automatically: they are
+laid out in a grid and numbered 1, 2, 3… so teams can match them. From eight
+pictures up they are laid out denser so two rows still fit one screen.
+
+To show **two sets of pictures** to match against each other, give the second
+set a `label` — `"A"`, `"B"`, `"C"`… — and its badges letter instead of
+numbering, so the answer can read `1 D · 2 F · 3 B`.
+
+For a **matching question**, use `match` instead of cramming the options into
+the prompt. It is built from labelled groups, and one shape covers every case.
+
+When both halves are text, give it two groups — they render as two aligned
+columns:
+
+```json
+"match": {
+  "groups": [
+    { "labels": "numeric", "items": ["Enhancer", "Emitter", "Conjurer"] },
+    { "labels": "alpha", "items": ["Whimsical liars", "Argumentative", "Simple and determined"] }
+  ]
+}
+```
+
+When the other half is the picture gallery, give it one lettered group — the
+pictures already supply 1, 2, 3…, so the options render as a row of A, B, C…
+underneath:
+
+```json
+"match": {
+  "groups": [{ "labels": "alpha", "items": ["Phantom Blood", "Battle Tendency"] }]
+}
+```
 
 ```json
 "media": {
