@@ -1,0 +1,41 @@
+{
+  "id": "retro",
+  "name": "Retro",
+  "questions": [
+    {
+      "id": "retro-1",
+      "value": 200,
+      "type": "text",
+      "prompt": "Its episodes are styled like jazz records called \"Sessions,\" and almost every single one ends with the exact same bittersweet parting line on screen. For the finale, though, the show breaks its own habit and swaps in a famous line straight from the closing medley of The Beatles' Abbey Road.\n\nName the anime and the Beatles-borrowed final sign-off.",
+      "answer": { "text": "Cowboy Bebop & \"You're Gonna Carry That Weight.\" (Usual sign-off: \"See You Space Cowboy...\")" }
+    },
+    {
+      "id": "retro-2",
+      "value": 400,
+      "type": "text",
+      "prompt": "Before 1992, anime's magical girl genre mostly followed solo heroines using gentle spells to solve everyday problems. Toei Animation flipped that overnight by mixing it with its parent studio's Super Sentai formula, trading quiet solo stories for a combat squad with synchronized poses, flashy transformations, and weekly monsters. Just a year later, producer Haim Saban licensed that same Japanese live-action franchise and spliced its costumed action footage with newly shot American high-school scenes to launch a huge 90s hit.\n\nName the 1992 anime and the American franchise built from that same Japanese template.",
+      "answer": { "text": "Sailor Moon & Power Rangers (Mighty Morphin Power Rangers)." }
+    },
+    {
+      "id": "retro-3",
+      "value": 600,
+      "type": "text",
+      "prompt": "After a shadowy syndicate's experimental poison shrinks a brilliant teenage sleuth into a grade-schooler, he panics and invents a fake name straight off a nearby bookshelf. The alias is a literary mashup combining the British creator of fiction's most famous consulting detective with the pioneering Japanese mystery writer whose own pen name was a phonetic pun on Edgar Allan Poe.\n\nName the anime and the two mystery authors behind the protagonist's alias.",
+      "answer": { "text": "Detective Conan (Case Closed) & Sir Arthur Conan Doyle + Edogawa Ranpo." }
+    },
+    {
+      "id": "retro-4",
+      "value": 800,
+      "type": "text",
+      "prompt": "Long after its masters vanished, a gentle, vine-draped automaton from this classic anime film still guards an overgrown sanctuary up in the clouds. Swedish developer Jens Bergensten borrowed that exact broad-shouldered silhouette when co-creating a towering entity for his studio's hit video game, even coding in a rare, tender idle animation pulled straight from one of the movie's quietest moments.\n\nName the anime film and the specific gaming Easter egg (creature + gesture) it inspired.",
+      "answer": { "text": "Castle in the Sky (Laputa: Castle in the Sky) & Minecraft's Iron Golem offering a poppy to villagers." }
+    },
+    {
+      "id": "retro-5",
+      "value": 1000,
+      "type": "text",
+      "prompt": "Set in an alternate late 19th-century Europe, this cult mid-2000s Shōnen Jump series follows a white-haired young exorcist caught between the black of soul-trapping mechanical demons and the white of a Vatican-backed order, fighting a grinning, top-hatted villain. One of his eccentric allies is a castle-dwelling Romanian fighter who drains toxic demon blood like a vampire. In the original Japanese, his name is lifted straight from a notorious British occultist, mountaineer, and founder of Thelema, once dubbed \"the wickedest man in the world\" by the British press.\n\nName the anime and this real-world occultist.",
+      "answer": { "text": "D.Gray-man & Aleister Crowley (character localized in English as Arystar Krory)." }
+    }
+  ]
+}

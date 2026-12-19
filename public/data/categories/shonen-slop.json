@@ -6,38 +6,48 @@
       "id": "ss-1",
       "value": 200,
       "type": "text",
-      "prompt": "Demon Slayer: what was the name of the former Thunder Hashira who trained both Zenitsu and Kaigaku?",
-      "answer": { "text": "Jigoro Kuwajima" }
+      "prompt": "What was the name of the former Thunder Hashira who trained both Zenitsu and Kaigaku?",
+      "answer": {
+        "text": "Jigoro Kuwajima"
+      }
     },
     {
       "id": "ss-2",
       "value": 400,
       "type": "text",
-      "prompt": "Dragon Ball Super: what is the name of the dragon summoned with the Super Dragon Balls?",
-      "answer": { "text": "Super Shenron" }
+      "prompt": "What is the name of the dragon summoned with the Super Dragon Balls?",
+      "answer": {
+        "text": "Super Shenron"
+      }
     },
     {
       "id": "ss-3",
       "value": 600,
       "type": "text",
-      "prompt": "Fullmetal Alchemist: Brotherhood: what is the meaning of the tattoo on Riza Hawkeye's back?",
-      "answer": { "text": "It holds the secrets of Flame Alchemy, passed down from her father, Berthold Hawkeye." },
+      "prompt": "What is the meaning of the tattoo on Riza Hawkeye's back?",
+      "answer": {
+        "text": "It holds the secrets of Flame Alchemy, passed down from her father, Berthold Hawkeye."
+      },
       "notes": "Backup question if needed: which Homunculus was disguised as King Bradley's adopted son, and what was his name? Answer: Pride (Selim Bradley)."
     },
     {
       "id": "ss-4",
       "value": 800,
       "type": "text",
-      "prompt": "Naruto: how many enemy shinobi did the Third Raikage hold off single-handedly?",
-      "answer": { "text": "10,000 shinobi" },
+      "prompt": "How many enemy shinobi did the Third Raikage hold off single-handedly?",
+      "answer": {
+        "text": "10,000 shinobi"
+      },
       "notes": "Alternative version: for how many days and nights did he keep fighting? Answer: three days and three nights."
     },
     {
       "id": "ss-5",
       "value": 1000,
       "type": "text",
-      "prompt": "Call of the Night: what is the name of the vampire who turned Kabura Honda into a vampire?",
-      "answer": { "text": "Haru Nanakusa" }
+      "prompt": "What is the name of the vampire who turned Kabura Honda into a vampire?",
+      "answer": {
+        "text": "Haru Nanakusa"
+      }
     }
   ]
 }
