@@ -275,7 +275,9 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 .question-view__pair-arrow,
 .final-view__pair-arrow { flex-shrink: 0; }
 
-/* ADDED: optional picture alongside the revealed answer. */
+/* ADDED: optional picture alongside the revealed answer. A text-only clue has
+   the screen to itself, so there its picture is given the larger size. */
+.question-view[data-type="text"] { --answer-image-height: var(--answer-image-height-text); }
 .question-view__answer-image { height: var(--answer-image-height); max-width: 100%; object-fit: contain; }
 
 /* ADDED: Final Jeopardy collects wagers before the clue is shown.

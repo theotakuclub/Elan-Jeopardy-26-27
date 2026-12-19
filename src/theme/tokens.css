@@ -149,6 +149,9 @@
 
   /* --- Added by the app (not in the mockup). See docs/THEMING.md. --- */
   --answer-image-height: clamp(4rem, 14vh, 10rem);
+  /* A text-only clue leaves the screen free, so its answer picture can be
+     much larger than one sharing the screen with a clue picture. */
+  --answer-image-height-text: clamp(5rem, 28vh, 20rem);
   --screen-max-width: 60rem;
   --confirm-max-width: 32rem;
   --font-size-screen-title: clamp(1.25rem, min(2.2vw, 4vh), 2.5rem);

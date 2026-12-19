@@ -1,0 +1,73 @@
+{
+  "id": "pee-pee-poo-poo-hard",
+  "name": "Pee Pee Poo Poo Hard",
+  "questions": [
+    {
+      "id": "pphard-1",
+      "value": 200,
+      "type": "text",
+      "prompt": "Which two cursed tools could free Gojo Satoru from the Prison Realm, and what happened to each of them (including who destroyed or used them up)?",
+      "answer": {
+        "text": "Inverted Spear of Heaven: Gojo destroyed it after his fight with Toji · Black Rope: Miguel used it up fighting Gojo",
+        "image": {
+          "src": "media/images/pee-pee-poo-poo-hard/200/answer-combined.png",
+          "alt": "The Inverted Spear of Heaven and the Black Rope"
+        }
+      },
+      "notes": "The exact fate of every fragment of the Inverted Spear is not confirmed."
+    },
+    {
+      "id": "pphard-2",
+      "value": 400,
+      "type": "text",
+      "prompt": "What was the name of Grisha Yeager's sister?",
+      "answer": {
+        "text": "Faye Yeager",
+        "image": {
+          "src": "media/images/pee-pee-poo-poo-hard/400/fay_jaeger.jpeg",
+          "alt": "Faye Yeager"
+        }
+      }
+    },
+    {
+      "id": "pphard-3",
+      "value": 600,
+      "type": "text",
+      "prompt": "Who first told Rimuru the legend of Milim Nava, the Dragon Princess who became a True Demon Lord by sacrificing thousands of lives to bring back her beloved pet dragon?",
+      "answer": {
+        "text": "Elyun Grimwald",
+        "image": {
+          "src": "media/images/pee-pee-poo-poo-hard/600/Elyun_Grimwald.jpeg",
+          "alt": "Elyun Grimwald"
+        }
+      },
+      "notes": "Backup question if needed: what weapon did Hinata Sakaguchi use in her first battle against Rimuru? Answer: Dead End Rainbow."
+    },
+    {
+      "id": "pphard-4",
+      "value": 800,
+      "type": "text",
+      "prompt": "Which Pathway does Old Neil follow?",
+      "answer": {
+        "text": "The Hermit Pathway (Mystery Pryer)",
+        "image": {
+          "src": "media/images/pee-pee-poo-poo-hard/800/The_Hermit_Pathway_(Mystery Pryer).jpeg",
+          "alt": "The Hermit Pathway symbol"
+        }
+      }
+    },
+    {
+      "id": "pphard-5",
+      "value": 1000,
+      "type": "text",
+      "prompt": "What was the name of the samurai and swordsmith who forged Enma?",
+      "answer": {
+        "text": "Shimotsuki Kouzaburou",
+        "image": {
+          "src": "media/images/pee-pee-poo-poo-hard/1000/Shimotsuki_Kouzaburou.jpeg",
+          "alt": "Shimotsuki Kouzaburou"
+        }
+      }
+    }
+  ]
+}
