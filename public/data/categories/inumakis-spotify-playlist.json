@@ -1,0 +1,77 @@
+{
+  "id": "inumakis-spotify-playlist",
+  "name": "Inumaki's Spotify Playlist",
+  "questions": [
+    {
+      "id": "isp-1",
+      "value": 200,
+      "type": "audio",
+      "prompt": "Listen to the clip and guess the anime.",
+      "media": {
+        "audio": {
+          "src": "media/audio/inumakis-spotify-playlist/200/danmachi.m4a"
+        }
+      },
+      "answer": {
+        "text": "DanMachi: Is It Wrong to Try to Pick Up Girls in a Dungeon? (Season 4 Part 1)"
+      },
+      "notes": "Accept either the short name DanMachi or the full English title."
+    },
+    {
+      "id": "isp-2",
+      "value": 400,
+      "type": "audio",
+      "prompt": "Listen to the clip and guess the anime.",
+      "media": {
+        "audio": {
+          "src": "media/audio/inumakis-spotify-playlist/400/wistoria.m4a"
+        }
+      },
+      "answer": {
+        "text": "Wistoria: Wand and Sword (Season 2)"
+      }
+    },
+    {
+      "id": "isp-3",
+      "value": 600,
+      "type": "audio",
+      "prompt": "Listen to the clip and guess the anime.",
+      "media": {
+        "audio": {
+          "src": "media/audio/inumakis-spotify-playlist/600/rising-of-the-shield-hero.m4a"
+        }
+      },
+      "answer": {
+        "text": "The Rising of the Shield Hero (Season 4)"
+      }
+    },
+    {
+      "id": "isp-4",
+      "value": 800,
+      "type": "audio",
+      "prompt": "Listen to the clip and guess the anime.",
+      "media": {
+        "audio": {
+          "src": "media/audio/inumakis-spotify-playlist/800/how-not-to-summon-a-demon-lord.m4a"
+        }
+      },
+      "answer": {
+        "text": "How Not to Summon a Demon Lord (Season 1)"
+      }
+    },
+    {
+      "id": "isp-5",
+      "value": 1000,
+      "type": "audio",
+      "prompt": "Listen to the clip and guess the anime.",
+      "media": {
+        "audio": {
+          "src": "media/audio/inumakis-spotify-playlist/1000/laid-off-cheat-granting-mage.m4a"
+        }
+      },
+      "answer": {
+        "text": "Laid-Off Cheat-Granting Mage (also accepted: Chii Fyou)"
+      }
+    }
+  ]
+}
