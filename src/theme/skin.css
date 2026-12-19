@@ -251,8 +251,14 @@ input::placeholder { color: var(--color-placeholder); }
   color: var(--color-placeholder);
   font-size: var(--font-size-label);
 }
-/* A loaded picture gets the frame's shape but a solid edge. */
-img.question-view__image-frame { border-style: solid; border-color: var(--color-border); }
+/* A loaded picture needs no frame of its own: the dashed edge, the rounded
+   corners and the tinted panel above are the placeholder's, and around a
+   picture that does not fill its box they read as a stray border. */
+img.question-view__image-frame {
+  border: 0;
+  border-radius: 0;
+  background: var(--color-transparent);
+}
 .question-view__image-number {
   border-radius: var(--radius-pill);
   background: var(--color-accent);

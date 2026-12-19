@@ -76,7 +76,7 @@ the same BEM style.
 | `.question-view__media` | Wraps images and the audio player. |
 | `.question-view__media--gallery` | Modifier applied automatically when a question has 2+ images. |
 | `.question-view__image` | One `<figure>`. |
-| `.question-view__image-frame` | The picture itself. In the mockup this was a placeholder `<div>`; the app renders an `<img>` with the same class, so both a dashed placeholder and a real picture are styled. |
+| `.question-view__image-frame` | The picture itself. In the mockup this was a placeholder `<div>`, which keeps the dashed edge, rounded corners and tinted panel; a real `<img>` carries the same class but drops all three, so a picture that does not fill its box has no stray border around it. |
 | `.question-view__image-number` | The badge on a picture — its position, or the image's own `label` (`A`, `B`, `C`…) when it has one. Shown only in gallery mode. |
 | `.question-view__match` **(added)** | The options teams must pair up. Carries `data-groups`. |
 | `.question-view__match-group` **(added)** | One labelled group. Carries `data-labels`. |
