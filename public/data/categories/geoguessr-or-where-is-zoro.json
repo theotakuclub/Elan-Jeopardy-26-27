@@ -1,0 +1,71 @@
+{
+  "id": "geoguessr-or-where-is-zoro",
+  "name": "GeoGuessr or Where is Zoro?",
+  "questions": [
+    {
+      "id": "zoro-1",
+      "value": 200,
+      "type": "image",
+      "prompt": "Zoro got lost again. Which anime has he wandered into?",
+      "media": {
+        "images": [
+          { "src": "media/images/geoguessr-or-where-is-zoro/200_Q1_Penguin_Park_Spy_x_Family.png", "alt": "Zoro sitting in a rock cave above a crowd of penguins at a zoo" }
+        ]
+      },
+      "answer": { "text": "Spy x Family (Penguin Park)" },
+      "notes": "Naming the anime is enough. The place name is shown for reference."
+    },
+    {
+      "id": "zoro-2",
+      "value": 400,
+      "type": "image",
+      "prompt": "Zoro got lost again. Which anime has he wandered into?",
+      "media": {
+        "images": [
+          { "src": "media/images/geoguessr-or-where-is-zoro/400_Q8_Underwater_Temple_Black_Clover.png", "alt": "Zoro looking out over glowing towers on a sea of rock and cloud" }
+        ]
+      },
+      "answer": { "text": "Black Clover (Underwater Temple)" },
+      "notes": "Naming the anime is enough. The place name is shown for reference."
+    },
+    {
+      "id": "zoro-3",
+      "value": 600,
+      "type": "image",
+      "prompt": "Zoro got lost again. Which anime has he wandered into?",
+      "media": {
+        "images": [
+          { "src": "media/images/geoguessr-or-where-is-zoro/600_Q7_Horai_Lotus_Pond_Hells_Paradise.png", "alt": "Zoro bathing in a misty lotus pond among stone statues and a pagoda" }
+        ]
+      },
+      "answer": { "text": "Hell's Paradise (Hōrai lotus pond)" },
+      "notes": "Naming the anime is enough. The place name is shown for reference."
+    },
+    {
+      "id": "zoro-4",
+      "value": 800,
+      "type": "image",
+      "prompt": "Zoro got lost again. Which anime has he wandered into?",
+      "media": {
+        "images": [
+          { "src": "media/images/geoguessr-or-where-is-zoro/800_Q3_Wessex_Vinland_Saga.png", "alt": "Zoro on a grassy hill above two armies fighting in a valley" }
+        ]
+      },
+      "answer": { "text": "Vinland Saga (Wessex)" },
+      "notes": "Naming the anime is enough. The place name is shown for reference."
+    },
+    {
+      "id": "zoro-5",
+      "value": 1000,
+      "type": "image",
+      "prompt": "Zoro got lost again. Which anime has he wandered into?",
+      "media": {
+        "images": [
+          { "src": "media/images/geoguessr-or-where-is-zoro/1000_Q4_Red_Rose_Mansion_Monster.png", "alt": "Zoro in a black suit at the iron gate of an old ivy-covered mansion" }
+        ]
+      },
+      "answer": { "text": "Monster (Red Rose Mansion)" },
+      "notes": "Naming the anime is enough. The place name is shown for reference."
+    }
+  ]
+}
