@@ -65,14 +65,17 @@ describe('used cells', () => {
 });
 
 describe('final jeopardy wagers', () => {
-  it('opens on the wager stage and moves to the clue once wagers are set', () => {
+  it('opens on the wager stage and moves to the Offer once bets are set', () => {
     let state = createInitialState();
     state = reducer(state, { type: 'OPEN_FINAL' });
     expect(state.open).toMatchObject({ kind: 'final', stage: 'wager' });
 
     state = reducer(state, { type: 'SET_WAGERS', wagers: { 'team-1': 500 } });
-    expect(state.open).toMatchObject({ stage: 'clue' });
+    expect(state.open).toMatchObject({ stage: 'offer' });
     expect(state.wagers).toEqual({ 'team-1': 500 });
+
+    state = reducer(state, { type: 'CLOSE_OFFER' });
+    expect(state.open).toMatchObject({ stage: 'clue' });
   });
 
   it('can go back to the wager stage to fix a typo', () => {

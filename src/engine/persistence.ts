@@ -2,7 +2,7 @@
  * Saving the game: to localStorage so a refresh never wipes a game in progress,
  * and to a file the host keeps.
  * Only durable facts are saved: team names, scores, used cells, final wagers,
- * the Final Jeopardy winner, what each cell has paid out, who signed a
+ * how Dessert was bet, folded, counted and settled, what each cell has paid out, who signed a
  * contract on which cell, which curios were sold at the Midnight Auction and
  * whether that auction has been closed. Which overlay happens to be open is
  * deliberately NOT saved.
@@ -18,7 +18,10 @@ interface PersistedState {
   teams: Array<{ id: string; name: string; score: number }>;
   used: Record<string, true>;
   wagers: Record<string, number>;
-  finalResult: string | null;
+  folded: string[];
+  counts: Record<string, number>;
+  dessertResult: GameState['dessertResult'];
+  dessertRevealed: number;
   results: GameState['results'];
   signatures: GameState['signatures'];
   holdings: GameState['holdings'];
@@ -43,7 +46,10 @@ export function toPersisted(state: GameState): PersistedState {
     teams: state.teams.map((t) => ({ id: t.id, name: t.name, score: t.score })),
     used: state.used,
     wagers: state.wagers,
-    finalResult: state.finalResult,
+    folded: state.folded,
+    counts: state.counts,
+    dessertResult: state.dessertResult,
+    dessertRevealed: state.dessertRevealed,
     results: state.results,
     signatures: state.signatures,
     holdings: state.holdings,
@@ -87,7 +93,10 @@ export function loadState(storage: StorageLike, fallback: GameState = createInit
       teams: parsed.teams.map((t) => ({ ...t })),
       used: { ...parsed.used },
       wagers: { ...(parsed.wagers ?? {}) },
-      finalResult: parsed.finalResult ?? null,
+      folded: [...(parsed.folded ?? [])],
+      counts: { ...(parsed.counts ?? {}) },
+      dessertResult: parsed.dessertResult ?? null,
+      dessertRevealed: parsed.dessertRevealed ?? 0,
       results: { ...(parsed.results ?? {}) },
       signatures: { ...(parsed.signatures ?? {}) },
       holdings: { ...(parsed.holdings ?? {}) },
@@ -194,7 +203,10 @@ export function deserializeSave(
       teams: parsed.teams.map((t) => ({ ...t })),
       used: { ...parsed.used },
       wagers: { ...(parsed.wagers ?? {}) },
-      finalResult: parsed.finalResult ?? null,
+      folded: [...(parsed.folded ?? [])],
+      counts: { ...(parsed.counts ?? {}) },
+      dessertResult: parsed.dessertResult ?? null,
+      dessertRevealed: parsed.dessertRevealed ?? 0,
       results: { ...(parsed.results ?? {}) },
       signatures: { ...(parsed.signatures ?? {}) },
       holdings: { ...(parsed.holdings ?? {}) },

@@ -1,20 +1,21 @@
 /**
- * Final Jeopardy's wager sheet: one typed amount per team, collected before
- * the clue. NOTHING is applied until the host presses Submit — the wagers are
- * only spent when a winner is picked.
+ * Dessert's bet sheet: one typed amount per team, collected in secret before
+ * the prompt is shown. NOTHING is applied here — the bets only change hands
+ * when the counts are in and the host applies the settlement.
  *
- * Board questions are not scored here. The host picks who got them right in
- * VerdictPanel, and Final Jeopardy itself is settled in FinalResultPanel.
+ * What counts as a legal bet is the engine's judgement, not this sheet's:
+ * betProblem() words every refusal, so the host is told exactly the same
+ * thing the reducer would enforce.
  */
 import { useMemo, useState } from 'react';
 import type { Team } from '../engine';
-import { formatScore, parseAmount } from '../engine';
+import { betProblem, formatScore, parseAmount } from '../engine';
 
 interface ScoringPanelProps {
   teams: Team[];
-  /** Shown beside the title, e.g. "Final Jeopardy · Famous Authors". */
+  /** Shown beside the title, e.g. "Dessert · Fit the Brief". */
   context: string;
-  /** Wagers already entered, used to prefill the boxes when editing them. */
+  /** Bets already entered, used to prefill the boxes when editing them. */
   wagers?: Record<string, number>;
   onCancel: () => void;
   onSubmitWagers: (wagers: Record<string, number>) => void;
@@ -26,19 +27,28 @@ export function ScoringPanel({ teams, context, wagers, onCancel, onSubmitWagers 
   );
   const [showErrors, setShowErrors] = useState(false);
 
-  const invalid = useMemo(() => {
-    const bad = new Set<string>();
+  /** Every refusal, in the engine's own words, by team id. */
+  const problems = useMemo(() => {
+    const found: Record<string, string> = {};
     for (const team of teams) {
       const parsed = parseAmount(amounts[team.id] ?? '');
-      if (parsed === null || parsed < 0) bad.add(team.id);
+      if (parsed === null) {
+        found[team.id] = `${team.name}'s bet must be a whole number`;
+        continue;
+      }
+      const problem = betProblem(team, parsed);
+      if (problem) found[team.id] = problem;
     }
-    return bad;
+    return found;
   }, [amounts, teams]);
 
+  const invalid = new Set(Object.keys(problems));
+  const firstProblem = teams.map((t) => problems[t.id]).find(Boolean);
+
   const summary =
-    showErrors && invalid.size > 0
-      ? 'A wager must be a whole number of 0 or more. Fix the highlighted boxes.'
-      : 'Type each team’s wager. Nothing is scored yet — wagers are applied when you pick the winner.';
+    showErrors && firstProblem
+      ? firstProblem
+      : 'Type each team’s secret bet. A team bets what it has. Nothing changes until the counts are in.';
 
   const submit = () => {
     if (invalid.size > 0) {
@@ -61,7 +71,7 @@ export function ScoringPanel({ teams, context, wagers, onCancel, onSubmitWagers 
       <div className="scoring-panel__sheet">
         <header className="scoring-panel__header">
           <h2 className="scoring-panel__title" id="scoring-heading">
-            Enter wagers
+            Enter bets
           </h2>
           <span className="scoring-panel__context">{context}</span>
         </header>
@@ -83,7 +93,7 @@ export function ScoringPanel({ teams, context, wagers, onCancel, onSubmitWagers 
                   type="text"
                   inputMode="numeric"
                   pattern="[0-9]+"
-                  placeholder="Wager"
+                  placeholder="Bet"
                   autoComplete="off"
                   data-invalid={isInvalid ? 'true' : undefined}
                   aria-invalid={isInvalid || undefined}
@@ -99,14 +109,14 @@ export function ScoringPanel({ teams, context, wagers, onCancel, onSubmitWagers 
         </div>
 
         <footer className="scoring-panel__footer">
-          <span className="scoring-panel__summary" data-invalid={showErrors && invalid.size > 0 ? 'true' : undefined}>
+          <span className="scoring-panel__summary" data-invalid={showErrors && Boolean(firstProblem) ? 'true' : undefined}>
             {summary}
           </span>
           <button type="button" className="scoring-panel__cancel" onClick={onCancel}>
             Cancel
           </button>
           <button type="button" className="scoring-panel__submit" onClick={submit}>
-            Save wagers
+            Save bets
           </button>
         </footer>
       </div>

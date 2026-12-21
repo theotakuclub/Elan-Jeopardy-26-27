@@ -13,6 +13,9 @@ import {
   curioHeldBy,
   curiosLocked,
   nextDanceQuestion,
+  dessertWinners,
+  offerEligible,
+  revealOrder,
   saturnBoundTo,
   settleAwards,
   gamePhase,
@@ -30,7 +33,9 @@ import { ConfirmDialog } from './ConfirmDialog';
 import { DanceView } from './DanceView';
 import { SaveStatus } from './SaveStatus';
 import { ErrorScreen } from './ErrorScreen';
-import { FinalResultPanel } from './FinalResultPanel';
+import { CountsPanel } from './CountsPanel';
+import { DessertResults } from './DessertResults';
+import { OfferPanel } from './OfferPanel';
 import { FinalView } from './FinalView';
 import { LoadingScreen } from './LoadingScreen';
 import { QuestionView } from './QuestionView';
@@ -95,6 +100,11 @@ export function App() {
 
   const signingOpen = open?.kind === 'question' && open.stage === 'signing';
   const locked = curiosLocked(state);
+  const eligible = offerEligible(state);
+  const order = revealOrder(state);
+  const winners = dessertWinners(state);
+  const standing = state.teams.filter((t) => !state.folded.includes(t.id));
+  const canApply = standing.length > 0 && standing.every((t) => Number.isInteger(state.counts[t.id]));
   const nextDance = nextDanceQuestion(danceQuestions, state);
 
   // What each team bought at the auction, and what it may do with it now.
@@ -265,7 +275,7 @@ export function App() {
 
   const scoringContext =
     open?.kind === 'final'
-      ? `Final Jeopardy · ${final.category}`
+      ? `Dessert · ${final.category}`
       : openCategory && openQuestion
         ? `${openCategory.name} · ${openQuestion.value}`
         : '';
@@ -287,7 +297,7 @@ export function App() {
             data-used={isFinalUsed(state) ? 'true' : undefined}
             onClick={() => dispatch({ type: 'OPEN_FINAL' })}
           >
-            Final Jeopardy
+            Dessert
           </button>
           <SaveStatus sync={sync} onProblem={setLoadProblem} />
           <button type="button" className="reset-button" onClick={() => dispatch({ type: 'OPEN_RESET_CONFIRM' })}>
@@ -370,10 +380,35 @@ export function App() {
           stage={open.stage}
           revealed={open.revealed}
           awarded={open.awarded}
+          canApply={canApply}
+          offer={
+            <OfferPanel
+              teams={state.teams}
+              bets={state.wagers}
+              eligible={eligible}
+              folded={state.folded}
+              onToggle={(teamId) => dispatch({ type: 'TOGGLE_FOLD', teamId })}
+              onClose={() => dispatch({ type: 'CLOSE_OFFER' })}
+            />
+          }
+          results={
+            <DessertResults
+              teams={state.teams}
+              bets={state.wagers}
+              counts={state.counts}
+              folded={state.folded}
+              order={order}
+              winners={winners}
+              revealed={state.dessertRevealed}
+              awards={state.dessertResult}
+              onRevealNext={() => dispatch({ type: 'REVEAL_NEXT' })}
+            />
+          }
           onBack={() => dispatch({ type: 'CLOSE_VIEW' })}
           onDone={() => dispatch({ type: 'CLOSE_VIEW_AND_MARK_USED' })}
           onReveal={() => dispatch({ type: 'REVEAL_ANSWER' })}
-          onPickWinner={() => dispatch({ type: 'OPEN_SCORING' })}
+          onEnterCounts={() => dispatch({ type: 'OPEN_SCORING' })}
+          onApply={() => dispatch({ type: 'APPLY_DESSERT' })}
           onEnterWagers={() => dispatch({ type: 'EDIT_WAGERS' })}
         />
       ) : null}
@@ -392,14 +427,14 @@ export function App() {
         />
       ) : null}
 
-      {open?.kind === 'final' && open.stage === 'clue' && open.scoringOpen ? (
-        <FinalResultPanel
+      {open?.kind === 'final' && open.scoringOpen && open.stage !== 'wager' && open.stage !== 'offer' ? (
+        <CountsPanel
           teams={state.teams}
-          wagers={state.wagers}
-          currentWinner={state.finalResult}
+          folded={state.folded}
+          counts={state.counts}
           context={scoringContext}
           onCancel={() => dispatch({ type: 'CLOSE_SCORING' })}
-          onApply={(winnerTeamId) => dispatch({ type: 'AWARD_FINAL', winnerTeamId })}
+          onSubmit={(counts) => dispatch({ type: 'SET_COUNTS', counts })}
         />
       ) : null}
 
@@ -461,7 +496,7 @@ export function App() {
       {state.resetConfirmOpen ? (
         <ConfirmDialog
           title="Reset the game?"
-          text="Every score goes back to 0, every used cell is cleared and the Final Jeopardy wagers are forgotten. Team names are reset too. This cannot be undone."
+          text="Every score goes back to 0, every used cell is cleared and the Dessert bets, folds and counts are forgotten. Team names are reset too. This cannot be undone."
           confirmLabel="Reset everything"
           onCancel={() => dispatch({ type: 'CLOSE_RESET_CONFIRM' })}
           onConfirm={() => dispatch({ type: 'RESET_GAME' })}

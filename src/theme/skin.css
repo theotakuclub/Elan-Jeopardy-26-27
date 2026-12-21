@@ -97,7 +97,7 @@ input::placeholder { color: var(--color-placeholder); }
    mis-marked cell is recoverable. It never re-opens the question. */
 .board__cell[data-used="true"]:hover { background: var(--color-cell-used); }
 
-/* Final Jeopardy button */
+/* Dessert button */
 .final-button {
   border-radius: var(--radius-lg);
   background: var(--color-accent);
@@ -117,7 +117,7 @@ input::placeholder { color: var(--color-placeholder); }
 }
 
 /* ADDED: Reset game — quiet, like the overlay Back button, so it never
-   competes with Final Jeopardy. */
+   competes with Dessert. */
 .reset-button {
   border-radius: var(--radius-lg);
   border-color: var(--color-border-strong);
@@ -337,7 +337,7 @@ img.question-view__image-frame {
 .question-view__match-text,
 .final-view__match-text { color: var(--color-text); }
 
-/* ADDED: the "collect the wagers first" message on Final Jeopardy. */
+/* ADDED: the "collect the bets first" message on Dessert. */
 .final-view__wager-notice {
   color: var(--color-text-muted);
   font-family: var(--font-clue);
@@ -437,20 +437,12 @@ img.question-view__image-frame {
 }
 .scoring-panel__custom-input { font-variant-numeric: tabular-nums; }
 
-/* ADDED: the winner picker. The chosen row is pulled out in the accent colour
-   so the host can see at a glance who is about to be scored. */
-.scoring-panel__winner-radio { accent-color: var(--color-accent); }
-.scoring-panel__wager {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-bold);
-  font-variant-numeric: tabular-nums;
-}
+/* ADDED: the picked row is pulled out in the accent colour so the host can see
+   at a glance who is about to be scored. */
 .scoring-panel__row[data-selected="true"] {
   border-color: var(--color-accent);
   background: var(--color-secondary-hover);
 }
-.scoring-panel__row[data-selected="true"] .scoring-panel__wager { color: var(--color-positive); }
 /* ADDED: the verdict controls. Unpicked they read as quiet secondary buttons;
    picked, they take the colour of what they will do to the score. */
 .scoring-panel__verdict-button,

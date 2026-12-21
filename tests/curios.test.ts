@@ -224,14 +224,20 @@ describe('the Last Dance', () => {
     expect(reducer(state, { type: 'UNUSE_CURIO', curioId: CURIO_LAST_DANCE })).toBe(state);
   });
 
-  it('leaves Final Jeopardy alone', () => {
+  it('leaves Dessert alone', () => {
     let state = reducer(startDance(), { type: 'AWARD_DANCE', verdict: 'right' });
+    // The dance has paid both partners: 1500 each.
     state = reducer(state, { type: 'CLOSE_VIEW' });
+    state = reducer(state, { type: 'OPEN_FINAL' });
     state = reducer(state, { type: 'SET_WAGERS', wagers: { 'team-1': 100, 'team-2': 200 } });
-    state = reducer(state, { type: 'AWARD_FINAL', winnerTeamId: 'team-1' });
-    // Pot of 300 to team 1; team 2 loses its 200. The dance did not change that.
-    expect(scoreOf(state, 'team-1')).toBe(1800);
-    expect(scoreOf(state, 'team-2')).toBe(1300);
+    state = reducer(state, { type: 'CLOSE_OFFER' });
+    const counts = Object.fromEntries(state.teams.map((t, i) => [t.id, i === 0 ? 9 : 1]));
+    state = reducer(state, { type: 'SET_COUNTS', counts });
+    state = reducer(state, { type: 'APPLY_DESSERT' });
+    // Team 1 wins but only risked 100, so it takes 100 from team 2 and nothing
+    // from the teams that bet nothing. The dance did not change that.
+    expect(scoreOf(state, 'team-1')).toBe(1600);
+    expect(scoreOf(state, 'team-2')).toBe(1400);
   });
 });
 

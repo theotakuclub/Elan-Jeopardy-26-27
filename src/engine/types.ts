@@ -51,8 +51,12 @@ export type OpenView =
     }
   | {
       kind: 'final';
-      /** "wager" collects per-team wagers; "clue" shows the question. */
-      stage: 'wager' | 'clue';
+      /**
+       * Dessert runs in four acts: "wager" collects the secret bets,
+       * "offer" lets the bottom teams fold, "clue" shows the prompt, and
+       * "results" reveals the counts and the settlement.
+       */
+      stage: 'wager' | 'offer' | 'clue' | 'results';
       revealed: boolean;
       /** Is the winner picker on top of the overlay? */
       scoringOpen: boolean;
@@ -67,13 +71,20 @@ export interface GameState {
   used: Record<CellKey, true>;
   /** The open overlay, or null when the board is showing. */
   open: OpenView | null;
-  /** Final Jeopardy wagers the host entered, by team id. */
+  /** Each team's secret Dessert bet, by team id. */
   wagers: Record<string, number>;
+  /** Teams that took the jester's Offer and folded. They cannot win or lose. */
+  folded: string[];
+  /** Each standing team's final count, by team id. May be negative. */
+  counts: Record<string, number>;
   /**
-   * The team that won Final Jeopardy, if one has been picked. Kept so the
-   * host can correct a mis-click: applying a new winner first undoes this one.
+   * What Dessert paid out, once the host applied it. Kept so that changing a
+   * bet, a fold or a count undoes the old settlement exactly before working
+   * out the new one.
    */
-  finalResult: string | null;
+  dessertResult: Award[] | null;
+  /** How many teams of the reveal order have been shown so far. */
+  dessertRevealed: number;
   /**
    * What each cell has already paid out, by cellKey. Kept for the same reason
    * as finalResult: scoring a question again corrects the result instead of
@@ -143,9 +154,13 @@ export type Action =
   | { type: 'OPEN_SCORING' }
   | { type: 'CLOSE_SCORING' }
   | { type: 'AWARD_POINTS'; awards: Award[]; verdicts?: Record<string, Verdict> }
-  | { type: 'AWARD_FINAL'; winnerTeamId: string }
   | { type: 'SET_WAGERS'; wagers: Record<string, number> }
   | { type: 'EDIT_WAGERS' }
+  | { type: 'TOGGLE_FOLD'; teamId: string }
+  | { type: 'CLOSE_OFFER' }
+  | { type: 'SET_COUNTS'; counts: Record<string, number> }
+  | { type: 'APPLY_DESSERT' }
+  | { type: 'REVEAL_NEXT' }
   | { type: 'CLOSE_VIEW' }
   | { type: 'CLOSE_VIEW_AND_MARK_USED' }
   | { type: 'MARK_USED'; categoryId: string; questionId: string }

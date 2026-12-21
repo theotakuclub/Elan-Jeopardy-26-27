@@ -47,9 +47,9 @@ the same BEM style.
 | Class | Element |
 | --- | --- |
 | `.app` | The page shell: board, actions row, team bar. |
-| `.app__actions` **(added)** | Row holding the Final Jeopardy and Reset buttons. The mockup had the Final button alone; the reset control needed a home. |
-| `.final-button` | The big Final Jeopardy button. |
-| `.reset-button` **(added)** | The board's quiet controls: the autosave buttons and "Reset game". Styled so they never compete with Final Jeopardy. |
+| `.app__actions` **(added)** | Row holding the Dessert and Reset buttons. The mockup had the Final button alone; the reset control needed a home. |
+| `.final-button` | The big Dessert button. |
+| `.reset-button` **(added)** | The board's quiet controls: the autosave buttons and "Reset game". Styled so they never compete with Dessert. |
 | `.save-status` **(added)** | Which file the game is autosaving to. Carries `data-state`. |
 
 ### Board
@@ -98,7 +98,7 @@ the same BEM style.
 | `.question-view__pair-text` **(added)** | That side's phrase. |
 | `.question-view__pair-arrow` **(added)** | The arrow between the two sides. |
 
-### Final Jeopardy overlay
+### Dessert overlay
 
 Mirrors the question overlay: `.final-view`, `.final-view__header`,
 `__close`, `__heading`, `__label`, `__category`, `__actions`, `__award-button`,
@@ -107,11 +107,41 @@ Mirrors the question overlay: `.final-view`, `.final-view__header`,
 
 | Class | Element |
 | --- | --- |
-| `.final-view__wager-button` **(added)** | "Enter wagers" / "Edit wagers". |
-| `.final-view__wager-notice` **(added)** | The message shown while wagers are still being collected, in place of the clue. |
-| `.final-view__match`, `__match-group`, `__match-item`, `__match-label`, `__match-text` **(added)** | As the question overlay's, for a Final Jeopardy matching clue. Hidden during the wager stage along with the clue. |
+| `.final-view__wager-button` **(added)** | "Enter bets" / "Edit bets". |
+| `.final-view__wager-notice` **(added)** | The message shown while the bets are still being collected, in place of the clue. Shown on the bet stage alone. |
+| `.final-view__counts-button` **(added)** | "Enter counts": opens the sheet where the host types how many titles each team got. Hidden on the bet and Offer stages. |
+| `.final-view__match`, `__match-group`, `__match-item`, `__match-label`, `__match-text` **(added)** | As the question overlay's, for a Dessert matching clue. Hidden during the bet and Offer stages along with the clue. |
 | `.final-view__pairs`, `__pair`, `__pair-side`, `__pair-label`, `__pair-image`, `__pair-text`, `__pair-arrow` **(added)** | As the question overlay's. |
-| `.final-view__award-button` | Reused for "Pick winner" / "Winner applied". Final Jeopardy is settled by choosing the one winning team, not by typing amounts, so the button opens the winner picker rather than the scoring sheet. Disabled until the wagers are in. |
+| `.final-view__award-button` | Reused for "Apply" / "Settled". Dessert is settled from the counts, so the button runs the settlement rather than opening a sheet. Hidden on the bet and Offer stages, and disabled until every standing team has a count. |
+
+### The jester's Offer
+
+Shown inside the Dessert overlay on `data-stage="offer"`. One row per team; the
+bottom three (ties included) are the ones that may fold.
+
+| Class | Element |
+| --- | --- |
+| `.offer` **(added)** | The Offer block. |
+| `.offer__lead` **(added)** | The line explaining who is being offered a way out. |
+| `.offer__teams` / `__team` **(added)** | The list, and one team in it. The row carries `data-offer-eligible` and `data-folded`. |
+| `.offer__name` / `__score` / `__bet` **(added)** | The team's name, its score (carrying `data-negative`) and what it bet. |
+| `.offer__state` **(added)** | The fold toggle for an eligible team, or the word standing in for it. |
+| `.offer__footer` / `__summary` / `__close` **(added)** | How many have folded, and **Close the Offer**. |
+
+### Dessert results
+
+Shown inside the Dessert overlay on `data-stage="results"`, after Apply.
+
+| Class | Element |
+| --- | --- |
+| `.dessert-results` **(added)** | The results block. Carries `data-revealed`: the number face up, or `all`. |
+| `.dessert-results__lead` **(added)** | The line above the list. |
+| `.dessert-results__list` / `__row` **(added)** | The standing teams, lowest count first. A row carries `data-revealed` (`true` / `false`) and, once it is face up and has won, `data-winner`. A row that is not face up shows `—` and `? titles` in place of its name and count. |
+| `.dessert-results__name` / `__count` / `__bet` / `__score` **(added)** | The team, its count, its bet and the score it ends on. |
+| `.dessert-results__delta` **(added)** | What the settlement moved for that team. Carries `data-negative`. Only shown once every team is face up. |
+| `.dessert-results__verdict` **(added)** | The closing line, once every team is out: who takes it, or who shares it. |
+| `.dessert-results__folded` **(added)** | The folded teams, listed apart: they took the Offer and are untouched. |
+| `.dessert-results__next` **(added)** | **Reveal next**: turns one more team over. |
 
 ### Scoring sheet
 
@@ -123,7 +153,7 @@ Mirrors the question overlay: `.final-view`, `.final-view__header`,
 | `.scoring-panel__rows` | Grid of team rows. |
 | `.scoring-panel__row` | One team. |
 | `.scoring-panel__team` / `__name` / `__score` | The label line: name on the left, current score on the right. |
-| `.scoring-panel__custom-input` | The typed wager. Carries `data-invalid`. Only Final Jeopardy's wager sheet uses it. |
+| `.scoring-panel__custom-input` | The typed number. Carries `data-invalid`. Only Dessert's bet sheet and its counts sheet use it. |
 | `.scoring-panel__verdict` **(added)** | The controls for one team on a board question. |
 | `.scoring-panel__verdict-button` **(added)** | Right / Wrong. Carries `data-verdict` and `data-selected`. |
 | `.scoring-panel__count` **(added)** | The how-many-correct control on a matching question. |
@@ -132,9 +162,6 @@ Mirrors the question overlay: `.final-view`, `.final-view__header`,
 | `.scoring-panel__part` **(added)** | One part of a split answer. Carries `data-selected`. |
 | `.scoring-panel__part-points` **(added)** | What that part is worth, inside its button. |
 | `.scoring-panel__delta` **(added)** | What this team will gain or lose. Carries `data-negative`. |
-| `.scoring-panel__outcome` **(added)** | In winner mode, the radio and the wager outcome. Replaces the typed input on that row. |
-| `.scoring-panel__winner-radio` **(added)** | Picks the winning team. |
-| `.scoring-panel__wager` **(added)** | "Takes the pot +3600" / "Loses -400" / "No wager" for that team. |
 | `.scoring-panel__footer` / `__summary` / `__cancel` / `__submit` | Footer. `__summary` carries `data-invalid`. |
 
 ### Teams
@@ -181,11 +208,15 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-negative` | `.team-card__score`, `.scoring-panel__score` | `"true"` or absent | The score is below zero. |
 | `data-awarded` | `.question-view__award-button`, `.final-view__award-button` | `"true"` / `"false"` | Points have been submitted for this question. |
 | `data-stage` **(added)** | `.question-view` | `signing`, `clue` | `signing` is the Deal with the Devil stage: the component renders the signing panel **instead of** the clue, so the question cannot leak even with no CSS. The attribute is there so the theme can dress the stage differently. |
-| `data-stage` **(added)** | `.final-view` | `wager`, `clue` | `wager` hides the clue and answer and shows `.final-view__wager-notice`. |
-| `data-mode` **(added)** | `.scoring-panel` | `binary`, `count`, `parts`, `wager`, `winner` | Which job the sheet is doing. The first three are how a board question is scored (all-or-nothing, how-many-correct, tick-the-parts); `parts` widens the rows to `--scoring-columns-parts`. `wager` is Final Jeopardy's wager sheet and `winner` its result picker, which makes the whole row clickable. |
+| `data-stage` **(added)** | `.final-view` | `wager`, `offer`, `clue`, `results` | `wager` and `offer` both hide the clue and answer; `wager` alone shows `.final-view__wager-notice`. `offer` renders the jester's Offer and `results` the settlement, each in place of nothing else — the clue stays up under the results. |
+| `data-mode` **(added)** | `.scoring-panel` | `binary`, `count`, `parts`, `wager`, `counts` | Which job the sheet is doing. The first three are how a board question is scored (all-or-nothing, how-many-correct, tick-the-parts); `parts` widens the rows to `--scoring-columns-parts`. `wager` is Dessert's bet sheet and `counts` its how-many-titles sheet, which accepts negative numbers. |
 | `data-state` **(added)** | `.save-status` | `saved`, `writing`, `error`, `paused`, `unsupported` | How the autosave is doing. `saved` is the positive colour and `error` the negative one; the rest read as muted text, so the host only notices it when something is wrong. |
 | `data-verdict` **(added)** | `.scoring-panel__verdict-button` | `right`, `wrong` | Which way the button scores. Picked, `right` takes the positive colour and `wrong` the negative one. |
-| `data-selected` **(added)** | `.scoring-panel__row` | `"true"` or absent | In winner mode, the team about to win the round; when scoring a question, a team the host has decided something about. Also on `__verdict-button` and `__part` for the picked ones. |
+| `data-selected` **(added)** | `.scoring-panel__row` | `"true"` or absent | A team the host has decided something about. Also on `__verdict-button` and `__part` for the picked ones. |
+| `data-offer-eligible` **(added)** | `.offer__team` | `"true"` or absent | This team is low enough to be offered a way out. |
+| `data-folded` **(added)** | `.offer__team` | `"true"` or absent | This team took the Offer. |
+| `data-revealed` **(added)** | `.dessert-results` | a number, or `all` | How many teams have been turned over. `0` is every row still hidden; `all` means the settlement is on screen. Each `.dessert-results__row` carries its own `true` / `false`. |
+| `data-winner` **(added)** | `.dessert-results__row` | `"true"` or absent | This team won the Gala. Ties mark more than one row. |
 | `data-image-count` **(added)** | `.question-view__media` | the number of pictures | Eight or more switch the gallery to denser columns and shorter pictures, so two rows still fit one screen. |
 | `data-groups` **(added)** | `.question-view__match`, `.final-view__match` | `1`, `2` | How many labelled groups of options. **`2` lays them out as two columns** (both halves are text); **`1` lays the group out as a wrapping row** under the numbered picture gallery. |
 | `data-answer` **(added)** | `.question-view`, `.final-view` | `pairs` or absent | This question answers by lining up pairs. Together with `data-revealed="true"` it hides the clue gallery and the option list, which hold the same pictures. |
@@ -266,10 +297,11 @@ values were kept as the seed dummy data.
 
 | Difference | Why |
 | --- | --- |
-| A "Reset game" button sits beside Final Jeopardy. | Required behaviour; the mockup has no control for it. It is deliberately quiet so the Final button still reads as the primary action. |
+| A "Reset game" button sits beside Dessert. | Required behaviour; the mockup has no control for it. It is deliberately quiet so the Final button still reads as the primary action. |
 | Used cells are clickable (they restore the question) instead of `disabled`. | The brief asks for un-marking a mis-marked cell. They look identical — the `--used` skin applies either way, and `disabled` carries no styling in the mockup. |
-| Final Jeopardy has a wager stage before the clue. | Required behaviour. It reuses the scoring sheet in `data-mode="wager"` and hides the clue via `data-stage="wager"`. |
-| Final Jeopardy is scored by picking one winner, not by typing per-team amounts. | Owner's decision: only one team wins the round, so the host selects it and the engine applies the wagers — the winner takes the whole pot, everyone else loses what they bet. Reuses the scoring sheet's markup in `data-mode="winner"`. |
+| Dessert has a bet stage and an Offer stage before the clue. | Required behaviour. Both reuse existing markup — the scoring sheet in `data-mode="wager"`, and the Offer block — and both hide the clue through `data-stage`. |
+| Dessert is settled from per-team counts, not by picking a winner or typing amounts. | Owner's decision: the clue is a list question, so the host enters how many titles each team got and the engine works out who won and who pays whom. The counts reuse the scoring sheet in `data-mode="counts"`; the result has its own `.dessert-results` block because it reveals one team at a time. |
+| A "Reveal next" button steps through the Dessert results. | Owner's decision: the last round is read out lowest first, so the page turns teams over one at a time instead of showing the table at once. |
 | Long clues and answers are set smaller than the mockup's. | The mockup's gallery assumed a one-line clue. A match-the-following clue adds a list of options and a list for an answer, which pushed the answer box off a 1366 x 768 screen. `data-prompt-length="long"` shrinks both, and `--gallery-image-height` dropped from 27vh to 24vh. |
 | Clue text honours `\n`. | `white-space: pre-line` on the prompt, so a match-the-following clue can put its options on their own line. |
 | The image frame is sometimes an `<img>`, not a `<div>` placeholder. | The mockup only ever showed placeholders. The same class is used, so dashed-placeholder styling still applies to anything that is not a picture. |

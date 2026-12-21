@@ -1,11 +1,11 @@
 {
-  "id": "final-authors",
-  "category": "Famous Authors",
+  "id": "dessert-fit-the-brief",
+  "category": "Fit the Brief",
   "value": 0,
   "type": "text",
-  "prompt": "His novel, published in two parts in 1605 and 1615, follows a self-made knight who mistakes windmills for giants.",
+  "prompt": "Name as many anime as you can that fit ANY of these:\n\nA — [PLACEHOLDER: first condition]\nB — [PLACEHOLDER: second condition]\nC — [PLACEHOLDER: third condition]\n\nType your list in Discord. 90 seconds.",
   "answer": {
-    "text": "Who is Miguel de Cervantes?"
+    "text": "[PLACEHOLDER: the obvious list the guides strike off — replace before the event]"
   },
-  "notes": "Accept “Cervantes”. The novel is Don Quixote."
+  "notes": "PLACEHOLDER — replace A, B, C and the obvious list before the event. Each team's list is checked by another team. Every title that appears on the jester's obvious list costs that team 1 from its count, so a count can go below zero. Enter the final counts here; the website does the settlement."
 }

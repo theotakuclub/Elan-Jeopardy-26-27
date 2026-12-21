@@ -14,7 +14,7 @@ export interface Award {
 }
 
 /**
- * Parse what the host typed into a Final Jeopardy wager box.
+ * Parse what the host typed into a Dessert bet box.
  * Accepts "400", "+400", "-400", with surrounding spaces. Blank means zero.
  * Returns null for anything unparseable, so a typo never silently scores.
  */
@@ -39,39 +39,7 @@ export function applyAwards(teams: readonly Team[], awards: readonly Award[]): T
   });
 }
 
-/**
- * Final Jeopardy settles on one winner: exactly one team can win the round.
- * Everyone's wagers form a pot. The winner takes the whole pot — every team's
- * wager added up, its own included — and every other team loses the wager it
- * made. A team that wagered nothing loses nothing.
- *
- * This is the one place the game does arithmetic for the host, and it still
- * only runs when the host picks a winner and presses apply.
- */
-export function finalAwards(
-  teams: readonly Team[],
-  wagers: Readonly<Record<string, number>>,
-  winnerTeamId: string,
-): Award[] {
-  const pot = finalPot(teams, wagers);
-  const awards: Award[] = [];
-  for (const team of teams) {
-    if (team.id === winnerTeamId) {
-      if (pot !== 0) awards.push({ teamId: team.id, amount: pot });
-      continue;
-    }
-    const wager = wagers[team.id] ?? 0;
-    if (wager !== 0) awards.push({ teamId: team.id, amount: -wager });
-  }
-  return awards;
-}
-
-/** The pot the winner takes: every team's wager added up, the winner's included. */
-export function finalPot(teams: readonly Team[], wagers: Readonly<Record<string, number>>): number {
-  return teams.reduce((sum, team) => sum + (wagers[team.id] ?? 0), 0);
-}
-
-/** The exact opposite of a set of awards, used to undo a mis-picked winner. */
+/** The exact opposite of a set of awards, used to take a settlement back. */
 export function invertAwards(awards: readonly Award[]): Award[] {
   return awards.map((a) => ({ teamId: a.teamId, amount: -a.amount }));
 }

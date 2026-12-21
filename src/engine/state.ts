@@ -16,7 +16,8 @@ import {
 import { curiosLocked, danceAwards, danceKey, soulChainAwards } from './curios';
 import { settleAwards } from './effects';
 import { canSign, signaturesFor } from './contracts';
-import { applyAwards, finalAwards, invertAwards } from './scoring';
+import { betProblems, dessertAwards, dessertReady, offerEligible, revealOrder } from './dessert';
+import { applyAwards, invertAwards } from './scoring';
 import type { Verdict } from './scoring';
 import type { Action, GameState, OpenView, Team } from './types';
 
@@ -35,7 +36,10 @@ export function createInitialState(teamCount: number = TEAM_COUNT): GameState {
     used: {},
     open: null,
     wagers: {},
-    finalResult: null,
+    folded: [],
+    counts: {},
+    dessertResult: null,
+    dessertRevealed: 0,
     results: {},
     signatures: {},
     holdings: {},
@@ -62,6 +66,39 @@ export function openCellKey(open: OpenView | null): string | null {
 export function openVerdicts(state: GameState): Record<string, Verdict> {
   const key = openCellKey(state.open);
   return (key && state.results[key]?.verdicts) || {};
+}
+
+/**
+ * Take back a Dessert settlement, exactly. Everything that changes what the
+ * round is worth — a bet, a fold, a count — goes through here first, so the
+ * scores never carry the ghost of a settlement that no longer applies.
+ */
+/**
+ * What an open view becomes when the settlement under it is taken back: the
+ * results are no longer true, so the overlay drops back to the clue and the
+ * Apply button comes alive again. Any other view is left alone.
+ */
+function unsettled(open: GameState['open']): GameState['open'] {
+  if (!open || open.kind !== 'final' || open.stage !== 'results') return open;
+  return { ...open, stage: 'clue', awarded: false };
+}
+
+/** The same, with any open sheet put away. */
+function unsettledAndClosed(open: GameState['open']): GameState['open'] {
+  const back = unsettled(open);
+  return back ? { ...back, scoringOpen: false } : null;
+}
+
+function undoDessert(state: GameState): GameState {
+  if (!state.dessertResult?.length) {
+    return state.dessertResult === null ? state : { ...state, dessertResult: null, dessertRevealed: 0 };
+  }
+  return {
+    ...state,
+    teams: applyAwards(state.teams, invertAwards(state.dessertResult)),
+    dessertResult: null,
+    dessertRevealed: 0,
+  };
 }
 
 function withoutKey(used: GameState['used'], key: string): GameState['used'] {
@@ -97,7 +134,7 @@ export function reducer(state: GameState, action: Action): GameState {
         ...state,
         open: {
           kind: 'final',
-          // Wagers come first: the host collects them before the clue is shown.
+          // The bets come first: nothing is shown until they are all in.
           stage: Object.keys(state.wagers).length > 0 ? 'clue' : 'wager',
           revealed: false,
           scoringOpen: false,
@@ -151,44 +188,85 @@ export function reducer(state: GameState, action: Action): GameState {
       return { ...state, teams, results, chalice, open };
     }
 
-    case 'AWARD_FINAL': {
-      // Undo a previously applied winner first, so picking again corrects the
-      // result instead of stacking a second round of wagers on top of it.
-      let teams = state.teams;
-      if (state.finalResult) {
-        teams = applyAwards(teams, invertAwards(finalAwards(teams, state.wagers, state.finalResult)));
-      }
-      teams = applyAwards(teams, finalAwards(teams, state.wagers, action.winnerTeamId));
-      return {
-        ...state,
-        teams,
-        finalResult: action.winnerTeamId,
-        open: state.open ? { ...state.open, scoringOpen: false, awarded: true } : null,
-      };
-    }
-
     case 'SET_WAGERS': {
-      // Changing the wagers after a winner was applied would leave the scores
-      // settled on amounts that no longer exist, so undo the result first —
-      // with the OLD wagers — and make the host pick the winner again.
-      const teams = state.finalResult
-        ? applyAwards(state.teams, invertAwards(finalAwards(state.teams, state.wagers, state.finalResult)))
-        : state.teams;
+      // Changing a bet changes what the round is worth, so a settlement
+      // already applied is undone first and the host applies it again.
+      if (Object.keys(betProblems(state.teams, action.wagers)).length > 0) return state;
+      const undone = undoDessert(state);
       return {
-        ...state,
-        teams,
-        finalResult: null,
+        ...undone,
         wagers: { ...action.wagers },
-        // Entering wagers moves Final Jeopardy on to the clue.
+        // The bets are in; now the jester makes his Offer.
         open:
           state.open?.kind === 'final'
-            ? { ...state.open, stage: 'clue', scoringOpen: false, awarded: false }
+            ? { ...state.open, stage: 'offer', scoringOpen: false, awarded: false }
             : state.open,
       };
     }
 
+    case 'TOGGLE_FOLD': {
+      // Only the bottom of the board is offered the fold, and folding is a
+      // toggle so a mis-tap costs nothing.
+      if (!offerEligible(state).includes(action.teamId)) return state;
+      const undone = undoDessert(state);
+      const folded = undone.folded.includes(action.teamId)
+        ? undone.folded.filter((id) => id !== action.teamId)
+        : [...undone.folded, action.teamId];
+      return {
+        ...undone,
+        folded,
+        open: unsettled(state.open),
+      };
+    }
+
+    case 'CLOSE_OFFER':
+      // The Offer is closed; the prompt goes up.
+      return state.open?.kind === 'final'
+        ? { ...state, open: { ...state.open, stage: 'clue', scoringOpen: false } }
+        : state;
+
+    case 'SET_COUNTS': {
+      const undone = undoDessert(state);
+      const counts: Record<string, number> = {};
+      for (const [teamId, count] of Object.entries(action.counts)) {
+        if (Number.isInteger(count)) counts[teamId] = count;
+      }
+      // New counts mean the old settlement is gone, so the results view must
+      // step aside: the host presses Apply again on the new numbers.
+      return {
+        ...undone,
+        counts,
+        open: unsettledAndClosed(state.open),
+      };
+    }
+
+    case 'APPLY_DESSERT': {
+      // Applying again corrects the round rather than settling it twice.
+      const undone = undoDessert(state);
+      if (!dessertReady(undone)) return state;
+      const awards = dessertAwards(undone);
+      return {
+        ...undone,
+        teams: applyAwards(undone.teams, awards),
+        dessertResult: awards,
+        dessertRevealed: 0,
+        open:
+          state.open?.kind === 'final'
+            ? { ...state.open, stage: 'results', scoringOpen: false, awarded: true }
+            : state.open,
+      };
+    }
+
+    case 'REVEAL_NEXT': {
+      const total = revealOrder(state).length;
+      return state.dessertRevealed >= total
+        ? state
+        : { ...state, dessertRevealed: state.dessertRevealed + 1 };
+    }
+
     case 'EDIT_WAGERS':
-      // Go back to the wager stage so the host can correct a typo.
+      // Go back to the bets so the host can correct a typo. The settlement
+      // only comes undone when a bet actually changes.
       return state.open?.kind === 'final'
         ? { ...state, open: { ...state.open, stage: 'wager', scoringOpen: false } }
         : state;
@@ -227,7 +305,7 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'TOGGLE_SIGNATURE': {
       // Signing changes what the question pays, so a result already recorded
       // for this cell is undone first and the host scores it again — the same
-      // care SET_WAGERS takes with a Final Jeopardy winner.
+      // care SET_WAGERS takes with a settled Dessert.
       const key = openCellKey(state.open);
       if (!key || state.open?.kind !== 'question') return state;
       if (!canSign(state, key, action.teamId)) return state;

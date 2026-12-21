@@ -8,6 +8,7 @@ export * from './scoring';
 export * from './auction';
 export * from './contracts';
 export * from './curios';
+export * from './dessert';
 export * from './effects';
 export * from './progress';
 export * from './phase';

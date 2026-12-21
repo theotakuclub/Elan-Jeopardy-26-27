@@ -7,7 +7,7 @@ hard-coded in the app. Three kinds of file:
 | --- | --- |
 | `public/data/board.json` | The manifest: which category files to load, in left-to-right order. |
 | `public/data/categories/<category-id>.json` | One category: a name and exactly **5** questions. |
-| `public/data/final.json` | The single Final Jeopardy question. |
+| `public/data/final.json` | The single Dessert (final round) question. |
 
 All of it is validated with Zod when the page loads (`src/engine/schema.ts`). If
 anything is wrong you get a readable error screen naming the file, the field and
@@ -345,10 +345,10 @@ The question shape above, **plus** a `category` title.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `category` | string | yes | Shown beside the "Final Jeopardy" label. |
-| `value` | integer | yes | Part of the shared shape, but **not displayed** — Final Jeopardy is scored from per-team wagers. `0` is the convention. |
+| `category` | string | yes | Shown beside the "Dessert" label. |
+| `value` | integer | yes | Part of the shared shape, but **not displayed** — Dessert is settled from each team's bet and the host's count of its list, not from the question's value. `0` is the convention. |
 
-Final Jeopardy also supports `media`, exactly like any other question.
+Dessert also supports `media`, exactly like any other question.
 
 ---
 

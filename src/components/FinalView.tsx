@@ -1,10 +1,11 @@
 /**
- * The Final Jeopardy overlay. Same pattern as a question, with two differences:
+ * The Dessert overlay. Same pattern as a question, with two differences:
  *   - a wager stage: data-stage="wager" keeps the clue hidden until the host
  *     has entered every team's wager (see base.css);
  *   - scoring is settled by picking the single winning team, not by typing an
  *     amount per team. See FinalResultPanel.
  */
+import type { ReactNode } from 'react';
 import { LONG_PROMPT_CHARS, resolvePairs } from '../engine';
 import type { FinalQuestionData } from '../engine';
 import { MatchOptions } from './MatchOptions';
@@ -12,13 +13,20 @@ import { MatchPairs } from './MatchPairs';
 
 interface FinalViewProps {
   final: FinalQuestionData;
-  stage: 'wager' | 'clue';
+  stage: 'wager' | 'offer' | 'clue' | 'results';
   revealed: boolean;
   awarded: boolean;
+  /** The jester's Offer, shown at the "offer" stage. */
+  offer: ReactNode;
+  /** The reveal and settlement, shown at the "results" stage. */
+  results: ReactNode;
+  /** Is there enough entered for Apply to mean anything? */
+  canApply: boolean;
   onBack: () => void;
   onDone: () => void;
   onReveal: () => void;
-  onPickWinner: () => void;
+  onEnterCounts: () => void;
+  onApply: () => void;
   onEnterWagers: () => void;
 }
 
@@ -27,10 +35,14 @@ export function FinalView({
   stage,
   revealed,
   awarded,
+  offer,
+  results,
+  canApply,
   onBack,
   onDone,
   onReveal,
-  onPickWinner,
+  onEnterCounts,
+  onApply,
   onEnterWagers,
 }: FinalViewProps) {
   const pairs = resolvePairs(final);
@@ -49,28 +61,37 @@ export function FinalView({
         <button
           type="button"
           className="final-view__close"
-          aria-label="Back to board without marking Final Jeopardy done"
+          aria-label="Back to board without marking Dessert done"
           onClick={onBack}
         >
           ← Back
         </button>
         <h2 className="final-view__heading" id="final-heading">
-          <span className="final-view__label">Final Jeopardy</span>
+          <span className="final-view__label">Dessert</span>
           <span className="final-view__category">{final.category}</span>
         </h2>
         <div className="final-view__actions">
           <button type="button" className="final-view__wager-button" aria-haspopup="dialog" onClick={onEnterWagers}>
-            {stage === 'wager' ? 'Enter wagers' : 'Edit wagers'}
+            {stage === 'wager' ? 'Enter bets' : 'Edit bets'}
+          </button>
+          <button
+            type="button"
+            className="final-view__counts-button"
+            aria-haspopup="dialog"
+            hidden={stage === 'wager' || stage === 'offer'}
+            onClick={onEnterCounts}
+          >
+            Enter counts
           </button>
           <button
             type="button"
             className="final-view__award-button"
             data-awarded={awarded ? 'true' : 'false'}
-            aria-haspopup="dialog"
-            disabled={stage === 'wager'}
-            onClick={onPickWinner}
+            hidden={stage === 'wager' || stage === 'offer'}
+            disabled={!canApply}
+            onClick={onApply}
           >
-            {awarded ? 'Winner applied' : 'Pick winner'}
+            {awarded ? 'Settled' : 'Apply'}
           </button>
           <button type="button" className="final-view__done" onClick={onDone}>
             Home
@@ -80,8 +101,13 @@ export function FinalView({
 
       <div className="final-view__body">
         <p className="final-view__wager-notice">
-          Collect every team’s wager first. Press “Enter wagers” to type them in — the clue stays hidden until you do.
+          Every bet goes in first, in secret. Press “Enter bets” to type them — the prompt stays
+          hidden until they are all in.
         </p>
+
+        {stage === 'offer' ? offer : null}
+        {stage === 'results' ? results : null}
+
         <p className="final-view__prompt">{final.prompt}</p>
         {final.match ? <MatchOptions match={final.match} block="final-view" /> : null}
         <div className="final-view__answer" data-revealed={revealed ? 'true' : 'false'} aria-live="polite">

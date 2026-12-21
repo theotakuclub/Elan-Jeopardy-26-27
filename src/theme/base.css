@@ -51,7 +51,7 @@ body { display: flex; flex-direction: column; overflow: hidden; }
   min-height: 0;
 }
 
-/* ADDED: a row so the reset control can sit beside the Final Jeopardy button
+/* ADDED: a row so the reset control can sit beside the Dessert button
    without changing the button's own full-width look. */
 .app__actions { display: flex; align-items: stretch; gap: var(--gap-panel); }
 .final-button { flex: 1; width: 100%; min-height: var(--final-button-height); }
@@ -228,8 +228,9 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 .question-view__match[data-groups="2"] .question-view__match-label,
 .final-view__match[data-groups="2"] .final-view__match-label { min-width: var(--match-label-width); }
 
-/* Final Jeopardy keeps its table hidden until the wagers are in, like the clue. */
-.final-view[data-stage="wager"] .final-view__match { display: none; }
+/* Dessert keeps its table hidden until the bets are in, like the clue. */
+.final-view[data-stage="wager"] .final-view__match,
+.final-view[data-stage="offer"] .final-view__match { display: none; }
 
 /* ADDED: the revealed answer of a matching question, shown as the pairs
    themselves. Once they are up they carry the same pictures as the clue, so
@@ -285,11 +286,14 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 .question-view[data-type="text"] { --answer-image-height: var(--answer-image-height-text); }
 .question-view__answer-image { height: var(--answer-image-height); max-width: 100%; object-fit: contain; }
 
-/* ADDED: Final Jeopardy collects wagers before the clue is shown.
-   data-stage="wager" keeps the clue and answer out of sight. */
+/* ADDED: Dessert collects bets and runs the jester's Offer before the clue is
+   shown. Those two stages keep the clue and answer out of sight; the notice
+   that stands in for the clue shows on the bet stage alone. */
 .final-view[data-stage="wager"] .final-view__prompt,
+.final-view[data-stage="offer"] .final-view__prompt,
 .final-view[data-stage="wager"] .final-view__answer,
-.final-view[data-stage="clue"] .final-view__wager-notice { display: none; }
+.final-view[data-stage="offer"] .final-view__answer,
+.final-view:not([data-stage="wager"]) .final-view__wager-notice { display: none; }
 .final-view__wager-notice { max-width: var(--prompt-max-width); margin: 0; text-align: center; }
 
 /* Scoring sheet (shared by question + final): backdrop, sheet docked to the bottom */
@@ -343,13 +347,6 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 .scoring-panel__part { flex: 0 1 auto; min-width: 0; }
 .scoring-panel[data-mode="parts"] .scoring-panel__rows { grid-template-columns: repeat(var(--scoring-columns-parts), minmax(0, 1fr)); }
 .scoring-panel__delta { flex-shrink: 0; min-width: var(--delta-width); text-align: end; white-space: nowrap; }
-
-/* ADDED: Final Jeopardy is settled by picking one winner, so its rows carry a
-   radio and the wager outcome instead of a typed amount. */
-.scoring-panel__outcome { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-.scoring-panel__winner-radio { flex-shrink: 0; width: var(--radio-size); height: var(--radio-size); min-height: 0; margin: 0; }
-.scoring-panel__wager { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.scoring-panel[data-mode="winner"] .scoring-panel__row { cursor: pointer; }
 
 /* ==========================================================================
    ADDED SCREENS (not in the mockup): reset confirmation, loading, data errors.

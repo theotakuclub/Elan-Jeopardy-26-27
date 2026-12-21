@@ -95,3 +95,15 @@ export const DANCE_KEY_PREFIX = 'dance:';
 /** How many dance questions last-dance.json may hold. */
 export const MIN_DANCE_QUESTIONS = 2;
 export const MAX_DANCE_QUESTIONS = 3;
+
+/* ------------------------------------------------------------------------ *
+ * Dessert — the Gala's Final Jeopardy.
+ * ------------------------------------------------------------------------ */
+/**
+ * What a team with nothing left may still bet. Being wiped out before Dessert
+ * should not mean sitting it out. Set to 0 to stop broke teams betting at all.
+ */
+export const DESSERT_BROKE_MAX_BET: number = 1000;
+
+/** How many teams, from the bottom of the board, the jester offers the fold to. */
+export const DESSERT_OFFER_TEAMS = 3;

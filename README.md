@@ -1,7 +1,7 @@
 # Elan Jeopardy
 
 A locally hosted Jeopardy game for a host running one screen in front of a room:
-a 10 × 5 board, a Final Jeopardy round, and 8 teams whose scores the host
+a 10 × 5 board, a Dessert round, and 8 teams whose scores the host
 controls by hand. No backend, no database, no network — the questions are JSON
 files you edit, and the whole thing is a static site.
 
@@ -54,7 +54,7 @@ a file on disk as you play.
 
 Press **Autosave to file…** once and choose where the file goes. After that
 there is nothing to press: every change — a score, a team name, a question
-marked used, a Final Jeopardy wager — is written to that file a moment after
+marked used, a Dessert bet — is written to that file a moment after
 it settles. The board shows **Saved to <your file>** while it is live, and
 says so in red if a write ever fails. **Stop autosave** ends it and leaves the
 file as it is.
@@ -97,7 +97,7 @@ One click and it carries on.
 | **Home** | Returns to the board **and** greys the cell out. |
 | **← Back** or `Esc` | Returns to the board and leaves the cell alone. |
 | Click a greyed-out cell | Puts it back on the board (for a cell marked by mistake). |
-| **Final Jeopardy** | Collects every team's wager first, then shows the clue. Scored by picking the winner — see below. |
+| **Dessert** | Collects every team's bet, runs the jester's Offer, then shows the clue. Settled from the host's counts — see below. |
 | Team name field | Click and type. |
 | Click a team's **score** | Opens a box to correct that team by hand — quick ±100/200/500 buttons, or type any amount. |
 | **Autosave to file…** | Pick a file once; from then on every change writes itself to it. |
@@ -115,7 +115,7 @@ left.
   then says nothing has simply burned it.
 - A team with no contracts left cannot sign; its button is disabled.
 - Teams sign blind: the clue is not on screen yet.
-- Final Jeopardy has no contracts.
+- Dessert has no contracts.
 
 Signing is a toggle, so a mis-click is undone by pressing the team again. If
 points were already submitted for that question, changing who signed **undoes
@@ -210,7 +210,7 @@ records that it has been spent.
 
 #### Dessert ends it
 
-Once Final Jeopardy opens, the phase is `dessert` and **every curio is
+Once Dessert opens, the phase is `dessert` and **every curio is
 locked**: nothing can be used, and **Undo use** is off too. Anything still
 unspent reads **Lost at Dessert**. The Life Orb simply stops applying, there
 being no board questions left to boost.
@@ -242,29 +242,55 @@ without applying anything.
 comes back showing what you decided last time. Change it and submit, and the
 old result is undone first — the score corrects rather than doubling.
 
-### Final Jeopardy
+### Dessert
 
-Final Jeopardy is the one round the app does the arithmetic for, because only
-one team can win it. Every team's wager goes into a pot; the winner takes the
-whole pot and everyone else loses what they bet.
+Dessert is the Gala's last course and the one round the app does the arithmetic
+for. The clue is a list question — *name as many anime as you can that fit A, B
+or C* — so there is no single right answer: teams write their lists, the guides
+check them, and the host enters a **count** per team. The counts decide who
+wins; the **bets** decide how much changes hands.
 
-1. Press **Final Jeopardy**. The clue stays hidden and the wager sheet opens
-   first — type each team's wager and press **Save wagers**. (**Edit wagers**
-   reopens it if someone mis-heard a number.)
-2. The clue appears. Press **Show answer** when the teams are done.
-3. Press **Pick winner**, select the one team that got it right, and press
-   **Apply result**. That team gains **the pot — every team's wager added up,
-   its own included**; every other team loses the wager it made. A team that
-   wagered 0 loses nothing.
+1. Press **Dessert**. The clue stays hidden and the bet sheet opens first —
+   type each team's bet and press **Save bets**. (**Edit bets** reopens it.)
+   - A team may bet anything from 0 up to its own score.
+   - A team on 0 or less is not shut out: it may bet up to **1000** on credit.
+     (`DESSERT_BROKE_MAX_BET` in `src/engine/constants.ts`; set it to 0 to shut
+     broke teams out instead.)
+   - The sheet refuses a bet in the engine's own words — *"Quizzly Bears has
+     only 800 to bet"* — and nothing is saved until every bet is legal.
+2. **The jester's Offer.** The **bottom three teams by score** (plus anyone
+   level with the third from bottom) are offered a way out. A team that folds
+   gets its bet back, takes no part in the settlement, and **cannot win**.
+   Folding is a toggle. Press **Close the Offer** when the floor has decided.
+3. The clue appears. Press **Show answer** when the lists are in.
+4. Press **Enter counts** and type how many each standing team got. A count may
+   be **negative**: every title on the jester's obvious list costs the team 1.
+5. Press **Apply**. The winners are the standing teams with the **highest
+   count**, ties included.
 
-   With wagers of 100, 200, … 800, the pot is 3600: the winner goes up 3600 and
-   the other seven go down by their own wager. The sheet shows the exact numbers
-   before you apply anything.
+**How the settlement pays.** Each winner W takes from each other standing team
+L the **smaller of the two bets** — `min(bet of L, bet of W)` — so nobody can
+lose more to a winner than that winner was willing to risk, and a winner that
+bet 0 takes nothing. If k teams tie for the win, each loser's payment is split
+k ways and rounded, so a loser never pays more for a tie than it would have for
+a single winner. Winners keep their own bets; folded teams are untouched. The
+round creates and destroys nothing — the points only move.
 
-Nothing is applied until you press Apply. If you pick the wrong team, press
-**Pick winner** again and choose another — the previous result is undone first,
-so the scores land exactly where they would have if you had picked correctly
-the first time. Re-entering the wagers also undoes an applied result.
+> Three teams standing, all with 400 on the table. Teams 1 and 2 tie on 7
+> titles, team 3 has 2. Team 3 pays 400 in all — 200 to each winner.
+
+**The reveal.** After Apply, the results view shows the standing teams
+**lowest count first**: press **Reveal next** to turn one team over at a time,
+and the settlement appears once everyone is out.
+
+Nothing is applied until you press Apply. Afterwards, **re-entering the counts,
+changing a fold, or editing the bets undoes the previous settlement exactly
+first** — the scores land where they would have if you had got it right the
+first time. Apply stays unavailable while any standing team has no count, and
+while every team has folded.
+
+The clue itself lives in `public/data/final.json`, with the three conditions
+and the obvious list as placeholders to fill in before the event.
 
 ---
 
@@ -275,7 +301,7 @@ public/
   data/
     board.json                  manifest: which categories, in what order
     categories/<id>.json        one file per category, 5 questions each
-    final.json                  the Final Jeopardy question
+    final.json                  the Dessert question
   media/
     images/                     referenced by relative path from the JSON
     audio/
@@ -521,12 +547,18 @@ npm test
 They cover the engine only — the part with no UI in it:
 
 - **scoring** — awarding, deducting, going negative, parsing what the host typed
-- **used cells** — marking, un-marking, Back vs. Home, Final Jeopardy's own key
+- **used cells** — marking, un-marking, Back vs. Home, Dessert's own key
 - **schema validation** — a valid file, the wrong number of questions, a missing
   field, media that does not match the declared type, plus every shipped data
   file
 - **loading** — missing files, malformed JSON, several problems at once
 - **persistence** — the localStorage round trip, and surviving junk in storage
+- **phases, contracts, the auction and the curios** — what each one pays, and
+  what it refuses
+- **Dessert** — bet validation (including a broke team on credit), who the
+  Offer reaches when scores tie, capped takes, a winner that bet less than a
+  loser, ties split and rounded, folded teams left alone, a winner that bet 0,
+  and re-applying or editing the bets undoing the previous settlement exactly
 
 ---
 
