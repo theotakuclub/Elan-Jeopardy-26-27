@@ -6,7 +6,14 @@
 import { STORAGE_VERSION, TEAM_COUNT } from './constants';
 import { FINAL_CELL_KEY, cellKey } from './cellKey';
 import { saleProblem } from './auction';
-import { CURIO_LIFE_ORB, CURIO_POISONED_CHALICE, CURIO_SATURN } from './constants';
+import {
+  CURIO_LAST_DANCE,
+  CURIO_LIFE_ORB,
+  CURIO_POISONED_CHALICE,
+  CURIO_SATURN,
+  CURIO_SOUL_CHAIN,
+} from './constants';
+import { curiosLocked, danceAwards, danceKey, soulChainAwards } from './curios';
 import { settleAwards } from './effects';
 import { canSign, signaturesFor } from './contracts';
 import { applyAwards, finalAwards, invertAwards } from './scoring';
@@ -35,6 +42,8 @@ export function createInitialState(teamCount: number = TEAM_COUNT): GameState {
     auctionIndex: 0,
     chalice: null,
     saturnCell: null,
+    dance: null,
+    dancesPlayed: [],
     auctionClosed: false,
     resetConfirmOpen: false,
   };
@@ -43,20 +52,10 @@ export function createInitialState(teamCount: number = TEAM_COUNT): GameState {
 /** The cell key for whatever overlay is open, or null when none is. */
 export function openCellKey(open: OpenView | null): string | null {
   if (!open) return null;
-  return open.kind === 'final' ? FINAL_CELL_KEY : cellKey(open.categoryId, open.questionId);
-}
-
-export function isUsed(state: GameState, categoryId: string, questionId: string): boolean {
-  return state.used[cellKey(categoryId, questionId)] === true;
-}
-
-export function isFinalUsed(state: GameState): boolean {
-  return state.used[FINAL_CELL_KEY] === true;
-}
-
-/** How many board questions have been played — used cells, Final aside. */
-export function completedCount(state: GameState): number {
-  return Object.keys(state.used).filter((key) => key !== FINAL_CELL_KEY).length;
+  if (open.kind === 'final') return FINAL_CELL_KEY;
+  // A dance is keyed apart from the board, so it is never counted as a tile.
+  if (open.kind === 'dance') return danceKey(open.questionId);
+  return cellKey(open.categoryId, open.questionId);
 }
 
 /** What the host already decided for the open question, for reopening the sheet. */
@@ -321,9 +320,16 @@ export function reducer(state: GameState, action: Action): GameState {
       const holding = state.holdings[action.curioId];
       if (!holding || holding.used) return state;
       if (action.curioId === CURIO_LIFE_ORB) return state;
+      // Dessert is the end of the line: an unused curio is simply lost.
+      if (curiosLocked(state)) return state;
 
       let chalice = state.chalice;
       let saturnCell = state.saturnCell;
+      let teams = state.teams;
+      let awards = holding.awards;
+      let dance = state.dance;
+      let dancesPlayed = state.dancesPlayed;
+      let open = state.open;
 
       if (action.curioId === CURIO_POISONED_CHALICE) {
         // It needs a victim, and the holder cannot poison itself.
@@ -342,11 +348,46 @@ export function reducer(state: GameState, action: Action): GameState {
         saturnCell = key;
       }
 
+      if (action.curioId === CURIO_SOUL_CHAIN) {
+        const target = action.targetTeamId;
+        if (!target || target === holding.teamId) return state;
+        if (!state.teams.some((t) => t.id === target)) return state;
+        // Kept as the signed change to each team, not as the levelled figure,
+        // so undoing it later is exact however much has been scored since.
+        awards = soulChainAwards(state, holding.teamId, target);
+        teams = applyAwards(teams, awards);
+      }
+
+      if (action.curioId === CURIO_LAST_DANCE) {
+        const partner = action.targetTeamId;
+        if (!partner || partner === holding.teamId) return state;
+        if (!state.teams.some((t) => t.id === partner)) return state;
+        // The floor has to be clear: a dance is not played over a tile.
+        if (state.open) return state;
+        const question = action.danceQuestionId;
+        if (!question || state.dancesPlayed.includes(question)) return state;
+
+        dance = { partnerTeamId: partner, questionId: question };
+        dancesPlayed = [...state.dancesPlayed, question];
+        open = {
+          kind: 'dance',
+          questionId: question,
+          partnerTeamId: partner,
+          revealed: false,
+          scoringOpen: false,
+          awarded: false,
+        };
+      }
+
       return {
         ...state,
+        teams,
         chalice,
         saturnCell,
-        holdings: { ...state.holdings, [action.curioId]: { ...holding, used: true } },
+        dance,
+        dancesPlayed,
+        open,
+        holdings: { ...state.holdings, [action.curioId]: { ...holding, used: true, awards } },
       };
     }
 
@@ -355,9 +396,13 @@ export function reducer(state: GameState, action: Action): GameState {
       // it has fired, the way back is to re-score the cell it fired on.
       const holding = state.holdings[action.curioId];
       if (!holding || !holding.used) return state;
+      if (curiosLocked(state)) return state;
 
       let chalice = state.chalice;
       let saturnCell = state.saturnCell;
+      let dance = state.dance;
+      let dancesPlayed = state.dancesPlayed;
+      let open = state.open;
 
       if (action.curioId === CURIO_POISONED_CHALICE) {
         if (state.chalice?.firedOn) return state;
@@ -367,12 +412,59 @@ export function reducer(state: GameState, action: Action): GameState {
         if (state.saturnCell && state.results[state.saturnCell]) return state;
         saturnCell = null;
       }
+      if (action.curioId === CURIO_LAST_DANCE) {
+        // Only before the pair has been scored: afterwards the way back is to
+        // score the dance again.
+        if (state.dance && state.results[danceKey(state.dance.questionId)]) return state;
+        if (state.dance) dancesPlayed = state.dancesPlayed.filter((id) => id !== state.dance?.questionId);
+        dance = null;
+        if (state.open?.kind === 'dance') open = null;
+      }
+
+      // Whatever the curio moved, it gives back — exactly.
+      const teams = holding.awards?.length
+        ? applyAwards(state.teams, invertAwards(holding.awards))
+        : state.teams;
 
       return {
         ...state,
+        teams,
         chalice,
         saturnCell,
-        holdings: { ...state.holdings, [action.curioId]: { ...holding, used: false } },
+        dance,
+        dancesPlayed,
+        open,
+        holdings: {
+          ...state.holdings,
+          [action.curioId]: { teamId: holding.teamId, price: holding.price, used: false },
+        },
+      };
+    }
+
+    case 'AWARD_DANCE': {
+      // A dance is off the board: flat 500 each way, through no pipeline. No
+      // contract, Life Orb, Chalice or Saturn touches it.
+      if (state.open?.kind !== 'dance') return state;
+      const holderId = state.holdings[CURIO_LAST_DANCE]?.teamId;
+      if (!holderId) return state;
+
+      const key = danceKey(state.open.questionId);
+      const previous = state.results[key]?.awards;
+      const awards = danceAwards(holderId, state.open.partnerTeamId, action.verdict);
+
+      let teams = state.teams;
+      if (previous?.length) teams = applyAwards(teams, invertAwards(previous));
+      teams = applyAwards(teams, awards);
+
+      const results = { ...state.results };
+      if (awards.length > 0) results[key] = { awards, verdicts: {} };
+      else delete results[key];
+
+      return {
+        ...state,
+        teams,
+        results,
+        open: { ...state.open, scoringOpen: false, awarded: awards.length > 0 },
       };
     }
 

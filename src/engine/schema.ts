@@ -10,7 +10,10 @@
  */
 import { z } from 'zod';
 import {
+  LAST_DANCE_VALUE,
   MAX_ANSWER_PARTS,
+  MAX_DANCE_QUESTIONS,
+  MIN_DANCE_QUESTIONS,
   MAX_IMAGES_PER_QUESTION,
   MAX_MATCH_ROWS,
   QUESTIONS_PER_CATEGORY,
@@ -294,6 +297,34 @@ export const CategorySchema = z
 export const FinalQuestionSchema = QuestionObject.extend({
   category: z.string().min(1),
 }).superRefine(checkQuestionShape);
+
+/**
+ * last-dance.json: the questions played off the board by two teams at once,
+ * when the Last Dance is cashed in. The same shape as a board question, but
+ * every one must be worth LAST_DANCE_VALUE — the curio promises that figure,
+ * and a question worth anything else would quietly break the promise.
+ */
+export const LastDanceFileSchema = z
+  .object({
+    questions: z.array(QuestionSchema).min(MIN_DANCE_QUESTIONS).max(MAX_DANCE_QUESTIONS),
+  })
+  .strict()
+  .superRefine((file, ctx) => {
+    const seen = new Set<string>();
+    file.questions.forEach((question, i) => {
+      if (question.value !== LAST_DANCE_VALUE) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['questions', i, 'value'],
+          message: `a dance question is worth ${LAST_DANCE_VALUE}, not ${question.value}`,
+        });
+      }
+      if (seen.has(question.id)) {
+        ctx.addIssue({ code: 'custom', path: ['questions', i, 'id'], message: `two dance questions share the id "${question.id}"` });
+      }
+      seen.add(question.id);
+    });
+  });
 
 export const BoardManifestSchema = z
   .object({

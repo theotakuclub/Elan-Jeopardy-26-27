@@ -7,7 +7,7 @@
  * a decision, not something the used cells can tell us.
  */
 import { MIDNIGHT_AFTER_TILES } from './constants';
-import { completedCount, isFinalUsed } from './state';
+import { completedCount, isFinalUsed } from './progress';
 import type { GameState } from './types';
 
 export type GamePhase = 'appetizers' | 'midnight' | 'main' | 'dessert';

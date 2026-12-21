@@ -4,11 +4,15 @@
  */
 import { useEffect, useState } from 'react';
 import {
+  CURIO_LAST_DANCE,
   CURIO_LIFE_ORB,
   CURIO_POISONED_CHALICE,
   CURIO_SATURN,
+  CURIO_SOUL_CHAIN,
   contractsLeft,
   curioHeldBy,
+  curiosLocked,
+  nextDanceQuestion,
   saturnBoundTo,
   settleAwards,
   gamePhase,
@@ -23,6 +27,7 @@ import { AuctionView } from './AuctionView';
 import { Board } from './Board';
 import { AdjustDialog } from './AdjustDialog';
 import { ConfirmDialog } from './ConfirmDialog';
+import { DanceView } from './DanceView';
 import { SaveStatus } from './SaveStatus';
 import { ErrorScreen } from './ErrorScreen';
 import { FinalResultPanel } from './FinalResultPanel';
@@ -40,9 +45,9 @@ export function App() {
   const { state, dispatch, content } = useGame();
   const open = state.open;
   const [adjusting, setAdjusting] = useState<string | null>(null);
-  /** The team being chosen as the Poisoned Chalice's victim, mid-pick. */
-  const [chaliceTarget, setChaliceTarget] = useState<string | null>(null);
-  const [aimingChalice, setAimingChalice] = useState(false);
+  /** A curio that needs a second team chosen before it can be used. */
+  const [aiming, setAiming] = useState<string | null>(null);
+  const [aimTarget, setAimTarget] = useState<string | null>(null);
   const [loadProblem, setLoadProblem] = useState<string | null>(null);
 
   const sync = useFileAutoSave(state, (loaded) => dispatch({ type: 'LOAD_SAVE', state: loaded }));
@@ -54,8 +59,8 @@ export function App() {
       if (event.key !== 'Escape') return;
       if (loadProblem) {
         setLoadProblem(null);
-      } else if (aimingChalice) {
-        setAimingChalice(false);
+      } else if (aiming) {
+        setAiming(null);
       } else if (adjusting) {
         setAdjusting(null);
       } else if (state.resetConfirmOpen) {
@@ -68,12 +73,12 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [dispatch, open, state.resetConfirmOpen, adjusting, loadProblem, aimingChalice]);
+  }, [dispatch, open, state.resetConfirmOpen, adjusting, loadProblem, aiming]);
 
   if (content.kind === 'loading') return <LoadingScreen />;
   if (content.kind === 'error') return <ErrorScreen issues={content.issues} />;
 
-  const { categories, final, curios } = content.content;
+  const { categories, final, curios, danceQuestions } = content.content;
 
   let openCategory: Category | undefined;
   let openQuestion: QuestionData | undefined;
@@ -89,6 +94,8 @@ export function App() {
   const left = Object.fromEntries(state.teams.map((t) => [t.id, contractsLeft(state, t.id)]));
 
   const signingOpen = open?.kind === 'question' && open.stage === 'signing';
+  const locked = curiosLocked(state);
+  const nextDance = nextDanceQuestion(danceQuestions, state);
 
   // What each team bought at the auction, and what it may do with it now.
   const heldCurios = Object.fromEntries(
@@ -99,10 +106,22 @@ export function App() {
       const used = state.holdings[curio.id].used;
 
       // The Life Orb is never "used": it works from the moment it is bought.
+      // Dessert is the end: anything still unspent is simply gone.
+      const lost = locked && !used && curio.id !== CURIO_LIFE_ORB;
+
       if (curio.id === CURIO_LIFE_ORB) {
         return [
           team.id,
-          { id: curio.id, name: curio.name, used, usable: false, canUse: false, canUnuse: false, note: 'always on' },
+          {
+            id: curio.id,
+            name: curio.name,
+            used,
+            usable: false,
+            canUse: false,
+            canUnuse: false,
+            lost: false,
+            note: locked ? 'spent — no board questions left' : 'always on',
+          },
         ];
       }
 
@@ -116,8 +135,9 @@ export function App() {
             name: curio.name,
             used,
             usable: true,
-            canUse: signingOpen,
-            canUnuse: !fired,
+            canUse: signingOpen && !locked,
+            canUnuse: !fired && !locked,
+            lost,
             note: used
               ? fired
                 ? 'already fed'
@@ -139,21 +159,90 @@ export function App() {
             name: curio.name,
             used,
             usable: true,
-            canUse: true,
-            canUnuse: !fired,
+            canUse: !locked,
+            canUnuse: !fired && !locked,
+            lost,
             note: used ? (fired ? `drunk by ${victim?.name ?? 'someone'}` : `aimed at ${victim?.name ?? '—'}`) : 'pick a victim',
+          },
+        ];
+      }
+
+      if (curio.id === CURIO_SOUL_CHAIN) {
+        return [
+          team.id,
+          {
+            id: curio.id,
+            name: curio.name,
+            used,
+            usable: true,
+            canUse: !locked,
+            canUnuse: !locked,
+            lost,
+            note: used ? 'scores levelled' : 'pick a team to level with',
+          },
+        ];
+      }
+
+      if (curio.id === CURIO_LAST_DANCE) {
+        const danced = Boolean(state.dance && state.results[`dance:${state.dance.questionId}`]);
+        return [
+          team.id,
+          {
+            id: curio.id,
+            name: curio.name,
+            used,
+            usable: true,
+            // Not over a tile, and only while there is a question left to dance.
+            canUse: !locked && !open && nextDance !== null,
+            canUnuse: !danced && !locked,
+            lost,
+            note: used
+              ? danced
+                ? 'danced'
+                : 'on the floor'
+              : nextDance === null
+                ? 'no dance questions left'
+                : open
+                  ? 'close the question first'
+                  : 'pick a partner',
           },
         ];
       }
 
       return [
         team.id,
-        { id: curio.id, name: curio.name, used, usable: true, canUse: true, canUnuse: !used, note: '' },
+        { id: curio.id, name: curio.name, used, usable: true, canUse: !locked, canUnuse: !used && !locked, lost, note: '' },
       ];
     }),
   );
 
-  const chaliceHolder = state.holdings[CURIO_POISONED_CHALICE]?.teamId ?? null;
+  const aimingHolder = aiming ? (state.holdings[aiming]?.teamId ?? null) : null;
+  const AIM_COPY: Record<string, { title: string; text: string; confirm: string }> = {
+    [CURIO_POISONED_CHALICE]: {
+      title: 'Who drinks from the Poisoned Chalice?',
+      text: 'Their next correct answer pays half. It stays aimed until they gain.',
+      confirm: 'Aim the chalice',
+    },
+    [CURIO_SOUL_CHAIN]: {
+      title: 'Who is chained to you?',
+      text: 'Both scores become the average of the two, at once.',
+      confirm: 'Chain the scores',
+    },
+    [CURIO_LAST_DANCE]: {
+      title: 'Who takes the floor with you?',
+      text: 'One question, off the board. Right: both +500. Wrong: both −500.',
+      confirm: 'Take the floor',
+    },
+  };
+
+  const danceQuestion =
+    open?.kind === 'dance' ? (danceQuestions.find((q) => q.id === open.questionId) ?? null) : null;
+  const danceHolder =
+    open?.kind === 'dance'
+      ? (state.teams.find((t) => t.id === state.holdings[CURIO_LAST_DANCE]?.teamId) ?? null)
+      : null;
+  const dancePartner =
+    open?.kind === 'dance' ? (state.teams.find((t) => t.id === open.partnerTeamId) ?? null) : null;
 
   const adjustingTeam = adjusting ? (state.teams.find((t) => t.id === adjusting) ?? null) : null;
 
@@ -194,10 +283,11 @@ export function App() {
           contractsLeft={left}
           curios={heldCurios}
           chaliceTarget={state.chalice?.targetTeamId ?? null}
+          dancePartner={state.dance?.partnerTeamId ?? null}
           onUseCurio={(curioId) => {
-            if (curioId === CURIO_POISONED_CHALICE) {
-              setChaliceTarget(null);
-              setAimingChalice(true);
+            if (curioId in AIM_COPY) {
+              setAimTarget(null);
+              setAiming(curioId);
             } else {
               dispatch({ type: 'USE_CURIO', curioId });
             }
@@ -240,6 +330,19 @@ export function App() {
           onToggleSignature={(teamId) => dispatch({ type: 'TOGGLE_SIGNATURE', teamId })}
           onShowClue={() => dispatch({ type: 'SHOW_CLUE' })}
           onEditSigning={() => dispatch({ type: 'EDIT_SIGNING' })}
+        />
+      ) : null}
+
+      {open?.kind === 'dance' && danceHolder && dancePartner && danceQuestion ? (
+        <DanceView
+          question={danceQuestion}
+          holder={danceHolder}
+          partner={dancePartner}
+          revealed={open.revealed}
+          awarded={open.awarded}
+          onBack={() => dispatch({ type: 'CLOSE_VIEW' })}
+          onReveal={() => dispatch({ type: 'REVEAL_ANSWER' })}
+          onScore={(verdict) => dispatch({ type: 'AWARD_DANCE', verdict })}
         />
       ) : null}
 
@@ -303,20 +406,26 @@ export function App() {
         />
       ) : null}
 
-      {aimingChalice && chaliceHolder ? (
+      {aiming && aimingHolder ? (
         <TargetDialog
-          title="Who drinks from the Poisoned Chalice?"
-          text="Their next correct answer pays half. It stays aimed until they gain."
+          title={AIM_COPY[aiming].title}
+          text={AIM_COPY[aiming].text}
+          confirmLabel={AIM_COPY[aiming].confirm}
           teams={state.teams}
-          excludeTeamId={chaliceHolder}
-          selected={chaliceTarget}
-          onSelect={setChaliceTarget}
-          onCancel={() => setAimingChalice(false)}
+          excludeTeamId={aimingHolder}
+          selected={aimTarget}
+          onSelect={setAimTarget}
+          onCancel={() => setAiming(null)}
           onConfirm={() => {
-            if (chaliceTarget) {
-              dispatch({ type: 'USE_CURIO', curioId: CURIO_POISONED_CHALICE, targetTeamId: chaliceTarget });
+            if (aimTarget) {
+              dispatch({
+                type: 'USE_CURIO',
+                curioId: aiming,
+                targetTeamId: aimTarget,
+                danceQuestionId: aiming === CURIO_LAST_DANCE ? (nextDance?.id ?? undefined) : undefined,
+              });
             }
-            setAimingChalice(false);
+            setAiming(null);
           }}
         />
       ) : null}

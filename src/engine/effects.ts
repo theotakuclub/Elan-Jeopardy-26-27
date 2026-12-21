@@ -22,6 +22,7 @@
  * Saturn feeds on what the others finally lost rather than on raw verdicts.
  */
 import { signaturesFor } from './contracts';
+import { curiosLocked } from './curios';
 import { CURIO_LIFE_ORB, CURIO_SATURN, LIFE_ORB_BOOST, LIFE_ORB_COST } from './constants';
 import type { Award, Verdict } from './scoring';
 import type { GameState } from './types';
@@ -71,7 +72,8 @@ export function settleAwards(
   };
 
   const signed = signaturesFor(state, key);
-  const orbTeam = holderOf(state, CURIO_LIFE_ORB);
+  // Dessert ends every curio, the Life Orb included: it simply stops applying.
+  const orbTeam = curiosLocked(state) ? null : holderOf(state, CURIO_LIFE_ORB);
   const chalice = state.chalice;
   /**
    * The chalice counts as armed if it has never fired, OR if it fired on THIS

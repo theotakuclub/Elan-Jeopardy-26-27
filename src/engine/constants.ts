@@ -78,3 +78,20 @@ export const CURIO_SATURN = 'saturn-devouring-his-son';
 export const LIFE_ORB_BOOST = 1.5;
 /** ...and answering at all costs this much, right or wrong. */
 export const LIFE_ORB_COST = 200;
+
+/* ------------------------------------------------------------------------ *
+ * The Last Dance: a question played off the board, by two teams alone.
+ * ------------------------------------------------------------------------ */
+export const CURIO_LAST_DANCE = 'the-last-dance';
+export const CURIO_SOUL_CHAIN = 'soul-chain';
+export const LAST_DANCE_PATH = `${DATA_ROOT}/last-dance.json`;
+/** What one dance question is worth, to both teams at once. */
+export const LAST_DANCE_VALUE = 500;
+/**
+ * Dance results are keyed apart from the board, so a dance can never be
+ * mistaken for a tile — by the midnight count or by anything else.
+ */
+export const DANCE_KEY_PREFIX = 'dance:';
+/** How many dance questions last-dance.json may hold. */
+export const MIN_DANCE_QUESTIONS = 2;
+export const MAX_DANCE_QUESTIONS = 3;

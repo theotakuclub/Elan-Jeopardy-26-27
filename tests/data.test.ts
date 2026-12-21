@@ -5,7 +5,13 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { BoardManifestSchema, CategorySchema, CuriosFileSchema, FinalQuestionSchema } from '../src/engine';
+import {
+  BoardManifestSchema,
+  CategorySchema,
+  CuriosFileSchema,
+  FinalQuestionSchema,
+  LastDanceFileSchema,
+} from '../src/engine';
 
 function read(path: string): unknown {
   return JSON.parse(readFileSync(path, 'utf8'));
@@ -44,5 +50,11 @@ describe('the data in public/data', () => {
       'life-orb',
       'soul-chain',
     ]);
+  });
+
+  it('has dance questions that parse, every one worth 500', () => {
+    const file = LastDanceFileSchema.parse(read('public/data/last-dance.json'));
+    expect(file.questions.length).toBeGreaterThanOrEqual(2);
+    for (const question of file.questions) expect(question.value).toBe(500);
   });
 });

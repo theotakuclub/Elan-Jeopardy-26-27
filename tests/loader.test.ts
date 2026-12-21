@@ -42,6 +42,12 @@ const good = {
   'data/categories/only.json': JSON.stringify(category),
   'data/final.json': JSON.stringify(final),
   'data/curios.json': JSON.stringify(curios),
+  'data/last-dance.json': JSON.stringify({
+    questions: [
+      { id: 'dance-1', value: 500, type: 'text', prompt: 'One?', answer: { text: 'A' } },
+      { id: 'dance-2', value: 500, type: 'text', prompt: 'Two?', answer: { text: 'B' } },
+    ],
+  }),
 };
 
 describe('loadContent', () => {
@@ -51,6 +57,7 @@ describe('loadContent', () => {
     expect(content.categories[0].name).toBe('Only Category');
     expect(content.final.category).toBe('Famous Authors');
     expect(content.curios.map((c) => c.id)).toEqual(['jesters-mask']);
+    expect(content.danceQuestions.map((q) => q.id)).toEqual(['dance-1', 'dance-2']);
   });
 
   it('reports a missing file by name instead of showing a blank screen', async () => {

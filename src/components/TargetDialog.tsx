@@ -15,6 +15,8 @@ interface TargetDialogProps {
   /** The team doing the aiming, which cannot be the target. */
   excludeTeamId: string;
   selected: string | null;
+  /** What the confirm button says. */
+  confirmLabel: string;
   onSelect: (teamId: string) => void;
   onCancel: () => void;
   onConfirm: () => void;
@@ -26,6 +28,7 @@ export function TargetDialog({
   teams,
   excludeTeamId,
   selected,
+  confirmLabel,
   onSelect,
   onCancel,
   onConfirm,
@@ -69,7 +72,7 @@ export function TargetDialog({
             disabled={selected === null}
             onClick={onConfirm}
           >
-            Aim the chalice
+            {confirmLabel}
           </button>
         </div>
       </div>

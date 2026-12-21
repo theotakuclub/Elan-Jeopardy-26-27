@@ -1,0 +1,20 @@
+{
+  "questions": [
+    {
+      "id": "dance-1",
+      "value": 500,
+      "type": "text",
+      "prompt": "PLACEHOLDER — replace before the event.\n\nName the two anime that share a director and were released in the same year.",
+      "answer": { "text": "Placeholder answer" },
+      "notes": "Placeholder. Two teams answer together: both gain 500 or both lose 500."
+    },
+    {
+      "id": "dance-2",
+      "value": 500,
+      "type": "text",
+      "prompt": "PLACEHOLDER — replace before the event.\n\nWhich two characters share a voice actor across these two series?",
+      "answer": { "text": "Placeholder answer" },
+      "notes": "Placeholder. Two teams answer together: both gain 500 or both lose 500."
+    }
+  ]
+}

@@ -8,7 +8,8 @@
  * deliberately NOT saved.
  */
 import { STORAGE_KEY, STORAGE_VERSION } from './constants';
-import { completedCount, createInitialState, isFinalUsed } from './state';
+import { completedCount, isFinalUsed } from './progress';
+import { createInitialState } from './state';
 import type { GameState } from './types';
 
 /** The shape written to storage. Kept narrow so it stays easy to migrate. */
@@ -24,6 +25,8 @@ interface PersistedState {
   auctionIndex: number;
   chalice: GameState['chalice'];
   saturnCell: string | null;
+  dance: GameState['dance'];
+  dancesPlayed: string[];
   auctionClosed: boolean;
 }
 
@@ -47,6 +50,8 @@ export function toPersisted(state: GameState): PersistedState {
     auctionIndex: state.auctionIndex,
     chalice: state.chalice,
     saturnCell: state.saturnCell,
+    dance: state.dance,
+    dancesPlayed: state.dancesPlayed,
     auctionClosed: state.auctionClosed,
   };
 }
@@ -89,6 +94,8 @@ export function loadState(storage: StorageLike, fallback: GameState = createInit
       auctionIndex: parsed.auctionIndex ?? 0,
       chalice: parsed.chalice ?? null,
       saturnCell: parsed.saturnCell ?? null,
+      dance: parsed.dance ?? null,
+      dancesPlayed: [...(parsed.dancesPlayed ?? [])],
       // Saves written before the Gala phases carry no flag; they predate the
       // auction, so it has not happened.
       auctionClosed: parsed.auctionClosed ?? false,
@@ -194,6 +201,8 @@ export function deserializeSave(
       auctionIndex: parsed.auctionIndex ?? 0,
       chalice: parsed.chalice ?? null,
       saturnCell: parsed.saturnCell ?? null,
+      dance: parsed.dance ?? null,
+      dancesPlayed: [...(parsed.dancesPlayed ?? [])],
       auctionClosed: parsed.auctionClosed ?? false,
       open: null,
       resetConfirmOpen: false,

@@ -1,7 +1,7 @@
 /** Engine-wide types. Pure data: no React, no DOM. */
 import type { Category } from './Category';
 import type { CellKey } from './cellKey';
-import type { CurioData, FinalQuestionData } from './schema';
+import type { CurioData, FinalQuestionData, QuestionData } from './schema';
 import type { Holding } from './auction';
 import type { Award, Verdict } from './scoring';
 
@@ -17,6 +17,8 @@ export interface GameContent {
   final: FinalQuestionData;
   /** The lots of the Midnight Auction, in the order they are sold. */
   curios: CurioData[];
+  /** The questions played off the board when the Last Dance is cashed in. */
+  danceQuestions: QuestionData[];
 }
 
 /** Which fullscreen overlay is open, and how far through it the host is. */
@@ -35,6 +37,16 @@ export type OpenView =
       /** Is the scoring sheet on top of the overlay? */
       scoringOpen: boolean;
       /** Have points been submitted for this question? (drives data-awarded) */
+      awarded: boolean;
+    }
+  | {
+      /** The Last Dance: two teams, one question, off the board. */
+      kind: 'dance';
+      questionId: string;
+      /** The team the holder dragged onto the floor with it. */
+      partnerTeamId: string;
+      revealed: boolean;
+      scoringOpen: boolean;
       awarded: boolean;
     }
   | {
@@ -96,6 +108,14 @@ export interface GameState {
   chalice: { targetTeamId: string; firedOn: string | null } | null;
   /** The cell Saturn is bound to, set before that question is revealed. */
   saturnCell: string | null;
+  /**
+   * The Last Dance, once it has been cashed in: who was dragged onto the
+   * floor, and which question they are dancing. Kept after the view closes,
+   * so the pair and the result stay on the record.
+   */
+  dance: { partnerTeamId: string; questionId: string } | null;
+  /** Dance questions already danced, so the next one is never a repeat. */
+  dancesPlayed: string[];
   auctionClosed: boolean;
   /** Is the "Reset game" confirmation showing? */
   resetConfirmOpen: boolean;
@@ -131,8 +151,9 @@ export type Action =
   | { type: 'NO_SALE' }
   | { type: 'NEXT_CURIO' }
   | { type: 'PREV_CURIO' }
-  | { type: 'USE_CURIO'; curioId: string; targetTeamId?: string }
+  | { type: 'USE_CURIO'; curioId: string; targetTeamId?: string; danceQuestionId?: string }
   | { type: 'UNUSE_CURIO'; curioId: string }
+  | { type: 'AWARD_DANCE'; verdict: 'right' | 'wrong' | 'none' }
   | { type: 'CLOSE_AUCTION' }
   | { type: 'LOAD_SAVE'; state: GameState }
   | { type: 'OPEN_RESET_CONFIRM' }

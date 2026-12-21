@@ -387,16 +387,49 @@ what one raise is worth.
 
 ---
 
+## `last-dance.json`
+
+The questions played off the board by two teams at once, when the **Last
+Dance** curio is cashed in. The same shape as a board question, with one extra
+rule: **every one is worth exactly 500**, because that is what the curio
+promises. A question worth anything else is rejected at load.
+
+```json
+{
+  "questions": [
+    {
+      "id": "dance-1",
+      "value": 500,
+      "type": "text",
+      "prompt": "Name the two anime that share a director.",
+      "answer": { "text": "…" },
+      "notes": "Two teams answer together: both gain 500 or both lose 500."
+    }
+  ]
+}
+```
+
+Two or three questions, so a cancelled dance can be re-danced on a fresh one.
+Ids must be unique within the file. These questions never appear on the board,
+never count towards the 25-tile midnight threshold, and are not affected by
+contracts or curios.
+
+> The two shipped questions are **placeholders**. Replace them before the
+> event.
+
+---
+
 ## Changing the shape
 
 The question shape is defined in four places. Change them in the same commit or
 they drift apart:
 
 1. `src/engine/schema.ts` — the Zod schema (what actually runs)
-2. `schema/category.schema.json` and `schema/curios.schema.json` — editor validation
+2. `schema/category.schema.json`, `schema/curios.schema.json` and `schema/last-dance.schema.json` — editor validation
 3. `docs/SCHEMA.md` — this file
 4. `public/data/**` — the data itself
 
 `npm test` checks the shipped data against the Zod schema (`tests/data.test.ts`
-reads every file `board.json` names, plus `final.json` and `curios.json`), so a
+reads every file `board.json` names, plus `final.json`, `curios.json` and
+`last-dance.json`), so a
 mismatch between 1 and 4 fails the suite.

@@ -6,6 +6,7 @@
  * question — may this team buy this curio at this price? — and about keeping
  * the refund exact if the host got it wrong.
  */
+import type { Award } from './scoring';
 import type { CurioData } from './schema';
 import type { GameState, Team } from './types';
 
@@ -14,6 +15,12 @@ export interface Holding {
   teamId: string;
   price: number;
   used: boolean;
+  /**
+   * The points this curio moved when it was used, as signed changes. Only the
+   * Soul Chain sets this: it is how using it can be undone exactly, however
+   * many questions have been scored since.
+   */
+  awards?: Award[];
 }
 
 /** The curio a team holds, or null. One per team is the rule. */

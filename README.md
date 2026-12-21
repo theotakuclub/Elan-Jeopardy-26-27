@@ -182,8 +182,33 @@ has bitten, the way back is to re-score the question: re-scoring recomputes
 that cell from scratch, so if the target no longer gains, the chalice goes
 back to waiting.
 
-The other three curios (Jester's Mask, The Last Dance, Soul Chain) are
-applied by the host; **Use** just records that they have been spent.
+**Soul Chain** — **Use** asks who to chain yourself to (not the holder). Both
+scores become the average of the two at once, rounded to a whole point. The
+change is stored as the signed difference to each team, so **Undo use** gives
+back exactly what it took even if a dozen questions have been scored since.
+
+**The Last Dance** — **Use** is only offered when no question is open. Pick a
+partner and a question opens from `public/data/last-dance.json`, played by
+those two teams alone:
+
+- No signing stage, no contracts, and **no curio effects at all** — the dance
+  is off the board, so the Life Orb, Chalice and Saturn do not reach it.
+- Scored as a pair: **Both right** (+500 each), **Both wrong** (−500 each), or
+  **No answer** (nothing). Scoring it again replaces the result.
+- It does **not** count towards the 25-tile midnight threshold, and Final
+  Jeopardy is unaffected.
+- **Undo use** cancels a dance that has not been scored yet and puts the
+  question back in the pile.
+
+**Jester's Mask** has no engine rule — the host applies it; **Use** just
+records that it has been spent.
+
+#### Dessert ends it
+
+Once Final Jeopardy opens, the phase is `dessert` and **every curio is
+locked**: nothing can be used, and **Undo use** is off too. Anything still
+unspent reads **Lost at Dessert**. The Life Orb simply stops applying, there
+being no board questions left to boost.
 
 ### Scoring a question
 

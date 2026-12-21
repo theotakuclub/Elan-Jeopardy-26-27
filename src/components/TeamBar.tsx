@@ -17,6 +17,8 @@ export interface HeldCurio {
   canUse: boolean;
   /** May a mis-aimed curio still be called back? */
   canUnuse: boolean;
+  /** Dessert came and it was never used: it is gone. */
+  lost: boolean;
   /** Why the Use button is off, for the tooltip. */
   note: string;
 }
@@ -30,6 +32,8 @@ interface TeamBarProps {
   onRename: (teamId: string, name: string) => void;
   /** The team the Poisoned Chalice is aimed at, if any. */
   chaliceTarget: string | null;
+  /** The team dragged onto the floor by the Last Dance, if any. */
+  dancePartner: string | null;
   onAdjust: (teamId: string) => void;
   onUseCurio: (curioId: string) => void;
   onUnuseCurio: (curioId: string) => void;
@@ -40,6 +44,7 @@ export function TeamBar({
   contractsLeft,
   curios,
   chaliceTarget,
+  dancePartner,
   onRename,
   onAdjust,
   onUseCurio,
@@ -56,7 +61,9 @@ export function TeamBar({
           data-contracts-left={contractsLeft[team.id] ?? 0}
           data-curio={curio?.id}
           data-curio-used={curio ? String(curio.used) : undefined}
+          data-curio-lost={curio?.lost ? 'true' : undefined}
           data-chalice-target={chaliceTarget === team.id ? 'true' : undefined}
+          data-dance-partner={dancePartner === team.id ? 'true' : undefined}
         >
           <input
             className="team-card__name"
@@ -81,7 +88,8 @@ export function TeamBar({
           {curio ? (
             <span className="team-card__curio">
               <span className="team-card__curio-name">{curio.name}</span>
-              {curio.usable && !curio.used ? (
+              {curio.lost ? <span className="team-card__curio-lost">Lost at Dessert</span> : null}
+              {!curio.lost && curio.usable && !curio.used ? (
                 <button
                   type="button"
                   className="team-card__curio-use"
@@ -92,7 +100,7 @@ export function TeamBar({
                   Use
                 </button>
               ) : null}
-              {curio.usable && curio.used ? (
+              {!curio.lost && curio.usable && curio.used ? (
                 <button
                   type="button"
                   className="team-card__curio-unuse"

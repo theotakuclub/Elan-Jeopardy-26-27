@@ -6,9 +6,9 @@
  */
 import { z } from 'zod';
 import { Category } from './Category';
-import { BOARD_MANIFEST_PATH, CATEGORY_DIR, CURIOS_PATH, FINAL_PATH } from './constants';
-import { BoardManifestSchema, CategorySchema, CuriosFileSchema, FinalQuestionSchema } from './schema';
-import type { CurioData, FinalQuestionData } from './schema';
+import { BOARD_MANIFEST_PATH, CATEGORY_DIR, CURIOS_PATH, FINAL_PATH, LAST_DANCE_PATH } from './constants';
+import { BoardManifestSchema, CategorySchema, CuriosFileSchema, FinalQuestionSchema, LastDanceFileSchema } from './schema';
+import type { CurioData, FinalQuestionData, QuestionData } from './schema';
 import type { GameContent } from './types';
 
 /** One readable problem: which file, which field, what is wrong. */
@@ -72,6 +72,13 @@ export function validateCurios(file: string, raw: unknown): { ok: true; curios: 
   const result = CuriosFileSchema.safeParse(raw);
   if (!result.success) return { ok: false, issues: issuesFromZodError(file, result.error) };
   return { ok: true, curios: result.data.curios };
+}
+
+/** Validate one already-parsed last-dance.json. Never throws. */
+export function validateLastDance(file: string, raw: unknown): { ok: true; questions: QuestionData[] } | { ok: false; issues: LoadIssue[] } {
+  const result = LastDanceFileSchema.safeParse(raw);
+  if (!result.success) return { ok: false, issues: issuesFromZodError(file, result.error) };
+  return { ok: true, questions: result.data.questions };
 }
 
 export type FetchLike = (url: string) => Promise<Response>;
@@ -175,6 +182,16 @@ export async function loadContent(options: LoadOptions = {}): Promise<GameConten
     else issues.push(...validated.issues);
   }
 
+  const danceRaw = await readJson(fetchFn, join(base, LAST_DANCE_PATH), LAST_DANCE_PATH);
+  let danceQuestions: QuestionData[] = [];
+  if (!danceRaw.ok) {
+    issues.push(...danceRaw.issues);
+  } else {
+    const validated = validateLastDance(LAST_DANCE_PATH, danceRaw.data);
+    if (validated.ok) danceQuestions = validated.questions;
+    else issues.push(...validated.issues);
+  }
+
   if (issues.length > 0) throw new ContentLoadError(issues);
-  return { categories, final: final as FinalQuestionData, curios };
+  return { categories, final: final as FinalQuestionData, curios, danceQuestions };
 }
