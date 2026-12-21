@@ -18,7 +18,7 @@ A locally hosted Jeopardy game: 10 categories × 5 questions, a Final Jeopardy r
 - Run the tests and `npm run build` before declaring work finished.
 - Keep the README and docs accurate whenever behavior changes.
 - When something is ambiguous, ask one focused question instead of guessing.
-- Do not add features I didn't ask for (timers, buzzers, sound effects, Daily Doubles) unless requested. The architecture should make them easy to add, though.
+- The game is themed "Gala of the Grotesque" and these features ARE requested and will be added step by step: game phases (Appetizers tiles 1–25, a Midnight Auction, Main Course tiles 26–50, Dessert = Final Jeopardy), Deal with the Devil contracts, a Midnight Auction selling 6 curios, curio effects, and a reworked Final Jeopardy. Build only the step I ask for in each prompt. Still do not add timers, sound effects, buzz-order tracking or anything else not asked for.
 
 ## Commands
 - `npm run dev`: local dev server

@@ -60,6 +60,13 @@ export interface GameState {
    * paying it twice, and the sheet reopens showing what was decided.
    */
   results: Record<CellKey, CellResult>;
+  /**
+   * Has the Midnight Auction been closed? The only phase fact that has to be
+   * stored: "the auction is over" is a decision the host makes, not something
+   * the used cells can reveal. Everything else about the phase is derived —
+   * see gamePhase() in phase.ts.
+   */
+  auctionClosed: boolean;
   /** Is the "Reset game" confirmation showing? */
   resetConfirmOpen: boolean;
 }
@@ -86,6 +93,7 @@ export type Action =
   | { type: 'UNMARK_USED'; categoryId: string; questionId: string }
   | { type: 'SET_TEAM_NAME'; teamId: string; name: string }
   | { type: 'ADJUST_SCORE'; teamId: string; amount: number }
+  | { type: 'CLOSE_AUCTION' }
   | { type: 'LOAD_SAVE'; state: GameState }
   | { type: 'OPEN_RESET_CONFIRM' }
   | { type: 'CLOSE_RESET_CONFIRM' }

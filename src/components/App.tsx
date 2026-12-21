@@ -3,7 +3,7 @@
  * named actions. Every visual decision lives in src/theme/.
  */
 import { useEffect, useState } from 'react';
-import { isFinalUsed, openVerdicts, scoringPlan } from '../engine';
+import { gamePhase, isFinalUsed, openVerdicts, scoringPlan } from '../engine';
 import type { Category, QuestionData } from '../engine';
 import { Board } from './Board';
 import { AdjustDialog } from './AdjustDialog';
@@ -61,6 +61,8 @@ export function App() {
     openQuestion = openCategory?.questionById(open.questionId);
   }
 
+  const phase = gamePhase(state);
+
   const adjustingTeam = adjusting ? (state.teams.find((t) => t.id === adjusting) ?? null) : null;
 
   const scoringContext =
@@ -72,7 +74,7 @@ export function App() {
 
   return (
     <>
-      <main className="app">
+      <main className="app" data-phase={phase}>
         <Board
           categories={categories}
           state={state}
@@ -89,6 +91,11 @@ export function App() {
           >
             Final Jeopardy
           </button>
+          {phase === 'midnight' ? (
+            <button type="button" className="reset-button" onClick={() => dispatch({ type: 'CLOSE_AUCTION' })}>
+              Close auction
+            </button>
+          ) : null}
           <SaveStatus sync={sync} onProblem={setLoadProblem} />
           <button type="button" className="reset-button" onClick={() => dispatch({ type: 'OPEN_RESET_CONFIRM' })}>
             Reset game

@@ -40,3 +40,10 @@ export const FINAL_PATH = `${DATA_ROOT}/final.json`;
 /** localStorage key and payload version. Bump the version to invalidate old saves. */
 export const STORAGE_KEY = 'elan-jeopardy:game-state';
 export const STORAGE_VERSION = 1;
+
+/**
+ * How many board tiles are played before the Midnight Auction interrupts the
+ * game. The board is split into Appetizers (the tiles up to here) and the Main
+ * Course (the rest), with the auction between them.
+ */
+export const MIDNIGHT_AFTER_TILES = 25;

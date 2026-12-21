@@ -26,6 +26,7 @@ export function createInitialState(teamCount: number = TEAM_COUNT): GameState {
     wagers: {},
     finalResult: null,
     results: {},
+    auctionClosed: false,
     resetConfirmOpen: false,
   };
 }
@@ -192,6 +193,11 @@ export function reducer(state: GameState, action: Action): GameState {
         ...state,
         teams: state.teams.map((t) => (t.id === action.teamId ? { ...t, score: t.score + action.amount } : t)),
       };
+
+    case 'CLOSE_AUCTION':
+      // One-way: the auction happened, and unplaying a tile afterwards must
+      // not reopen it. Closing it again is a no-op.
+      return state.auctionClosed ? state : { ...state, auctionClosed: true };
 
     case 'LOAD_SAVE':
       return { ...action.state, open: null, resetConfirmOpen: false };
