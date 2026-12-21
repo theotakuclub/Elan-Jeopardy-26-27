@@ -22,6 +22,8 @@ interface PersistedState {
   signatures: GameState['signatures'];
   holdings: GameState['holdings'];
   auctionIndex: number;
+  chalice: GameState['chalice'];
+  saturnCell: string | null;
   auctionClosed: boolean;
 }
 
@@ -43,6 +45,8 @@ export function toPersisted(state: GameState): PersistedState {
     signatures: state.signatures,
     holdings: state.holdings,
     auctionIndex: state.auctionIndex,
+    chalice: state.chalice,
+    saturnCell: state.saturnCell,
     auctionClosed: state.auctionClosed,
   };
 }
@@ -83,6 +87,8 @@ export function loadState(storage: StorageLike, fallback: GameState = createInit
       signatures: { ...(parsed.signatures ?? {}) },
       holdings: { ...(parsed.holdings ?? {}) },
       auctionIndex: parsed.auctionIndex ?? 0,
+      chalice: parsed.chalice ?? null,
+      saturnCell: parsed.saturnCell ?? null,
       // Saves written before the Gala phases carry no flag; they predate the
       // auction, so it has not happened.
       auctionClosed: parsed.auctionClosed ?? false,
@@ -186,6 +192,8 @@ export function deserializeSave(
       signatures: { ...(parsed.signatures ?? {}) },
       holdings: { ...(parsed.holdings ?? {}) },
       auctionIndex: parsed.auctionIndex ?? 0,
+      chalice: parsed.chalice ?? null,
+      saturnCell: parsed.saturnCell ?? null,
       auctionClosed: parsed.auctionClosed ?? false,
       open: null,
       resetConfirmOpen: false,

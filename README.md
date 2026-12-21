@@ -151,8 +151,39 @@ The points a team spends simply **vanish**; they are paid to the house, not to
 another team. Each team's curio shows in the team bar with a **Use** button
 that marks it spent.
 
-> Curio effects are not wired up yet — **Use** only records that the curio has
-> been spent. The host applies the effect by hand for now.
+#### Curio effects
+
+Three of the six change what a question pays, and the app applies those
+itself. Everything goes through one pipeline, in this order, per team:
+
+| # | Step | |
+| --- | --- | --- |
+| 1 | the host's verdict | the base award |
+| 2 | **contract** | a signed team scores double |
+| 3 | **Life Orb** boost | a positive award ×1.5 — **not** on a signed cell |
+| 4 | **Poisoned Chalice** | the target's positive award is halved, and the chalice is spent |
+| 5 | **Life Orb** recoil | answering at all costs 200, right or wrong |
+| 6 | **Saturn** | the holder also takes everything the other teams lost |
+
+Order is not arbitrary: the contract doubles the host's verdict, so the Orb
+and the Chalice both work on the doubled figure, and Saturn feeds on what the
+others *finally* lost. Everything rounds to whole points, and the scoring
+sheet previews the real amounts through the same function the reducer uses.
+
+- **Life Orb** is passive — it works from the moment it is bought, so it has
+  no Use button.
+- **Poisoned Chalice** — **Use** asks who drinks it (not the holder). It stays
+  aimed until that team's next *gain*; wrong answers do not set it off.
+- **Saturn** — **Use** is only offered while a question is open **at the
+  signing stage**, before anyone has seen the clue. It binds to that question.
+
+**Undo use** calls back a Chalice or a Saturn that has not fired yet. Once one
+has bitten, the way back is to re-score the question: re-scoring recomputes
+that cell from scratch, so if the target no longer gains, the chalice goes
+back to waiting.
+
+The other three curios (Jester's Mask, The Last Dance, Soul Chain) are
+applied by the host; **Use** just records that they have been spent.
 
 ### Scoring a question
 

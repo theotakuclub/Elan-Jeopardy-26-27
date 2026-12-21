@@ -62,3 +62,19 @@ export const CONTRACTS_PER_TEAM = 2;
  * what a raise is worth. The price that is recorded is whatever the host types.
  */
 export const BID_STEP = 50;
+
+/* ------------------------------------------------------------------------ *
+ * Curio ids the engine has rules for.
+ *
+ * Curios are data, but three of them change how a question pays, and the
+ * engine has to recognise those three by name. Naming them here keeps the
+ * strings out of the pipeline, so a renamed curio is one edit.
+ * ------------------------------------------------------------------------ */
+export const CURIO_LIFE_ORB = 'life-orb';
+export const CURIO_POISONED_CHALICE = 'poisoned-chalice';
+export const CURIO_SATURN = 'saturn-devouring-his-son';
+
+/** Life Orb: a correct answer pays this much more... */
+export const LIFE_ORB_BOOST = 1.5;
+/** ...and answering at all costs this much, right or wrong. */
+export const LIFE_ORB_COST = 200;

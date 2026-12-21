@@ -11,6 +11,14 @@ export interface HeldCurio {
   id: string;
   name: string;
   used: boolean;
+  /** Does this curio have a Use button at all? The Life Orb never does. */
+  usable: boolean;
+  /** May it be used right now? Saturn only binds during a signing stage. */
+  canUse: boolean;
+  /** May a mis-aimed curio still be called back? */
+  canUnuse: boolean;
+  /** Why the Use button is off, for the tooltip. */
+  note: string;
 }
 
 interface TeamBarProps {
@@ -20,11 +28,23 @@ interface TeamBarProps {
   /** The curio each team bought at the auction, by team id. */
   curios: Readonly<Record<string, HeldCurio | undefined>>;
   onRename: (teamId: string, name: string) => void;
+  /** The team the Poisoned Chalice is aimed at, if any. */
+  chaliceTarget: string | null;
   onAdjust: (teamId: string) => void;
   onUseCurio: (curioId: string) => void;
+  onUnuseCurio: (curioId: string) => void;
 }
 
-export function TeamBar({ teams, contractsLeft, curios, onRename, onAdjust, onUseCurio }: TeamBarProps) {
+export function TeamBar({
+  teams,
+  contractsLeft,
+  curios,
+  chaliceTarget,
+  onRename,
+  onAdjust,
+  onUseCurio,
+  onUnuseCurio,
+}: TeamBarProps) {
   return (
     <section className="team-bar" aria-label="Teams">
       {teams.map((team, index) => {
@@ -36,6 +56,7 @@ export function TeamBar({ teams, contractsLeft, curios, onRename, onAdjust, onUs
           data-contracts-left={contractsLeft[team.id] ?? 0}
           data-curio={curio?.id}
           data-curio-used={curio ? String(curio.used) : undefined}
+          data-chalice-target={chaliceTarget === team.id ? 'true' : undefined}
         >
           <input
             className="team-card__name"
@@ -60,15 +81,29 @@ export function TeamBar({ teams, contractsLeft, curios, onRename, onAdjust, onUs
           {curio ? (
             <span className="team-card__curio">
               <span className="team-card__curio-name">{curio.name}</span>
-              <button
-                type="button"
-                className="team-card__curio-use"
-                disabled={curio.used}
-                title={curio.used ? `${curio.name} has been used` : `Mark ${curio.name} used`}
-                onClick={() => onUseCurio(curio.id)}
-              >
-                {curio.used ? 'Used' : 'Use'}
-              </button>
+              {curio.usable && !curio.used ? (
+                <button
+                  type="button"
+                  className="team-card__curio-use"
+                  disabled={!curio.canUse}
+                  title={curio.canUse ? `Use the ${curio.name}` : curio.note}
+                  onClick={() => onUseCurio(curio.id)}
+                >
+                  Use
+                </button>
+              ) : null}
+              {curio.usable && curio.used ? (
+                <button
+                  type="button"
+                  className="team-card__curio-unuse"
+                  disabled={!curio.canUnuse}
+                  title={curio.canUnuse ? `Call the ${curio.name} back` : curio.note}
+                  onClick={() => onUnuseCurio(curio.id)}
+                >
+                  Undo use
+                </button>
+              ) : null}
+              <span className="team-card__curio-note">{curio.note}</span>
             </span>
           ) : null}
         </div>

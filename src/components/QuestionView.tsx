@@ -15,6 +15,8 @@ interface QuestionViewProps {
   question: QuestionData;
   /** "signing" hides the clue while contracts are taken; "clue" shows it. */
   stage: 'signing' | 'clue';
+  /** Is Saturn bound to this question? */
+  saturnBound: boolean;
   revealed: boolean;
   awarded: boolean;
   /** Teams and contract counts, for the signing stage. */
@@ -34,6 +36,7 @@ export function QuestionView({
   category,
   question,
   stage,
+  saturnBound,
   revealed,
   awarded,
   teams,
@@ -57,6 +60,7 @@ export function QuestionView({
       className="question-view"
       data-type={question.type}
       data-stage={stage}
+      data-saturn={saturnBound ? 'true' : undefined}
       data-prompt-length={(question.prompt?.length ?? 0) > LONG_PROMPT_CHARS ? 'long' : 'short'}
       data-revealed={revealed ? 'true' : 'false'}
       data-answer={pairs.length > 0 ? 'pairs' : undefined}

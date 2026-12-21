@@ -88,6 +88,14 @@ export interface GameState {
   holdings: Record<string, Holding>;
   /** Which lot the auction is showing, as an index into the curio list. */
   auctionIndex: number;
+  /**
+   * The Poisoned Chalice, once its holder has named a victim. It stays armed
+   * until the target's next positive award; `firedOn` then records the cell
+   * it caught them on, so re-scoring that cell can re-arm it.
+   */
+  chalice: { targetTeamId: string; firedOn: string | null } | null;
+  /** The cell Saturn is bound to, set before that question is revealed. */
+  saturnCell: string | null;
   auctionClosed: boolean;
   /** Is the "Reset game" confirmation showing? */
   resetConfirmOpen: boolean;
@@ -123,7 +131,8 @@ export type Action =
   | { type: 'NO_SALE' }
   | { type: 'NEXT_CURIO' }
   | { type: 'PREV_CURIO' }
-  | { type: 'USE_CURIO'; curioId: string }
+  | { type: 'USE_CURIO'; curioId: string; targetTeamId?: string }
+  | { type: 'UNUSE_CURIO'; curioId: string }
   | { type: 'CLOSE_AUCTION' }
   | { type: 'LOAD_SAVE'; state: GameState }
   | { type: 'OPEN_RESET_CONFIRM' }

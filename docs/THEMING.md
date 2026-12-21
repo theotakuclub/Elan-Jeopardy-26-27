@@ -159,8 +159,9 @@ None of these exist in the mockup; they are built from the same tokens.
 | `.signing`, `__lead`, `__teams`, `__team`, `__name`, `__score`, `__state`, `__footer`, `__summary`, `__show` **(added, UNSKINNED)** | The Deal with the Devil signing stage, shown in place of the clue. `__team` carries `data-signed` and `data-contracts-left`, `__score` carries `data-negative`. **No skin has been written for these yet** — they are structure awaiting a design pass. |
 | `.team-card__contracts` **(added, UNSKINNED)** | How many contracts the team has left, in words. |
 | `.auction`, `__sheet`, `__header`, `__title`, `__position`, `__lot`, `__image`, `__name`, `__effect`, `__flavour`, `__bid`, `__bid-value`, `__sold`, `__sold-line`, `__undo`, `__record`, `__lead`, `__teams`, `__team`, `__team-name`, `__team-score`, `__team-note`, `__price`, `__price-label`, `__price-input`, `__problem`, `__actions`, `__no-sale`, `__sell`, `__footer`, `__prev`, `__next`, `__close` **(added, UNSKINNED)** | The Midnight Auction. The root carries `data-sold`; `__team` carries `data-selected` and `data-curio`; `__price-input` and `__problem` carry `data-invalid`. **No skin yet.** |
-| `.team-card__curio`, `__curio-name`, `__curio-use` **(added, UNSKINNED)** | The curio a team bought, and the button that marks it used. |
-| `.scoring-panel__contract` **(added, UNSKINNED)** | The "signed ×2" marker beside a team's name on the scoring sheet. |
+| `.team-card__curio`, `__curio-name`, `__curio-use`, `__curio-unuse`, `__curio-note` **(added, UNSKINNED)** | The curio a team bought, the buttons that aim it and call it back, and a line saying what it is doing. The Life Orb shows no buttons: it is always on. |
+| `.target__teams`, `__team`, `__name`, `__score` **(added, UNSKINNED)** | Choosing who the Poisoned Chalice is aimed at. Sits inside `.confirm-dialog__sheet`, so it inherits that skin. `__team` carries `data-selected`. |
+| `.scoring-panel__effects`, `__effect` **(added, UNSKINNED)** | Which curios touched a team's award on this question. `__effect` carries `data-effect`. Replaces the earlier `__contract` marker. |
 
 ---
 
@@ -193,6 +194,10 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-contracts-left` **(added)** | `.team-card`, `.signing__team` | `0`, `1`, `2` | How many contracts the team has left. `0` is the hook for showing a team as spent. |
 | `data-curio` **(added)** | `.team-card`, `.auction__team` | a curio id, or absent | The curio this team holds. |
 | `data-curio-used` **(added)** | `.team-card` | `"true"` / `"false"` | Whether the held curio has been spent. |
+| `data-effects` **(added)** | `.scoring-panel__row` | space-separated: `contract`, `life-orb`, `chalice`, `saturn` | Which effects changed this team's award. Several can apply at once, so this is a list, not one value. |
+| `data-effect` **(added)** | `.scoring-panel__effect` | one of the four above | Which effect this marker names. |
+| `data-chalice-target` **(added)** | `.app` (the team id), `.team-card` (`"true"`) | | The team the Poisoned Chalice is aimed at. |
+| `data-saturn` **(added)** | `.question-view` | `"true"` or absent | Saturn is bound to the open question. |
 | `data-sold` **(added)** | `.auction` | `"true"` / `"false"` | Whether the lot on screen has gone. |
 | `data-invalid` **(added)** | `.scoring-panel__custom-input`, `.scoring-panel__summary` | `"true"` or absent | The typed amount could not be read. Nothing is submitted while this is set. |
 

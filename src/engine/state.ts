@@ -6,7 +6,9 @@
 import { STORAGE_VERSION, TEAM_COUNT } from './constants';
 import { FINAL_CELL_KEY, cellKey } from './cellKey';
 import { saleProblem } from './auction';
-import { canSign, doubleAwards, signaturesFor } from './contracts';
+import { CURIO_LIFE_ORB, CURIO_POISONED_CHALICE, CURIO_SATURN } from './constants';
+import { settleAwards } from './effects';
+import { canSign, signaturesFor } from './contracts';
 import { applyAwards, finalAwards, invertAwards } from './scoring';
 import type { Verdict } from './scoring';
 import type { Action, GameState, OpenView, Team } from './types';
@@ -31,6 +33,8 @@ export function createInitialState(teamCount: number = TEAM_COUNT): GameState {
     signatures: {},
     holdings: {},
     auctionIndex: 0,
+    chalice: null,
+    saturnCell: null,
     auctionClosed: false,
     resetConfirmOpen: false,
   };
@@ -119,20 +123,33 @@ export function reducer(state: GameState, action: Action): GameState {
       // than paying twice, so the host can reopen a question and correct it.
       const key = openCellKey(state.open);
       const previous = key ? state.results[key]?.awards : undefined;
-      // A signed team's award doubles. Done here, so what is STORED is what
-      // was actually paid — and undoing it later is exact.
-      const awards = doubleAwards(action.awards, signaturesFor(state, key));
+      // Contracts and curios decide what the verdicts are really worth. Done
+      // here, so what is STORED is what was actually paid — and undoing it
+      // later is exact, however many effects stacked up.
+      const verdicts = action.verdicts ?? {};
+      const settled = settleAwards(state, key, action.awards, verdicts);
+      const awards = settled.awards;
       let teams = state.teams;
       if (previous?.length) teams = applyAwards(teams, invertAwards(previous));
       teams = applyAwards(teams, awards);
 
       const results = { ...state.results };
       if (key) {
-        if (awards.length > 0) results[key] = { awards, verdicts: action.verdicts ?? {} };
+        if (awards.length > 0) results[key] = { awards, verdicts };
         else delete results[key];
       }
+
+      // The chalice is spent the moment it catches its target. Re-scoring the
+      // cell it caught them on reconsiders that: if the target no longer
+      // gains, the chalice goes back to waiting.
+      let chalice = state.chalice;
+      if (chalice) {
+        if (settled.chaliceFired && key) chalice = { ...chalice, firedOn: key };
+        else if (chalice.firedOn === key) chalice = { ...chalice, firedOn: null };
+      }
+
       const open = state.open ? { ...state.open, scoringOpen: false, awarded: awards.length > 0 } : null;
-      return { ...state, teams, results, open };
+      return { ...state, teams, results, chalice, open };
     }
 
     case 'AWARD_FINAL': {
@@ -298,13 +315,64 @@ export function reducer(state: GameState, action: Action): GameState {
       return { ...state, auctionIndex: Math.max(0, state.auctionIndex - 1) };
 
     case 'USE_CURIO': {
-      // Generic for now: it only records that the curio has been spent. The
-      // effects themselves arrive one curio at a time, later.
+      // Marks the curio spent, and for the two curios that have to be aimed,
+      // records what they were aimed at. The Life Orb is never "used": it
+      // works from the moment it is bought.
       const holding = state.holdings[action.curioId];
       if (!holding || holding.used) return state;
+      if (action.curioId === CURIO_LIFE_ORB) return state;
+
+      let chalice = state.chalice;
+      let saturnCell = state.saturnCell;
+
+      if (action.curioId === CURIO_POISONED_CHALICE) {
+        // It needs a victim, and the holder cannot poison itself.
+        const target = action.targetTeamId;
+        if (!target || target === holding.teamId) return state;
+        if (!state.teams.some((t) => t.id === target)) return state;
+        chalice = { targetTeamId: target, firedOn: null };
+      }
+
+      if (action.curioId === CURIO_SATURN) {
+        // Bound before the clue is shown, so it is a bet on a question nobody
+        // has seen — only reachable from the signing stage.
+        if (state.open?.kind !== 'question' || state.open.stage !== 'signing') return state;
+        const key = openCellKey(state.open);
+        if (!key) return state;
+        saturnCell = key;
+      }
+
       return {
         ...state,
+        chalice,
+        saturnCell,
         holdings: { ...state.holdings, [action.curioId]: { ...holding, used: true } },
+      };
+    }
+
+    case 'UNUSE_CURIO': {
+      // A mis-click fix, and only before the curio has actually bitten. Once
+      // it has fired, the way back is to re-score the cell it fired on.
+      const holding = state.holdings[action.curioId];
+      if (!holding || !holding.used) return state;
+
+      let chalice = state.chalice;
+      let saturnCell = state.saturnCell;
+
+      if (action.curioId === CURIO_POISONED_CHALICE) {
+        if (state.chalice?.firedOn) return state;
+        chalice = null;
+      }
+      if (action.curioId === CURIO_SATURN) {
+        if (state.saturnCell && state.results[state.saturnCell]) return state;
+        saturnCell = null;
+      }
+
+      return {
+        ...state,
+        chalice,
+        saturnCell,
+        holdings: { ...state.holdings, [action.curioId]: { ...holding, used: false } },
       };
     }
 

@@ -11,8 +11,8 @@
  * sheet's markup, so it looks like the rest of the game.
  */
 import { useState } from 'react';
-import { awardsFor, doubleAwards, formatScore, remainingCount, verdictAmount } from '../engine';
-import type { Award, ScoringPlan, Team, Verdict } from '../engine';
+import { awardsFor, formatScore, remainingCount } from '../engine';
+import type { Award, ScoringPlan, Settlement, Team, Verdict } from '../engine';
 
 interface VerdictPanelProps {
   plan: ScoringPlan;
@@ -21,11 +21,25 @@ interface VerdictPanelProps {
   context: string;
   /** Teams that signed a contract on this question: their award doubles. */
   signed: readonly string[];
+  /**
+   * What these verdicts would really pay, contracts and curios included.
+   * The engine's own settle function, handed in — so the preview and the
+   * reducer cannot possibly disagree about the numbers.
+   */
+  settle: (awards: Award[], verdicts: Record<string, Verdict>) => Settlement;
   /** What was decided last time this question was scored, if it was. */
   initial: Record<string, Verdict>;
   onCancel: () => void;
   onSubmit: (awards: Award[], verdicts: Record<string, Verdict>) => void;
 }
+
+/** What each effect is called on the sheet. */
+const EFFECT_LABELS: Record<string, string> = {
+  contract: 'contract ×2',
+  'life-orb': 'Life Orb',
+  chalice: 'chalice ÷2',
+  saturn: 'Saturn',
+};
 
 function withSign(amount: number): string {
   return amount > 0 ? `+${amount}` : String(amount);
@@ -37,6 +51,7 @@ export function VerdictPanel({
   teams,
   context,
   signed,
+  settle,
   initial,
   onCancel,
   onSubmit,
@@ -103,11 +118,13 @@ export function VerdictPanel({
     return v?.kind === 'parts' && v.labels.includes(label);
   };
 
-  // The awards sent on are the plain ones: the reducer applies the doubling,
-  // so what is stored is what was paid. Here we double only to PREVIEW it.
+  // The awards sent on are the host's plain verdicts: the reducer runs the
+  // effects, so what is stored is what was paid. Here the same function runs
+  // only to PREVIEW it.
   const awards = awardsFor(plan, value, verdicts);
-  const preview = new Map(doubleAwards(awards, signed).map((a) => [a.teamId, a.amount]));
-  const scored = awards.length;
+  const settlement = settle(awards, verdicts);
+  const preview = new Map(settlement.awards.map((a) => [a.teamId, a.amount]));
+  const scored = settlement.awards.length;
   const left = remainingCount(plan, verdicts);
   const scoredLine =
     scored === 0
@@ -139,7 +156,8 @@ export function VerdictPanel({
           {teams.map((team) => {
             const verdict = verdicts[team.id];
             const isSigned = signed.includes(team.id);
-            const delta = preview.get(team.id) ?? (verdict ? verdictAmount(plan, value, verdict) : 0);
+            const applied = settlement.effects[team.id] ?? [];
+            const delta = preview.get(team.id) ?? 0;
             const isWrong = verdict?.kind === 'wrong';
             return (
               <div
@@ -147,12 +165,17 @@ export function VerdictPanel({
                 key={team.id}
                 data-selected={verdict ? 'true' : undefined}
                 data-signed={isSigned ? 'true' : undefined}
+                data-effects={applied.length > 0 ? applied.join(' ') : undefined}
               >
                 <span className="scoring-panel__team">
                   <span className="scoring-panel__name">{team.name}</span>
-                  {isSigned ? (
-                    <span className="scoring-panel__contract" title="Signed a contract: this award doubles">
-                      signed ×2
+                  {applied.length > 0 ? (
+                    <span className="scoring-panel__effects">
+                      {applied.map((name) => (
+                        <span className="scoring-panel__effect" key={name} data-effect={name}>
+                          {EFFECT_LABELS[name]}
+                        </span>
+                      ))}
                     </span>
                   ) : null}
                   <span className="scoring-panel__score" data-negative={team.score < 0 ? 'true' : undefined}>
