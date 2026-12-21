@@ -33,10 +33,15 @@ const final = {
   answer: { text: 'Who is Cervantes?' },
 };
 
+const curios = {
+  curios: [{ id: 'jesters-mask', name: "Jester's Mask", effect: 'Swap places.', startingBid: 400 }],
+};
+
 const good = {
   'data/board.json': JSON.stringify({ categories: ['only.json'] }),
   'data/categories/only.json': JSON.stringify(category),
   'data/final.json': JSON.stringify(final),
+  'data/curios.json': JSON.stringify(curios),
 };
 
 describe('loadContent', () => {
@@ -45,6 +50,7 @@ describe('loadContent', () => {
     expect(content.categories).toHaveLength(1);
     expect(content.categories[0].name).toBe('Only Category');
     expect(content.final.category).toBe('Famous Authors');
+    expect(content.curios.map((c) => c.id)).toEqual(['jesters-mask']);
   });
 
   it('reports a missing file by name instead of showing a blank screen', async () => {

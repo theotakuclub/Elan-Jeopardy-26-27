@@ -158,6 +158,8 @@ None of these exist in the mockup; they are built from the same tokens.
 | `.loading-screen` | Shown while the data is being fetched. |
 | `.signing`, `__lead`, `__teams`, `__team`, `__name`, `__score`, `__state`, `__footer`, `__summary`, `__show` **(added, UNSKINNED)** | The Deal with the Devil signing stage, shown in place of the clue. `__team` carries `data-signed` and `data-contracts-left`, `__score` carries `data-negative`. **No skin has been written for these yet** — they are structure awaiting a design pass. |
 | `.team-card__contracts` **(added, UNSKINNED)** | How many contracts the team has left, in words. |
+| `.auction`, `__sheet`, `__header`, `__title`, `__position`, `__lot`, `__image`, `__name`, `__effect`, `__flavour`, `__bid`, `__bid-value`, `__sold`, `__sold-line`, `__undo`, `__record`, `__lead`, `__teams`, `__team`, `__team-name`, `__team-score`, `__team-note`, `__price`, `__price-label`, `__price-input`, `__problem`, `__actions`, `__no-sale`, `__sell`, `__footer`, `__prev`, `__next`, `__close` **(added, UNSKINNED)** | The Midnight Auction. The root carries `data-sold`; `__team` carries `data-selected` and `data-curio`; `__price-input` and `__problem` carry `data-invalid`. **No skin yet.** |
+| `.team-card__curio`, `__curio-name`, `__curio-use` **(added, UNSKINNED)** | The curio a team bought, and the button that marks it used. |
 | `.scoring-panel__contract` **(added, UNSKINNED)** | The "signed ×2" marker beside a team's name on the scoring sheet. |
 
 ---
@@ -189,6 +191,9 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-prompt-length` **(added)** | `.question-view`, `.final-view` | `short`, `long` | Whether the clue is longer than `LONG_PROMPT_CHARS` (120). A match-the-following clue carries a list of options and a list for an answer; `long` sets both smaller so the answer box still fits one screen. The component reports the fact; the theme decides the size. |
 | `data-signed` **(added)** | `.scoring-panel__row`, `.signing__team` | `"true"` or absent | This team signed a contract on this question, so its award doubles. |
 | `data-contracts-left` **(added)** | `.team-card`, `.signing__team` | `0`, `1`, `2` | How many contracts the team has left. `0` is the hook for showing a team as spent. |
+| `data-curio` **(added)** | `.team-card`, `.auction__team` | a curio id, or absent | The curio this team holds. |
+| `data-curio-used` **(added)** | `.team-card` | `"true"` / `"false"` | Whether the held curio has been spent. |
+| `data-sold` **(added)** | `.auction` | `"true"` / `"false"` | Whether the lot on screen has gone. |
 | `data-invalid` **(added)** | `.scoring-panel__custom-input`, `.scoring-panel__summary` | `"true"` or absent | The typed amount could not be read. Nothing is submitted while this is set. |
 
 ---
@@ -255,5 +260,6 @@ values were kept as the seed dummy data.
 | Long clues and answers are set smaller than the mockup's. | The mockup's gallery assumed a one-line clue. A match-the-following clue adds a list of options and a list for an answer, which pushed the answer box off a 1366 x 768 screen. `data-prompt-length="long"` shrinks both, and `--gallery-image-height` dropped from 27vh to 24vh. |
 | Clue text honours `\n`. | `white-space: pre-line` on the prompt, so a match-the-following clue can put its options on their own line. |
 | The image frame is sometimes an `<img>`, not a `<div>` placeholder. | The mockup only ever showed placeholders. The same class is used, so dashed-placeholder styling still applies to anything that is not a picture. |
+| A Midnight Auction overlay appears in the `midnight` phase. | Required behaviour. It is driven by the phase, not by a button, so it cannot be skipped by accident; **Close auction** is what ends it. |
 | A signing stage sits in front of every unplayed question. | Required behaviour (Deal with the Devil). The clue is not rendered at all while it is up, rather than hidden with CSS, so a missing rule can never leak the question. |
 | Error, loading and confirmation screens exist. | The mockup has no such state. They are built from the same tokens and follow the same BEM naming. |

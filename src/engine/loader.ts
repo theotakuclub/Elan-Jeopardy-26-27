@@ -6,9 +6,9 @@
  */
 import { z } from 'zod';
 import { Category } from './Category';
-import { BOARD_MANIFEST_PATH, CATEGORY_DIR, FINAL_PATH } from './constants';
-import { BoardManifestSchema, CategorySchema, FinalQuestionSchema } from './schema';
-import type { FinalQuestionData } from './schema';
+import { BOARD_MANIFEST_PATH, CATEGORY_DIR, CURIOS_PATH, FINAL_PATH } from './constants';
+import { BoardManifestSchema, CategorySchema, CuriosFileSchema, FinalQuestionSchema } from './schema';
+import type { CurioData, FinalQuestionData } from './schema';
 import type { GameContent } from './types';
 
 /** One readable problem: which file, which field, what is wrong. */
@@ -65,6 +65,13 @@ export function validateFinal(file: string, raw: unknown): { ok: true; final: Fi
   const result = FinalQuestionSchema.safeParse(raw);
   if (!result.success) return { ok: false, issues: issuesFromZodError(file, result.error) };
   return { ok: true, final: result.data };
+}
+
+/** Validate one already-parsed curios.json. Never throws. */
+export function validateCurios(file: string, raw: unknown): { ok: true; curios: CurioData[] } | { ok: false; issues: LoadIssue[] } {
+  const result = CuriosFileSchema.safeParse(raw);
+  if (!result.success) return { ok: false, issues: issuesFromZodError(file, result.error) };
+  return { ok: true, curios: result.data.curios };
 }
 
 export type FetchLike = (url: string) => Promise<Response>;
@@ -158,6 +165,16 @@ export async function loadContent(options: LoadOptions = {}): Promise<GameConten
     else issues.push(...validated.issues);
   }
 
+  const curiosRaw = await readJson(fetchFn, join(base, CURIOS_PATH), CURIOS_PATH);
+  let curios: CurioData[] = [];
+  if (!curiosRaw.ok) {
+    issues.push(...curiosRaw.issues);
+  } else {
+    const validated = validateCurios(CURIOS_PATH, curiosRaw.data);
+    if (validated.ok) curios = validated.curios;
+    else issues.push(...validated.issues);
+  }
+
   if (issues.length > 0) throw new ContentLoadError(issues);
-  return { categories, final: final as FinalQuestionData };
+  return { categories, final: final as FinalQuestionData, curios };
 }

@@ -1,0 +1,41 @@
+{
+  "curios": [
+    {
+      "id": "jesters-mask",
+      "name": "Jester's Mask",
+      "startingBid": 400,
+      "effect": "Swap places in the buzz order with any team, buzzed or not. Single use."
+    },
+    {
+      "id": "the-last-dance",
+      "name": "The Last Dance",
+      "startingBid": 300,
+      "effect": "You and a partner team play a 500-point question off the board, alone. Right: both +500. Wrong: both −500.",
+      "flavour": "The music slows. One by one, the dancers leave the floor, until only two remain beneath the chandeliers, and every eye in the hall is on them. One last turn decides it all: they rise together into glory, or fall together into ruin."
+    },
+    {
+      "id": "poisoned-chalice",
+      "name": "Poisoned Chalice",
+      "startingBid": 300,
+      "effect": "Pick a team; its next correct answer pays half."
+    },
+    {
+      "id": "saturn-devouring-his-son",
+      "name": "Saturn Devouring His Son",
+      "startingBid": 300,
+      "effect": "Use before a tile is revealed: on that question, every point lost on a wrong answer goes to you."
+    },
+    {
+      "id": "life-orb",
+      "name": "Life Orb",
+      "startingBid": 300,
+      "effect": "Held for the rest of the game: correct answers pay 1.5×, but every answer costs 200. No boost on contracts."
+    },
+    {
+      "id": "soul-chain",
+      "name": "Soul Chain",
+      "startingBid": 200,
+      "effect": "Pick any team; both scores become the average of the two. Use any time before Dessert betting."
+    }
+  ]
+}

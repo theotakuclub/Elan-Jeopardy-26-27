@@ -352,15 +352,51 @@ Final Jeopardy also supports `media`, exactly like any other question.
 
 ---
 
+## `curios.json`
+
+The lots sold at the Midnight Auction, **in the order they go under the
+hammer**. Curios are data, exactly like questions: the rules text lives here,
+not in code.
+
+```json
+{
+  "curios": [
+    {
+      "id": "the-last-dance",
+      "name": "The Last Dance",
+      "startingBid": 300,
+      "effect": "You and a partner team play a 500-point question off the board, alone. Right: both +500. Wrong: both −500.",
+      "flavour": "The music slows. One by one, the dancers leave the floor…"
+    }
+  ]
+}
+```
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | slug | yes | Lowercase, dashes. Unique across the file; it keys the holdings in a save. |
+| `name` | string | yes | What the auctioneer calls it. |
+| `effect` | string | yes | The rule in one line. This is what the host reads out. |
+| `flavour` | string | no | Longer text, for atmosphere. |
+| `startingBid` | integer ≥ 0 | yes | Bidding opens here. A sale recorded below it is refused. |
+| `image` | relative path | no | A picture of the lot, relative to `/public`. The `name` is its alt text. |
+
+Bidding itself happens out loud — the app records the outcome, not the
+bidding. `BID_STEP` (50) in `constants.ts` is display only: it tells the room
+what one raise is worth.
+
+---
+
 ## Changing the shape
 
 The question shape is defined in four places. Change them in the same commit or
 they drift apart:
 
 1. `src/engine/schema.ts` — the Zod schema (what actually runs)
-2. `schema/category.schema.json` — editor validation
+2. `schema/category.schema.json` and `schema/curios.schema.json` — editor validation
 3. `docs/SCHEMA.md` — this file
 4. `public/data/**` — the data itself
 
-`npm test` checks the shipped data against the Zod schema, so a mismatch
-between 1 and 4 fails the suite.
+`npm test` checks the shipped data against the Zod schema (`tests/data.test.ts`
+reads every file `board.json` names, plus `final.json` and `curios.json`), so a
+mismatch between 1 and 4 fails the suite.

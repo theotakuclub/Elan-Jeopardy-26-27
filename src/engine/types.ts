@@ -1,7 +1,8 @@
 /** Engine-wide types. Pure data: no React, no DOM. */
 import type { Category } from './Category';
 import type { CellKey } from './cellKey';
-import type { FinalQuestionData } from './schema';
+import type { CurioData, FinalQuestionData } from './schema';
+import type { Holding } from './auction';
 import type { Award, Verdict } from './scoring';
 
 export interface Team {
@@ -14,6 +15,8 @@ export interface Team {
 export interface GameContent {
   categories: Category[];
   final: FinalQuestionData;
+  /** The lots of the Midnight Auction, in the order they are sold. */
+  curios: CurioData[];
 }
 
 /** Which fullscreen overlay is open, and how far through it the host is. */
@@ -78,6 +81,13 @@ export interface GameState {
    * the used cells can reveal. Everything else about the phase is derived —
    * see gamePhase() in phase.ts.
    */
+  /**
+   * Which curio each team bought at the Midnight Auction, keyed by curio id.
+   * A curio appears here only once it is sold; one team holds at most one.
+   */
+  holdings: Record<string, Holding>;
+  /** Which lot the auction is showing, as an index into the curio list. */
+  auctionIndex: number;
   auctionClosed: boolean;
   /** Is the "Reset game" confirmation showing? */
   resetConfirmOpen: boolean;
@@ -108,6 +118,12 @@ export type Action =
   | { type: 'TOGGLE_SIGNATURE'; teamId: string }
   | { type: 'SHOW_CLUE' }
   | { type: 'EDIT_SIGNING' }
+  | { type: 'SELL_CURIO'; curio: CurioData; teamId: string; price: number }
+  | { type: 'UNSELL_CURIO'; curioId: string }
+  | { type: 'NO_SALE' }
+  | { type: 'NEXT_CURIO' }
+  | { type: 'PREV_CURIO' }
+  | { type: 'USE_CURIO'; curioId: string }
   | { type: 'CLOSE_AUCTION' }
   | { type: 'LOAD_SAVE'; state: GameState }
   | { type: 'OPEN_RESET_CONFIRM' }

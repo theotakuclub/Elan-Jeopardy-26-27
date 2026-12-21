@@ -123,6 +123,37 @@ that question's result first** — score it again and the amounts come out
 right. Reopening a question that has already been played goes straight to the
 clue; the signing is over.
 
+### The Midnight Auction
+
+Once **25 tiles** have been played the board enters the `midnight` phase and
+the auction opens by itself — there is no button to press and no way to skip
+it by accident.
+
+Six curios go under the hammer, one at a time, in the order they appear in
+`public/data/curios.json`. Bidding happens **out loud**: the guides raise hands
+and each raise is worth 50. The app does not run the bidding — it records what
+the room settled on:
+
+1. Press the winning team.
+2. Type the final price.
+3. Press **Sold**.
+
+**Sold is refused**, with the reason written out, when the price is below the
+starting bid, the price is more than that team has, the team is on zero or
+below, the team already holds a curio (**one each**), or the lot has already
+gone. **Undo sale** refunds exactly what was paid — not what the team is worth
+now — and puts the lot back.
+
+**No sale** records nothing and moves on. **Next** and **Previous** walk the
+lots, and **Close auction** returns to the board in the `main` phase.
+
+The points a team spends simply **vanish**; they are paid to the house, not to
+another team. Each team's curio shows in the team bar with a **Use** button
+that marks it spent.
+
+> Curio effects are not wired up yet — **Use** only records that the curio has
+> been spent. The host applies the effect by hand for now.
+
 ### Scoring a question
 
 There is nothing to type. The sheet lists the eight teams and the question's

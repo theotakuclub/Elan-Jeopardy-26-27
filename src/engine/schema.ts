@@ -89,6 +89,43 @@ export const AnswerSchema = z
   })
   .strict();
 
+/**
+ * One curio sold at the Midnight Auction. Curios are data, exactly like
+ * questions: the rules text lives in curios.json, not in code.
+ */
+export const CurioSchema = z
+  .object({
+    id: slug,
+    name: z.string().min(1),
+    /** The rule, in one line. This is what the host reads out. */
+    effect: z.string().min(1),
+    /** Optional longer text, for atmosphere. */
+    flavour: z.string().min(1).optional(),
+    /** Bidding opens here; a sale below it is refused. */
+    startingBid: z.number().int().nonnegative(),
+    /** A picture of the lot, relative to /public. The name is its alt text. */
+    image: relativePath.optional(),
+  })
+  .strict();
+
+export type CurioData = z.infer<typeof CurioSchema>;
+
+/** curios.json: the lots, in the order they go under the hammer. */
+export const CuriosFileSchema = z
+  .object({
+    curios: z.array(CurioSchema).min(1),
+  })
+  .strict()
+  .superRefine((file, ctx) => {
+    const seen = new Set<string>();
+    file.curios.forEach((curio, i) => {
+      if (seen.has(curio.id)) {
+        ctx.addIssue({ code: 'custom', path: ['curios', i, 'id'], message: `two curios share the id "${curio.id}"` });
+      }
+      seen.add(curio.id);
+    });
+  });
+
 export const QuestionTypeSchema = z.enum(['text', 'image', 'audio', 'image_audio']);
 
 /** How a group of options is labelled: 1, 2, 3… or A, B, C… */

@@ -5,6 +5,7 @@
  */
 import { STORAGE_VERSION, TEAM_COUNT } from './constants';
 import { FINAL_CELL_KEY, cellKey } from './cellKey';
+import { saleProblem } from './auction';
 import { canSign, doubleAwards, signaturesFor } from './contracts';
 import { applyAwards, finalAwards, invertAwards } from './scoring';
 import type { Verdict } from './scoring';
@@ -28,6 +29,8 @@ export function createInitialState(teamCount: number = TEAM_COUNT): GameState {
     finalResult: null,
     results: {},
     signatures: {},
+    holdings: {},
+    auctionIndex: 0,
     auctionClosed: false,
     resetConfirmOpen: false,
   };
@@ -249,6 +252,61 @@ export function reducer(state: GameState, action: Action): GameState {
       return state.open?.kind === 'question'
         ? { ...state, open: { ...state.open, stage: 'signing', scoringOpen: false } }
         : state;
+
+    case 'SELL_CURIO': {
+      // The engine, not the sheet, decides whether a sale may happen: one
+      // gate, so what the host is told and what actually runs cannot differ.
+      if (saleProblem(state, action.curio, action.teamId, action.price) !== null) return state;
+      return {
+        ...state,
+        // The price simply vanishes: it is paid to the house, not to a team.
+        teams: state.teams.map((t) =>
+          t.id === action.teamId ? { ...t, score: t.score - action.price } : t,
+        ),
+        holdings: {
+          ...state.holdings,
+          [action.curio.id]: { teamId: action.teamId, price: action.price, used: false },
+        },
+      };
+    }
+
+    case 'UNSELL_CURIO': {
+      // Refunds exactly what was paid, whatever the team's score is now, and
+      // frees the lot. Allowed even once the curio has been used, because the
+      // only reason to undo a sale is that it was recorded wrongly.
+      const holding = state.holdings[action.curioId];
+      if (!holding) return state;
+      const holdings = { ...state.holdings };
+      delete holdings[action.curioId];
+      return {
+        ...state,
+        teams: state.teams.map((t) =>
+          t.id === holding.teamId ? { ...t, score: t.score + holding.price } : t,
+        ),
+        holdings,
+      };
+    }
+
+    case 'NO_SALE':
+      // Nobody bid. Nothing is recorded; the hammer moves on.
+      return { ...state, auctionIndex: state.auctionIndex + 1 };
+
+    case 'NEXT_CURIO':
+      return { ...state, auctionIndex: state.auctionIndex + 1 };
+
+    case 'PREV_CURIO':
+      return { ...state, auctionIndex: Math.max(0, state.auctionIndex - 1) };
+
+    case 'USE_CURIO': {
+      // Generic for now: it only records that the curio has been spent. The
+      // effects themselves arrive one curio at a time, later.
+      const holding = state.holdings[action.curioId];
+      if (!holding || holding.used) return state;
+      return {
+        ...state,
+        holdings: { ...state.holdings, [action.curioId]: { ...holding, used: true } },
+      };
+    }
 
     case 'CLOSE_AUCTION':
       // One-way: the auction happened, and unplaying a tile afterwards must

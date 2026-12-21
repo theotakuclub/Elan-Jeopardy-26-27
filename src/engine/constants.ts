@@ -36,6 +36,7 @@ export const DATA_ROOT = 'data';
 export const BOARD_MANIFEST_PATH = `${DATA_ROOT}/board.json`;
 export const CATEGORY_DIR = `${DATA_ROOT}/categories`;
 export const FINAL_PATH = `${DATA_ROOT}/final.json`;
+export const CURIOS_PATH = `${DATA_ROOT}/curios.json`;
 
 /** localStorage key and payload version. Bump the version to invalidate old saves. */
 export const STORAGE_KEY = 'elan-jeopardy:game-state';
@@ -54,3 +55,10 @@ export const MIDNIGHT_AFTER_TILES = 25;
  * is spent the moment it is made — whether or not the team then answers.
  */
 export const CONTRACTS_PER_TEAM = 2;
+
+/**
+ * How much one raise adds at the Midnight Auction. Bidding happens out loud —
+ * guides raise hands — so this is DISPLAY ONLY: it tells the host and the room
+ * what a raise is worth. The price that is recorded is whatever the host types.
+ */
+export const BID_STEP = 50;

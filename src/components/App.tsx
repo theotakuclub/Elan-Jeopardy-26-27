@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import {
   contractsLeft,
+  curioHeldBy,
   gamePhase,
   isFinalUsed,
   openCellKey,
@@ -13,6 +14,7 @@ import {
   signaturesFor,
 } from '../engine';
 import type { Category, QuestionData } from '../engine';
+import { AuctionView } from './AuctionView';
 import { Board } from './Board';
 import { AdjustDialog } from './AdjustDialog';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -60,7 +62,7 @@ export function App() {
   if (content.kind === 'loading') return <LoadingScreen />;
   if (content.kind === 'error') return <ErrorScreen issues={content.issues} />;
 
-  const { categories, final } = content.content;
+  const { categories, final, curios } = content.content;
 
   let openCategory: Category | undefined;
   let openQuestion: QuestionData | undefined;
@@ -74,6 +76,18 @@ export function App() {
   const signed = signaturesFor(state, openKey);
   // Contracts left for every team, for the signing stage and the team bar.
   const left = Object.fromEntries(state.teams.map((t) => [t.id, contractsLeft(state, t.id)]));
+
+  // What each team bought at the auction, ready for the team bar.
+  const heldCurios = Object.fromEntries(
+    state.teams.map((team) => {
+      const curioId = curioHeldBy(state, team.id);
+      const curio = curioId ? curios.find((c) => c.id === curioId) : undefined;
+      return [
+        team.id,
+        curio ? { id: curio.id, name: curio.name, used: state.holdings[curio.id].used } : undefined,
+      ];
+    }),
+  );
 
   const adjustingTeam = adjusting ? (state.teams.find((t) => t.id === adjusting) ?? null) : null;
 
@@ -103,11 +117,6 @@ export function App() {
           >
             Final Jeopardy
           </button>
-          {phase === 'midnight' ? (
-            <button type="button" className="reset-button" onClick={() => dispatch({ type: 'CLOSE_AUCTION' })}>
-              Close auction
-            </button>
-          ) : null}
           <SaveStatus sync={sync} onProblem={setLoadProblem} />
           <button type="button" className="reset-button" onClick={() => dispatch({ type: 'OPEN_RESET_CONFIRM' })}>
             Reset game
@@ -117,10 +126,26 @@ export function App() {
         <TeamBar
           teams={state.teams}
           contractsLeft={left}
+          curios={heldCurios}
+          onUseCurio={(curioId) => dispatch({ type: 'USE_CURIO', curioId })}
           onRename={(teamId, name) => dispatch({ type: 'SET_TEAM_NAME', teamId, name })}
           onAdjust={setAdjusting}
         />
       </main>
+
+      {phase === 'midnight' && !open ? (
+        <AuctionView
+          curios={curios}
+          state={state}
+          teams={state.teams}
+          onSell={(curio, teamId, price) => dispatch({ type: 'SELL_CURIO', curio, teamId, price })}
+          onUnsell={(curioId) => dispatch({ type: 'UNSELL_CURIO', curioId })}
+          onNoSale={() => dispatch({ type: 'NO_SALE' })}
+          onNext={() => dispatch({ type: 'NEXT_CURIO' })}
+          onPrev={() => dispatch({ type: 'PREV_CURIO' })}
+          onClose={() => dispatch({ type: 'CLOSE_AUCTION' })}
+        />
+      ) : null}
 
       {open?.kind === 'question' && openCategory && openQuestion ? (
         <QuestionView

@@ -6,19 +6,37 @@
 import type { Team } from '../engine';
 import { CONTRACTS_PER_TEAM, formatScore } from '../engine';
 
+/** The curio a team holds, ready to display. */
+export interface HeldCurio {
+  id: string;
+  name: string;
+  used: boolean;
+}
+
 interface TeamBarProps {
   teams: Team[];
   /** Deal with the Devil contracts each team has left, by team id. */
   contractsLeft: Readonly<Record<string, number>>;
+  /** The curio each team bought at the auction, by team id. */
+  curios: Readonly<Record<string, HeldCurio | undefined>>;
   onRename: (teamId: string, name: string) => void;
   onAdjust: (teamId: string) => void;
+  onUseCurio: (curioId: string) => void;
 }
 
-export function TeamBar({ teams, contractsLeft, onRename, onAdjust }: TeamBarProps) {
+export function TeamBar({ teams, contractsLeft, curios, onRename, onAdjust, onUseCurio }: TeamBarProps) {
   return (
     <section className="team-bar" aria-label="Teams">
-      {teams.map((team, index) => (
-        <div className="team-card" key={team.id} data-contracts-left={contractsLeft[team.id] ?? 0}>
+      {teams.map((team, index) => {
+        const curio = curios[team.id];
+        return (
+        <div
+          className="team-card"
+          key={team.id}
+          data-contracts-left={contractsLeft[team.id] ?? 0}
+          data-curio={curio?.id}
+          data-curio-used={curio ? String(curio.used) : undefined}
+        >
           <input
             className="team-card__name"
             id={`${team.id}-name`}
@@ -39,8 +57,23 @@ export function TeamBar({ teams, contractsLeft, onRename, onAdjust }: TeamBarPro
           <span className="team-card__contracts">
             {contractsLeft[team.id] ?? 0} of {CONTRACTS_PER_TEAM} contracts
           </span>
+          {curio ? (
+            <span className="team-card__curio">
+              <span className="team-card__curio-name">{curio.name}</span>
+              <button
+                type="button"
+                className="team-card__curio-use"
+                disabled={curio.used}
+                title={curio.used ? `${curio.name} has been used` : `Mark ${curio.name} used`}
+                onClick={() => onUseCurio(curio.id)}
+              >
+                {curio.used ? 'Used' : 'Use'}
+              </button>
+            </span>
+          ) : null}
         </div>
-      ))}
+        );
+      })}
     </section>
   );
 }
