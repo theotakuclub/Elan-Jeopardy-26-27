@@ -16,6 +16,12 @@ export interface Holding {
   price: number;
   used: boolean;
   /**
+   * The curio's name as it read at the sale. Stored so the engine can say
+   * what it is talking about — "Took back the sale of the Jester's Mask" —
+   * without reaching for the content files, which it must not do.
+   */
+  name?: string;
+  /**
    * The points this curio moved when it was used, as signed changes. Only the
    * Soul Chain sets this: it is how using it can be undone exactly, however
    * many questions have been scored since.

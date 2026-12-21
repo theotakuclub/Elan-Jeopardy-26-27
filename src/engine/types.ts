@@ -3,6 +3,8 @@ import type { Category } from './Category';
 import type { CellKey } from './cellKey';
 import type { CurioData, FinalQuestionData, QuestionData } from './schema';
 import type { Holding } from './auction';
+import type { HistoryEntry } from './history';
+import type { SettleContext } from './effects';
 import type { Award, Verdict } from './scoring';
 
 export interface Team {
@@ -139,12 +141,25 @@ export interface GameState {
   auctionClosed: boolean;
   /** Is the "Reset game" confirmation showing? */
   resetConfirmOpen: boolean;
+  /**
+   * The last few states, most recent last, for the Undo button. Only
+   * score-affecting actions are recorded — see history.ts — and the list is
+   * deliberately NOT persisted: a reload is a fresh start for the host's
+   * mistakes, not a resurrection of them.
+   */
+  history: HistoryEntry[];
 }
 
 /** What a cell paid out, and the verdicts that produced it. */
 export interface CellResult {
   awards: Award[];
   verdicts: Record<string, Verdict>;
+  /**
+   * Which curios were in play when it was settled, so that scoring it again
+   * settles it the same way. Absent on saves written before this was kept;
+   * such a cell falls back to the curios in play now, exactly as it did then.
+   */
+  context?: SettleContext;
 }
 
 export type Action =
@@ -182,4 +197,5 @@ export type Action =
   | { type: 'LOAD_SAVE'; state: GameState }
   | { type: 'OPEN_RESET_CONFIRM' }
   | { type: 'CLOSE_RESET_CONFIRM' }
+  | { type: 'UNDO' }
   | { type: 'RESET_GAME' };

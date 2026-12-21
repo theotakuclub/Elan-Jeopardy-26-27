@@ -49,7 +49,7 @@ the same BEM style.
 | `.app` | The page shell: board, actions row, team bar. |
 | `.app__actions` **(added)** | Row holding the Dessert and Reset buttons. The mockup had the Final button alone; the reset control needed a home. |
 | `.final-button` | The big Dessert button. |
-| `.reset-button` **(added)** | The board's quiet controls: the autosave buttons and "Reset game". Styled so they never compete with Dessert. |
+| `.reset-button` **(added)** | The board's quiet controls: the autosave buttons, **Undo** and "Reset game". Styled so they never compete with Dessert. |
 | `.save-status` **(added)** | Which file the game is autosaving to. Carries `data-state`. |
 
 ### Board
@@ -210,6 +210,7 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-stage` **(added)** | `.question-view` | `signing`, `clue` | `signing` is the Deal with the Devil stage: the component renders the signing panel **instead of** the clue, so the question cannot leak even with no CSS. The attribute is there so the theme can dress the stage differently. |
 | `data-stage` **(added)** | `.final-view` | `wager`, `offer`, `clue`, `results` | `wager` and `offer` both hide the clue and answer; `wager` alone shows `.final-view__wager-notice`. `offer` renders the jester's Offer and `results` the settlement, each in place of nothing else — the clue stays up under the results. |
 | `data-mode` **(added)** | `.scoring-panel` | `binary`, `count`, `parts`, `wager`, `counts` | Which job the sheet is doing. The first three are how a board question is scored (all-or-nothing, how-many-correct, tick-the-parts); `parts` widens the rows to `--scoring-columns-parts`. `wager` is Dessert's bet sheet and `counts` its how-many-titles sheet, which accepts negative numbers. |
+| `data-undo` **(added)** | `.reset-button` | `"true"` | This quiet control is the Undo button. It is `disabled` when there is nothing to undo, and its label grows to "Undo: &lt;what&gt;" when there is — so it wants a width that can take a sentence, or an ellipsis. |
 | `data-state` **(added)** | `.save-status` | `saved`, `writing`, `error`, `paused`, `unsupported` | How the autosave is doing. `saved` is the positive colour and `error` the negative one; the rest read as muted text, so the host only notices it when something is wrong. |
 | `data-verdict` **(added)** | `.scoring-panel__verdict-button` | `right`, `wrong` | Which way the button scores. Picked, `right` takes the positive colour and `wrong` the negative one. |
 | `data-selected` **(added)** | `.scoring-panel__row` | `"true"` or absent | A team the host has decided something about. Also on `__verdict-button` and `__part` for the picked ones. |

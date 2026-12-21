@@ -30,9 +30,29 @@ import type { GameState } from './types';
 /** Which curios touched one team's award on one cell. */
 export type EffectName = 'contract' | 'life-orb' | 'chalice' | 'saturn';
 
+/**
+ * Which curios were in play when a cell was settled.
+ *
+ * It is recorded WITH the cell, because a cell must always settle the way it
+ * settled the first time. Without it, re-scoring an appetizer tile to fix a
+ * verdict would pay it under whatever curios have been bought since: a tile
+ * played before the auction would suddenly earn the Life Orb's 1.5x, and the
+ * Poisoned Chalice would reach back and halve a gain from an hour ago.
+ */
+export interface SettleContext {
+  /** Who held the Life Orb when this cell was settled, if anyone. */
+  orbTeamId: string | null;
+  /** Who the Poisoned Chalice was aimed at then, if anyone. */
+  chaliceTargetId: string | null;
+  /** Who Saturn was feeding on this cell, if anyone. */
+  saturnTeamId: string | null;
+}
+
 export interface Settlement {
   /** What is actually paid. This is what gets stored against the cell. */
   awards: Award[];
+  /** The curios this settlement ran under, to be stored with the cell. */
+  context: SettleContext;
   /** Which effects applied, by team id. For the sheet to show its working. */
   effects: Record<string, EffectName[]>;
   /** Did the Poisoned Chalice fire on this cell? */
@@ -54,6 +74,22 @@ export function saturnBoundTo(state: GameState, key: string | null): boolean {
   return key !== null && state.saturnCell === key;
 }
 
+/** Is the chalice still available to catch someone on this cell? */
+function chaliceFree(state: GameState, key: string | null): boolean {
+  const chalice = state.chalice;
+  return chalice !== null && (chalice.firedOn === null || chalice.firedOn === key);
+}
+
+/** The curios in play RIGHT NOW for this cell. Used the first time it settles. */
+export function settleContext(state: GameState, key: string | null): SettleContext {
+  return {
+    // Dessert ends every curio, the Life Orb included: it simply stops applying.
+    orbTeamId: curiosLocked(state) ? null : holderOf(state, CURIO_LIFE_ORB),
+    chaliceTargetId: chaliceFree(state, key) ? (state.chalice?.targetTeamId ?? null) : null,
+    saturnTeamId: saturnBoundTo(state, key) ? holderOf(state, CURIO_SATURN) : null,
+  };
+}
+
 export function settleAwards(
   state: GameState,
   key: string | null,
@@ -72,18 +108,24 @@ export function settleAwards(
   };
 
   const signed = signaturesFor(state, key);
-  // Dessert ends every curio, the Life Orb included: it simply stops applying.
-  const orbTeam = curiosLocked(state) ? null : holderOf(state, CURIO_LIFE_ORB);
-  const chalice = state.chalice;
   /**
-   * The chalice counts as armed if it has never fired, OR if it fired on THIS
-   * cell — because this cell is being settled again from scratch, so its
-   * previous firing is being undone along with everything else. That is what
-   * lets the chalice go back to armed when a re-score takes the target's gain
-   * away.
+   * A cell that has been scored before settles under the curios it settled
+   * under the first time; a fresh one settles under the curios in play now.
    */
-  const armedHere = chalice !== null && (chalice.firedOn === null || chalice.firedOn === key);
-  const saturnTeam = saturnBoundTo(state, key) ? holderOf(state, CURIO_SATURN) : null;
+  const context =
+    (key !== null ? state.results[key]?.context : undefined) ?? settleContext(state, key);
+
+  const orbTeam = context.orbTeamId;
+  /**
+   * The chalice catches its target here if it was aimed when this cell was
+   * settled AND it has not since been spent elsewhere. A chalice that fired
+   * on THIS cell still counts as armed, because the cell is being settled
+   * again from scratch: that is what lets it go back to waiting when a
+   * re-score takes the target's gain away.
+   */
+  const armedHere = context.chaliceTargetId !== null && chaliceFree(state, key);
+  const chaliceTarget = context.chaliceTargetId;
+  const saturnTeam = context.saturnTeamId;
   let chaliceFired = false;
 
   for (const team of state.teams) {
@@ -103,7 +145,7 @@ export function settleAwards(
       mark(team.id, 'life-orb');
     }
 
-    if (armedHere && chalice !== null && chalice.targetTeamId === team.id && amount > 0) {
+    if (armedHere && chaliceTarget === team.id && amount > 0) {
       amount = Math.round(amount / 2);
       chaliceFired = true;
       mark(team.id, 'chalice');
@@ -134,5 +176,5 @@ export function settleAwards(
   for (const [teamId, amount] of amounts) {
     if (amount !== 0) awards.push({ teamId, amount: Math.round(amount) });
   }
-  return { awards, effects, chaliceFired };
+  return { awards, context, effects, chaliceFired };
 }

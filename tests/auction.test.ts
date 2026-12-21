@@ -90,7 +90,12 @@ describe('SELL_CURIO', () => {
     let state = withScores({ 'team-1': 1000 });
     state = reducer(state, { type: 'SELL_CURIO', curio: MASK, teamId: 'team-1', price: 650 });
     expect(scoreOf(state, 'team-1')).toBe(350);
-    expect(holdingOf(state, MASK.id)).toEqual({ teamId: 'team-1', price: 650, used: false });
+    expect(holdingOf(state, MASK.id)).toEqual({
+      teamId: 'team-1',
+      price: 650,
+      used: false,
+      name: MASK.name,
+    });
     expect(curioHeldBy(state, 'team-1')).toBe('jesters-mask');
   });
 
@@ -235,7 +240,9 @@ describe('the auction survives saving', () => {
 
     saveState(storage, state);
     const back = loadState(storage);
-    expect(back.holdings).toEqual({ 'jesters-mask': { teamId: 'team-1', price: 650, used: true } });
+    expect(back.holdings).toEqual({
+      'jesters-mask': { teamId: 'team-1', price: 650, used: true, name: MASK.name },
+    });
     expect(back.auctionIndex).toBe(1);
 
     const file = deserializeSave(serializeSave(state));

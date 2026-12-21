@@ -17,6 +17,7 @@ import { curiosLocked, danceAwards, danceKey, soulChainAwards } from './curios';
 import { settleAwards } from './effects';
 import { canSign, signaturesFor } from './contracts';
 import { betProblems, dessertAwards, dessertReady, offerEligible, revealOrder } from './dessert';
+import { pushHistory, undoEntry } from './history';
 import { applyAwards, invertAwards } from './scoring';
 import type { Verdict } from './scoring';
 import type { Action, GameState, OpenView, Team } from './types';
@@ -50,6 +51,7 @@ export function createInitialState(teamCount: number = TEAM_COUNT): GameState {
     dancesPlayed: [],
     auctionClosed: false,
     resetConfirmOpen: false,
+    history: [],
   };
 }
 
@@ -108,8 +110,18 @@ function withoutKey(used: GameState['used'], key: string): GameState['used'] {
   return next;
 }
 
-export function reducer(state: GameState, action: Action): GameState {
+/**
+ * Every state change, with no history-keeping in it. Exported only so the
+ * recording wrapper below can call it; components use `reducer`.
+ */
+function applyAction(state: GameState, action: Action): GameState {
   switch (action.type) {
+    case 'UNDO': {
+      // Handled by the wrapper, which owns the history. Reaching here means
+      // there was nothing to undo.
+      return state;
+    }
+
     case 'OPEN_QUESTION': {
       // A question that has already been played — scored, or signed for —
       // goes straight back to the clue: the signing is over and done.
@@ -171,7 +183,7 @@ export function reducer(state: GameState, action: Action): GameState {
 
       const results = { ...state.results };
       if (key) {
-        if (awards.length > 0) results[key] = { awards, verdicts };
+        if (awards.length > 0) results[key] = { awards, verdicts, context: settled.context };
         else delete results[key];
       }
 
@@ -359,7 +371,12 @@ export function reducer(state: GameState, action: Action): GameState {
         ),
         holdings: {
           ...state.holdings,
-          [action.curio.id]: { teamId: action.teamId, price: action.price, used: false },
+          [action.curio.id]: {
+            teamId: action.teamId,
+            price: action.price,
+            used: false,
+            name: action.curio.name,
+          },
         },
       };
     }
@@ -524,7 +541,12 @@ export function reducer(state: GameState, action: Action): GameState {
         open,
         holdings: {
           ...state.holdings,
-          [action.curioId]: { teamId: holding.teamId, price: holding.price, used: false },
+          [action.curioId]: {
+            teamId: holding.teamId,
+            price: holding.price,
+            used: false,
+            name: holding.name,
+          },
         },
       };
     }
@@ -581,4 +603,45 @@ export function reducer(state: GameState, action: Action): GameState {
       return state;
     }
   }
+}
+
+/**
+ * The reducer the app actually uses: `applyAction`, with one step of history
+ * kept for every action that could move a score.
+ *
+ * Recording lives here rather than in each case so that a new action cannot
+ * quietly escape the Undo button: it is recorded unless history.ts says it is
+ * navigation.
+ */
+export function reducer(state: GameState, action: Action): GameState {
+  if (action.type === 'UNDO') {
+    const previous = state.history[state.history.length - 1];
+    if (!previous) return state;
+    // The whole earlier state comes back, exactly as it was, minus the step
+    // just taken off the stack.
+    return { ...previous.state, history: state.history.slice(0, -1) };
+  }
+
+  const next = applyAction(state, action);
+  // An action the engine refused changed nothing, so there is nothing to undo.
+  if (next === state) return state;
+
+  // Starting over, or loading someone else's save, makes the old history
+  // meaningless — and undoing INTO a game that is no longer on screen would
+  // be worse than having no button at all.
+  if (action.type === 'RESET_GAME' || action.type === 'LOAD_SAVE') {
+    return { ...next, history: [] };
+  }
+
+  const entry = undoEntry(state, action, next);
+  if (!entry) return next;
+
+  // A run of actions sharing a key is one step back, not many.
+  const top = state.history[state.history.length - 1];
+  if (entry.key !== undefined && top?.key === entry.key) return next;
+
+  return {
+    ...next,
+    history: pushHistory(state.history, { ...entry, state: { ...state, history: [] } }),
+  };
 }

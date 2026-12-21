@@ -6,7 +6,9 @@ import {
   cellKey,
   chaliceArmed,
   createInitialState,
+  deserializeSave,
   reducer,
+  serializeSave,
   settleAwards,
 } from '../src/engine';
 import type { CurioData, GameState, Verdict } from '../src/engine';
@@ -393,5 +395,84 @@ describe('aiming and un-aiming', () => {
     expect(scoreOf(state, 'team-1')).toBe(4700);
     state = reducer(state, { type: 'UNSELL_CURIO', curioId: CURIO_POISONED_CHALICE });
     expect(scoreOf(state, 'team-1')).toBe(5000);
+  });
+});
+
+describe('a cell settles the way it settled the first time', () => {
+  /** Score the open question with one team right, for `value` points. */
+  function scoreRight(state: GameState, teamId: string, value: number): GameState {
+    const open = reducer(state, { type: 'OPEN_QUESTION', categoryId: CAT, questionId: Q });
+    return reducer(open, {
+      type: 'AWARD_POINTS',
+      awards: [{ teamId, amount: value }],
+      verdicts: { [teamId]: RIGHT },
+    });
+  }
+
+  it('does not hand a tile the Life Orb bought after it was played', () => {
+    let state = scoreRight(rich(), 'team-1', 200);
+    expect(scoreOf(state, 'team-1')).toBe(5200);
+
+    // The orb arrives at the Midnight Auction, long after that tile.
+    state = give(state, CURIO_LIFE_ORB, 'team-1');
+    // Fixing a typo on the old tile must not pay it under the new curio.
+    state = scoreRight(state, 'team-1', 200);
+    expect(scoreOf(state, 'team-1')).toBe(5200);
+
+    // A tile played while the orb is held does get it: 1.5x, less the 200.
+    let later = reducer(state, { type: 'OPEN_QUESTION', categoryId: CAT, questionId: 'pkmn-2' });
+    later = reducer(later, {
+      type: 'AWARD_POINTS',
+      awards: [{ teamId: 'team-1', amount: 400 }],
+      verdicts: { 'team-1': RIGHT },
+    });
+    expect(scoreOf(later, 'team-1')).toBe(5200 + 400);
+  });
+
+  it('does not let the Poisoned Chalice reach back to an earlier tile', () => {
+    let state = scoreRight(rich(), 'team-2', 200);
+    expect(scoreOf(state, 'team-2')).toBe(5200);
+
+    state = give(state, CURIO_POISONED_CHALICE, 'team-1');
+    state = reducer(state, {
+      type: 'USE_CURIO',
+      curioId: CURIO_POISONED_CHALICE,
+      targetTeamId: 'team-2',
+    });
+    expect(chaliceArmed(state)).toBe(true);
+
+    // Re-scoring the old tile leaves it alone, and leaves the chalice armed
+    // for the gain it is actually waiting for.
+    state = scoreRight(state, 'team-2', 200);
+    expect(scoreOf(state, 'team-2')).toBe(5200);
+    expect(chaliceArmed(state)).toBe(true);
+  });
+
+  it('remembers the curios it settled under across a save', () => {
+    let state = scoreRight(rich(), 'team-1', 200);
+    state = give(state, CURIO_LIFE_ORB, 'team-1');
+    expect(state.results[KEY].context).toEqual({
+      orbTeamId: null,
+      chaliceTargetId: null,
+      saturnTeamId: null,
+    });
+
+    const file = deserializeSave(serializeSave(state));
+    expect(file.ok).toBe(true);
+    if (!file.ok) return;
+    const reloaded = scoreRight(file.state, 'team-1', 200);
+    expect(scoreOf(reloaded, 'team-1')).toBe(5200);
+  });
+
+  it('settles a tile played before a save under the curios of that moment', () => {
+    // A cell recorded before contexts were kept has none, and falls back to
+    // the curios in play now — exactly what it did before.
+    let state = scoreRight(rich(), 'team-1', 200);
+    const { context: _dropped, ...older } = state.results[KEY];
+    state = { ...state, results: { [KEY]: older } };
+    state = give(state, CURIO_LIFE_ORB, 'team-1');
+    const again = scoreRight(state, 'team-1', 200);
+    // 1.5x the 200, less the orb's 200 toll, on top of the untouched 5000.
+    expect(scoreOf(again, 'team-1')).toBe(5000 + Math.round(200 * 1.5) - 200);
   });
 });
