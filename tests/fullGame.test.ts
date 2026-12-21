@@ -321,23 +321,21 @@ describe('a whole Gala of the Grotesque', () => {
     books.pay('team-5', -1200); // −1000, and the orb still charges its 200
     expect(scoresOf(state)).toEqual(books.all());
 
-    // The Soul Chain levels two scores. It cannot be un-used — that was
-    // settled on purpose — but the Undo button still takes it back whole.
+    // The Soul Chain levels two scores, and is spent the instant it is used:
+    // there is no taking it back, by design. A mis-click is corrected with
+    // the manual adjuster instead.
     const chainBefore = scoresOf(state);
     state = reducer(state, { type: 'USE_CURIO', curioId: CURIO_SOUL_CHAIN, targetTeamId: 'team-1' });
     const levelled = Math.round((chainBefore['team-7'] + chainBefore['team-1']) / 2);
-    expect(scoresOf(state)['team-7']).toBe(levelled);
-    expect(scoresOf(state)['team-1']).toBe(levelled);
-
-    expect(reducer(state, { type: 'UNUSE_CURIO', curioId: CURIO_SOUL_CHAIN })).toBe(state);
-    state = reducer(state, { type: 'UNDO' });
-    expect(scoresOf(state)).toEqual(chainBefore);
-    expect(state.holdings[CURIO_SOUL_CHAIN].used).toBe(false);
-
-    state = reducer(state, { type: 'USE_CURIO', curioId: CURIO_SOUL_CHAIN, targetTeamId: 'team-1' });
     books.set('team-7', levelled);
     books.set('team-1', levelled);
     expect(scoresOf(state)).toEqual(books.all());
+
+    expect(reducer(state, { type: 'UNUSE_CURIO', curioId: CURIO_SOUL_CHAIN })).toBe(state);
+    // And it cannot be used a second time, on anyone.
+    expect(
+      reducer(state, { type: 'USE_CURIO', curioId: CURIO_SOUL_CHAIN, targetTeamId: 'team-3' }),
+    ).toBe(state);
 
     // The Last Dance: off the board, flat 500 each way, no curio touches it.
     state = reducer(state, {

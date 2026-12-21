@@ -24,7 +24,6 @@ import {
   openVerdicts,
   scoringPlan,
   signaturesFor,
-  undoableLabel,
 } from '../engine';
 import type { Category, QuestionData } from '../engine';
 import { AuctionView } from './AuctionView';
@@ -94,8 +93,6 @@ export function App() {
   }
 
   const phase = gamePhase(state);
-  // What the Undo button will take back, in the engine's own words.
-  const undo = undoableLabel(state);
   const openKey = openCellKey(state.open);
   const signed = signaturesFor(state, openKey);
   // Contracts left for every team, for the signing stage and the team bar.
@@ -303,16 +300,6 @@ export function App() {
             Dessert
           </button>
           <SaveStatus sync={sync} onProblem={setLoadProblem} />
-          <button
-            type="button"
-            className="reset-button"
-            data-undo="true"
-            disabled={undo === null}
-            title={undo ?? undefined}
-            onClick={() => dispatch({ type: 'UNDO' })}
-          >
-            {undo === null ? 'Undo' : `Undo: ${undo}`}
-          </button>
           <button type="button" className="reset-button" onClick={() => dispatch({ type: 'OPEN_RESET_CONFIRM' })}>
             Reset game
           </button>

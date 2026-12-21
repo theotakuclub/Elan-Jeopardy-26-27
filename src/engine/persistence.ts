@@ -110,8 +110,6 @@ export function loadState(storage: StorageLike, fallback: GameState = createInit
       auctionClosed: parsed.auctionClosed ?? false,
       open: null,
       resetConfirmOpen: false,
-      // Undo history is deliberately not persisted.
-      history: [],
     };
   } catch {
     return fallback;
@@ -220,8 +218,6 @@ export function deserializeSave(
       auctionClosed: parsed.auctionClosed ?? false,
       open: null,
       resetConfirmOpen: false,
-      // Undo history is deliberately not persisted.
-      history: [],
     },
   };
 }
