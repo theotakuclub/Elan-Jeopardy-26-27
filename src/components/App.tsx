@@ -118,6 +118,7 @@ export function App() {
             used,
             usable: false,
             canUse: false,
+            reversible: false,
             canUnuse: false,
             lost: false,
             note: locked ? 'spent — no board questions left' : 'always on',
@@ -136,6 +137,7 @@ export function App() {
             used,
             usable: true,
             canUse: signingOpen && !locked,
+            reversible: true,
             canUnuse: !fired && !locked,
             lost,
             note: used
@@ -160,6 +162,7 @@ export function App() {
             used,
             usable: true,
             canUse: !locked,
+            reversible: true,
             canUnuse: !fired && !locked,
             lost,
             note: used ? (fired ? `drunk by ${victim?.name ?? 'someone'}` : `aimed at ${victim?.name ?? '—'}`) : 'pick a victim',
@@ -176,9 +179,12 @@ export function App() {
             used,
             usable: true,
             canUse: !locked,
-            canUnuse: !locked,
+            // One use, and it is gone: the scores are already levelled, so
+            // there is nothing pending to call back.
+            reversible: false,
+            canUnuse: false,
             lost,
-            note: used ? 'scores levelled' : 'pick a team to level with',
+            note: used ? 'scores levelled — spent' : 'pick a team to level with',
           },
         ];
       }
@@ -194,6 +200,7 @@ export function App() {
             usable: true,
             // Not over a tile, and only while there is a question left to dance.
             canUse: !locked && !open && nextDance !== null,
+            reversible: true,
             canUnuse: !danced && !locked,
             lost,
             note: used
@@ -211,7 +218,17 @@ export function App() {
 
       return [
         team.id,
-        { id: curio.id, name: curio.name, used, usable: true, canUse: !locked, canUnuse: !used && !locked, lost, note: '' },
+        {
+          id: curio.id,
+          name: curio.name,
+          used,
+          usable: true,
+          canUse: !locked,
+          reversible: true,
+          canUnuse: !used && !locked,
+          lost,
+          note: '',
+        },
       ];
     }),
   );

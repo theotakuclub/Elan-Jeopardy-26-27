@@ -73,25 +73,30 @@ describe('the Soul Chain', () => {
     expect(reducer(state, { type: 'USE_CURIO', curioId: CURIO_SOUL_CHAIN, targetTeamId: 'team-1' })).toBe(state);
   });
 
-  it('undoes exactly, even after more questions have been scored', () => {
+  it('cannot be undone: one use and it is spent', () => {
+    let state = give(withScores({ 'team-1': 1000, 'team-2': 2000 }), CURIO_SOUL_CHAIN, 'team-1');
+    state = reducer(state, { type: 'USE_CURIO', curioId: CURIO_SOUL_CHAIN, targetTeamId: 'team-2' });
+    expect(scoreOf(state, 'team-1')).toBe(1500);
+
+    expect(reducer(state, { type: 'UNUSE_CURIO', curioId: CURIO_SOUL_CHAIN })).toBe(state);
+    expect(state.holdings[CURIO_SOUL_CHAIN].used).toBe(true);
+  });
+
+  it('cannot be used a second time either', () => {
+    let state = give(withScores({ 'team-1': 1000, 'team-2': 2000, 'team-3': 3000 }), CURIO_SOUL_CHAIN, 'team-1');
+    state = reducer(state, { type: 'USE_CURIO', curioId: CURIO_SOUL_CHAIN, targetTeamId: 'team-2' });
+    const again = reducer(state, { type: 'USE_CURIO', curioId: CURIO_SOUL_CHAIN, targetTeamId: 'team-3' });
+    expect(again).toBe(state);
+    expect(scoreOf(state, 'team-3')).toBe(3000);
+  });
+
+  it('records what it moved, for the save file to carry', () => {
     let state = give(withScores({ 'team-1': 1000, 'team-2': 2000 }), CURIO_SOUL_CHAIN, 'team-1');
     state = reducer(state, { type: 'USE_CURIO', curioId: CURIO_SOUL_CHAIN, targetTeamId: 'team-2' });
     expect(state.holdings[CURIO_SOUL_CHAIN].awards).toEqual([
       { teamId: 'team-1', amount: 500 },
       { teamId: 'team-2', amount: -500 },
     ]);
-
-    // Three more questions go by.
-    state = reducer(state, { type: 'ADJUST_SCORE', teamId: 'team-1', amount: 400 });
-    state = reducer(state, { type: 'ADJUST_SCORE', teamId: 'team-2', amount: -200 });
-    state = reducer(state, { type: 'ADJUST_SCORE', teamId: 'team-3', amount: 600 });
-
-    state = reducer(state, { type: 'UNUSE_CURIO', curioId: CURIO_SOUL_CHAIN });
-    // Back to what each would have been without the chain: 1000+400, 2000-200.
-    expect(scoreOf(state, 'team-1')).toBe(1400);
-    expect(scoreOf(state, 'team-2')).toBe(1800);
-    expect(state.holdings[CURIO_SOUL_CHAIN].used).toBe(false);
-    expect(state.holdings[CURIO_SOUL_CHAIN].awards).toBeUndefined();
   });
 
   it('does nothing when both teams are already level', () => {
@@ -263,10 +268,12 @@ describe('dessert locks every curio', () => {
   });
 
   it('disables Undo use as well', () => {
-    let state = give(withScores({ 'team-1': 1000, 'team-2': 2000 }), CURIO_SOUL_CHAIN, 'team-1');
-    state = reducer(state, { type: 'USE_CURIO', curioId: CURIO_SOUL_CHAIN, targetTeamId: 'team-2' });
-    state = intoDessert(state);
-    expect(reducer(state, { type: 'UNUSE_CURIO', curioId: CURIO_SOUL_CHAIN })).toBe(state);
+    let state = give(withScores({ 'team-1': 1000 }), CURIO_POISONED_CHALICE, 'team-1');
+    state = reducer(state, { type: 'USE_CURIO', curioId: CURIO_POISONED_CHALICE, targetTeamId: 'team-2' });
+    expect(reducer(state, { type: 'UNUSE_CURIO', curioId: CURIO_POISONED_CHALICE }).chalice).toBeNull();
+
+    const locked = intoDessert(state);
+    expect(reducer(locked, { type: 'UNUSE_CURIO', curioId: CURIO_POISONED_CHALICE })).toBe(locked);
   });
 
   it('stops the Life Orb applying', () => {

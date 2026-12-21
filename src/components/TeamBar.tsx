@@ -15,7 +15,13 @@ export interface HeldCurio {
   usable: boolean;
   /** May it be used right now? Saturn only binds during a signing stage. */
   canUse: boolean;
-  /** May a mis-aimed curio still be called back? */
+  /**
+   * Can this kind of curio EVER be called back? The Soul Chain cannot: it
+   * levels two scores and is spent, so there is no Undo button at all —
+   * different from one that is merely too late to undo.
+   */
+  reversible: boolean;
+  /** May a mis-aimed curio still be called back right now? */
   canUnuse: boolean;
   /** Dessert came and it was never used: it is gone. */
   lost: boolean;
@@ -100,7 +106,7 @@ export function TeamBar({
                   Use
                 </button>
               ) : null}
-              {!curio.lost && curio.usable && curio.used ? (
+              {!curio.lost && curio.usable && curio.used && curio.reversible ? (
                 <button
                   type="button"
                   className="team-card__curio-unuse"

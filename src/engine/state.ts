@@ -404,6 +404,11 @@ export function reducer(state: GameState, action: Action): GameState {
       let dancesPlayed = state.dancesPlayed;
       let open = state.open;
 
+      // The Soul Chain is spent the instant it is used: it levels two scores
+      // there and then, with nothing pending that could be called back. A
+      // genuine mis-click is corrected with the manual score adjuster.
+      if (action.curioId === CURIO_SOUL_CHAIN) return state;
+
       if (action.curioId === CURIO_POISONED_CHALICE) {
         if (state.chalice?.firedOn) return state;
         chalice = null;
@@ -423,7 +428,10 @@ export function reducer(state: GameState, action: Action): GameState {
         if (state.open?.kind === 'dance') open = null;
       }
 
-      // Whatever the curio moved, it gives back — exactly.
+      // Whatever a called-back curio moved, it gives back — exactly. No
+      // curio reaches this today (the Soul Chain is the only one that moves
+      // points on use, and it cannot be called back), but a curio that both
+      // pays and can be cancelled must undo itself, not leave the points.
       const teams = holding.awards?.length
         ? applyAwards(state.teams, invertAwards(holding.awards))
         : state.teams;

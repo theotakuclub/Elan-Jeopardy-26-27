@@ -183,9 +183,11 @@ that cell from scratch, so if the target no longer gains, the chalice goes
 back to waiting.
 
 **Soul Chain** — **Use** asks who to chain yourself to (not the holder). Both
-scores become the average of the two at once, rounded to a whole point. The
-change is stored as the signed difference to each team, so **Undo use** gives
-back exactly what it took even if a dozen questions have been scored since.
+scores become the average of the two at once, rounded to a whole point.
+**There is no undo**: the chain is spent the instant it is used, and the
+scores are already levelled. If it was aimed at the wrong team, correct it
+with the manual score adjuster (click a team's score). The save file records
+what the chain moved, so you can see exactly what to put back.
 
 **The Last Dance** — **Use** is only offered when no question is open. Pick a
 partner and a question opens from `public/data/last-dance.json`, played by
