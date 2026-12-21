@@ -127,6 +127,16 @@ input::placeholder { color: var(--color-placeholder); }
 }
 .reset-button:hover { background: var(--color-secondary-hover); color: var(--color-text); }
 
+/* ADDED: the autosave status. Quiet when all is well, loud only when the
+   write failed — the host should never have to wonder if the file is live. */
+.save-status {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+.save-status[data-state="saved"] { color: var(--color-positive); }
+.save-status[data-state="error"] { color: var(--color-negative); }
+
 /* Team bar */
 .team-card {
   border: var(--border-width) solid var(--color-border);
@@ -149,14 +159,22 @@ input::placeholder { color: var(--color-placeholder); }
 .team-card__name:hover { color: var(--color-text); }
 .team-card__name:focus-visible { outline-offset: var(--space-1); color: var(--color-text); }
 .team-card__score {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-transparent);
+  color: var(--color-text);
+  cursor: pointer;
   font-family: var(--font-display);
   font-size: var(--font-size-team-score);
   font-weight: var(--font-weight-black);
   line-height: var(--line-height-tight);
   font-variant-numeric: tabular-nums;
 }
+.team-card__score:hover { color: var(--color-accent); }
 .team-card__score[data-negative="true"],
 .scoring-panel__score[data-negative="true"] { color: var(--color-negative); }
+.team-card__score[data-negative="true"]:hover { color: var(--color-negative); }
 
 /* Overlays share the page background */
 .question-view,
@@ -433,6 +451,53 @@ img.question-view__image-frame {
   background: var(--color-secondary-hover);
 }
 .scoring-panel__row[data-selected="true"] .scoring-panel__wager { color: var(--color-positive); }
+/* ADDED: the verdict controls. Unpicked they read as quiet secondary buttons;
+   picked, they take the colour of what they will do to the score. */
+.scoring-panel__verdict-button,
+.scoring-panel__count-step,
+.scoring-panel__part {
+  min-height: var(--control-height-small);
+  padding: 0 var(--space-3);
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-verdict);
+}
+.scoring-panel__verdict-button:hover:not(:disabled),
+.scoring-panel__count-step:hover:not(:disabled),
+.scoring-panel__part:hover:not(:disabled) { background: var(--color-secondary-hover); color: var(--color-text); }
+
+.scoring-panel__verdict-button[data-verdict="right"][data-selected="true"],
+.scoring-panel__part[data-selected="true"] {
+  border-color: var(--color-positive);
+  background: var(--color-positive-soft);
+  color: var(--color-positive);
+}
+.scoring-panel__verdict-button[data-verdict="wrong"][data-selected="true"] {
+  border-color: var(--color-negative);
+  background: var(--color-negative-soft);
+  color: var(--color-negative);
+}
+.scoring-panel__part { white-space: nowrap; }
+.scoring-panel__part-points { font-variant-numeric: tabular-nums; opacity: var(--opacity-disabled); }
+
+.scoring-panel__count-value {
+  font-family: var(--font-display);
+  font-size: var(--font-size-verdict);
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
+}
+.scoring-panel__delta {
+  color: var(--color-positive);
+  font-family: var(--font-display);
+  font-size: var(--font-size-verdict);
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
+}
+.scoring-panel__delta[data-negative="true"] { color: var(--color-negative); }
+/* A row with a verdict on it stands out from the ones left alone. */
+.scoring-panel__row[data-selected="true"] { border-color: var(--color-border-strong); }
+
 /* A value the engine could not parse: flagged, and never submitted. */
 .scoring-panel__custom-input[data-invalid="true"] { border-color: var(--color-negative); color: var(--color-negative); }
 .scoring-panel__summary[data-invalid="true"] { color: var(--color-negative); font-weight: var(--font-weight-bold); }
@@ -455,6 +520,28 @@ img.question-view__image-frame {
 .confirm-dialog__text { color: var(--color-text-muted); }
 .confirm-dialog__confirm { background: var(--color-negative); color: var(--color-on-accent); }
 .confirm-dialog__confirm:hover { background: var(--color-negative); border-color: var(--color-focus); }
+/* Applying an adjustment is not a destructive act, so it reads as the accent. */
+.confirm-dialog__confirm[data-adjust="true"] { background: var(--color-accent); }
+.confirm-dialog__confirm[data-adjust="true"]:hover { background: var(--color-accent-hover); }
+
+/* ADDED: the by-hand score adjustment. */
+.adjust__score { font-variant-numeric: tabular-nums; }
+.adjust__score[data-negative="true"] { color: var(--color-negative); }
+.adjust__quick-button {
+  min-height: var(--control-height-small);
+  padding: 0 var(--space-2);
+  border-color: var(--color-positive);
+  background: var(--color-surface);
+  color: var(--color-positive);
+  font-size: var(--font-size-verdict);
+  font-variant-numeric: tabular-nums;
+}
+.adjust__quick-button:hover { background: var(--color-positive-soft); }
+.adjust__quick-button[data-negative="true"] { border-color: var(--color-negative); color: var(--color-negative); }
+.adjust__quick-button[data-negative="true"]:hover { background: var(--color-negative-soft); }
+.adjust__input { font-variant-numeric: tabular-nums; }
+.adjust__input[data-invalid="true"] { border-color: var(--color-negative); color: var(--color-negative); }
+.adjust__error { color: var(--color-negative); font-size: var(--font-size-label); font-weight: var(--font-weight-bold); }
 
 .loading-screen { color: var(--color-text-muted); font-size: var(--font-size-header); }
 .error-screen__inner {

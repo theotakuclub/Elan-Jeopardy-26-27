@@ -162,6 +162,17 @@
   --gap-match-column: clamp(0.75rem, 2.5vw, 3rem);
   --gap-match-label: clamp(0.4rem, 0.8vw, 0.9rem);
   --match-label-width: 1.5em;
+  /* Scoring a question: the verdict buttons and the running total per team. */
+  --verdict-min-width: 5rem;
+  --scoring-columns-parts: 2;
+  --quick-adjust-columns: 6;
+  --gap-adjust: clamp(0.3rem, 0.6vw, 0.6rem);
+  --count-value-width: 3.5em;
+  --delta-width: 4em;
+  --gap-verdict: clamp(0.3rem, 0.5vw, 0.6rem);
+  --font-size-verdict: clamp(0.75rem, min(0.95vw, 1.8vh), 1.2rem);
+  --color-positive-soft: #e3f6ea;
+  --color-negative-soft: #fbe8e7;
   /* Revealed answer of a matching question: the pairs, lined up. */
   /* The pairs are a grid of pictures, so their answer box runs the full width
      of the clue area rather than being capped like a line of answer text. */

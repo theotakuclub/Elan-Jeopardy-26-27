@@ -6,6 +6,7 @@
 import { STORAGE_VERSION, TEAM_COUNT } from './constants';
 import { FINAL_CELL_KEY, cellKey } from './cellKey';
 import { applyAwards, finalAwards, invertAwards } from './scoring';
+import type { Verdict } from './scoring';
 import type { Action, GameState, OpenView, Team } from './types';
 
 export function createTeams(count: number = TEAM_COUNT): Team[] {
@@ -24,6 +25,7 @@ export function createInitialState(teamCount: number = TEAM_COUNT): GameState {
     open: null,
     wagers: {},
     finalResult: null,
+    results: {},
     resetConfirmOpen: false,
   };
 }
@@ -40,6 +42,17 @@ export function isUsed(state: GameState, categoryId: string, questionId: string)
 
 export function isFinalUsed(state: GameState): boolean {
   return state.used[FINAL_CELL_KEY] === true;
+}
+
+/** How many board questions have been played — used cells, Final aside. */
+export function completedCount(state: GameState): number {
+  return Object.keys(state.used).filter((key) => key !== FINAL_CELL_KEY).length;
+}
+
+/** What the host already decided for the open question, for reopening the sheet. */
+export function openVerdicts(state: GameState): Record<string, Verdict> {
+  const key = openCellKey(state.open);
+  return (key && state.results[key]?.verdicts) || {};
 }
 
 function withoutKey(used: GameState['used'], key: string): GameState['used'] {
@@ -90,11 +103,21 @@ export function reducer(state: GameState, action: Action): GameState {
       return { ...state, open: { ...state.open, scoringOpen: false } };
 
     case 'AWARD_POINTS': {
-      const teams = applyAwards(state.teams, action.awards);
-      const open = state.open
-        ? { ...state.open, scoringOpen: false, awarded: state.open.awarded || action.awards.length > 0 }
-        : null;
-      return { ...state, teams, open };
+      // Scoring the same cell again replaces what it paid out before, rather
+      // than paying twice, so the host can reopen a question and correct it.
+      const key = openCellKey(state.open);
+      const previous = key ? state.results[key]?.awards : undefined;
+      let teams = state.teams;
+      if (previous?.length) teams = applyAwards(teams, invertAwards(previous));
+      teams = applyAwards(teams, action.awards);
+
+      const results = { ...state.results };
+      if (key) {
+        if (action.awards.length > 0) results[key] = { awards: action.awards, verdicts: action.verdicts ?? {} };
+        else delete results[key];
+      }
+      const open = state.open ? { ...state.open, scoringOpen: false, awarded: action.awards.length > 0 } : null;
+      return { ...state, teams, results, open };
     }
 
     case 'AWARD_FINAL': {
@@ -161,6 +184,17 @@ export function reducer(state: GameState, action: Action): GameState {
         ...state,
         teams: state.teams.map((t) => (t.id === action.teamId ? { ...t, name: action.name } : t)),
       };
+
+    case 'ADJUST_SCORE':
+      // A straight correction by the host, outside any question. It is not
+      // recorded against a cell, so re-scoring a question never undoes it.
+      return {
+        ...state,
+        teams: state.teams.map((t) => (t.id === action.teamId ? { ...t, score: t.score + action.amount } : t)),
+      };
+
+    case 'LOAD_SAVE':
+      return { ...action.state, open: null, resetConfirmOpen: false };
 
     case 'OPEN_RESET_CONFIRM':
       return { ...state, resetConfirmOpen: true };

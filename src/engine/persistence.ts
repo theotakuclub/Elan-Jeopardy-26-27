@@ -1,11 +1,12 @@
 /**
- * Saving the game to localStorage so a refresh never wipes a game in progress.
- * Only durable facts are saved: team names, scores, used cells, final wagers
- * and the Final Jeopardy winner. Which overlay happens to be open is
+ * Saving the game: to localStorage so a refresh never wipes a game in progress,
+ * and to a file the host keeps.
+ * Only durable facts are saved: team names, scores, used cells, final wagers,
+ * the Final Jeopardy winner and what each cell has paid out. Which overlay happens to be open is
  * deliberately NOT saved.
  */
 import { STORAGE_KEY, STORAGE_VERSION } from './constants';
-import { createInitialState } from './state';
+import { completedCount, createInitialState, isFinalUsed } from './state';
 import type { GameState } from './types';
 
 /** The shape written to storage. Kept narrow so it stays easy to migrate. */
@@ -15,6 +16,7 @@ interface PersistedState {
   used: Record<string, true>;
   wagers: Record<string, number>;
   finalResult: string | null;
+  results: GameState['results'];
 }
 
 /** Minimal storage surface, so tests can pass a fake. */
@@ -31,6 +33,7 @@ export function toPersisted(state: GameState): PersistedState {
     used: state.used,
     wagers: state.wagers,
     finalResult: state.finalResult,
+    results: state.results,
   };
 }
 
@@ -66,6 +69,7 @@ export function loadState(storage: StorageLike, fallback: GameState = createInit
       used: { ...parsed.used },
       wagers: { ...(parsed.wagers ?? {}) },
       finalResult: parsed.finalResult ?? null,
+      results: { ...(parsed.results ?? {}) },
       open: null,
       resetConfirmOpen: false,
     };
@@ -89,4 +93,82 @@ export function clearState(storage: StorageLike): void {
   } catch {
     /* ignore */
   }
+}
+
+/* ------------------------------------------------------------------------ *
+ * Saving the game to a file.
+ *
+ * localStorage survives a refresh but not a different machine, a cleared
+ * browser or a laptop that dies mid-game. A save file is the copy the host
+ * controls: one JSON file, written and read back by the same shape that goes
+ * into storage.
+ * ------------------------------------------------------------------------ */
+
+/**
+ * What a save file holds: the persisted game, when it was written, and how
+ * far through the board the game is. The progress fields are written for the
+ * host reading the file — they are derived from `used`, so loading recomputes
+ * them rather than trusting what is in the file.
+ */
+export interface SaveFile extends PersistedState {
+  savedAt: string;
+  questionsCompleted: number;
+  finalPlayed: boolean;
+}
+
+/** The game as a save file's text. Pretty-printed so it can be read and edited. */
+export function serializeSave(state: GameState, now: Date = new Date()): string {
+  const save: SaveFile = {
+    ...toPersisted(state),
+    savedAt: now.toISOString(),
+    questionsCompleted: completedCount(state),
+    finalPlayed: isFinalUsed(state),
+  };
+  return `${JSON.stringify(save, null, 2)}\n`;
+}
+
+/** A name that sorts by when it was saved. */
+export function saveFileName(now: Date = new Date()): string {
+  const stamp = now.toISOString().slice(0, 16).replace(/[:T]/g, '-');
+  return `jeopardy-save-${stamp}.json`;
+}
+
+/**
+ * Read a save file back. Returns the restored game, or a readable reason it
+ * could not be used — a half-read file must never quietly wipe a live game.
+ */
+export function deserializeSave(
+  text: string,
+  fallback: GameState = createInitialState(),
+): { ok: true; state: GameState } | { ok: false; problem: string } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (err) {
+    return { ok: false, problem: `that file is not valid JSON — ${(err as Error).message}` };
+  }
+  if (!isPersisted(parsed)) {
+    const version = (parsed as { version?: unknown } | null)?.version;
+    return {
+      ok: false,
+      problem:
+        typeof version === 'number' && version !== STORAGE_VERSION
+          ? `that save was written by version ${version}; this game reads version ${STORAGE_VERSION}`
+          : 'that file is not a Jeopardy save — it is missing the teams, scores or used cells',
+    };
+  }
+  return {
+    ok: true,
+    state: {
+      ...fallback,
+      version: STORAGE_VERSION,
+      teams: parsed.teams.map((t) => ({ ...t })),
+      used: { ...parsed.used },
+      wagers: { ...(parsed.wagers ?? {}) },
+      finalResult: parsed.finalResult ?? null,
+      results: { ...(parsed.results ?? {}) },
+      open: null,
+      resetConfirmOpen: false,
+    },
+  };
 }

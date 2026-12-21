@@ -64,6 +64,11 @@ body { display: flex; flex-direction: column; overflow: hidden; }
 }
 .team-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: var(--space-2) var(--space-3); }
 .team-card__name { width: 100%; min-width: 0; }
+/* The score is the way in to adjusting it, so it is a button, but it keeps the
+   plain look of the text it replaced. */
+.team-card__score { width: 100%; min-width: 0; justify-content: flex-start; }
+/* Where the game is being written to, beside the board's other controls. */
+.save-status { flex-shrink: 1; min-width: 0; align-self: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Fullscreen overlays: header + clue only. Scoring opens in the shared sheet. */
 .question-view,
@@ -325,6 +330,20 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 .scoring-panel__score { flex-shrink: 0; white-space: nowrap; }
 .scoring-panel__custom-input { width: 100%; min-width: var(--custom-input-min-width); }
 
+/* ADDED: scoring a board question by verdict rather than by typing. The row
+   holds whichever control the question's scoring plan calls for, then the
+   Wrong button and the running total. */
+.scoring-panel__verdict { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-verdict); min-width: 0; }
+.scoring-panel__verdict-button { flex: 1 1 var(--verdict-min-width); min-width: var(--verdict-min-width); }
+.scoring-panel__count { display: flex; align-items: center; gap: var(--gap-verdict); }
+.scoring-panel__count-step { flex-shrink: 0; padding: 0 var(--space-3); }
+.scoring-panel__count-value { min-width: var(--count-value-width); text-align: center; white-space: nowrap; }
+/* Part buttons size to their own label and wrap to the next line rather than
+   squeezing their text; a parts question gets wider rows to hold them. */
+.scoring-panel__part { flex: 0 1 auto; min-width: 0; }
+.scoring-panel[data-mode="parts"] .scoring-panel__rows { grid-template-columns: repeat(var(--scoring-columns-parts), minmax(0, 1fr)); }
+.scoring-panel__delta { flex-shrink: 0; min-width: var(--delta-width); text-align: end; white-space: nowrap; }
+
 /* ADDED: Final Jeopardy is settled by picking one winner, so its rows carry a
    radio and the wager outcome instead of a typed amount. */
 .scoring-panel__outcome { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
@@ -349,6 +368,11 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 .confirm-dialog__title { margin: 0; }
 .confirm-dialog__text { margin: 0; }
 .confirm-dialog__actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+
+/* ADDED: adjusting one team's score by hand. */
+.adjust__quick { display: grid; grid-template-columns: repeat(var(--quick-adjust-columns), minmax(0, 1fr)); gap: var(--gap-adjust); }
+.adjust__input { width: 100%; }
+.adjust__error { margin: 0; }
 
 .loading-screen,
 .error-screen {

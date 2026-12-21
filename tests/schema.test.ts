@@ -413,3 +413,81 @@ describe('matching answers shown as pairs', () => {
     }
   });
 });
+
+describe('answer parts', () => {
+  const withParts = (parts: unknown, value = 600) => {
+    const cat = validCategory();
+    cat.questions[0] = validQuestion({ value, answer: { text: 'Three things', parts } });
+    return validateCategory('categories/parts.json', cat);
+  };
+
+  it('accepts parts that add up to the question value', () => {
+    expect(
+      withParts([
+        { label: 'A', points: 200 },
+        { label: 'B', points: 200 },
+        { label: 'C', points: 200 },
+      ]).ok,
+    ).toBe(true);
+  });
+
+  it('accepts an uneven split that still adds up', () => {
+    expect(
+      withParts(
+        [
+          { label: 'X', points: 300 },
+          { label: 'Y', points: 200 },
+          { label: 'Z', points: 300 },
+        ],
+        800,
+      ).ok,
+    ).toBe(true);
+  });
+
+  it('rejects parts that do not add up to the value', () => {
+    const result = withParts([
+      { label: 'A', points: 200 },
+      { label: 'B', points: 100 },
+    ]);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.issues[0].problem).toContain('worth 600');
+  });
+
+  it('rejects a duplicated part label', () => {
+    const result = withParts([
+      { label: 'A', points: 300 },
+      { label: 'A', points: 300 },
+    ]);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.issues.some((i) => i.problem.includes('duplicate part label'))).toBe(true);
+  });
+
+  it('rejects a question scored by both pairs and parts', () => {
+    const cat = validCategory();
+    cat.questions[0] = validQuestion({
+      value: 400,
+      answer: {
+        text: 'Both',
+        pairs: [['1', 'A']],
+        parts: [
+          { label: 'A', points: 200 },
+          { label: 'B', points: 200 },
+        ],
+      },
+    });
+    const result = validateCategory('categories/both.json', cat);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.issues.some((i) => i.problem.includes('not both'))).toBe(true);
+  });
+
+  it('every I Can\u2019t Read question splits into parts that add up', () => {
+    const raw = JSON.parse(readFileSync(join(DATA, 'categories', 'i-cant-read.json'), 'utf8')) as {
+      questions: Array<{ id: string; value: number; answer: { parts?: Array<{ points: number }> } }>;
+    };
+    for (const q of raw.questions) {
+      expect(q.answer.parts, `${q.id} has no parts`).toBeDefined();
+      const total = q.answer.parts!.reduce((s, p) => s + p.points, 0);
+      expect(total, `${q.id} parts total`).toBe(q.value);
+    }
+  });
+});

@@ -22,6 +22,9 @@ export const LONG_PROMPT_CHARS = 120;
  */
 export const MAX_IMAGES_PER_QUESTION = 16;
 
+/** How many parts a multi-part answer may be split into. */
+export const MAX_ANSWER_PARTS = 8;
+
 /** How many rows a two-column matching table may have. */
 export const MAX_MATCH_ROWS = 12;
 

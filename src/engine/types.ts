@@ -2,7 +2,7 @@
 import type { Category } from './Category';
 import type { CellKey } from './cellKey';
 import type { FinalQuestionData } from './schema';
-import type { Award } from './scoring';
+import type { Award, Verdict } from './scoring';
 
 export interface Team {
   id: string;
@@ -54,8 +54,20 @@ export interface GameState {
    * host can correct a mis-click: applying a new winner first undoes this one.
    */
   finalResult: string | null;
+  /**
+   * What each cell has already paid out, by cellKey. Kept for the same reason
+   * as finalResult: scoring a question again corrects the result instead of
+   * paying it twice, and the sheet reopens showing what was decided.
+   */
+  results: Record<CellKey, CellResult>;
   /** Is the "Reset game" confirmation showing? */
   resetConfirmOpen: boolean;
+}
+
+/** What a cell paid out, and the verdicts that produced it. */
+export interface CellResult {
+  awards: Award[];
+  verdicts: Record<string, Verdict>;
 }
 
 export type Action =
@@ -64,7 +76,7 @@ export type Action =
   | { type: 'REVEAL_ANSWER' }
   | { type: 'OPEN_SCORING' }
   | { type: 'CLOSE_SCORING' }
-  | { type: 'AWARD_POINTS'; awards: Award[] }
+  | { type: 'AWARD_POINTS'; awards: Award[]; verdicts?: Record<string, Verdict> }
   | { type: 'AWARD_FINAL'; winnerTeamId: string }
   | { type: 'SET_WAGERS'; wagers: Record<string, number> }
   | { type: 'EDIT_WAGERS' }
@@ -73,6 +85,8 @@ export type Action =
   | { type: 'MARK_USED'; categoryId: string; questionId: string }
   | { type: 'UNMARK_USED'; categoryId: string; questionId: string }
   | { type: 'SET_TEAM_NAME'; teamId: string; name: string }
+  | { type: 'ADJUST_SCORE'; teamId: string; amount: number }
+  | { type: 'LOAD_SAVE'; state: GameState }
   | { type: 'OPEN_RESET_CONFIRM' }
   | { type: 'CLOSE_RESET_CONFIRM' }
   | { type: 'RESET_GAME' };

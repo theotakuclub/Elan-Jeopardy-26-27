@@ -46,6 +46,44 @@ Then open the printed URL and press F11 for fullscreen. Scores, team names and
 used cells are saved to `localStorage`, so a refresh or an accidental browser
 close does not lose the game. "Reset game" (with a confirmation) clears it.
 
+### Autosaving to a file
+
+`localStorage` survives a refresh but not a different machine, a cleared
+browser or a laptop that gives up mid-game. So the game also writes itself to
+a file on disk as you play.
+
+Press **Autosave to file…** once and choose where the file goes. After that
+there is nothing to press: every change — a score, a team name, a question
+marked used, a Final Jeopardy wager — is written to that file a moment after
+it settles. The board shows **Saved to <your file>** while it is live, and
+says so in red if a write ever fails. **Stop autosave** ends it and leaves the
+file as it is.
+
+A browser cannot write to your disk unasked, which is why the one-off pick
+exists. Chrome and Edge support this; in a browser that does not, the board
+says so instead of offering the button.
+
+**Open save…** picks up an existing save: it loads the game *and* keeps
+writing to that same file, so resuming a game and continuing to save it are
+one action. A file that is not a save, or one from a different version, is
+refused with a message saying why, and the game in front of you is untouched.
+
+The file is readable JSON. Alongside the game it records when it was written
+and how far through the board you are:
+
+```json
+"savedAt": "2026-12-19T15:22:00.000Z",
+"questionsCompleted": 2,
+"finalPlayed": false
+```
+
+Those two figures are for you to read — loading recounts them from the used
+cells rather than trusting the file, so editing them by hand changes nothing.
+
+After a refresh the browser will not write to the file again without being
+asked, so the board offers **Resume autosave** for the file you were using.
+One click and it carries on.
+
 ---
 
 ## How the host drives it
@@ -54,16 +92,42 @@ close does not lose the game. "Reset game" (with a confirmation) clears it.
 | --- | --- |
 | Click a board cell | Opens the question fullscreen. |
 | **Show answer** | Reveals the answer. For a matching question it lines the pairs up — each picture beside the one it goes with — instead of reciting "1 D · 2 F". |
-| **Award points** | Opens the scoring sheet: one typed amount per team. Nothing changes until **Submit scores**. |
+| **Award points** | Opens the scoring sheet: mark who got it right. Nothing changes until **Submit scores**. |
 | **Home** | Returns to the board **and** greys the cell out. |
 | **← Back** or `Esc` | Returns to the board and leaves the cell alone. |
 | Click a greyed-out cell | Puts it back on the board (for a cell marked by mistake). |
 | **Final Jeopardy** | Collects every team's wager first, then shows the clue. Scored by picking the winner — see below. |
 | Team name field | Click and type. |
+| Click a team's **score** | Opens a box to correct that team by hand — quick ±100/200/500 buttons, or type any amount. |
+| **Autosave to file…** | Pick a file once; from then on every change writes itself to it. |
+| **Open save…** | Open an existing save, and keep writing to that same file. |
 
-In the scoring sheet, type `+400` to award and `-400` to deduct. A blank box
-means no change. Scores are allowed to go negative. `Esc` closes the sheet
+### Scoring a question
+
+There is nothing to type. The sheet lists the eight teams and the question's
+own value does the arithmetic:
+
+- **Most questions** — press **Right** on the team that got it (only one team
+  can be right) and **Wrong** on any team that should lose the points. Right
+  gains the full value, Wrong loses it, and a team you leave alone is
+  untouched.
+- **Match the Following** — the value is split equally across the matches, so
+  the host just sets **how many** of the 7 each team got with the −/+ buttons.
+  5 of 7 on a 1000 question pays 714, and all 7 pays exactly 1000. A **Wrong**
+  button is there too, and costs the full value. The matches are one shared
+  pool: a 7-match question hands out 7 in total however they are split, and
+  the footer counts down what is left, so you cannot award more matches than
+  the question has.
+- **I Can't Read** — the answer is worth different amounts per part, so each
+  part is a button. Tick the ones a team got and it gains their total.
+
+Each row shows what that team will gain or lose before you commit, and nothing
+changes until **Submit scores**. Scores may go negative. `Esc` closes the sheet
 without applying anything.
+
+**Got it wrong?** Open the question again and press **Award points**: the sheet
+comes back showing what you decided last time. Change it and submit, and the
+old result is undone first — the score corrects rather than doubling.
 
 ### Final Jeopardy
 

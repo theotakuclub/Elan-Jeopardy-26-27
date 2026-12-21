@@ -72,6 +72,7 @@ ascend — whatever you write is what the cell shows.
 | `answer` | object | yes | `{ text?, image?, pairs? }` — needs `text`, `pairs`, or both. |
 | `answer.text` | string | no* | Revealed by "Show answer". Required unless `answer.pairs` is given. |
 | `answer.pairs` | [string, string][] | no* | The answer to a matching question — see below. |
+| `answer.parts` | object[] | no | The question's points split across named parts — see below. |
 | `answer.image` | MediaImage | no | Optional picture shown beside the revealed answer. |
 | `notes` | string | no | Host-only. Never rendered anywhere. |
 | `dailyDouble` | boolean | no | Accepted and preserved, but the game does not act on it yet. |
@@ -279,6 +280,34 @@ load time: a label that names nothing, or one paired twice, is an error.
 `answer.text` may be left out entirely when `pairs` is present; the pairs are
 the answer. Revealing them hides the clue gallery and the option list, since
 they hold the same pictures.
+
+### Splitting a question's points (`answer.parts`)
+
+By default a question is all-or-nothing: the host marks one team right and it
+gains the whole `value`. A question whose answer has several separately
+scored pieces carries `parts` instead, and the host ticks the ones each team
+got:
+
+```json
+"answer": {
+  "text": "X = Fate/stay night: Unlimited Blade Works · Y = Ufotable · Z = \"Unlimited Budget Works\" (300 + 200 + 300)",
+  "parts": [
+    { "label": "X", "points": 300 },
+    { "label": "Y", "points": 200 },
+    { "label": "Z", "points": 300 }
+  ]
+}
+```
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `label` | string | yes | What the host sees on the button. Keep it short — a word or two. |
+| `points` | integer > 0 | yes | What that part is worth. |
+
+The parts **must add up to the question's `value`**, and their labels must be
+unique; both are checked at load. A question cannot carry both `pairs` and
+`parts` — a matching question already splits its value equally across its
+pairs, so the host enters a count instead.
 
 ### An answer with a picture
 

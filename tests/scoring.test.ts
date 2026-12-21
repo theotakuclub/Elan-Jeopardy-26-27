@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyAwards,
-  awardsFromInputs,
   createInitialState,
   parseAmount,
   reducer,
@@ -23,15 +22,6 @@ describe('parseAmount', () => {
     expect(parseAmount('40.5')).toBeNull();
     expect(parseAmount('++4')).toBeNull();
     expect(parseAmount('4-')).toBeNull();
-  });
-});
-
-describe('awardsFromInputs', () => {
-  it('skips blanks, zeroes and unparseable values', () => {
-    expect(awardsFromInputs({ a: '+100', b: '', c: '0', d: 'nope', e: '-200' })).toEqual([
-      { teamId: 'a', amount: 100 },
-      { teamId: 'e', amount: -200 },
-    ]);
   });
 });
 

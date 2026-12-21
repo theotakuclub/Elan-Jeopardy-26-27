@@ -9,7 +9,12 @@
  *   - public/data/**         (the dummy data)
  */
 import { z } from 'zod';
-import { MAX_IMAGES_PER_QUESTION, MAX_MATCH_ROWS, QUESTIONS_PER_CATEGORY } from './constants';
+import {
+  MAX_ANSWER_PARTS,
+  MAX_IMAGES_PER_QUESTION,
+  MAX_MATCH_ROWS,
+  QUESTIONS_PER_CATEGORY,
+} from './constants';
 import { alphaLabel, numericLabel } from './match';
 
 /** A slug: lowercase letters, digits and single dashes. */
@@ -53,6 +58,17 @@ export const MediaSchema = z
   })
   .strict();
 
+/**
+ * One scored part of a multi-part answer, for a question whose points are
+ * split unevenly across its parts — "(300 + 200 + 300)" on an 800 question.
+ */
+export const AnswerPartSchema = z
+  .object({
+    label: z.string().min(1),
+    points: z.number().int().positive(),
+  })
+  .strict();
+
 export const AnswerSchema = z
   .object({
     /** The answer in words. Optional only when `pairs` shows it instead. */
@@ -64,6 +80,12 @@ export const AnswerSchema = z
      * can line the two up instead of reciting "1 D · 2 F".
      */
     pairs: z.array(z.tuple([z.string().min(1), z.string().min(1)])).min(1).max(MAX_IMAGES_PER_QUESTION).optional(),
+    /**
+     * The question's points split across named parts. The host then scores a
+     * team by ticking the parts it got, rather than all-or-nothing. The parts
+     * must add up to the question's `value`.
+     */
+    parts: z.array(AnswerPartSchema).min(2).max(MAX_ANSWER_PARTS).optional(),
   })
   .strict();
 
@@ -143,6 +165,32 @@ function checkQuestionShape(q: z.infer<typeof QuestionObject>, ctx: z.Refinement
   if (!needsAudio && hasAudio) {
     ctx.addIssue({ code: 'custom', path: ['media', 'audio'], message: `type "${q.type}" must not carry audio; use type "audio" or "image_audio"` });
   }
+  const parts = q.answer?.parts;
+  if (parts) {
+    const total = parts.reduce((sum, part) => sum + part.points, 0);
+    if (total !== q.value) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['answer', 'parts'],
+        message: `the parts add up to ${total}, but this question is worth ${q.value}`,
+      });
+    }
+    if (q.answer?.pairs) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['answer', 'parts'],
+        message: 'a question is scored either by its pairs or by its parts, not both',
+      });
+    }
+    const seen = new Set<string>();
+    parts.forEach((part, i) => {
+      if (seen.has(part.label)) {
+        ctx.addIssue({ code: 'custom', path: ['answer', 'parts', i], message: `duplicate part label "${part.label}"` });
+      }
+      seen.add(part.label);
+    });
+  }
+
   const pairs = q.answer?.pairs;
   if (!q.answer?.text && !pairs) {
     ctx.addIssue({ code: 'custom', path: ['answer', 'text'], message: 'an answer needs text, pairs, or both' });
@@ -218,6 +266,7 @@ export const BoardManifestSchema = z
 
 export type LabelStyle = z.infer<typeof LabelStyleSchema>;
 export type MatchGroupData = z.infer<typeof MatchGroupSchema>;
+export type AnswerPartData = z.infer<typeof AnswerPartSchema>;
 export type MatchData = z.infer<typeof MatchSchema>;
 export type MediaImageData = z.infer<typeof MediaImageSchema>;
 export type MediaAudioData = z.infer<typeof MediaAudioSchema>;

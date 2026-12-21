@@ -1,99 +1,59 @@
 /**
- * The scoring sheet. One typed amount per team; NOTHING is applied until the
- * host presses Submit. Two modes:
- *   mode="score"  — signed point adjustments on a board question (AWARD_POINTS)
- *   mode="wager"  — Final Jeopardy wagers collected before the clue (SET_WAGERS)
+ * Final Jeopardy's wager sheet: one typed amount per team, collected before
+ * the clue. NOTHING is applied until the host presses Submit — the wagers are
+ * only spent when a winner is picked.
  *
- * Final Jeopardy is not scored here: it is settled by picking the one winning
- * team in FinalResultPanel.
+ * Board questions are not scored here. The host picks who got them right in
+ * VerdictPanel, and Final Jeopardy itself is settled in FinalResultPanel.
  */
 import { useMemo, useState } from 'react';
 import type { Team } from '../engine';
 import { formatScore, parseAmount } from '../engine';
 
-export type ScoringMode = 'score' | 'wager';
-
 interface ScoringPanelProps {
-  mode: ScoringMode;
   teams: Team[];
-  /** Shown beside the title, e.g. "World Capitals · 400". */
+  /** Shown beside the title, e.g. "Final Jeopardy · Famous Authors". */
   context: string;
-  /** The question's value; drives the placeholder in score mode. */
-  value?: number;
   /** Wagers already entered, used to prefill the boxes when editing them. */
   wagers?: Record<string, number>;
   onCancel: () => void;
-  onSubmitScores?: (amounts: Record<string, string>) => void;
-  onSubmitWagers?: (wagers: Record<string, number>) => void;
+  onSubmitWagers: (wagers: Record<string, number>) => void;
 }
 
-export function ScoringPanel({
-  mode,
-  teams,
-  context,
-  value,
-  wagers,
-  onCancel,
-  onSubmitScores,
-  onSubmitWagers,
-}: ScoringPanelProps) {
+export function ScoringPanel({ teams, context, wagers, onCancel, onSubmitWagers }: ScoringPanelProps) {
   const [amounts, setAmounts] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
-      teams.map((t) => [t.id, mode === 'wager' && wagers?.[t.id] !== undefined ? String(wagers[t.id]) : '']),
-    ),
+    Object.fromEntries(teams.map((t) => [t.id, wagers?.[t.id] !== undefined ? String(wagers[t.id]) : ''])),
   );
   const [showErrors, setShowErrors] = useState(false);
 
   const invalid = useMemo(() => {
     const bad = new Set<string>();
     for (const team of teams) {
-      const raw = amounts[team.id] ?? '';
-      const parsed = parseAmount(raw);
-      if (parsed === null) bad.add(team.id);
-      else if (mode === 'wager' && parsed < 0) bad.add(team.id);
+      const parsed = parseAmount(amounts[team.id] ?? '');
+      if (parsed === null || parsed < 0) bad.add(team.id);
     }
     return bad;
-  }, [amounts, teams, mode]);
+  }, [amounts, teams]);
 
-  const isWager = mode === 'wager';
-  const title = isWager ? 'Enter wagers' : 'Award points';
-  const submitLabel = isWager ? 'Save wagers' : 'Submit scores';
-
-  const placeholder = isWager
-    ? 'Wager'
-    : value !== undefined
-      ? `+${value} or -${value}`
-      : '+100 or -100';
-
-  const summary = (() => {
-    if (showErrors && invalid.size > 0) {
-      return isWager
-        ? 'A wager must be a whole number of 0 or more. Fix the highlighted boxes.'
-        : 'Amounts must look like +400 or -400. Fix the highlighted boxes.';
-    }
-    if (isWager) return 'Type each team’s wager. Nothing is scored yet — wagers are applied when you award points.';
-    if (value !== undefined) return `Type +${value} or -${value} per team. Nothing changes until you press Submit.`;
-    return 'Type each team’s amount as +amount or -amount. Nothing changes until you press Submit.';
-  })();
+  const summary =
+    showErrors && invalid.size > 0
+      ? 'A wager must be a whole number of 0 or more. Fix the highlighted boxes.'
+      : 'Type each team’s wager. Nothing is scored yet — wagers are applied when you pick the winner.';
 
   const submit = () => {
     if (invalid.size > 0) {
       setShowErrors(true);
       return;
     }
-    if (isWager) {
-      const parsed: Record<string, number> = {};
-      for (const team of teams) parsed[team.id] = parseAmount(amounts[team.id] ?? '') ?? 0;
-      onSubmitWagers?.(parsed);
-      return;
-    }
-    onSubmitScores?.(amounts);
+    const parsed: Record<string, number> = {};
+    for (const team of teams) parsed[team.id] = parseAmount(amounts[team.id] ?? '') ?? 0;
+    onSubmitWagers(parsed);
   };
 
   return (
     <section
       className="scoring-panel"
-      data-mode={mode}
+      data-mode="wager"
       role="dialog"
       aria-modal="true"
       aria-labelledby="scoring-heading"
@@ -101,7 +61,7 @@ export function ScoringPanel({
       <div className="scoring-panel__sheet">
         <header className="scoring-panel__header">
           <h2 className="scoring-panel__title" id="scoring-heading">
-            {title}
+            Enter wagers
           </h2>
           <span className="scoring-panel__context">{context}</span>
         </header>
@@ -122,8 +82,8 @@ export function ScoringPanel({
                   id={`amount-${team.id}`}
                   type="text"
                   inputMode="numeric"
-                  pattern={isWager ? '[0-9]+' : '[+-]?[0-9]+'}
-                  placeholder={placeholder}
+                  pattern="[0-9]+"
+                  placeholder="Wager"
                   autoComplete="off"
                   data-invalid={isInvalid ? 'true' : undefined}
                   aria-invalid={isInvalid || undefined}
@@ -146,7 +106,7 @@ export function ScoringPanel({
             Cancel
           </button>
           <button type="button" className="scoring-panel__submit" onClick={submit}>
-            {submitLabel}
+            Save wagers
           </button>
         </footer>
       </div>

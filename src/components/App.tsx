@@ -2,30 +2,42 @@
  * The app shell. Owns no game logic: it reads engine state and dispatches
  * named actions. Every visual decision lives in src/theme/.
  */
-import { useEffect } from 'react';
-import { awardsFromInputs, isFinalUsed } from '../engine';
+import { useEffect, useState } from 'react';
+import { isFinalUsed, openVerdicts, scoringPlan } from '../engine';
 import type { Category, QuestionData } from '../engine';
 import { Board } from './Board';
+import { AdjustDialog } from './AdjustDialog';
 import { ConfirmDialog } from './ConfirmDialog';
+import { SaveStatus } from './SaveStatus';
 import { ErrorScreen } from './ErrorScreen';
 import { FinalResultPanel } from './FinalResultPanel';
 import { FinalView } from './FinalView';
 import { LoadingScreen } from './LoadingScreen';
 import { QuestionView } from './QuestionView';
 import { ScoringPanel } from './ScoringPanel';
+import { VerdictPanel } from './VerdictPanel';
 import { TeamBar } from './TeamBar';
+import { useFileAutoSave } from './useFileAutoSave';
 import { useGame } from './useGame';
 
 export function App() {
   const { state, dispatch, content } = useGame();
   const open = state.open;
+  const [adjusting, setAdjusting] = useState<string | null>(null);
+  const [loadProblem, setLoadProblem] = useState<string | null>(null);
+
+  const sync = useFileAutoSave(state, (loaded) => dispatch({ type: 'LOAD_SAVE', state: loaded }));
 
   // Escape closes the topmost layer only, and never marks a cell used —
   // a stray key must not lose a score.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      if (state.resetConfirmOpen) {
+      if (loadProblem) {
+        setLoadProblem(null);
+      } else if (adjusting) {
+        setAdjusting(null);
+      } else if (state.resetConfirmOpen) {
         dispatch({ type: 'CLOSE_RESET_CONFIRM' });
       } else if (open?.scoringOpen) {
         dispatch({ type: 'CLOSE_SCORING' });
@@ -35,7 +47,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [dispatch, open, state.resetConfirmOpen]);
+  }, [dispatch, open, state.resetConfirmOpen, adjusting, loadProblem]);
 
   if (content.kind === 'loading') return <LoadingScreen />;
   if (content.kind === 'error') return <ErrorScreen issues={content.issues} />;
@@ -49,15 +61,14 @@ export function App() {
     openQuestion = openCategory?.questionById(open.questionId);
   }
 
+  const adjustingTeam = adjusting ? (state.teams.find((t) => t.id === adjusting) ?? null) : null;
+
   const scoringContext =
     open?.kind === 'final'
       ? `Final Jeopardy · ${final.category}`
       : openCategory && openQuestion
         ? `${openCategory.name} · ${openQuestion.value}`
         : '';
-
-  const submitScores = (amounts: Record<string, string>) =>
-    dispatch({ type: 'AWARD_POINTS', awards: awardsFromInputs(amounts) });
 
   return (
     <>
@@ -78,12 +89,17 @@ export function App() {
           >
             Final Jeopardy
           </button>
+          <SaveStatus sync={sync} onProblem={setLoadProblem} />
           <button type="button" className="reset-button" onClick={() => dispatch({ type: 'OPEN_RESET_CONFIRM' })}>
             Reset game
           </button>
         </div>
 
-        <TeamBar teams={state.teams} onRename={(teamId, name) => dispatch({ type: 'SET_TEAM_NAME', teamId, name })} />
+        <TeamBar
+          teams={state.teams}
+          onRename={(teamId, name) => dispatch({ type: 'SET_TEAM_NAME', teamId, name })}
+          onAdjust={setAdjusting}
+        />
       </main>
 
       {open?.kind === 'question' && openCategory && openQuestion ? (
@@ -113,14 +129,15 @@ export function App() {
         />
       ) : null}
 
-      {open?.kind === 'question' && open.scoringOpen ? (
-        <ScoringPanel
-          mode="score"
+      {open?.kind === 'question' && open.scoringOpen && openQuestion ? (
+        <VerdictPanel
+          plan={scoringPlan(openQuestion)}
+          value={openQuestion.value}
           teams={state.teams}
           context={scoringContext}
-          value={openQuestion?.value}
+          initial={openVerdicts(state)}
           onCancel={() => dispatch({ type: 'CLOSE_SCORING' })}
-          onSubmitScores={submitScores}
+          onSubmit={(awards, verdicts) => dispatch({ type: 'AWARD_POINTS', awards, verdicts })}
         />
       ) : null}
 
@@ -137,12 +154,32 @@ export function App() {
 
       {open?.kind === 'final' && open.stage === 'wager' && !open.scoringOpen ? (
         <ScoringPanel
-          mode="wager"
           teams={state.teams}
           context={scoringContext}
           wagers={state.wagers}
           onCancel={() => dispatch({ type: 'CLOSE_VIEW' })}
           onSubmitWagers={(wagers) => dispatch({ type: 'SET_WAGERS', wagers })}
+        />
+      ) : null}
+
+      {adjustingTeam ? (
+        <AdjustDialog
+          team={adjustingTeam}
+          onCancel={() => setAdjusting(null)}
+          onApply={(amount) => {
+            dispatch({ type: 'ADJUST_SCORE', teamId: adjustingTeam.id, amount });
+            setAdjusting(null);
+          }}
+        />
+      ) : null}
+
+      {loadProblem ? (
+        <ConfirmDialog
+          title="That save file could not be used"
+          text={`${loadProblem} The game on screen has not been touched.`}
+          confirmLabel="OK"
+          onCancel={() => setLoadProblem(null)}
+          onConfirm={() => setLoadProblem(null)}
         />
       ) : null}
 

@@ -49,7 +49,8 @@ the same BEM style.
 | `.app` | The page shell: board, actions row, team bar. |
 | `.app__actions` **(added)** | Row holding the Final Jeopardy and Reset buttons. The mockup had the Final button alone; the reset control needed a home. |
 | `.final-button` | The big Final Jeopardy button. |
-| `.reset-button` **(added)** | "Reset game". Styled quiet so it never competes with Final Jeopardy. |
+| `.reset-button` **(added)** | The board's quiet controls: the autosave buttons and "Reset game". Styled so they never compete with Final Jeopardy. |
+| `.save-status` **(added)** | Which file the game is autosaving to. Carries `data-state`. |
 
 ### Board
 
@@ -122,7 +123,15 @@ Mirrors the question overlay: `.final-view`, `.final-view__header`,
 | `.scoring-panel__rows` | Grid of team rows. |
 | `.scoring-panel__row` | One team. |
 | `.scoring-panel__team` / `__name` / `__score` | The label line: name on the left, current score on the right. |
-| `.scoring-panel__custom-input` | The typed amount. Carries `data-invalid`. |
+| `.scoring-panel__custom-input` | The typed wager. Carries `data-invalid`. Only Final Jeopardy's wager sheet uses it. |
+| `.scoring-panel__verdict` **(added)** | The controls for one team on a board question. |
+| `.scoring-panel__verdict-button` **(added)** | Right / Wrong. Carries `data-verdict` and `data-selected`. |
+| `.scoring-panel__count` **(added)** | The how-many-correct control on a matching question. |
+| `.scoring-panel__count-step` **(added)** | Its − and + buttons. |
+| `.scoring-panel__count-value` **(added)** | The running "5 / 7". |
+| `.scoring-panel__part` **(added)** | One part of a split answer. Carries `data-selected`. |
+| `.scoring-panel__part-points` **(added)** | What that part is worth, inside its button. |
+| `.scoring-panel__delta` **(added)** | What this team will gain or lose. Carries `data-negative`. |
 | `.scoring-panel__outcome` **(added)** | In winner mode, the radio and the wager outcome. Replaces the typed input on that row. |
 | `.scoring-panel__winner-radio` **(added)** | Picks the winning team. |
 | `.scoring-panel__wager` **(added)** | "Takes the pot +3600" / "Loses -400" / "No wager" for that team. |
@@ -135,7 +144,7 @@ Mirrors the question overlay: `.final-view`, `.final-view__header`,
 | `.team-bar` | The bottom bar. |
 | `.team-card` | One team. |
 | `.team-card__name` | Editable name input. |
-| `.team-card__score` | The score. Carries `data-negative`. |
+| `.team-card__score` | The score, and the way in to adjusting it by hand. A `<button>` rather than the mockup's `<span>`, styled to read as the same plain text. Carries `data-negative`. |
 
 ### Added screens
 
@@ -143,7 +152,8 @@ None of these exist in the mockup; they are built from the same tokens.
 
 | Class | Element |
 | --- | --- |
-| `.confirm-dialog`, `__sheet`, `__title`, `__text`, `__actions`, `__cancel`, `__confirm` | The "Reset the game?" confirmation. |
+| `.confirm-dialog`, `__sheet`, `__title`, `__text`, `__actions`, `__cancel`, `__confirm` | The "Reset the game?" confirmation, the adjust-a-score box and the "that save could not be loaded" message. `__confirm` carries `data-adjust` on the adjust box, where the action is not destructive and so reads as the accent rather than the warning colour. |
+| `.adjust__quick`, `__quick-button`, `__input`, `__error`, `__score` **(added)** | Correcting one team's score by hand. `__quick-button` and `__score` carry `data-negative`; `__input` carries `data-invalid`. |
 | `.error-screen`, `__inner`, `__title`, `__intro`, `__list`, `__item`, `__file`, `__field`, `__problem`, `__hint` | Shown instead of the board when a JSON file is missing or malformed. |
 | `.loading-screen` | Shown while the data is being fetched. |
 
@@ -162,8 +172,10 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-negative` | `.team-card__score`, `.scoring-panel__score` | `"true"` or absent | The score is below zero. |
 | `data-awarded` | `.question-view__award-button`, `.final-view__award-button` | `"true"` / `"false"` | Points have been submitted for this question. |
 | `data-stage` **(added)** | `.final-view` | `wager`, `clue` | `wager` hides the clue and answer and shows `.final-view__wager-notice`. |
-| `data-mode` **(added)** | `.scoring-panel` | `score`, `wager`, `winner` | Which job the sheet is doing. `winner` is the Final Jeopardy picker: it makes the whole row clickable. |
-| `data-selected` **(added)** | `.scoring-panel__row` | `"true"` or absent | In winner mode, this is the team about to win the round. |
+| `data-mode` **(added)** | `.scoring-panel` | `binary`, `count`, `parts`, `wager`, `winner` | Which job the sheet is doing. The first three are how a board question is scored (all-or-nothing, how-many-correct, tick-the-parts); `parts` widens the rows to `--scoring-columns-parts`. `wager` is Final Jeopardy's wager sheet and `winner` its result picker, which makes the whole row clickable. |
+| `data-state` **(added)** | `.save-status` | `saved`, `writing`, `error`, `paused`, `unsupported` | How the autosave is doing. `saved` is the positive colour and `error` the negative one; the rest read as muted text, so the host only notices it when something is wrong. |
+| `data-verdict` **(added)** | `.scoring-panel__verdict-button` | `right`, `wrong` | Which way the button scores. Picked, `right` takes the positive colour and `wrong` the negative one. |
+| `data-selected` **(added)** | `.scoring-panel__row` | `"true"` or absent | In winner mode, the team about to win the round; when scoring a question, a team the host has decided something about. Also on `__verdict-button` and `__part` for the picked ones. |
 | `data-image-count` **(added)** | `.question-view__media` | the number of pictures | Eight or more switch the gallery to denser columns and shorter pictures, so two rows still fit one screen. |
 | `data-groups` **(added)** | `.question-view__match`, `.final-view__match` | `1`, `2` | How many labelled groups of options. **`2` lays them out as two columns** (both halves are text); **`1` lays the group out as a wrapping row** under the numbered picture gallery. |
 | `data-answer` **(added)** | `.question-view`, `.final-view` | `pairs` or absent | This question answers by lining up pairs. Together with `data-revealed="true"` it hides the clue gallery and the option list, which hold the same pictures. |
@@ -190,7 +202,8 @@ Everything in `tokens.css`, grouped as the mockup grouped it.
 | Weight / leading | `--font-weight-regular`, `--font-weight-bold`, `--font-weight-black`, `--line-height-tight`, `--line-height-base`, `--letter-spacing-caps` |
 | Type scale | `--font-size-prompt-long` **(added)**, `--font-size-category`, `--font-size-cell`, `--font-size-final-button`, `--font-size-team-name`, `--font-size-team-score`, `--font-size-header`, `--font-size-header-value`, `--font-size-prompt`, `--font-size-prompt-media`, `--font-size-prompt-gallery`, `--font-size-answer`, `--font-size-answer-list`, `--font-size-image-number`, `--font-size-label`, `--font-size-button`, `--font-size-scoring-name`, `--font-size-scoring-score`, `--font-size-input`, `--font-size-screen-title` **(added)**, `--font-size-code` **(added)** |
 | Spacing | `--space-1` … `--space-6`, `--space-page`, `--space-frame-block`, `--space-frame-inline`, `--space-board-frame`, `--gap-board`, `--gap-panel`, `--gap-question`, `--gap-gallery` |
-| Controls | `--radio-size` **(added)** |
+| Adjusting a score | `--quick-adjust-columns`, `--gap-adjust` — both **added** |
+| Controls | `--radio-size`, and for scoring a question `--verdict-min-width`, `--scoring-columns-parts`, `--count-value-width`, `--delta-width`, `--gap-verdict`, `--font-size-verdict`, `--color-positive-soft`, `--color-negative-soft` — all **added** |
 | Revealed pairs | `--answer-max-width-pairs` (`none`: once revealed, the pairs run the full width of the clue area; before that the box keeps the standard `--answer-max-width`), `--pair-chrome-width`, `--pair-min-width-mixed`, `--pair-min-width-images`, `--pair-min-width-text`, `--pair-image-height`, `--pair-image-width`, `--gap-pairs`, `--gap-pair`, `--font-size-pair`, `--font-size-pair-arrow` — all **added** |
 | Matching options | `--match-max-width`, `--match-label-width`, `--gap-match-row`, `--gap-match-column`, `--gap-match-label`, `--font-size-match` — all **added** |
 | Dense gallery | `--gallery-columns-dense`, `--gallery-image-height-dense` — both **added** |

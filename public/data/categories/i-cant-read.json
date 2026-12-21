@@ -7,35 +7,103 @@
       "value": 200,
       "type": "text",
       "prompt": "FILM CLASSIFICATION LOG // CONTENT ADVISORY\nAcross 160,000 hand-drawn cels, this landmark animated film earns its harsh rating through relentless nightmare fuel: wrinkled, blue-skinned psychic kids locked in sterile labs, a feverish hallucination of giant bleeding stuffed toys, and a climax where a boy's severed arm fuses with scrap metal before his body swells into a weeping tower of exposed veins and machinery.\n\nARCHIVIST'S NOTE: Ironically, pop culture's favorite thing to steal from the movie isn't any of the horror above, but a completely harmless, two-second burst of visual swagger. Decades later, animators, game studios, and live-action Hollywood directors still recreate that exact shot beat for beat, regularly swapping the original vehicle for horses, skateboards, or spaceships.\n\nName the anime film and the iconic shot.",
-      "answer": { "text": "Akira · the Akira slide (100 + 100)" }
+      "answer": {
+        "text": "Akira · the Akira slide (100 + 100)",
+        "parts": [
+          {
+            "label": "Akira",
+            "points": 100
+          },
+          {
+            "label": "The slide",
+            "points": 100
+          }
+        ]
+      }
     },
     {
       "id": "icr-2",
       "value": 400,
       "type": "text",
       "prompt": "July 22nd. The ferry docks at your quiet island hometown for a childhood friend's funeral. Her \"drowning\" hides strangle marks, and the locals whisper a superstition: anyone who meets an exact copy of themselves will be murdered and replaced, followed by their whole family. Then someone you trust points a gun at you, smiling.\n\nJuly 22nd. The ferry docks at your quiet island hometown for a childhood friend's funeral. Wait. Your ears are still ringing from the gunshot, and you already know how this ends. Now you're stuck reliving the same date to stop a summer festival massacre.\n\nName the anime and the German folklore term for these deadly doubles.",
-      "answer": { "text": "Summer Time Rendering · Doppelgänger (200 + 200)" }
+      "answer": {
+        "text": "Summer Time Rendering · Doppelgänger (200 + 200)",
+        "parts": [
+          {
+            "label": "Summer Time",
+            "points": 200
+          },
+          {
+            "label": "Doppelgänger",
+            "points": 200
+          }
+        ]
+      }
     },
     {
       "id": "icr-3",
       "value": 600,
       "type": "text",
       "prompt": "COMPARATIVE CASE FILE // _____ __________ SYNDROME\n\nCase A (Paris, 1793): Captured during the French Revolution and awaiting execution, the subject allegedly went through a dramatic physical change overnight from sheer stress. Historians note there is zero factual proof it really happened, yet her name stayed permanently attached to the condition.\n\nCase B (Tokyo, Manga Record): Initially blamed on the same stress-induced syndrome, the protagonist's version actually comes from a sudden spike in Rc levels disrupting his melanin production. Symbolically, the change marks his life turning completely upside down, transforming him from a shy, innocent student into his eventual self.\n\nName the syndrome, the specific physical change linking both cases, and the anime Case B is from.",
-      "answer": { "text": "Marie Antoinette syndrome · hair turning white (Kaneki's hair) · Tokyo Ghoul (200 each)" }
+      "answer": {
+        "text": "Marie Antoinette syndrome · hair turning white (Kaneki's hair) · Tokyo Ghoul (200 each)",
+        "parts": [
+          {
+            "label": "Syndrome",
+            "points": 200
+          },
+          {
+            "label": "White hair",
+            "points": 200
+          },
+          {
+            "label": "Tokyo Ghoul",
+            "points": 200
+          }
+        ]
+      }
     },
     {
       "id": "icr-4",
       "value": 800,
       "type": "text",
       "prompt": "OFF-THE-RECORD STUDIO INTERVIEW // STUDIO [ Y ]\n\n\"We love that people still hype up [ X ], our 2014 TV adaptation of the second route of that massive 2004 visual novel. Fans even coined [ Z ], a cheeky three-word parody of its subtitle, which was honestly hilarious. For the last time, we didn't burn an absurd pile of cash to make it look like that. It was our in-house digital compositing pipeline, the same workflow that later carried us to a historic, box-office-breaking theatrical run.\"\n\nIdentify X (exact title with subtitle), Y, and Z.",
-      "answer": { "text": "X = Fate/stay night: Unlimited Blade Works · Y = Ufotable · Z = \"Unlimited Budget Works\" (300 + 200 + 300)" }
+      "answer": {
+        "text": "X = Fate/stay night: Unlimited Blade Works · Y = Ufotable · Z = \"Unlimited Budget Works\" (300 + 200 + 300)",
+        "parts": [
+          {
+            "label": "X",
+            "points": 300
+          },
+          {
+            "label": "Y",
+            "points": 200
+          },
+          {
+            "label": "Z",
+            "points": 300
+          }
+        ]
+      }
     },
     {
       "id": "icr-5",
       "value": 1000,
       "type": "text",
       "prompt": "ARCHIVE // ANIME MYSTERY THREAD (2011)\n\nOP: Everyone assumed the weird archaic symbols flashing across the paper-cutout dreamscapes in this new show were just random aesthetic gibberish. They aren't. I just matched a hidden phrase on a title card to \"Prolog im Himmel.\"\n\nReply #14: Wait, that's straight out of a famous 19th-century German tragic play. Plugging it in as a Rosetta Stone right now... no way, it's a real substitution cipher. We just cracked the entire alphabet in under a day.\n\nReply #89: That explains the endgame threat too. That upside-down, gear-driven, laughing carnival marionette called the \"Stage-Constructing Witch\"? She's named directly after that play's April 30th witches' sabbath.\n\nName the 2011 anime and this climactic threat.",
-      "answer": { "text": "Puella Magi Madoka Magica · Walpurgisnacht (500 + 500)" }
+      "answer": {
+        "text": "Puella Magi Madoka Magica · Walpurgisnacht (500 + 500)",
+        "parts": [
+          {
+            "label": "Madoka",
+            "points": 500
+          },
+          {
+            "label": "Walpurgisnacht",
+            "points": 500
+          }
+        ]
+      }
     }
   ]
 }

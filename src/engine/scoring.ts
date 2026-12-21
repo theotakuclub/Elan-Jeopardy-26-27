@@ -1,8 +1,9 @@
 /**
- * Scoring helpers. Scoring is ALWAYS manual: nothing here is ever called
- * automatically by the engine, only in response to an AWARD_POINTS action the
- * host triggered by pressing Submit.
+ * Scoring helpers. The host decides every outcome; these only turn that
+ * decision into points. Nothing here is ever called on its own — only from an
+ * AWARD_POINTS or AWARD_FINAL action the host triggered by pressing Submit.
  */
+import type { AnswerPartData } from './schema';
 import type { Team } from './types';
 
 /** One signed adjustment for one team. */
@@ -13,8 +14,8 @@ export interface Award {
 }
 
 /**
- * Parse what the host typed into a scoring input.
- * Accepts "400", "+400", "-400", with surrounding spaces. Blank means "no change".
+ * Parse what the host typed into a Final Jeopardy wager box.
+ * Accepts "400", "+400", "-400", with surrounding spaces. Blank means zero.
  * Returns null for anything unparseable, so a typo never silently scores.
  */
 export function parseAmount(raw: string): number | null {
@@ -23,16 +24,6 @@ export function parseAmount(raw: string): number | null {
   if (!/^[+-]?\d+$/.test(trimmed)) return null;
   const n = Number(trimmed);
   return Number.isFinite(n) ? n : null;
-}
-
-/** Turn the host's typed inputs into the awards an AWARD_POINTS action carries. */
-export function awardsFromInputs(inputs: Record<string, string>): Award[] {
-  const awards: Award[] = [];
-  for (const [teamId, raw] of Object.entries(inputs)) {
-    const amount = parseAmount(raw);
-    if (amount !== null && amount !== 0) awards.push({ teamId, amount });
-  }
-  return awards;
 }
 
 /** Apply awards to teams, returning a new array. Scores are allowed to go negative. */
@@ -88,4 +79,118 @@ export function invertAwards(awards: readonly Award[]): Award[] {
 /** Format a score for display. Negative scores keep their minus sign. */
 export function formatScore(score: number): string {
   return String(score);
+}
+
+/* ------------------------------------------------------------------------ *
+ * Scoring a question from the host's verdicts.
+ *
+ * The host says who got what; the engine turns that into awards using the
+ * question's own value. Nothing here runs on its own — it is only ever reached
+ * from an AWARD_POINTS action the host triggered by pressing Submit.
+ * ------------------------------------------------------------------------ */
+
+/**
+ * How a question is scored.
+ *   binary — one team can be right, any number can be marked wrong
+ *   count  — N equal parts (a matching question); the host enters how many
+ *            each team got right
+ *   parts  — named parts worth different amounts; the host ticks the ones
+ *            each team got
+ */
+export type ScoringPlan =
+  | { kind: 'binary' }
+  | { kind: 'count'; parts: number }
+  | { kind: 'parts'; parts: readonly AnswerPartData[] };
+
+/** Just enough of a question to decide how it is scored. */
+export interface ScorableQuestion {
+  value: number;
+  answer: {
+    pairs?: ReadonlyArray<readonly [string, string]> | undefined;
+    parts?: readonly AnswerPartData[] | undefined;
+  };
+}
+
+export function scoringPlan(question: ScorableQuestion): ScoringPlan {
+  const parts = question.answer.parts;
+  if (parts?.length) return { kind: 'parts', parts };
+  const pairs = question.answer.pairs;
+  if (pairs?.length) return { kind: 'count', parts: pairs.length };
+  return { kind: 'binary' };
+}
+
+/** What the host decided about one team. Absent means "did not answer". */
+export type Verdict =
+  | { kind: 'right' }
+  | { kind: 'wrong' }
+  /** count plans: how many of the parts this team got right. */
+  | { kind: 'count'; correct: number }
+  /** parts plans: the labels of the parts this team got right. */
+  | { kind: 'parts'; labels: readonly string[] };
+
+/**
+ * What one verdict is worth. A wrong answer costs the question's full value
+ * whatever the plan, so the penalty does not shrink on a split question.
+ * A count is scaled from the total rather than from a rounded per-part figure,
+ * so every part is worth its fair share and a full house lands exactly on the
+ * value (1000 over 7 gives 143, 286, … 1000).
+ */
+export function verdictAmount(plan: ScoringPlan, value: number, verdict: Verdict): number {
+  switch (verdict.kind) {
+    case 'right':
+      return value;
+    case 'wrong':
+      return -value;
+    case 'count': {
+      if (plan.kind !== 'count' || plan.parts <= 0) return 0;
+      const correct = Math.max(0, Math.min(plan.parts, Math.trunc(verdict.correct)));
+      return Math.round((value * correct) / plan.parts);
+    }
+    case 'parts': {
+      if (plan.kind !== 'parts') return 0;
+      const wanted = new Set(verdict.labels);
+      return plan.parts.reduce((sum, part) => (wanted.has(part.label) ? sum + part.points : sum), 0);
+    }
+  }
+}
+
+/**
+ * Turn the host's verdicts into awards. A team with no verdict, or one worth
+ * nothing, produces no award and is left alone.
+ */
+export function awardsFor(
+  plan: ScoringPlan,
+  value: number,
+  verdicts: Readonly<Record<string, Verdict | undefined>>,
+): Award[] {
+  const awards: Award[] = [];
+  for (const [teamId, verdict] of Object.entries(verdicts)) {
+    if (!verdict) continue;
+    const amount = verdictAmount(plan, value, verdict);
+    if (amount !== 0) awards.push({ teamId, amount });
+  }
+  return awards;
+}
+
+/**
+ * How many of a matching question's matches the host has handed out so far.
+ * Each match is claimed by at most one team, so the counts across every team
+ * share one pool: a 7-match question can pay out 7 matches in total, however
+ * they are split.
+ */
+export function allottedCount(verdicts: Readonly<Record<string, Verdict | undefined>>): number {
+  let total = 0;
+  for (const verdict of Object.values(verdicts)) {
+    if (verdict?.kind === 'count') total += Math.max(0, Math.trunc(verdict.correct));
+  }
+  return total;
+}
+
+/** How many matches are still free to hand out. Never negative. */
+export function remainingCount(
+  plan: ScoringPlan,
+  verdicts: Readonly<Record<string, Verdict | undefined>>,
+): number {
+  if (plan.kind !== 'count') return 0;
+  return Math.max(0, plan.parts - allottedCount(verdicts));
 }
