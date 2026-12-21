@@ -1,0 +1,78 @@
+{
+  "id": "pokemon",
+  "name": "Pokémon",
+  "questions": [
+    {
+      "id": "pkmn-1",
+      "value": 200,
+      "type": "text",
+      "prompt": "Name the three Legendary Beasts and their Paradox forms.",
+      "answer": {
+        "text": "Entei → Gouging Fire · Suicune → Walking Wake · Raikou → Raging Bolt"
+      }
+    },
+    {
+      "id": "pkmn-2",
+      "value": 400,
+      "type": "image",
+      "prompt": "Guess that Pokémon! Name this Pokémon and explain its signature ability.",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/pokemon/400/galarian_stunfisk.png",
+            "alt": "The mystery Pokémon"
+          }
+        ]
+      },
+      "answer": {
+        "text": "Galarian Stunfisk · Mimicry: it changes its type to match the terrain on the battlefield"
+      }
+    },
+    {
+      "id": "pkmn-3",
+      "value": 600,
+      "type": "text",
+      "prompt": "Pokédex #888\n\nWhich Pokémon is it? The closest guess gets the points!",
+      "answer": {
+        "text": "Zacian (#888)"
+      },
+      "notes": "Closest guess wins: compare each team's Pokémon by its Pokédex number."
+    },
+    {
+      "id": "pkmn-4",
+      "value": 800,
+      "type": "text",
+      "prompt": "What happens to Paras when it evolves?",
+      "answer": {
+        "text": "The mushroom on its back takes over the bug host completely, leaving Parasect with blank white eyes and no control over its own body."
+      }
+    },
+    {
+      "id": "pkmn-5",
+      "value": 1000,
+      "type": "text",
+      "prompt": "Answer these four questions in order:\n\n1. What is Shirona's English name?\n2. What is the fourth Legendary Pokémon in the Pokédex, counting up from #0001?\n3. What is the highest-numbered Legendary Pokémon in the Pokédex? Give the number and the name.\n4. What is Alakazam's IQ?",
+      "answer": {
+        "text": "1 Cynthia · 2 #0150 Mewtwo · 3 #1024 Terapagos · 4 about 5,000",
+        "parts": [
+          {
+            "label": "Cynthia",
+            "points": 250
+          },
+          {
+            "label": "Mewtwo",
+            "points": 250
+          },
+          {
+            "label": "Terapagos",
+            "points": 250
+          },
+          {
+            "label": "IQ",
+            "points": 250
+          }
+        ]
+      }
+    }
+  ]
+}
