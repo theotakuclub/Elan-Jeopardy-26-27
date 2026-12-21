@@ -5,6 +5,7 @@ export * from './Category';
 export * from './cellKey';
 export * from './match';
 export * from './scoring';
+export * from './contracts';
 export * from './phase';
 export * from './state';
 export * from './types';

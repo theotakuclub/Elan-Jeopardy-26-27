@@ -11,7 +11,7 @@
  * sheet's markup, so it looks like the rest of the game.
  */
 import { useState } from 'react';
-import { awardsFor, formatScore, remainingCount, verdictAmount } from '../engine';
+import { awardsFor, doubleAwards, formatScore, remainingCount, verdictAmount } from '../engine';
 import type { Award, ScoringPlan, Team, Verdict } from '../engine';
 
 interface VerdictPanelProps {
@@ -19,13 +19,15 @@ interface VerdictPanelProps {
   value: number;
   teams: Team[];
   context: string;
+  /** Teams that signed a contract on this question: their award doubles. */
+  signed: readonly string[];
   /** What was decided last time this question was scored, if it was. */
   initial: Record<string, Verdict>;
   onCancel: () => void;
   onSubmit: (awards: Award[], verdicts: Record<string, Verdict>) => void;
 }
 
-function signed(amount: number): string {
+function withSign(amount: number): string {
   return amount > 0 ? `+${amount}` : String(amount);
 }
 
@@ -34,6 +36,7 @@ export function VerdictPanel({
   value,
   teams,
   context,
+  signed,
   initial,
   onCancel,
   onSubmit,
@@ -100,17 +103,21 @@ export function VerdictPanel({
     return v?.kind === 'parts' && v.labels.includes(label);
   };
 
+  // The awards sent on are the plain ones: the reducer applies the doubling,
+  // so what is stored is what was paid. Here we double only to PREVIEW it.
   const awards = awardsFor(plan, value, verdicts);
+  const preview = new Map(doubleAwards(awards, signed).map((a) => [a.teamId, a.amount]));
   const scored = awards.length;
   const left = remainingCount(plan, verdicts);
   const scoredLine =
     scored === 0
       ? 'Nobody is scored yet.'
       : `${scored} ${scored === 1 ? 'team' : 'teams'} will change.`;
+  const contractLine = signed.length > 0 ? ' Signed teams score double.' : '';
   const summary =
     plan.kind === 'count'
-      ? `${left} of ${plan.parts} ${left === 1 ? 'match' : 'matches'} left to hand out. ${scoredLine} Nothing changes until you press Submit.`
-      : `${scoredLine} Nothing changes until you press Submit.`;
+      ? `${left} of ${plan.parts} ${left === 1 ? 'match' : 'matches'} left to hand out. ${scoredLine}${contractLine} Nothing changes until you press Submit.`
+      : `${scoredLine}${contractLine} Nothing changes until you press Submit.`;
 
   return (
     <section
@@ -131,12 +138,23 @@ export function VerdictPanel({
         <div className="scoring-panel__rows">
           {teams.map((team) => {
             const verdict = verdicts[team.id];
-            const delta = verdict ? verdictAmount(plan, value, verdict) : 0;
+            const isSigned = signed.includes(team.id);
+            const delta = preview.get(team.id) ?? (verdict ? verdictAmount(plan, value, verdict) : 0);
             const isWrong = verdict?.kind === 'wrong';
             return (
-              <div className="scoring-panel__row" key={team.id} data-selected={verdict ? 'true' : undefined}>
+              <div
+                className="scoring-panel__row"
+                key={team.id}
+                data-selected={verdict ? 'true' : undefined}
+                data-signed={isSigned ? 'true' : undefined}
+              >
                 <span className="scoring-panel__team">
                   <span className="scoring-panel__name">{team.name}</span>
+                  {isSigned ? (
+                    <span className="scoring-panel__contract" title="Signed a contract: this award doubles">
+                      signed ×2
+                    </span>
+                  ) : null}
                   <span className="scoring-panel__score" data-negative={team.score < 0 ? 'true' : undefined}>
                     {formatScore(team.score)}
                   </span>
@@ -210,7 +228,7 @@ export function VerdictPanel({
                   </button>
 
                   <span className="scoring-panel__delta" data-negative={delta < 0 ? 'true' : undefined}>
-                    {delta === 0 ? '—' : signed(delta)}
+                    {delta === 0 ? '—' : withSign(delta)}
                   </span>
                 </span>
               </div>

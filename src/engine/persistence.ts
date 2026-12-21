@@ -2,8 +2,8 @@
  * Saving the game: to localStorage so a refresh never wipes a game in progress,
  * and to a file the host keeps.
  * Only durable facts are saved: team names, scores, used cells, final wagers,
- * the Final Jeopardy winner, what each cell has paid out and whether the
- * Midnight Auction has been closed. Which overlay happens to be open is
+ * the Final Jeopardy winner, what each cell has paid out, who signed a
+ * contract on which cell and whether the Midnight Auction has been closed. Which overlay happens to be open is
  * deliberately NOT saved.
  */
 import { STORAGE_KEY, STORAGE_VERSION } from './constants';
@@ -18,6 +18,7 @@ interface PersistedState {
   wagers: Record<string, number>;
   finalResult: string | null;
   results: GameState['results'];
+  signatures: GameState['signatures'];
   auctionClosed: boolean;
 }
 
@@ -36,6 +37,7 @@ export function toPersisted(state: GameState): PersistedState {
     wagers: state.wagers,
     finalResult: state.finalResult,
     results: state.results,
+    signatures: state.signatures,
     auctionClosed: state.auctionClosed,
   };
 }
@@ -73,6 +75,7 @@ export function loadState(storage: StorageLike, fallback: GameState = createInit
       wagers: { ...(parsed.wagers ?? {}) },
       finalResult: parsed.finalResult ?? null,
       results: { ...(parsed.results ?? {}) },
+      signatures: { ...(parsed.signatures ?? {}) },
       // Saves written before the Gala phases carry no flag; they predate the
       // auction, so it has not happened.
       auctionClosed: parsed.auctionClosed ?? false,
@@ -173,6 +176,7 @@ export function deserializeSave(
       wagers: { ...(parsed.wagers ?? {}) },
       finalResult: parsed.finalResult ?? null,
       results: { ...(parsed.results ?? {}) },
+      signatures: { ...(parsed.signatures ?? {}) },
       auctionClosed: parsed.auctionClosed ?? false,
       open: null,
       resetConfirmOpen: false,

@@ -90,9 +90,10 @@ One click and it carries on.
 
 | Action | What happens |
 | --- | --- |
-| Click a board cell | Opens the question fullscreen. |
+| Click a board cell | Opens the question fullscreen, at the **signing** stage: only the category and the value show. |
+| **Show question** | Closes the signing and puts the clue up. |
 | **Show answer** | Reveals the answer. For a matching question it lines the pairs up — each picture beside the one it goes with — instead of reciting "1 D · 2 F". |
-| **Award points** | Opens the scoring sheet: mark who got it right. Nothing changes until **Submit scores**. |
+| **Award points** | Opens the scoring sheet: mark who got it right. Signed teams are marked and their amounts shown doubled. Nothing changes until **Submit scores**. |
 | **Home** | Returns to the board **and** greys the cell out. |
 | **← Back** or `Esc` | Returns to the board and leaves the cell alone. |
 | Click a greyed-out cell | Puts it back on the board (for a cell marked by mistake). |
@@ -101,6 +102,26 @@ One click and it carries on.
 | Click a team's **score** | Opens a box to correct that team by hand — quick ±100/200/500 buttons, or type any amount. |
 | **Autosave to file…** | Pick a file once; from then on every change writes itself to it. |
 | **Open save…** | Open an existing save, and keep writing to that same file. |
+
+### Deal with the Devil
+
+Before a question is shown, teams may sign a contract. Each team gets
+**2 contracts for the whole game**, and the team bar shows how many it has
+left.
+
+- A signature **doubles** what that team wins **or loses** on that question —
+  a right answer, a wrong one, and a partial award alike.
+- A contract is spent by signing, not by answering. A team that signs and
+  then says nothing has simply burned it.
+- A team with no contracts left cannot sign; its button is disabled.
+- Teams sign blind: the clue is not on screen yet.
+- Final Jeopardy has no contracts.
+
+Signing is a toggle, so a mis-click is undone by pressing the team again. If
+points were already submitted for that question, changing who signed **undoes
+that question's result first** — score it again and the amounts come out
+right. Reopening a question that has already been played goes straight to the
+clue; the signing is over.
 
 ### Scoring a question
 

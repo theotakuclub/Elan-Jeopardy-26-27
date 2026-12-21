@@ -3,7 +3,15 @@
  * named actions. Every visual decision lives in src/theme/.
  */
 import { useEffect, useState } from 'react';
-import { gamePhase, isFinalUsed, openVerdicts, scoringPlan } from '../engine';
+import {
+  contractsLeft,
+  gamePhase,
+  isFinalUsed,
+  openCellKey,
+  openVerdicts,
+  scoringPlan,
+  signaturesFor,
+} from '../engine';
 import type { Category, QuestionData } from '../engine';
 import { Board } from './Board';
 import { AdjustDialog } from './AdjustDialog';
@@ -62,6 +70,10 @@ export function App() {
   }
 
   const phase = gamePhase(state);
+  const openKey = openCellKey(state.open);
+  const signed = signaturesFor(state, openKey);
+  // Contracts left for every team, for the signing stage and the team bar.
+  const left = Object.fromEntries(state.teams.map((t) => [t.id, contractsLeft(state, t.id)]));
 
   const adjustingTeam = adjusting ? (state.teams.find((t) => t.id === adjusting) ?? null) : null;
 
@@ -104,6 +116,7 @@ export function App() {
 
         <TeamBar
           teams={state.teams}
+          contractsLeft={left}
           onRename={(teamId, name) => dispatch({ type: 'SET_TEAM_NAME', teamId, name })}
           onAdjust={setAdjusting}
         />
@@ -113,12 +126,19 @@ export function App() {
         <QuestionView
           category={openCategory}
           question={openQuestion}
+          stage={open.stage}
           revealed={open.revealed}
           awarded={open.awarded}
+          teams={state.teams}
+          signed={signed}
+          contractsLeft={left}
           onBack={() => dispatch({ type: 'CLOSE_VIEW' })}
           onDone={() => dispatch({ type: 'CLOSE_VIEW_AND_MARK_USED' })}
           onReveal={() => dispatch({ type: 'REVEAL_ANSWER' })}
           onAward={() => dispatch({ type: 'OPEN_SCORING' })}
+          onToggleSignature={(teamId) => dispatch({ type: 'TOGGLE_SIGNATURE', teamId })}
+          onShowClue={() => dispatch({ type: 'SHOW_CLUE' })}
+          onEditSigning={() => dispatch({ type: 'EDIT_SIGNING' })}
         />
       ) : null}
 
@@ -142,6 +162,7 @@ export function App() {
           value={openQuestion.value}
           teams={state.teams}
           context={scoringContext}
+          signed={signed}
           initial={openVerdicts(state)}
           onCancel={() => dispatch({ type: 'CLOSE_SCORING' })}
           onSubmit={(awards, verdicts) => dispatch({ type: 'AWARD_POINTS', awards, verdicts })}

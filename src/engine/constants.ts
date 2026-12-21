@@ -47,3 +47,10 @@ export const STORAGE_VERSION = 1;
  * Course (the rest), with the auction between them.
  */
 export const MIDNIGHT_AFTER_TILES = 25;
+
+/**
+ * How many Deal with the Devil contracts each team may sign across the whole
+ * game. A signature doubles what that team wins or loses on one question, and
+ * is spent the moment it is made — whether or not the team then answers.
+ */
+export const CONTRACTS_PER_TEAM = 2;

@@ -4,31 +4,48 @@
  * renders what exists and lets the theme decide what shows.
  */
 import { LONG_PROMPT_CHARS, numericLabel, resolvePairs } from '../engine';
-import type { Category, QuestionData } from '../engine';
+import type { Category, QuestionData, Team } from '../engine';
 import { MatchOptions } from './MatchOptions';
+import { SigningPanel } from './SigningPanel';
 import { MatchPairs } from './MatchPairs';
 import { mediaUrl } from './paths';
 
 interface QuestionViewProps {
   category: Category;
   question: QuestionData;
+  /** "signing" hides the clue while contracts are taken; "clue" shows it. */
+  stage: 'signing' | 'clue';
   revealed: boolean;
   awarded: boolean;
+  /** Teams and contract counts, for the signing stage. */
+  teams: Team[];
+  signed: readonly string[];
+  contractsLeft: Readonly<Record<string, number>>;
   onBack: () => void;
   onDone: () => void;
   onReveal: () => void;
   onAward: () => void;
+  onToggleSignature: (teamId: string) => void;
+  onShowClue: () => void;
+  onEditSigning: () => void;
 }
 
 export function QuestionView({
   category,
   question,
+  stage,
   revealed,
   awarded,
+  teams,
+  signed,
+  contractsLeft,
   onBack,
   onDone,
   onReveal,
   onAward,
+  onToggleSignature,
+  onShowClue,
+  onEditSigning,
 }: QuestionViewProps) {
   const images = question.media?.images ?? [];
   const pairs = resolvePairs(question);
@@ -39,6 +56,7 @@ export function QuestionView({
     <section
       className="question-view"
       data-type={question.type}
+      data-stage={stage}
       data-prompt-length={(question.prompt?.length ?? 0) > LONG_PROMPT_CHARS ? 'long' : 'short'}
       data-revealed={revealed ? 'true' : 'false'}
       data-answer={pairs.length > 0 ? 'pairs' : undefined}
@@ -62,7 +80,16 @@ export function QuestionView({
         <div className="question-view__actions">
           <button
             type="button"
+            className="question-view__edit-signing"
+            hidden={stage === 'signing'}
+            onClick={onEditSigning}
+          >
+            Edit signing
+          </button>
+          <button
+            type="button"
             className="question-view__award-button"
+            hidden={stage === 'signing'}
             data-awarded={awarded ? 'true' : 'false'}
             aria-haspopup="dialog"
             onClick={onAward}
@@ -76,6 +103,17 @@ export function QuestionView({
       </header>
 
       <div className="question-view__body">
+        {stage === 'signing' ? (
+          <SigningPanel
+            teams={teams}
+            signed={signed}
+            left={contractsLeft}
+            value={question.value}
+            onToggle={onToggleSignature}
+            onShowClue={onShowClue}
+          />
+        ) : (
+        <>
         <div
           className={isGallery ? 'question-view__media question-view__media--gallery' : 'question-view__media'}
           data-image-count={images.length || undefined}
@@ -116,6 +154,8 @@ export function QuestionView({
             />
           ) : null}
         </div>
+        </>
+        )}
       </div>
     </section>
   );

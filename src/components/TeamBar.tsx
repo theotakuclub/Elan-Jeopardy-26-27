@@ -4,19 +4,21 @@
  * sheets do not cover.
  */
 import type { Team } from '../engine';
-import { formatScore } from '../engine';
+import { CONTRACTS_PER_TEAM, formatScore } from '../engine';
 
 interface TeamBarProps {
   teams: Team[];
+  /** Deal with the Devil contracts each team has left, by team id. */
+  contractsLeft: Readonly<Record<string, number>>;
   onRename: (teamId: string, name: string) => void;
   onAdjust: (teamId: string) => void;
 }
 
-export function TeamBar({ teams, onRename, onAdjust }: TeamBarProps) {
+export function TeamBar({ teams, contractsLeft, onRename, onAdjust }: TeamBarProps) {
   return (
     <section className="team-bar" aria-label="Teams">
       {teams.map((team, index) => (
-        <div className="team-card" key={team.id}>
+        <div className="team-card" key={team.id} data-contracts-left={contractsLeft[team.id] ?? 0}>
           <input
             className="team-card__name"
             id={`${team.id}-name`}
@@ -34,6 +36,9 @@ export function TeamBar({ teams, onRename, onAdjust }: TeamBarProps) {
           >
             {formatScore(team.score)}
           </button>
+          <span className="team-card__contracts">
+            {contractsLeft[team.id] ?? 0} of {CONTRACTS_PER_TEAM} contracts
+          </span>
         </div>
       ))}
     </section>

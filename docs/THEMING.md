@@ -156,6 +156,9 @@ None of these exist in the mockup; they are built from the same tokens.
 | `.adjust__quick`, `__quick-button`, `__input`, `__error`, `__score` **(added)** | Correcting one team's score by hand. `__quick-button` and `__score` carry `data-negative`; `__input` carries `data-invalid`. |
 | `.error-screen`, `__inner`, `__title`, `__intro`, `__list`, `__item`, `__file`, `__field`, `__problem`, `__hint` | Shown instead of the board when a JSON file is missing or malformed. |
 | `.loading-screen` | Shown while the data is being fetched. |
+| `.signing`, `__lead`, `__teams`, `__team`, `__name`, `__score`, `__state`, `__footer`, `__summary`, `__show` **(added, UNSKINNED)** | The Deal with the Devil signing stage, shown in place of the clue. `__team` carries `data-signed` and `data-contracts-left`, `__score` carries `data-negative`. **No skin has been written for these yet** — they are structure awaiting a design pass. |
+| `.team-card__contracts` **(added, UNSKINNED)** | How many contracts the team has left, in words. |
+| `.scoring-panel__contract` **(added, UNSKINNED)** | The "signed ×2" marker beside a team's name on the scoring sheet. |
 
 ---
 
@@ -171,6 +174,7 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-revealed` | `.question-view__answer`, `.final-view__answer`, and **(added)** the `.question-view` / `.final-view` root | `"true"` / `"false"` | `false` shows only the reveal button; `true` shows the answer. It is on the root as well so the clue can step aside when the answer takes its place. |
 | `data-negative` | `.team-card__score`, `.scoring-panel__score` | `"true"` or absent | The score is below zero. |
 | `data-awarded` | `.question-view__award-button`, `.final-view__award-button` | `"true"` / `"false"` | Points have been submitted for this question. |
+| `data-stage` **(added)** | `.question-view` | `signing`, `clue` | `signing` is the Deal with the Devil stage: the component renders the signing panel **instead of** the clue, so the question cannot leak even with no CSS. The attribute is there so the theme can dress the stage differently. |
 | `data-stage` **(added)** | `.final-view` | `wager`, `clue` | `wager` hides the clue and answer and shows `.final-view__wager-notice`. |
 | `data-mode` **(added)** | `.scoring-panel` | `binary`, `count`, `parts`, `wager`, `winner` | Which job the sheet is doing. The first three are how a board question is scored (all-or-nothing, how-many-correct, tick-the-parts); `parts` widens the rows to `--scoring-columns-parts`. `wager` is Final Jeopardy's wager sheet and `winner` its result picker, which makes the whole row clickable. |
 | `data-state` **(added)** | `.save-status` | `saved`, `writing`, `error`, `paused`, `unsupported` | How the autosave is doing. `saved` is the positive colour and `error` the negative one; the rest read as muted text, so the host only notices it when something is wrong. |
@@ -183,6 +187,8 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-kind` **(added)** | `.question-view__pair-side`, `.final-view__pair-side` | `image`, `text` | What this side of the pair shows. |
 | `data-labels` **(added)** | `.question-view__match-group`, `.final-view__match-group` | `numeric`, `alpha` | How that group is labelled. No styling is attached by default; it is there as a hook. |
 | `data-prompt-length` **(added)** | `.question-view`, `.final-view` | `short`, `long` | Whether the clue is longer than `LONG_PROMPT_CHARS` (120). A match-the-following clue carries a list of options and a list for an answer; `long` sets both smaller so the answer box still fits one screen. The component reports the fact; the theme decides the size. |
+| `data-signed` **(added)** | `.scoring-panel__row`, `.signing__team` | `"true"` or absent | This team signed a contract on this question, so its award doubles. |
+| `data-contracts-left` **(added)** | `.team-card`, `.signing__team` | `0`, `1`, `2` | How many contracts the team has left. `0` is the hook for showing a team as spent. |
 | `data-invalid` **(added)** | `.scoring-panel__custom-input`, `.scoring-panel__summary` | `"true"` or absent | The typed amount could not be read. Nothing is submitted while this is set. |
 
 ---
@@ -249,4 +255,5 @@ values were kept as the seed dummy data.
 | Long clues and answers are set smaller than the mockup's. | The mockup's gallery assumed a one-line clue. A match-the-following clue adds a list of options and a list for an answer, which pushed the answer box off a 1366 x 768 screen. `data-prompt-length="long"` shrinks both, and `--gallery-image-height` dropped from 27vh to 24vh. |
 | Clue text honours `\n`. | `white-space: pre-line` on the prompt, so a match-the-following clue can put its options on their own line. |
 | The image frame is sometimes an `<img>`, not a `<div>` placeholder. | The mockup only ever showed placeholders. The same class is used, so dashed-placeholder styling still applies to anything that is not a picture. |
+| A signing stage sits in front of every unplayed question. | Required behaviour (Deal with the Devil). The clue is not rendered at all while it is up, rather than hidden with CSS, so a missing rule can never leak the question. |
 | Error, loading and confirmation screens exist. | The mockup has no such state. They are built from the same tokens and follow the same BEM naming. |

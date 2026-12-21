@@ -5,6 +5,7 @@
  */
 import { STORAGE_VERSION, TEAM_COUNT } from './constants';
 import { FINAL_CELL_KEY, cellKey } from './cellKey';
+import { canSign, doubleAwards, signaturesFor } from './contracts';
 import { applyAwards, finalAwards, invertAwards } from './scoring';
 import type { Verdict } from './scoring';
 import type { Action, GameState, OpenView, Team } from './types';
@@ -26,6 +27,7 @@ export function createInitialState(teamCount: number = TEAM_COUNT): GameState {
     wagers: {},
     finalResult: null,
     results: {},
+    signatures: {},
     auctionClosed: false,
     resetConfirmOpen: false,
   };
@@ -65,18 +67,24 @@ function withoutKey(used: GameState['used'], key: string): GameState['used'] {
 
 export function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
-    case 'OPEN_QUESTION':
+    case 'OPEN_QUESTION': {
+      // A question that has already been played — scored, or signed for —
+      // goes straight back to the clue: the signing is over and done.
+      const key = cellKey(action.categoryId, action.questionId);
+      const played = Boolean(state.results[key]) || signaturesFor(state, key).length > 0;
       return {
         ...state,
         open: {
           kind: 'question',
           categoryId: action.categoryId,
           questionId: action.questionId,
+          stage: played ? 'clue' : 'signing',
           revealed: false,
           scoringOpen: false,
-          awarded: false,
+          awarded: Boolean(state.results[key]),
         },
       };
+    }
 
     case 'OPEN_FINAL':
       return {
@@ -108,16 +116,19 @@ export function reducer(state: GameState, action: Action): GameState {
       // than paying twice, so the host can reopen a question and correct it.
       const key = openCellKey(state.open);
       const previous = key ? state.results[key]?.awards : undefined;
+      // A signed team's award doubles. Done here, so what is STORED is what
+      // was actually paid — and undoing it later is exact.
+      const awards = doubleAwards(action.awards, signaturesFor(state, key));
       let teams = state.teams;
       if (previous?.length) teams = applyAwards(teams, invertAwards(previous));
-      teams = applyAwards(teams, action.awards);
+      teams = applyAwards(teams, awards);
 
       const results = { ...state.results };
       if (key) {
-        if (action.awards.length > 0) results[key] = { awards: action.awards, verdicts: action.verdicts ?? {} };
+        if (awards.length > 0) results[key] = { awards, verdicts: action.verdicts ?? {} };
         else delete results[key];
       }
-      const open = state.open ? { ...state.open, scoringOpen: false, awarded: action.awards.length > 0 } : null;
+      const open = state.open ? { ...state.open, scoringOpen: false, awarded: awards.length > 0 } : null;
       return { ...state, teams, results, open };
     }
 
@@ -193,6 +204,51 @@ export function reducer(state: GameState, action: Action): GameState {
         ...state,
         teams: state.teams.map((t) => (t.id === action.teamId ? { ...t, score: t.score + action.amount } : t)),
       };
+
+    case 'TOGGLE_SIGNATURE': {
+      // Signing changes what the question pays, so a result already recorded
+      // for this cell is undone first and the host scores it again — the same
+      // care SET_WAGERS takes with a Final Jeopardy winner.
+      const key = openCellKey(state.open);
+      if (!key || state.open?.kind !== 'question') return state;
+      if (!canSign(state, key, action.teamId)) return state;
+
+      const current = signaturesFor(state, key);
+      const next = current.includes(action.teamId)
+        ? current.filter((id) => id !== action.teamId)
+        : [...current, action.teamId];
+
+      const signatures = { ...state.signatures };
+      if (next.length > 0) signatures[key] = next;
+      else delete signatures[key];
+
+      const previous = state.results[key]?.awards;
+      const teams = previous?.length ? applyAwards(state.teams, invertAwards(previous)) : state.teams;
+      const results = { ...state.results };
+      delete results[key];
+
+      return {
+        ...state,
+        teams,
+        results,
+        signatures,
+        open: { ...state.open, scoringOpen: false, awarded: false },
+      };
+    }
+
+    case 'SHOW_CLUE':
+      // The signing is closed; the question itself goes up.
+      return state.open?.kind === 'question'
+        ? { ...state, open: { ...state.open, stage: 'clue' } }
+        : state;
+
+    case 'EDIT_SIGNING':
+      // Back to the signing stage to fix a mis-click, the way EDIT_WAGERS
+      // reopens the wager sheet. The clue stays revealed underneath; changing
+      // a signature is what undoes the cell's award, not coming back here.
+      return state.open?.kind === 'question'
+        ? { ...state, open: { ...state.open, stage: 'signing', scoringOpen: false } }
+        : state;
 
     case 'CLOSE_AUCTION':
       // One-way: the auction happened, and unplaying a tile afterwards must

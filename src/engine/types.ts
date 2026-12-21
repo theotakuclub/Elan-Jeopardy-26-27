@@ -22,6 +22,11 @@ export type OpenView =
       kind: 'question';
       categoryId: string;
       questionId: string;
+      /**
+       * "signing" shows only the category and value while teams decide
+       * whether to sign a contract; "clue" is the question itself.
+       */
+      stage: 'signing' | 'clue';
       /** Has "Show answer" been pressed? */
       revealed: boolean;
       /** Is the scoring sheet on top of the overlay? */
@@ -61,6 +66,13 @@ export interface GameState {
    */
   results: Record<CellKey, CellResult>;
   /**
+   * Who signed a Deal with the Devil contract on each cell. The signatures
+   * are the only thing stored; how many contracts a team has left is derived
+   * from them — see contracts.ts. Final Jeopardy is never keyed here: it has
+   * no contracts.
+   */
+  signatures: Record<CellKey, string[]>;
+  /**
    * Has the Midnight Auction been closed? The only phase fact that has to be
    * stored: "the auction is over" is a decision the host makes, not something
    * the used cells can reveal. Everything else about the phase is derived —
@@ -93,6 +105,9 @@ export type Action =
   | { type: 'UNMARK_USED'; categoryId: string; questionId: string }
   | { type: 'SET_TEAM_NAME'; teamId: string; name: string }
   | { type: 'ADJUST_SCORE'; teamId: string; amount: number }
+  | { type: 'TOGGLE_SIGNATURE'; teamId: string }
+  | { type: 'SHOW_CLUE' }
+  | { type: 'EDIT_SIGNING' }
   | { type: 'CLOSE_AUCTION' }
   | { type: 'LOAD_SAVE'; state: GameState }
   | { type: 'OPEN_RESET_CONFIRM' }
