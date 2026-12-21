@@ -116,7 +116,7 @@ describe('the Last Dance', () => {
   it('opens the dance view with the pair on the floor', () => {
     const state = startDance();
     expect(state.open).toMatchObject({ kind: 'dance', questionId: 'dance-1', partnerTeamId: 'team-2' });
-    expect(state.dance).toEqual({ partnerTeamId: 'team-2', questionId: 'dance-1' });
+    expect(state.dance).toEqual({ partnerTeamId: 'team-2', questionId: 'dance-1', verdict: null });
     expect(state.dancesPlayed).toEqual(['dance-1']);
   });
 
@@ -133,11 +133,19 @@ describe('the Last Dance', () => {
     expect(scoreOf(state, 'team-2')).toBe(500);
   });
 
-  it('leaves both alone on no answer', () => {
+  it('leaves both alone on no answer, but records that it was decided', () => {
     const state = reducer(startDance(), { type: 'AWARD_DANCE', verdict: 'none' });
     expect(scoreOf(state, 'team-1')).toBe(1000);
     expect(scoreOf(state, 'team-2')).toBe(1000);
     expect(state.results[danceKey('dance-1')]).toBeUndefined();
+    // Nothing was paid, so there is no result to find — but the host did
+    // decide, and the sheet has to be able to say so.
+    expect(state.dance?.verdict).toBe('none');
+  });
+
+  it('refuses to cancel a dance already settled as "no answer"', () => {
+    const state = reducer(startDance(), { type: 'AWARD_DANCE', verdict: 'none' });
+    expect(reducer(state, { type: 'UNUSE_CURIO', curioId: CURIO_LAST_DANCE })).toBe(state);
   });
 
   it('re-scoring replaces the result instead of paying twice', () => {
@@ -207,6 +215,7 @@ describe('the Last Dance', () => {
     expect(cancelled.holdings[CURIO_LAST_DANCE].used).toBe(false);
 
     state = reducer(state, { type: 'AWARD_DANCE', verdict: 'right' });
+    expect(state.dance?.verdict).toBe('right');
     expect(reducer(state, { type: 'UNUSE_CURIO', curioId: CURIO_LAST_DANCE })).toBe(state);
   });
 
@@ -287,7 +296,7 @@ describe('the new state survives saving', () => {
     const file = deserializeSave(serializeSave(state));
     expect(file.ok).toBe(true);
     if (file.ok) {
-      expect(file.state.dance).toEqual({ partnerTeamId: 'team-4', questionId: 'dance-1' });
+      expect(file.state.dance).toEqual({ partnerTeamId: 'team-4', questionId: 'dance-1', verdict: null });
       expect(file.state.dancesPlayed).toEqual(['dance-1']);
       expect(file.state.holdings[CURIO_SOUL_CHAIN].awards).toEqual([
         { teamId: 'team-1', amount: 500 },

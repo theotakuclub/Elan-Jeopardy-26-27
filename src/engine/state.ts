@@ -367,7 +367,7 @@ export function reducer(state: GameState, action: Action): GameState {
         const question = action.danceQuestionId;
         if (!question || state.dancesPlayed.includes(question)) return state;
 
-        dance = { partnerTeamId: partner, questionId: question };
+        dance = { partnerTeamId: partner, questionId: question, verdict: null };
         dancesPlayed = [...state.dancesPlayed, question];
         open = {
           kind: 'dance',
@@ -415,7 +415,9 @@ export function reducer(state: GameState, action: Action): GameState {
       if (action.curioId === CURIO_LAST_DANCE) {
         // Only before the pair has been scored: afterwards the way back is to
         // score the dance again.
-        if (state.dance && state.results[danceKey(state.dance.questionId)]) return state;
+        // "Scored" includes a submitted "no answer", which pays nothing and
+        // so leaves no result behind to look for.
+        if (state.dance?.verdict !== null && state.dance !== null) return state;
         if (state.dance) dancesPlayed = state.dancesPlayed.filter((id) => id !== state.dance?.questionId);
         dance = null;
         if (state.open?.kind === 'dance') open = null;
@@ -464,6 +466,7 @@ export function reducer(state: GameState, action: Action): GameState {
         ...state,
         teams,
         results,
+        dance: state.dance ? { ...state.dance, verdict: action.verdict } : state.dance,
         open: { ...state.open, scoringOpen: false, awarded: awards.length > 0 },
       };
     }

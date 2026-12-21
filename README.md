@@ -194,7 +194,10 @@ those two teams alone:
 - No signing stage, no contracts, and **no curio effects at all** — the dance
   is off the board, so the Life Orb, Chalice and Saturn do not reach it.
 - Scored as a pair: **Both right** (+500 each), **Both wrong** (−500 each), or
-  **No answer** (nothing). Scoring it again replaces the result.
+  **No answer** (nothing). Pick one and the sheet shows what each team will
+  gain or lose; **nothing moves until you press Submit**, as everywhere else.
+  Once submitted it says so, with both teams' new scores. Submitting a
+  different verdict replaces the result rather than paying twice.
 - It does **not** count towards the 25-tile midnight threshold, and Final
   Jeopardy is unaffected.
 - **Undo use** cancels a dance that has not been scored yet and puts the

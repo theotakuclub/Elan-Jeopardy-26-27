@@ -7,7 +7,8 @@
  *
  * Structure only: every visual decision belongs in src/theme/.
  */
-import { LAST_DANCE_VALUE, LONG_PROMPT_CHARS, numericLabel, resolvePairs } from '../engine';
+import { useEffect, useState } from 'react';
+import { LAST_DANCE_VALUE, LONG_PROMPT_CHARS, formatScore, numericLabel, resolvePairs } from '../engine';
 import type { QuestionData, Team } from '../engine';
 import { MatchOptions } from './MatchOptions';
 import { MatchPairs } from './MatchPairs';
@@ -19,9 +20,23 @@ interface DanceViewProps {
   partner: Team;
   revealed: boolean;
   awarded: boolean;
+  /** What this dance has already been scored as, if it has. */
+  current: DanceVerdict | null;
   onBack: () => void;
   onReveal: () => void;
-  onScore: (verdict: 'right' | 'wrong' | 'none') => void;
+  onScore: (verdict: DanceVerdict) => void;
+}
+
+export type DanceVerdict = 'right' | 'wrong' | 'none';
+
+const VERDICTS: ReadonlyArray<{ kind: DanceVerdict; label: string; amount: number }> = [
+  { kind: 'right', label: 'Both right', amount: LAST_DANCE_VALUE },
+  { kind: 'wrong', label: 'Both wrong', amount: -LAST_DANCE_VALUE },
+  { kind: 'none', label: 'No answer', amount: 0 },
+];
+
+function withSign(amount: number): string {
+  return amount > 0 ? `+${amount}` : String(amount);
 }
 
 export function DanceView({
@@ -30,10 +45,25 @@ export function DanceView({
   partner,
   revealed,
   awarded,
+  current,
   onBack,
   onReveal,
   onScore,
 }: DanceViewProps) {
+  /**
+   * Nothing moves until Submit, exactly as on every other sheet in the game.
+   * A dance is 1000 points swinging across two teams at once, so it is the
+   * last place to let a stray click land unannounced.
+   */
+  const [picked, setPicked] = useState<DanceVerdict | null>(current);
+
+  // If the host scores it again, the sheet reopens on what was decided.
+  useEffect(() => {
+    setPicked(current);
+  }, [current]);
+
+  const chosen = VERDICTS.find((v) => v.kind === picked) ?? null;
+  const applied = VERDICTS.find((v) => v.kind === current) ?? null;
   const images = question.media?.images ?? [];
   const pairs = resolvePairs(question);
   const audio = question.media?.audio;
@@ -113,19 +143,68 @@ export function DanceView({
           ) : null}
         </div>
 
-        <div className="dance-view__scoring" data-awarded={awarded ? 'true' : 'false'}>
+        <div
+          className="dance-view__scoring"
+          data-awarded={awarded ? 'true' : 'false'}
+          data-picked={picked ?? undefined}
+        >
           <p className="dance-view__lead">
             They rise together or fall together: {LAST_DANCE_VALUE} each way.
           </p>
-          <button type="button" className="dance-view__verdict" data-verdict="right" onClick={() => onScore('right')}>
-            Both right · +{LAST_DANCE_VALUE}
+
+          <div className="dance-view__verdicts">
+            {VERDICTS.map((verdict) => (
+              <button
+                type="button"
+                className="dance-view__verdict"
+                key={verdict.kind}
+                data-verdict={verdict.kind}
+                data-selected={picked === verdict.kind ? 'true' : undefined}
+                aria-pressed={picked === verdict.kind}
+                onClick={() => setPicked(picked === verdict.kind ? null : verdict.kind)}
+              >
+                {verdict.label}
+                {verdict.amount !== 0 ? ` · ${withSign(verdict.amount)} each` : ''}
+              </button>
+            ))}
+          </div>
+
+          <p className="dance-view__preview" aria-live="polite">
+            {chosen === null ? (
+              'Nothing is scored yet.'
+            ) : chosen.amount === 0 ? (
+              <>No points change for {holder.name} or {partner.name}.</>
+            ) : (
+              <>
+                <span className="dance-view__delta" data-negative={chosen.amount < 0 ? 'true' : undefined}>
+                  {holder.name} {withSign(chosen.amount)}
+                </span>
+                {' · '}
+                <span className="dance-view__delta" data-negative={chosen.amount < 0 ? 'true' : undefined}>
+                  {partner.name} {withSign(chosen.amount)}
+                </span>
+              </>
+            )}
+          </p>
+
+          <button
+            type="button"
+            className="dance-view__submit"
+            disabled={picked === null || picked === current}
+            onClick={() => {
+              if (picked !== null) onScore(picked);
+            }}
+          >
+            {awarded ? 'Change the result' : 'Submit the dance'}
           </button>
-          <button type="button" className="dance-view__verdict" data-verdict="wrong" onClick={() => onScore('wrong')}>
-            Both wrong · −{LAST_DANCE_VALUE}
-          </button>
-          <button type="button" className="dance-view__verdict" data-verdict="none" onClick={() => onScore('none')}>
-            No answer
-          </button>
+
+          <p className="dance-view__applied" aria-live="polite">
+            {applied === null
+              ? 'Nothing changes until you submit.'
+              : applied.amount === 0
+                ? `Submitted: no answer, so no points changed. ${holder.name} ${formatScore(holder.score)} · ${partner.name} ${formatScore(partner.score)}.`
+                : `Submitted: ${withSign(applied.amount)} each. ${holder.name} ${formatScore(holder.score)} · ${partner.name} ${formatScore(partner.score)}.`}
+          </p>
         </div>
       </div>
     </section>

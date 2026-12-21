@@ -184,7 +184,7 @@ export function App() {
       }
 
       if (curio.id === CURIO_LAST_DANCE) {
-        const danced = Boolean(state.dance && state.results[`dance:${state.dance.questionId}`]);
+        const danced = state.dance?.verdict != null;
         return [
           team.id,
           {
@@ -340,6 +340,7 @@ export function App() {
           partner={dancePartner}
           revealed={open.revealed}
           awarded={open.awarded}
+          current={state.dance?.verdict ?? null}
           onBack={() => dispatch({ type: 'CLOSE_VIEW' })}
           onReveal={() => dispatch({ type: 'REVEAL_ANSWER' })}
           onScore={(verdict) => dispatch({ type: 'AWARD_DANCE', verdict })}

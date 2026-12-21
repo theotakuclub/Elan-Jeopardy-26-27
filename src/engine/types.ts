@@ -113,7 +113,16 @@ export interface GameState {
    * floor, and which question they are dancing. Kept after the view closes,
    * so the pair and the result stay on the record.
    */
-  dance: { partnerTeamId: string; questionId: string } | null;
+  dance: {
+    partnerTeamId: string;
+    questionId: string;
+    /**
+     * What the host settled on, or null while it is still unscored. Recorded
+     * even when it is "none", because "they said nothing" is a decision the
+     * host made and a blank result cannot express it.
+     */
+    verdict: 'right' | 'wrong' | 'none' | null;
+  } | null;
   /** Dance questions already danced, so the next one is never a repeat. */
   dancesPlayed: string[];
   auctionClosed: boolean;
