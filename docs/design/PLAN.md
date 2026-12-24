@@ -1,0 +1,385 @@
+# Design pass: the build plan
+
+Branch: `design-pass`. Kit committed as `e729ec9` ("docs: add design kit").
+
+This plan maps every screen in `SCREEN_INDEX.md` to code, names every engine
+change, says where every asset goes, and breaks the work into milestones with
+one owner per file. Nothing here is built until Tanish approves it, and the
+questions in section 8 are answered.
+
+Read with: `DESIGN_BUILD_GUIDE.md` (the brief), `SCREEN_INDEX.md` (the 74
+screens), `ANIMATIONS.md` (keyframes), `claude.md` (house rules).
+
+---
+
+## 0. What exists today
+
+| Layer | State |
+|---|---|
+| `src/engine/` | 15 modules, pure. 283 tests green, including `tests/fullGame.test.ts` which plays a whole Gala. |
+| `src/components/` | 24 files, unstyled structure, `data-*` attributes as state hooks. `App.tsx` (507 lines) is the router. |
+| `src/theme/` | `tokens.css` (212), `base.css` (391), `skin.css` (566) — the old mockup's look. |
+| Data | `public/data/*.json` + `public/media/{images,audio}`. 8 of 10 categories written. |
+
+The old look will be **replaced**, not extended: `base.css` and `skin.css` are
+rewritten against the new design. The component API (class names +
+`data-*`) is mostly reusable; where the design needs new structure, the
+component changes and `docs/THEMING.md` records it.
+
+---
+
+## 1. Screen map: every screen → component + state
+
+"Exists" = the component is there and needs restyling only. "Extend" = new
+structure or sub-states. "New" = a new component.
+
+### Opening (milestone M7)
+
+| Screen | Component | Engine state |
+|---|---|---|
+| `Opening-Gate` | `OpeningGate.tsx` (stage `gate`) **New** | `opened === false` |
+| `Opening-Names` | `OpeningGate.tsx` (stage `names`) **New** | `SET_TEAM_NAME` per input |
+| `Opening-Open` | `OpeningGate.tsx` (stage `opening`) **New** | `OPEN_GATES` fires when the animation ends or is skipped |
+
+### The boards (M2)
+
+| Screen | Component | Engine state |
+|---|---|---|
+| `Main` | `App.tsx` header + `Board.tsx` + `TeamBar.tsx` — **extend** (flip tiles, contract scrolls, curio box) | `data-phase="appetizers"` |
+| `AfterMidnight` | same components, `data-phase="main"` | `gamePhase(state)` |
+| `Dessert-Ready` | `DessertReady.tsx` **New** (board clears behind it) | derived: `completedCount === 50 && !isFinalUsed(state)` |
+| `TeamName` / `Midnight-TeamName` | `TeamBar.tsx` inline edit **extend** + autosave chip in `SaveStatus.tsx` **extend** | `SET_TEAM_NAME` |
+| `Reset` / `Midnight-Reset` | `ConfirmDialog.tsx` **extend** (adds *Download a backup*) | `RESET_GAME` |
+| `OpenSave` / `Midnight-OpenSave` | `SaveFileDialog.tsx` **New** | `LOAD_SAVE` |
+| `Resume` / `Midnight-Resume` | `SaveFileDialog.tsx` (mode `resume`) **New** | `useFileAutoSave` reconnect |
+
+### Deal with the Devil (M3)
+
+| Screen | Component | Engine state |
+|---|---|---|
+| `Deal` | `SigningPanel.tsx` **extend** (sigil, fire, team grid) | `open.kind==='question' && stage==='signing'` |
+| `Deal-Saturn` | same + Saturn banner | `USE_CURIO` Saturn from the signing stage (exists) |
+
+### Questions and answers, 6 types × 2 phases (M3)
+
+| Screens | Component |
+|---|---|
+| `Q-Image`, `Q-Text`, `Q-ImageText`, `A-*`, and all `Midnight-` twins | `QuestionView.tsx` **extend** (header buttons, footer contract chips) |
+| `Q-Match`, `Q-MatchImages`, `A-Match`, `A-MatchImages` (+ night) | `MatchOptions.tsx` / `MatchPairs.tsx` **extend** (numbers/letters, arrow) |
+| `Q-Audio`, `A-Audio` (+ night) | `Gramophone.tsx` **New** (SVG + transport) inside `QuestionView` |
+| `Midnight-Q-Saturn` | `QuestionView` footer pill, `data-saturn` (exists) |
+
+### Scoring (M3)
+
+| Screens | Component |
+|---|---|
+| `Award`, `Midnight-Award` | `VerdictPanel.tsx` **extend** (4×2 grid, Right/Wrong, effect chips, footer sentence) |
+| `Award-Match`, `Midnight-Award-Match` | same, `data-mode="count"` + "Matches left" pip row |
+| `Award-Parts`, `Midnight-Award-Parts` | same, `data-mode="parts"` (2-column part toggles) |
+| `Midnight-Award-Chalice`, `Midnight-Award-Saturn` | same, effect chips from `settleAwards()` (exists) |
+| `Adjust`, `Midnight-Adjust` | `AdjustDialog.tsx` **extend** (Now → change → After, quick chips) |
+
+### Midnight and the auction (M4)
+
+| Screen | Component | Engine state |
+|---|---|---|
+| `Midnight-Strikes` | `MidnightStrikes.tsx` **New** (15s, once) | plays on `appetizers → midnight` |
+| `Auction-Curios` | `AuctionView.tsx` **extend** (gallery sub-state) | `auctionIndex === 0 && no holdings` |
+| `Auction-Lot` | `AuctionView.tsx` **extend** (buyer grid, price, `saleProblem()` reasons) | `SELL_CURIO`, `NO_SALE` |
+| `Auction-Sold` | `AuctionView.tsx` (gavel + stamp) | after `SELL_CURIO`; `UNSELL_CURIO` = Undo sale |
+| `Auction-Closed` | `AuctionView.tsx` (six cards + score strip) | `CLOSE_AUCTION` |
+| `Curtain` | `CurtainTransition.tsx` **New** (6.5s, once) | plays on `CLOSE_AUCTION` |
+
+### Curios in play (M5)
+
+| Screen | Component | Engine state |
+|---|---|---|
+| `Curio-Use` | `CurioWindow.tsx` **New** (replaces `TargetDialog` for curios) | opened from the team card's curio box |
+| `Curio-Mask` | `CurioMoment.tsx` **New**, variant `mask` | `USE_CURIO` jesters-mask |
+| `Curio-Chalice` | `CurioMoment.tsx`, variant `chalice` | `USE_CURIO` + `targetTeamId` |
+| `Curio-Chain` | `CurioMoment.tsx`, variant `chain` (counting numbers) | `USE_CURIO` + `targetTeamId`, `soulChainAwards` |
+| `Curio-Dance`, `-Verdict`, `-Ended`, `-Complete` | `DanceView.tsx` **rework** (4 steps) | new dance state, see 3.2 |
+
+### Dessert (M6)
+
+| Screen | Component | Engine state |
+|---|---|---|
+| `Dessert-Bets` | `FinalView.tsx` + `ScoringPanel.tsx` **extend** (masked inputs) | stage `wager` |
+| `Dessert-Offer` | `OfferPanel.tsx` **extend** | stage `offer` |
+| `Dessert-Clue` | `FinalView.tsx` **extend** (3 dealt cards, pot) | stage `clue`, `final.json.prompts` |
+| `Dessert-Jester` | `JesterHand.tsx` **New** | **new stage `jester`**, `final.json.obviousList` |
+| `Dessert-Counts` | `CountsPanel.tsx` **extend** (masked inputs, own step) | **new stage `counts`** |
+| `Dessert-Reveal` | `DessertResults.tsx` **extend** (slow card flips) | stage `results`, `REVEAL_NEXT` |
+| `Dessert-Winner` | `DessertWinner.tsx` **New** | all revealed; `dessertWinners`, `dessertResult` |
+| `Dessert-Winner-Tie` | same component, 2+ winners on the pedestal | ties already split by the engine |
+| `Dessert-Thanks` | `ThanksCurtain.tsx` **New** (9s, once) | after *End the Gala* |
+
+---
+
+## 2. Token plan: six looks
+
+### Mechanism
+
+Two attributes decide the look:
+
+1. `data-phase` on the app root (exists): `appetizers | midnight | main | dessert`.
+2. `data-look` on a **screen root** for screens that ignore the phase.
+
+`src/theme/tokens.css` keeps **primitives** (raw palette, type scale, spacing,
+radii, shadows, z-index) and then assigns **semantic tokens** per look:
+
+```css
+[data-look='day']    { --surface-page: #f4ebd9; --ink: #3b2f1c; --gold: …; --negative: #0028ff; }
+[data-look='night']  { --surface-page: #120b0b; --ink: #f6ecd6; --gold: #efcd74; --negative: #ff92a4; }
+[data-look='hell']   { … }
+[data-look='velvet'] { … }
+[data-look='felt']   { … }
+[data-look='castle'] { … }
+```
+
+The app root maps phase → look: `appetizers → day`, `midnight / main /
+dessert → night` (the board behind an overlay is already past midnight).
+Overlays set their own: signing → `hell`, auction + curtains + curio moments →
+`velvet`, the Last Dance → `ballroom` (a velvet variant, dark rose), Dessert →
+`felt`, the opening → `castle`. Nothing reads `data-phase` for colour except
+the root mapping, so a new screen only has to pick a look.
+
+Every component in a look inherits it, so one rule set styles a button
+everywhere. Night values are the **boosted** ones from the guide (§2):
+text `#f6ecd6`, muted `#e0ccb8`, gold text `#efcd74`, panel `#2c1518`.
+
+### Theme files (one owner each)
+
+| File | Holds | Owner |
+|---|---|---|
+| `tokens.css` | primitives + the six look blocks + type scale | orchestrator |
+| `base.css` | layout, grid, resets, reduced-motion base | orchestrator |
+| `fonts/fonts.css` | the 12 `@font-face` rules (from the kit) | orchestrator |
+| `parts/buttons.css` | primary / secondary / ghost, icons | orchestrator (M1) |
+| `parts/dialogs.css` | overlay backdrop, card, bottom sheet | orchestrator (M1) |
+| `screens/board.css` | header, title, categories, tiles, team cards | M2 |
+| `screens/question.css` | deal, question, answer, gramophone, award sheet, adjust | M3 |
+| `screens/auction.css` | midnight strikes, auction, curtains, curio windows and moments, dance | M4+M5 |
+| `screens/dessert.css` | every `Dessert-*` screen | M6 |
+| `screens/opening.css` | gate, names, gates opening | M7 |
+| `keyframes.css` | every `@keyframes` from `ANIMATIONS.md`, named as in the source | shared, append-only |
+
+`skin.css` is deleted once every screen is moved off it.
+Scale: one `--ui-scale` on the root driven by a `clamp()` of `100vw/1920`, so
+1366×768 is the same design shrunk, not a redesign.
+
+---
+
+## 3. Engine and data changes (tests first)
+
+Each sub-section is: write the failing tests → change the engine → green →
+commit. No screen work starts on top of an unfinished engine change.
+
+### 3.1 Opening flag — `opened`
+
+- `GameState.opened: boolean`. `createInitialState()` → `false`.
+- Persistence restores `parsed.opened ?? true`, so **every existing save loads
+  straight onto the board**, never the gate.
+- New action `OPEN_GATES` → `{ opened: true }`.
+- `RESET_GAME` → back to the gate (pending **Q3**).
+- Tests (`tests/opening.test.ts`): fresh game is closed; `OPEN_GATES` opens it;
+  an old save without the field loads opened; reset returns to the gate;
+  `SET_TEAM_NAME` works before the gates open.
+
+### 3.2 The Last Dance: four questions
+
+Data and schema (one change, all together):
+- `public/data/last-dance.json`: exactly **4** questions, each `value: 500`.
+- `src/engine/schema.ts`: `LastDanceFileSchema` length `=== DANCE_QUESTIONS (4)`.
+- `schema/last-dance.schema.json`, `docs/SCHEMA.md`, README: same.
+- `constants.ts`: `DANCE_QUESTIONS = 4`, drop `MIN/MAX_DANCE_QUESTIONS`.
+- `public/data/curios.json`: the Last Dance effect text becomes the new rule
+  (the gallery, lot and curio window all read it from there).
+
+Engine:
+- `state.dance` becomes
+  `{ partnerTeamId, step: 0..3, results: Array<'right'|'wrong'>, ended: boolean }`.
+- `AWARD_DANCE` → **`AWARD_DANCE_STEP { verdict: 'right' | 'wrong' }`**:
+  pays ±500 to both teams, appends the result, advances the step; a wrong
+  answer sets `ended`. Each step is stored under its own `danceKey(questionId)`
+  so re-awarding a step replaces it (the existing rule) and is exact.
+- Effects stay off the Dance: no contract, Life Orb, Chalice or Saturn.
+- `UNUSE_CURIO` for the Last Dance stays allowed only while nothing is scored.
+- Tests (`tests/curios.test.ts` + `tests/fullGame.test.ts`): four right pays
+  +2,000 each; a wrong answer at step 2 pays −500 and ends it; re-awarding a
+  step replaces it; a dance never counts as a board tile; the curio is spent.
+  `fullGame.test.ts` gains **two** dance runs as the brief asks (one ended by a
+  wrong answer, one all-four-right).
+
+### 3.3 Dessert: two new stages and new data
+
+- `OpenView.final.stage` grows: `wager | offer | clue | **jester** | **counts** | results`.
+- New actions `SHOW_JESTER_HAND`, `SHOW_COUNTS`, and `GO_TO_DESSERT_STEP
+  { step }` for the step-bar chips (backwards only, and only to a step already
+  reached). `CLOSE_OFFER`, `SET_COUNTS`, `APPLY_DESSERT`, `REVEAL_NEXT` stay.
+- `final.json` gains **`prompts: [A, B, C]`** (exactly 3) and
+  **`obviousList: string[]`** (the jester's sealed list, 10 names in the
+  design, schema allows 1–20). Zod + `schema/final.schema.json` +
+  `docs/SCHEMA.md` + the placeholder data + README in the same commit.
+  The old single `prompt` stays as the read-aloud line.
+- Hidden inputs: a text input whose value lives in component state and whose
+  rendered face is a fixed mask (four pips), so **the number of digits never
+  leaks**. Never `type="password"`.
+- Tests: the stage machine moves forward and refuses skips; the step bar
+  cannot jump ahead; `prompts`/`obviousList` validate; a `final.json` with 2
+  prompts is rejected; hidden-input state never reaches the DOM value.
+
+### 3.4 Download a backup
+
+No engine change: `serializeSave(state)` (exists) → a Blob → an `<a download>`
+with the same shape the save file uses. Lives in `fileSync.ts`.
+
+### 3.5 Undo — **contradiction, see Q1**
+
+The guide (§6.9) says "the engine has Undo" and the Dessert and curio screens
+show an **Undo** button. Undo was removed at Tanish's request on 24 Dec
+(`ac511d4`). I will not re-add or drop it silently: see question 1.
+
+### 3.6 Not engine changes (deliberately)
+
+- "Which transition has played" is component state, as the guide asks.
+- The auction gallery vs. the lot is component state, defaulting to the gallery
+  only when `auctionIndex === 0` and nothing has sold, so a reload mid-auction
+  returns to the lot.
+- `Dessert-Ready` is derived from `completedCount === 50`.
+
+---
+
+## 4. Assets, and staying offline
+
+| Asset | Goes to | Referenced by |
+|---|---|---|
+| `fonts/*.woff2` + `fonts.css` + licences | `src/theme/fonts/` | `@import './fonts/fonts.css'` in the theme; Vite hashes and bundles them |
+| `curios/*.png` (6) | `public/media/curios/` | the existing optional `image` field in `curios.json` → `mediaUrl()` |
+| `contracts/contract-scroll.png`, `contract-burned.png` | `src/theme/media/` | CSS `background-image` on `.team-card__contract[data-spent]` — no `<img>` in the component |
+| `gate/gate-wall.webp`, `gate-door-left/right.webp` | `src/theme/media/` | CSS backgrounds on the opening screen |
+| `fire/fire.webm`, `fire.mp4`, `fire-still.png` | `public/media/theme/` | a real `<video>` element needs a URL: `mediaUrl('theme/fire.webm')`; the poster and the reduced-motion still too |
+| `examples/*` | stay in `design/` | mockup content only, never shipped |
+
+`base: './'` in `vite.config.ts` means CSS must use **relative** `url()` — so
+theme media lives under `src/theme/media/` and is written `url('../media/x.webp')`.
+Nothing is loaded from `design/` at runtime, and nothing from the network:
+the Google Fonts `<link>` in the design sources is dropped.
+
+Offline check before every commit that touches assets: `npm run build && npm run
+preview`, DevTools → Network → offline, reload.
+
+Weight: fonts ≈ 230 KB, curios ≈ 4.8 MB (PNG; I will check whether they need
+down-sizing for the projector laptop), fire ≈ 1.2 MB, gate ≈ 200 KB.
+
+---
+
+## 5. Milestones, owners and order
+
+Agent teams are **off** in this session (no `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS`),
+so parallel work runs as subagents that coordinate through
+`docs/design/AGENT_NOTES.md`: every agent appends what it changed, what it
+needs from someone else, and any decision it made. Tanish can turn teams on
+(kit README step 4) if he would rather they message each other.
+
+**File ownership is strict.** Shared files have one owner for the whole pass:
+
+| Shared file | Owner |
+|---|---|
+| `src/components/App.tsx` | orchestrator (me) — agents send me the wiring they need |
+| `src/theme/tokens.css`, `base.css`, `keyframes.css` | orchestrator |
+| `src/engine/**`, `schema/**`, `public/data/**` | orchestrator (all engine work is M1, before the screens that need it) |
+| `docs/THEMING.md`, `docs/design/BUILD_LOG.md` | every agent appends its own section; one agent at a time |
+
+| # | Milestone | Owner | Files | Done when |
+|---|---|---|---|---|
+| **M0** | Kit in, branch, plan, `claude.md` rule 7 → `docs/design/` | me | docs, `claude.md` | committed (kit already is) |
+| **M1** | **Engine + data**: opening flag, 4-step Dance, Dessert stages + `final.json` shape, backup download. Tests first. | me, alone | `src/engine/**`, `schema/**`, `public/data/**`, `tests/**` | all tests green incl. the extended `fullGame`; build green |
+| **M2** | **Theme foundation**: fonts, six look blocks, buttons, dialogs, overlays, reduced-motion, the `--ui-scale` | me, alone | `src/theme/tokens.css`, `base.css`, `fonts/`, `parts/*` | the existing site renders in day + night with no raw colours left in components |
+| **M3** | **Boards and team cards**: header + title + course name, category headers, tiles + hover + flip-to-restore, team cards (scrolls, curio box), inline name edit, autosave chip, Reset / Open save / Resume dialogs, `Dessert-Ready` | agent A | `Board.tsx`, `TeamBar.tsx`, `SaveStatus.tsx`, `ConfirmDialog.tsx`, `SaveFileDialog.tsx`, `DessertReady.tsx`, `screens/board.css` | `Main`, `AfterMidnight`, `TeamName`, `Reset`, `OpenSave`, `Resume` (+ night twins), `Dessert-Ready` match their pictures |
+| **M4** | **Question flow**: Deal (fire, sigil, signing, Saturn), 6 question + 6 answer types × 2 phases, gramophone, award sheets (binary / count / parts, effect chips), adjust dialog | agent B | `SigningPanel.tsx`, `QuestionView.tsx`, `MatchOptions.tsx`, `MatchPairs.tsx`, `Gramophone.tsx`, `VerdictPanel.tsx`, `AdjustDialog.tsx`, `screens/question.css` | 26 screens match; a wrong answer, a count and a parts award all read right |
+| **M5** | **Midnight**: Midnight Strikes, auction gallery / lot / sold / closed, curtains, curio window, each curio's moment, the 4-step Dance screens | agent C | `AuctionView.tsx`, `MidnightStrikes.tsx`, `CurtainTransition.tsx`, `CurioWindow.tsx`, `CurioMoment.tsx`, `DanceView.tsx`, `screens/auction.css` | 12 screens match; transitions play once, skippable |
+| **M6** | **Dessert**: bets, Offer, clue, jester's hand, counts, reveal, winner, tie, thanks | agent D | `FinalView.tsx`, `ScoringPanel.tsx`, `OfferPanel.tsx`, `JesterHand.tsx`, `CountsPanel.tsx`, `DessertResults.tsx`, `DessertWinner.tsx`, `ThanksCurtain.tsx`, `screens/dessert.css` | 10 screens match; bets and counts never leak their digits |
+| **M7** | **The opening**: gate, names, gates opening | agent E | `OpeningGate.tsx`, `screens/opening.css` | 3 screens match; the resting state is the *finished* look (no flash on reload) |
+| **M8** | **Review pass**: every screen against its picture, reduced motion, 1366×768, offline, house-rule greps, `docs/THEMING.md` complete | agent F (reviewer) + me | notes only; fixes go back to the owner | nothing left marked UNSKINNED; §9 of the guide satisfied |
+
+Order: M0 → M1 → M2 → then **M3, M4 in parallel**, then **M5, M6, M7 in
+parallel** → M8. (M4 needs M2's buttons; M5 needs M1's dance; M6 needs M1's
+stages.) I wire each finished component into `App.tsx` myself at the end of its
+milestone, so two agents never edit it at once.
+
+**Definition of done for every milestone**: `npm test` green, `npm run build`
+green, each screen screenshotted at 1920×1080 and compared side by side with
+`design/screens/<Name>.jpg`, `docs/THEMING.md` updated, `BUILD_LOG.md` entry
+written, one commit. Before an agent touches a file another milestone
+finished, it re-runs the tests; a regression is stopped and fixed or reverted,
+never built over.
+
+---
+
+## 6. Screenshots and checking
+
+No new package. I already drive **headless Windows Chrome from WSL** (used in
+earlier rounds) to screenshot the running dev server at any size:
+
+```
+chrome.exe --headless=new --force-prefers-reduced-motion \
+  --window-size=1920,1080 --screenshot=out.png http://localhost:5173/...
+```
+
+Which gives 1920×1080 and 1366×768 shots, and a reduced-motion pass for free.
+A small harness page per screen drives the app into the state I need (open a
+tile, sell a curio, settle Dessert) and is deleted after use. If Tanish would
+rather have Playwright for pixel diffing, that is **Q4**.
+
+---
+
+## 7. Risks
+
+| Risk | Mitigation |
+|---|---|
+| **Scale.** 74 screens, ~12 new components, 6 looks — by far the biggest step so far. | Milestones are small and committed separately; the game stays playable after every one. |
+| **The 4-step Dance touches scored state.** | Engine first, tests first, `fullGame.test.ts` extended before any screen work. |
+| **`final.json` shape change.** | Schema + JSON schema + docs + data + README in one commit, with `tests/data.test.ts` validating the shipped file. |
+| **One-shot transitions flashing on reload** (the bug the design already hit). | Resting style = finished look, keyframes define the start, `animation-fill-mode: both`; a reduced-motion test pass for each. |
+| **Projector performance**: fire video, petals, embers, shimmer. | One video element, `transform`/`opacity` only, no `backdrop-filter`, no large-area `filter` animation; check on the game-night laptop if possible. |
+| **1366×768.** | One `--ui-scale`; every milestone screenshots both sizes. |
+| **Agents stepping on each other.** | Strict ownership table above; `App.tsx`, tokens and the engine are mine; `AGENT_NOTES.md` records every new token/class/attribute. |
+| **Content still missing** (categories 6–7, the A/B/C prompts, the 10 names, the 4 dance questions). | Placeholders that match the real shape, so dropping the real text in later changes no code. |
+| **Undo**, see Q1. | Blocking question before M1. |
+
+---
+
+## 8. Questions for Tanish
+
+1. **Undo.** The guide assumes the engine has Undo and the Dessert and curio
+   screens show an **Undo** button — but you had me remove Undo on 24 Dec
+   (commit `ac511d4`). Restore it (and add the board-header button the guide
+   asks for), or keep it gone and drop the Undo buttons from those screens?
+2. **The Last Dance: "no answer".** Right is +500 and on, wrong is −500 and
+   the dance ends. Is there a third outcome, and does it end the dance without
+   the −500?
+3. **Jester's Mask screen.** Ask "swap with which team?" and show the two chips
+   swapping, or just play the mask moment and mark it spent?
+4. **Reset game → the castle gate?** The guide suggests yes.
+
+Two things I am **not** asking about, and will do unless you say otherwise:
+
+- **No Playwright** (guide §8.4). The headless-Chrome harness above needs no
+  package and already does 1920×1080, 1366×768 and reduced motion. Say the
+  word if you want real pixel diffing instead.
+- **Placeholders** for the missing content (guide §8.5), shaped exactly like
+  the real thing.
+
+---
+
+## 9. Definition of done (from the guide §9)
+
+- Every screen in `SCREEN_INDEX.md` exists and matches its picture at
+  1920×1080, and is usable at 1366×768.
+- Transitions play once on their event, are skippable, and respect reduced motion.
+- Section 6's behaviours are named reducer actions with tests and doc updates.
+- `npm test` and `npm run build` pass; `fullGame.test.ts` plays the 4-step Dance.
+- The site runs with the network off.
+- `docs/THEMING.md` lists every new class, attribute and token.
+- `claude.md` points at `docs/design/`.
