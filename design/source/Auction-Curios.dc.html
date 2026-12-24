@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Midnight auction curios</title>
+<!-- design-canvas runtime removed: read this file for markup and CSS values; see ../screens for the rendered picture -->
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+.auc-title{background:linear-gradient(100deg,#a77c22 0%,#d9b45e 30%,#f3d98f 44%,#fff8e2 50%,#f3d98f 56%,#d9b45e 70%,#a77c22 100%);background-size:300% 100%;background-position:50% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 16px rgba(217,180,94,0.3));animation:auc-shimmer 6s ease-in-out infinite}
+@keyframes auc-shimmer{0%{background-position:100% 0}55%{background-position:0% 0}100%{background-position:0% 0}}
+.auc-orb{animation:auc-pulse 3.2s ease-in-out infinite}
+@keyframes auc-pulse{0%,100%{filter:drop-shadow(0 0 24px rgba(220,40,90,0.45))}50%{filter:drop-shadow(0 0 46px rgba(240,70,120,0.75))}}
+.auc-float{animation:auc-float 5s ease-in-out infinite}
+@keyframes auc-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.auc-stamp{animation:auc-stamp 4.5s cubic-bezier(.3,0,.2,1) infinite}
+@keyframes auc-stamp{0%,4%{transform:translate(-50%,-50%) rotate(-26deg) scale(2.8);opacity:0;filter:blur(6px)}11%{transform:translate(-50%,-50%) rotate(-12deg) scale(0.9);opacity:1;filter:blur(0)}14%{transform:translate(-50%,-50%) rotate(-12deg) scale(1.06)}17%,88%{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:1;filter:blur(0)}96%,100%{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:0}}
+.auc-gavel{transform-origin:75% 75%;animation:auc-gavel 4.5s ease-in infinite}
+@keyframes auc-gavel{0%{transform:rotate(42deg);opacity:0}4%{transform:rotate(42deg);opacity:1}10%{transform:rotate(-28deg)}13%{transform:rotate(-15deg)}16%{transform:rotate(-22deg)}20%,85%{transform:rotate(-20deg);opacity:1}94%,100%{transform:rotate(-20deg);opacity:0}}
+.auc-ring{animation:auc-ring 4.5s ease-out infinite}
+@keyframes auc-ring{0%,10%{transform:translate(-50%,-50%) scale(0.5);opacity:0}11%{opacity:0.9}34%,100%{transform:translate(-50%,-50%) scale(2.1);opacity:0}}
+.auc-flash{animation:auc-flash 4.5s ease-out infinite}
+@keyframes auc-flash{0%,10%{opacity:0}11%{opacity:0.55}24%,100%{opacity:0}}
+.auc-fleck{animation:auc-fleck 4.5s cubic-bezier(.1,.8,.3,1) infinite}
+@keyframes auc-fleck{0%,10%{transform:translate(0,0) scale(0.4);opacity:0}11%{opacity:1}30%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:1}48%,100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
+.auc-shake{animation:auc-shake 4.5s linear infinite}
+@keyframes auc-shake{0%,10%{transform:translate(0,0)}11%{transform:translate(-10px,6px)}12.5%{transform:translate(9px,-5px)}14%{transform:translate(-6px,4px)}15.5%{transform:translate(4px,-2px)}17%,100%{transform:translate(0,0)}}
+.auc-team:hover{border-color:#d9b45e!important}
+.curio-live{animation:curio-float 7s ease-in-out infinite,curio-glow 3.4s ease-in-out infinite;filter:drop-shadow(0 0 16px var(--g))}
+@keyframes curio-float{0%,100%{transform:translate(0,0) rotate(-2deg)}25%{transform:translate(5px,-15px) rotate(0.5deg)}50%{transform:translate(0,-26px) rotate(2.5deg)}75%{transform:translate(-5px,-13px) rotate(0deg)}}
+@keyframes curio-glow{0%,100%{filter:drop-shadow(0 0 12px var(--g))}50%{filter:drop-shadow(0 0 34px var(--g)) drop-shadow(0 0 6px var(--g))}}
+@media (prefers-reduced-motion: reduce){.auc-title,.auc-orb,.auc-float,.auc-stamp,.curio-live,.auc-gavel,.auc-shake{animation:none}.auc-ring,.auc-flash,.auc-fleck{display:none}}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; width: 1920px; height: 1080px; box-sizing: border-box; display: flex; flex-direction: column; background: radial-gradient(ellipse 34% 70% at 30% -6%, rgba(255, 214, 140, 0.20) 0%, rgba(255, 214, 140, 0.06) 45%, transparent 70%), repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0) 18px, rgba(0, 0, 0, 0.22) 36px), linear-gradient(180deg, #2a0a10 0%, #16060a 55%, #0c0306 100%); font-family: Inter, system-ui, sans-serif; color: #fcf5e6">
+  <header style="position: relative; height: 120px; flex-shrink: 0; box-sizing: border-box; padding: 0 56px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1.5px solid #74303a; background: linear-gradient(180deg, rgba(10, 2, 4, 0.7) 0%, rgba(10, 2, 4, 0.2) 100%)">
+    <div style="position: relative; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #e6d0c2">Between the courses</span>
+      <span style="font-family: Cinzel, Georgia, serif; font-size: 24px; font-weight: 800; color: #fcf3de">Six curios</span>
+    </div>
+    <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px">
+      <h1 class="auc-title" style="margin: 0; padding: 0 6px; font-family: Cinzel, Georgia, serif; font-size: 58px; font-weight: 900; line-height: 1.05; letter-spacing: 0.05em; white-space: nowrap">The Midnight Auction</h1>
+    </div>
+    <div style="position: relative"><button style="white-space: nowrap; height: 50px; padding: 0 22px; border-radius: 12px; border: 1.5px solid #f3d98f; background: linear-gradient(160deg, #e3c06a 0%, #d9b45e 40%, #a77c22 100%); color: #2a0d10; box-shadow: 0 8px 22px rgba(217, 180, 94, 0.3); font: 700 17px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2a0d10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Start the auction</button></div>
+  </header>
+  <main style="position: relative; flex: 1; min-height: 0; box-sizing: border-box; padding: 34px 56px 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 24px">
+      <div style="display: flex; align-items: center; gap: 26px; padding: 24px 28px; border-radius: 22px; background: linear-gradient(160deg, rgba(46, 16, 19, 0.92) 0%, rgba(20, 8, 10, 0.92) 100%); border: 1.5px solid #904450; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55)">
+        <span style="flex-shrink: 0; width: 230px; height: 300px; display: flex; align-items: center; justify-content: center; border-radius: 18px; background: radial-gradient(circle at 50% 50%, rgba(255, 245, 230, 0.155) 0%, rgba(0, 0, 0, 0) 70%)"><img class="curio-live" src="../assets/curios/jesters-mask.png" alt="Jester's Mask" style="--g: rgba(255, 245, 230, 0.55); width: 210px; height: 210px; object-fit: contain; animation-delay: 0.0s"></span>
+        <span style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+          <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #e6d0c2">Lot 1</span>
+          <span style="font-family: Cinzel, Georgia, serif; font-size: 32px; font-weight: 900; line-height: 1.1; color: #fff1d6">Jester's Mask</span>
+          <span style="align-self: flex-start; padding: 6px 14px; border-radius: 999px; background: rgba(217, 180, 94, 0.12); border: 1px solid #8a6a2a; font-size: 15px; font-weight: 700; color: #f3d98f">Starting bid 400</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.35; color: #f6ecd6">Swap places in the buzz order with any team, buzzed or not. Single use.</span>
+        </span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 26px; padding: 24px 28px; border-radius: 22px; background: linear-gradient(160deg, rgba(46, 16, 19, 0.92) 0%, rgba(20, 8, 10, 0.92) 100%); border: 1.5px solid #904450; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55)">
+        <span style="flex-shrink: 0; width: 230px; height: 300px; display: flex; align-items: center; justify-content: center; border-radius: 18px; background: radial-gradient(circle at 50% 50%, rgba(230, 40, 70, 0.16) 0%, rgba(0, 0, 0, 0) 70%)"><img class="curio-live" src="../assets/curios/the-last-dance.png" alt="The Last Dance" style="--g: rgba(230, 40, 70, 0.6); width: 210px; height: 210px; object-fit: contain; animation-delay: 0.55s"></span>
+        <span style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+          <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #e6d0c2">Lot 2</span>
+          <span style="font-family: Cinzel, Georgia, serif; font-size: 32px; font-weight: 900; line-height: 1.1; color: #fff1d6">The Last Dance</span>
+          <span style="align-self: flex-start; padding: 6px 14px; border-radius: 999px; background: rgba(217, 180, 94, 0.12); border: 1px solid #8a6a2a; font-size: 15px; font-weight: 700; color: #f3d98f">Starting bid 300</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.35; color: #f6ecd6">You and a partner team dance through four 500-point questions off the board. Each right answer: both +500 and on. A wrong answer: both −500 and the dance ends.</span>
+        </span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 26px; padding: 24px 28px; border-radius: 22px; background: linear-gradient(160deg, rgba(46, 16, 19, 0.92) 0%, rgba(20, 8, 10, 0.92) 100%); border: 1.5px solid #904450; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55)">
+        <span style="flex-shrink: 0; width: 230px; height: 300px; display: flex; align-items: center; justify-content: center; border-radius: 18px; background: radial-gradient(circle at 50% 50%, rgba(210, 20, 40, 0.165) 0%, rgba(0, 0, 0, 0) 70%)"><img class="curio-live" src="../assets/curios/poisoned-chalice.png" alt="Poisoned Chalice" style="--g: rgba(210, 20, 40, 0.65); width: 210px; height: 210px; object-fit: contain; animation-delay: 1.1s"></span>
+        <span style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+          <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #e6d0c2">Lot 3</span>
+          <span style="font-family: Cinzel, Georgia, serif; font-size: 32px; font-weight: 900; line-height: 1.1; color: #fff1d6">Poisoned Chalice</span>
+          <span style="align-self: flex-start; padding: 6px 14px; border-radius: 999px; background: rgba(217, 180, 94, 0.12); border: 1px solid #8a6a2a; font-size: 15px; font-weight: 700; color: #f3d98f">Starting bid 300</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.35; color: #f6ecd6">Pick a team; its next correct answer pays half.</span>
+        </span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 26px; padding: 24px 28px; border-radius: 22px; background: linear-gradient(160deg, rgba(46, 16, 19, 0.92) 0%, rgba(20, 8, 10, 0.92) 100%); border: 1.5px solid #904450; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55)">
+        <span style="flex-shrink: 0; width: 230px; height: 300px; display: flex; align-items: center; justify-content: center; border-radius: 18px; background: radial-gradient(circle at 50% 50%, rgba(230, 185, 90, 0.16) 0%, rgba(0, 0, 0, 0) 70%)"><img class="curio-live" src="../assets/curios/saturn-devouring-his-son.png" alt="Saturn Devouring His Son" style="--g: rgba(230, 185, 90, 0.6); width: 210px; height: 210px; object-fit: contain; animation-delay: 1.65s"></span>
+        <span style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+          <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #e6d0c2">Lot 4</span>
+          <span style="font-family: Cinzel, Georgia, serif; font-size: 32px; font-weight: 900; line-height: 1.1; color: #fff1d6">Saturn Devouring His Son</span>
+          <span style="align-self: flex-start; padding: 6px 14px; border-radius: 999px; background: rgba(217, 180, 94, 0.12); border: 1px solid #8a6a2a; font-size: 15px; font-weight: 700; color: #f3d98f">Starting bid 300</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.35; color: #f6ecd6">Use before a tile is revealed: on that question, every point lost on a wrong answer goes to you.</span>
+        </span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 26px; padding: 24px 28px; border-radius: 22px; background: linear-gradient(160deg, rgba(46, 16, 19, 0.92) 0%, rgba(20, 8, 10, 0.92) 100%); border: 1.5px solid #904450; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55)">
+        <span style="flex-shrink: 0; width: 230px; height: 300px; display: flex; align-items: center; justify-content: center; border-radius: 18px; background: radial-gradient(circle at 50% 50%, rgba(245, 70, 190, 0.165) 0%, rgba(0, 0, 0, 0) 70%)"><img class="curio-live" src="../assets/curios/life-orb.png" alt="Life Orb" style="--g: rgba(245, 70, 190, 0.65); width: 210px; height: 210px; object-fit: contain; animation-delay: 2.2s"></span>
+        <span style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+          <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #e6d0c2">Lot 5</span>
+          <span style="font-family: Cinzel, Georgia, serif; font-size: 32px; font-weight: 900; line-height: 1.1; color: #fff1d6">Life Orb</span>
+          <span style="align-self: flex-start; padding: 6px 14px; border-radius: 999px; background: rgba(217, 180, 94, 0.12); border: 1px solid #8a6a2a; font-size: 15px; font-weight: 700; color: #f3d98f">Starting bid 300</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.35; color: #f6ecd6">Held for the rest of the game: correct answers pay 1.5×, but every answer costs 200. No boost on contracts.</span>
+        </span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 26px; padding: 24px 28px; border-radius: 22px; background: linear-gradient(160deg, rgba(46, 16, 19, 0.92) 0%, rgba(20, 8, 10, 0.92) 100%); border: 1.5px solid #904450; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55)">
+        <span style="flex-shrink: 0; width: 230px; height: 300px; display: flex; align-items: center; justify-content: center; border-radius: 18px; background: radial-gradient(circle at 50% 50%, rgba(70, 170, 255, 0.18) 0%, rgba(0, 0, 0, 0) 70%)"><img class="curio-live" src="../assets/curios/soul-chain.png" alt="Soul Chain" style="--g: rgba(70, 170, 255, 0.8); width: 210px; height: 210px; object-fit: contain; animation-delay: 2.75s"></span>
+        <span style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+          <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #e6d0c2">Lot 6</span>
+          <span style="font-family: Cinzel, Georgia, serif; font-size: 32px; font-weight: 900; line-height: 1.1; color: #fff1d6">Soul Chain</span>
+          <span style="align-self: flex-start; padding: 6px 14px; border-radius: 999px; background: rgba(217, 180, 94, 0.12); border: 1px solid #8a6a2a; font-size: 15px; font-weight: 700; color: #f3d98f">Starting bid 200</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.35; color: #f6ecd6">Pick any team; both scores become the average of the two. Use any time before Dessert betting.</span>
+        </span>
+      </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

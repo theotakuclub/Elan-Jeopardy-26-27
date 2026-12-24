@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Use a curio</title>
+<!-- design-canvas runtime removed: read this file for markup and CSS values; see ../screens for the rendered picture -->
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+.banquet-title{background:linear-gradient(100deg, #a77c22 0%, #d9b45e 30%, #f3d98f 44%, #fff8e2 50%, #f3d98f 56%, #d9b45e 70%, #a77c22 100%);background-size:300% 100%;background-position:50% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 10px rgba(217, 180, 94, 0.25)) drop-shadow(0 0 28px rgba(160, 30, 40, 0.35));animation:banquet-shimmer 6s ease-in-out infinite,banquet-glow 6s ease-in-out infinite}
+@keyframes banquet-shimmer{0%{background-position:100% 0}55%{background-position:0% 0}100%{background-position:0% 0}}
+@keyframes banquet-glow{0%,100%{filter:drop-shadow(0 0 10px rgba(217, 180, 94, 0.25)) drop-shadow(0 0 28px rgba(160, 30, 40, 0.35))}50%{filter:drop-shadow(0 0 16px rgba(217, 180, 94, 0.45)) drop-shadow(0 0 36px rgba(160, 30, 40, 0.5))}}
+.banquet-gem{animation:banquet-twinkle 3s ease-in-out infinite}
+@keyframes banquet-twinkle{0%,100%{opacity:0.55;transform:rotate(45deg) scale(0.85)}50%{opacity:1;transform:rotate(45deg) scale(1.15)}}
+@media (prefers-reduced-motion: reduce){.banquet-title,.banquet-gem{animation:none}}
+.tile{transition:transform 140ms ease-out,box-shadow 140ms ease-out,background-color 140ms ease-out,border-color 140ms ease-out}.tile:hover{transform:translateY(-4px);background-color:#4a1820!important;border-color:#d9b45e!important;box-shadow:0 0 0 1px #d9b45e,0 10px 26px rgba(217,180,94,0.25)!important}
+@media (prefers-reduced-motion: reduce){.tile{transition:none}.tile:hover{transform:none}}
+a{color:#e0bd6a}a:hover{color:#f3dca0}
+.curio-live{animation:curio-glow 3.4s ease-in-out infinite;filter:drop-shadow(0 0 6px var(--g))}
+@keyframes curio-glow{0%,100%{filter:drop-shadow(0 0 5px var(--g))}50%{filter:drop-shadow(0 0 14px var(--g)) drop-shadow(0 0 3px var(--g))}}
+@media (prefers-reduced-motion: reduce){.curio-live{animation:none}}
+
+.flip-tile{position:relative;display:block;padding:0;border:none;background:transparent;perspective:900px;cursor:pointer;border-radius:10px;font:inherit}
+.flip-inner{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform 0.75s cubic-bezier(.3,.7,.25,1)}
+.flip-face{position:absolute;inset:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip-back{transform:rotateY(180deg);transition:filter 140ms ease-out}
+.flip-hint{position:absolute;left:0;right:0;bottom:7px;display:flex;align-items:center;justify-content:center;gap:5px;font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:800;letter-spacing:0.04em;opacity:0;transition:opacity 140ms ease-out}
+.flip-tile:hover .flip-hint{opacity:1}
+.flip-tile:hover .flip-back{filter:brightness(1.06)}
+@media (prefers-reduced-motion: reduce){.flip-inner{transition:none}}
+
+.cu-box{transition:transform 140ms ease-out}
+.cu-box:hover{transform:translateY(-3px)}
+.cu-pick{transition:transform 120ms ease-out, box-shadow 120ms ease-out}
+.cu-pick:hover{transform:translateY(-2px)}
+.cu-win{animation:cu-in 0.35s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes cu-in{0%{opacity:0;transform:translate(-50%,-46%) scale(0.96)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.cu-art{animation:cu-float 7s ease-in-out infinite}
+@keyframes cu-float{0%,100%{transform:translate(0,0) rotate(-2deg)}25%{transform:translate(5px,-15px) rotate(0.5deg)}50%{transform:translate(0,-26px) rotate(2.5deg)}75%{transform:translate(-5px,-13px) rotate(0deg)}}
+@media (prefers-reduced-motion: reduce){.cu-win,.cu-art,.cu-box,.cu-pick{animation:none;transition:none}}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; box-sizing: border-box; display: flex; flex-direction: column; background: #120b0b; font-family: Inter, system-ui, sans-serif; color: #fcf5e6">
+
+  <header style="height: 150px; flex-shrink: 0; box-sizing: border-box; position: relative; padding: 0 28px; display: flex; align-items: center; justify-content: flex-end; gap: 16px; background: #1d1011; border-bottom: 1.5px solid #5e2228">
+    <div style="position: relative; display: flex; gap: 10px; align-items: center">
+      <button style="white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 600 15px Inter, system-ui, sans-serif; cursor: pointer">Autosave to file…</button>
+      <button style="white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 600 15px Inter, system-ui, sans-serif; cursor: pointer">Open save…</button>
+      <button style="white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 600 15px Inter, system-ui, sans-serif; cursor: pointer">Reset game</button>
+    </div>
+    <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+      <h1 class="banquet-title" style="margin: 0; padding: 0 6px; font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 78px; line-height: 1.05; letter-spacing: 0.06em; white-space: nowrap">The Banquet</h1>
+      <div style="display: flex; align-items: center; gap: 18px"><span aria-hidden="true" style="display: flex; align-items: center; gap: 8px"><span class="banquet-gem" aria-hidden="true" style="width: 7px; height: 7px; background: #8e1c22; transform: rotate(45deg)"></span><span style="width: 110px; height: 1.5px; background: linear-gradient(90deg, transparent, #8e1c22)"></span></span><div style="font-family: Cinzel, Georgia, serif; font-size: 20px; font-weight: 800; letter-spacing: 0.32em; text-transform: uppercase; color: #fcf3de">Main course</div><span aria-hidden="true" style="display: flex; align-items: center; gap: 8px"><span style="width: 110px; height: 1.5px; background: linear-gradient(90deg, #8e1c22, transparent)"></span><span class="banquet-gem" aria-hidden="true" style="width: 7px; height: 7px; background: #8e1c22; transform: rotate(45deg)"></span></span></div>
+    </div>
+  </header>
+
+  <main style="flex: 1; min-height: 0; padding: 18px 56px 12px">
+    <div style="height: 100%; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: 96px repeat(5, minmax(0, 1fr)); grid-auto-flow: column; gap: 14px">
+      <sc-for list="{{cats}}" as="cat" hint-placeholder-count="10">
+        <div style="display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 10px; border-radius: 10px; background: linear-gradient(160deg, #5e1d24 0%, #3b1316 50%, #250b0e 100%); border: 1.5px solid #561c21; color: #fff0e4; font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 19px; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.02em">{{cat.name}}</div>
+        <sc-for list="{{cat.cells}}" as="cell" hint-placeholder-count="5">
+          <button class="flip-tile" onClick="{{cell.toggle}}" aria-label="{{cell.aria}}">
+            <span class="flip-inner" style="transform: rotateY({{cell.rot}})">
+              <span class="flip-face tile" style="border-radius: 10px; border: 1.5px solid #6a2228; background: #33121a; color: #fff4dc; font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 42px; box-shadow: inset 0 0 18px rgba(150, 30, 40, 0.35), 0 3px 10px rgba(0, 0, 0, 0.5)">{{cell.label}}</span>
+              <span class="flip-face flip-back" aria-hidden="true" style="background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0 6px, transparent 6px 14px), #1d1011; border: 1.5px dashed #4a2228; color: rgba(239, 205, 116, 0.32); font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 34px">{{cell.label}}<span class="flip-hint" style="color: #efcd74"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Restore</span></span>
+            </span>
+          </button>
+        </sc-for>
+      </sc-for>
+    </div>
+  </main>
+
+  <footer style="height: 168px; flex-shrink: 0; box-sizing: border-box; padding: 6px 56px 22px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px">
+    <sc-for list="{{teams}}" as="team" hint-placeholder-count="8">
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: 12px; background: #3a1c20; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5); border: {{team.border}}">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <span style="font-size: 15px; font-weight: 700; color: #f6ecd6">{{team.name}}</span>
+          <span role="img" aria-label="{{team.contractsLabel}}" style="display: flex; align-items: center; gap: 2px">
+            <sc-for list="{{team.seals}}" as="seal" hint-placeholder-count="2">
+              <sc-if value="{{seal.left}}" hint-placeholder-val="{{true}}"><img src="../assets/contracts/contract-scroll.png" alt="" style="width: 34px; height: 34px; object-fit: contain"></sc-if>
+              <sc-if value="{{seal.spent}}" hint-placeholder-val="{{false}}"><img src="../assets/contracts/contract-burned.png" alt="" style="width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 0 3px rgba(255, 140, 60, 0.65)) brightness(1.35)"></sc-if>
+            </sc-for>
+          </span>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 72px">
+          <div style="display: flex; align-items: center; min-width: 0">
+          <sc-if value="{{team.negative}}" hint-placeholder-val="{{false}}">
+            <span style="font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 28px; line-height: 1; color: #ff92a4">{{team.score}}</span>
+          </sc-if>
+          <sc-if value="{{team.positive}}" hint-placeholder-val="{{true}}">
+            <span style="font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 28px; line-height: 1; color: #efcd74">{{team.score}}</span>
+          </sc-if>
+          </div>
+          <sc-if value="{{team.hasCurio}}" hint-placeholder-val="{{false}}">
+            <button onClick="{{team.open}}" title="Use {{team.curio}}" aria-label="Use curio: {{team.curio}}" class="cu-box" style="cursor: pointer; box-shadow: {{team.ring}}; flex-shrink: 0; width: 72px; height: 72px; box-sizing: border-box; border-radius: 10px; border: 1.5px solid #d9b45e; background: radial-gradient(circle, #3a1418 0%, #1f0c0e 100%); display: flex; align-items: center; justify-content: center; padding: 4px"><img class="curio-live" src="{{team.curioImg}}" alt="" style="--g: {{team.curioGlow}}; width: 58px; height: 58px; object-fit: contain"></button>
+          </sc-if>
+        </div>
+      </div>
+    </sc-for>
+  </footer>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; bottom: 168px; background: rgba(6, 2, 3, 0.72); pointer-events: none"></div>
+  <section class="cu-win" role="dialog" aria-label="Use {{cur.name}}" style="position: absolute; left: 50%; top: calc((100% - 168px) / 2); transform: translate(-50%, -50%); width: 1180px; box-sizing: border-box; padding: 30px 36px 28px; border-radius: 26px; background: linear-gradient(160deg, #2c1518 0%, #170a0c 100%); border: 2px solid #d9b45e; box-shadow: 0 0 0 5px rgba(217, 180, 94, 0.12), 0 30px 80px rgba(0, 0, 0, 0.75), 0 0 90px {{cur.glow}}; display: flex; flex-direction: column; gap: 22px; color: #fcf5e6; font-family: Inter, system-ui, sans-serif">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <span style="font-size: 15px; font-weight: 800; letter-spacing: 0.28em; text-transform: uppercase; color: #efcd74">Use a curio · held by {{cur.holder}}</span>
+      <button aria-label="Close" style="width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid #904450; background: rgba(31, 15, 17, 0.9); color: #f6ecd6; font-size: 22px; cursor: pointer">×</button>
+    </div>
+    <div style="display: grid; grid-template-columns: 300px 1fr; gap: 36px; align-items: start">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+        <div style="width: 260px; height: 260px; display: flex; align-items: center; justify-content: center; border-radius: 22px; background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%)">
+          <img class="cu-art" src="{{cur.img}}" alt="{{cur.name}}" style="width: 230px; height: 230px; object-fit: contain; filter: drop-shadow(0 0 30px {{cur.glow}})">
+        </div>
+        <h2 style="margin: 0; font-family: Cinzel, Georgia, serif; font-size: 36px; font-weight: 900; line-height: 1.1; color: #fcf5e6">{{cur.name}}</h2>
+        <span style="display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; background: {{cur.statusBg}}; border: 1px solid #d9b45e; font-size: 15px; font-weight: 800; color: {{cur.statusCol}}">{{cur.status}}</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 18px; min-height: 420px">
+        <p style="margin: 0; font-family: 'EB Garamond', Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1.3; color: #fcf5e6">{{cur.effect}}</p>
+        <p style="margin: -6px 0 0; font-family: 'EB Garamond', Georgia, serif; font-size: 22px; font-style: italic; color: #e0ccb8">{{cur.flavour}}</p>
+
+        <sc-if value="{{cur.needsTarget}}" hint-placeholder-val="{{true}}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 15px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #efcd74">{{cur.pickLabel}}</span>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+              <sc-for list="{{cur.targets}}" as="t" hint-placeholder-count="7">
+                <button class="cu-pick" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="height: 64px; padding: 0 14px; border-radius: 12px; border: {{t.border}}; background: {{t.bg}}; color: {{t.col}}; box-shadow: {{t.glow}}; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 800 18px Inter, system-ui, sans-serif">
+                  <span>{{t.name}}</span><span style="font-family: Cinzel, Georgia, serif; font-size: 18px; font-weight: 900; color: {{t.scoreCol}}">{{t.score}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{cur.isChain}}" hint-placeholder-val="{{false}}">
+          <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; padding: 18px 22px; border-radius: 16px; background: rgba(70, 170, 255, 0.08); border: 1px solid rgba(70, 170, 255, 0.45)">
+            <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700; color: #e0ccb8">{{cur.aName}}</span><span style="font-family: Cinzel, Georgia, serif; font-size: 30px; font-weight: 900">{{cur.aScore}} → <span style="color: #8fd0ff">{{cur.after}}</span></span></div>
+            <span aria-hidden="true" style="font-size: 30px; color: #8fd0ff">⇄</span>
+            <div style="display: flex; flex-direction: column; gap: 2px; text-align: right"><span style="font-size: 16px; font-weight: 700; color: #e0ccb8">{{cur.bName}}</span><span style="font-family: Cinzel, Georgia, serif; font-size: 30px; font-weight: 900">{{cur.bScore}} → <span style="color: #8fd0ff">{{cur.after}}</span></span></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{cur.hasNote}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px; border-radius: 14px; background: rgba(217, 180, 94, 0.08); border: 1px solid rgba(217, 180, 94, 0.45); font-size: 19px; font-weight: 600; line-height: 1.4; color: #fcf3de">
+            <span aria-hidden="true" style="font-size: 22px; line-height: 1.2; color: #efcd74">✦</span><span>{{cur.note}}</span>
+          </div>
+        </sc-if>
+
+        <div style="margin-top: auto; display: flex; justify-content: flex-end; gap: 12px">
+          <button style="height: 60px; padding: 0 26px; border-radius: 12px; border: 1.5px solid #904450; background: rgba(31, 15, 17, 0.9); color: #f6ecd6; font: 700 18px Inter, system-ui, sans-serif; cursor: pointer">{{cur.cancel}}</button>
+          <sc-if value="{{cur.canUse}}" hint-placeholder-val="{{true}}">
+            <button style="height: 60px; padding: 0 32px; border-radius: 12px; border: 1.5px solid #f3d98f; background: linear-gradient(160deg, #e3c06a 0%, #d9b45e 40%, #a77c22 100%); color: #2a0d10; box-shadow: 0 8px 22px rgba(217, 180, 94, 0.3); font-family: Cinzel, Georgia, serif; font-size: 21px; font-weight: 900; letter-spacing: 0.04em; cursor: pointer">{{cur.action}}</button>
+          </sc-if>
+          <sc-if value="{{cur.blocked}}" hint-placeholder-val="{{false}}">
+            <button disabled style="height: 60px; padding: 0 32px; border-radius: 12px; border: 1.5px dashed #904450; background: transparent; color: #c9b2a8; font-family: Cinzel, Georgia, serif; font-size: 21px; font-weight: 900; cursor: not-allowed">{{cur.action}}</button>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var flipped = (this.state && this.state.flipped) || {};
+    var names = ['Pee Pee Poo Poo Hard', "I Can't Read (Paratype)", 'GeoGuessr or Where is Zoro?', "Inumaki's Spotify Playlist", 'Match the Following', 'Rias Gremory Pics', 'Manga Panels', 'Shonen Slop', 'Retro', 'Pokémon'];
+    var values = ['200', '400', '600', '800', '1,000'];
+    var used = {};
+    var cats = names.map(function (n, c) {
+      return { name: n, cells: values.map(function (v, r) {
+        var key = c + '-' + r, by = used[key];
+        var played = !!by && !flipped[key];
+        return { label: v, used: played, open: !played, by: by || '', rot: played ? '180deg' : '0deg',
+          aria: played ? v + ' points, played. Click to restore' : v + ' points',
+          toggle: function () { if (!by) return; var next = Object.assign({}, flipped); next[key] = !flipped[key]; self.setState({ flipped: next }); } };
+      }) };
+    });
+    var scores = [1200, 600, 2400, 400, -400, 1800, 800, 0];
+    var left = [2, 2, 1, 2, 1, 2, 2, 2];
+    var curios = ['Saturn Devouring His Son', 'Soul Chain', "Jester's Mask", null, 'Poisoned Chalice', 'The Last Dance', 'Life Orb', null];
+    var curioArt = { "Jester's Mask": ['../assets/curios/jesters-mask.png', 'rgba(255, 245, 230, 0.6)'], 'Life Orb': ['../assets/curios/life-orb.png', 'rgba(245, 70, 190, 0.7)'], 'Soul Chain': ['../assets/curios/soul-chain.png', 'rgba(70, 170, 255, 0.85)'], 'Poisoned Chalice': ['../assets/curios/poisoned-chalice.png', 'rgba(210, 20, 40, 0.7)'], 'The Last Dance': ['../assets/curios/the-last-dance.png', 'rgba(230, 40, 70, 0.6)'], 'Saturn Devouring His Son': ['../assets/curios/saturn-devouring-his-son.png', 'rgba(230, 185, 90, 0.6)'] };
+
+    var CUR = {
+      mask:   { name: "Jester's Mask", img: '../assets/curios/jesters-mask.png', glow: 'rgba(255, 245, 230, 0.35)',
+                effect: 'Swap places in the buzz order with any team, buzzed or not. Single use.', flavour: 'Wear his face and the line bends to you.',
+                needsTarget: false, note: 'Call the swap out loud from BuzzIn. Using the mask here only marks it spent.', action: 'Wear the mask' },
+      dance:  { name: 'The Last Dance', img: '../assets/curios/the-last-dance.png', glow: 'rgba(230, 40, 70, 0.4)',
+                effect: 'You and a partner team dance through four 500-point questions off the board. Each right answer: both +500 and on. A wrong answer: both −500 and the dance ends.', flavour: 'Two partners, one waltz, one fate.',
+                needsTarget: true, pickLabel: 'Choose a partner', note: 'Only between questions. No contracts on the Dance.', action: 'Begin the dance' },
+      chalice:{ name: 'Poisoned Chalice', img: '../assets/curios/poisoned-chalice.png', glow: 'rgba(210, 20, 40, 0.45)',
+                effect: 'Pick a team. Its next correct answer pays only half.', flavour: 'A toast, with something extra in the cup.',
+                needsTarget: true, pickLabel: 'Who drinks?', action: 'Pour the cup' },
+      saturn: { name: 'Saturn Devouring His Son', img: '../assets/curios/saturn-devouring-his-son.png', glow: 'rgba(230, 185, 90, 0.4)',
+                effect: 'Use before a tile is revealed: on that question, every point lost on a wrong answer goes to you.', flavour: 'He eats what the others drop.',
+                needsTarget: false, note: 'Open a tile first. Saturn is unleashed from the Deal with the Devil screen, before the clue.', action: 'Only before a clue', blocked: true },
+      orb:    { name: 'Life Orb', img: '../assets/curios/life-orb.png', glow: 'rgba(245, 70, 190, 0.45)',
+                effect: 'Held for the rest of the game: correct answers pay 1.5×, but every answer costs 200. No boost on contracts.', flavour: 'It beats like a second heart. It asks only a little blood each time.',
+                needsTarget: false, note: 'Always on. The award sheet applies it for you; there is nothing to use.', action: '', passive: true },
+      chain:  { name: 'Soul Chain', img: '../assets/curios/soul-chain.png', glow: 'rgba(70, 170, 255, 0.45)',
+                effect: 'Pick any team; both scores become the average of the two. Use any time before Dessert betting.', flavour: 'What binds one soul binds the other.',
+                needsTarget: true, pickLabel: 'Chain which team?', action: 'Bind the souls' }
+    };
+    var holdings = ['saturn', 'chain', 'mask', null, 'chalice', 'dance', 'orb', null];
+    var st = this.state || {};
+    var sel = st.sel != null ? st.sel : 1;
+    var key = holdings[sel], c = CUR[key];
+    var target = st.target != null && st.target !== sel ? st.target : (sel === 2 ? 1 : 2);
+    function fmtN(n) { return n < 0 ? '−' + Math.abs(n).toLocaleString('en-US') : n.toLocaleString('en-US'); }
+    var targets = [];
+    scores.forEach(function (sc, i) {
+      if (i === sel) return;
+      var on = i === target;
+      targets.push({ name: 'Team ' + (i + 1), score: fmtN(sc), on: on ? 'true' : 'false',
+        bg: on ? 'linear-gradient(160deg, #e3c06a 0%, #d9b45e 40%, #a77c22 100%)' : 'rgba(31, 15, 17, 0.9)',
+        border: on ? '1.5px solid #fff0b8' : '1.5px solid #74303a', col: on ? '#2a0d10' : '#fcf5e6',
+        scoreCol: on ? '#2a0d10' : (sc < 0 ? '#ff92a4' : '#efcd74'), glow: on ? '0 0 22px rgba(217, 180, 94, 0.45)' : 'none',
+        pick: function () { self.setState({ sel: sel, target: i }); } });
+    });
+    var a = scores[sel], b = scores[target], avg = Math.round((a + b) / 2);
+    var tname = 'Team ' + (target + 1);
+    var cur = {
+      name: c.name, img: c.img, glow: c.glow, effect: c.effect, flavour: c.flavour, holder: 'Team ' + (sel + 1),
+      needsTarget: c.needsTarget, pickLabel: c.pickLabel || '', targets: targets,
+      isChain: key === 'chain', aName: 'Team ' + (sel + 1), aScore: fmtN(a), bName: tname, bScore: fmtN(b), after: fmtN(avg),
+      hasNote: !!c.note || key === 'chalice', note: key === 'chalice' ? tname + '’s next correct answer pays half. It stays poisoned until then; Undo takes it back.' : (c.note || ''),
+      canUse: !c.blocked && !c.passive, blocked: !!c.blocked,
+      action: key === 'chalice' ? 'Poison ' + tname : (key === 'dance' ? 'Dance with ' + tname : c.action),
+      cancel: c.passive ? 'Close' : 'Cancel',
+      status: c.passive ? 'Always on' : (c.blocked ? 'Before a clue only' : 'Ready · single use'),
+      statusBg: c.passive ? 'rgba(245, 70, 190, 0.16)' : 'rgba(217, 180, 94, 0.14)', statusCol: c.passive ? '#ffb3e6' : '#efcd74'
+    };
+    var teams = scores.map(function (s, i) {
+      return {
+        name: 'Team ' + (i + 1),
+        curio: curios[i] || '', hasCurio: !!curios[i], noCurio: !curios[i],
+        ring: i === sel ? '0 0 0 3px #fff0b8, 0 0 26px rgba(217, 180, 94, 0.7)' : 'none',
+        open: function () { self.setState({ sel: i, target: null }); },
+        curioImg: curios[i] ? curioArt[curios[i]][0] : '', curioGlow: curios[i] ? curioArt[curios[i]][1] : 'transparent',
+                border: '1.5px solid #80363f',
+        score: s < 0 ? '−' + Math.abs(s).toLocaleString('en-US') : s.toLocaleString('en-US'),
+        negative: s < 0, positive: s >= 0,
+        seals: [0, 1].map(function (k) { var sp = k >= left[i]; return { spent: sp, left: !sp }; }),
+        contractsLabel: left[i] + (left[i] === 1 ? ' contract' : ' contracts') + ' left, ' + (2 - left[i]) + ' burned'
+      };
+    });
+    return { cats: cats, teams: teams, cur: cur };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Adjust a team score before midnight</title>
+<!-- design-canvas runtime removed: read this file for markup and CSS values; see ../screens for the rendered picture -->
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+.banquet-title{background:linear-gradient(100deg, #8f6614 0%, #b8892a 30%, #d4a943 44%, #f0cf74 50%, #d4a943 56%, #b8892a 70%, #8f6614 100%);background-size:300% 100%;background-position:50% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(90, 64, 10, 0.25)) drop-shadow(0 0 14px rgba(201, 161, 74, 0.25));animation:banquet-shimmer 6s ease-in-out infinite,banquet-glow 6s ease-in-out infinite}
+@keyframes banquet-shimmer{0%{background-position:100% 0}55%{background-position:0% 0}100%{background-position:0% 0}}
+@keyframes banquet-glow{0%,100%{filter:drop-shadow(0 2px 0 rgba(90, 64, 10, 0.25)) drop-shadow(0 0 14px rgba(201, 161, 74, 0.25))}50%{filter:drop-shadow(0 2px 0 rgba(90, 64, 10, 0.25)) drop-shadow(0 0 22px rgba(201, 161, 74, 0.45))}}
+.banquet-gem{animation:banquet-twinkle 3s ease-in-out infinite}
+@keyframes banquet-twinkle{0%,100%{opacity:0.55;transform:rotate(45deg) scale(0.85)}50%{opacity:1;transform:rotate(45deg) scale(1.15)}}
+@media (prefers-reduced-motion: reduce){.banquet-title,.banquet-gem{animation:none}}
+.tile{transition:transform 140ms ease-out,box-shadow 140ms ease-out,background-color 140ms ease-out,border-color 140ms ease-out}.tile:hover{transform:translateY(-4px);background-color:#fff8e4!important;border-color:#c9a14a!important;box-shadow:0 10px 22px rgba(138,106,28,0.28)!important}
+@media (prefers-reduced-motion: reduce){.tile{transition:none}.tile:hover{transform:none}}
+a{color:#8a6a1c}a:hover{color:#5c4410}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; width: 1920px; height: 1080px; box-sizing: border-box; display: flex; flex-direction: column; background: #f4ebd9; font-family: Inter, system-ui, sans-serif; color: #3b2f1c">
+
+  <header style="height: 150px; flex-shrink: 0; box-sizing: border-box; position: relative; padding: 0 28px; display: flex; align-items: center; justify-content: flex-end; gap: 16px; background: #fdf9ef; border-bottom: 1.5px solid #ead9b0">
+    <div style="position: relative; display: flex; gap: 10px; align-items: center">
+      <button style="white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #c9a14a; background: #fffaf0; color: #6b5020; box-shadow: 0 2px 6px rgba(138, 106, 28, 0.12); font: 600 15px Inter, system-ui, sans-serif; cursor: pointer">Autosave to file…</button>
+      <button style="white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #c9a14a; background: #fffaf0; color: #6b5020; box-shadow: 0 2px 6px rgba(138, 106, 28, 0.12); font: 600 15px Inter, system-ui, sans-serif; cursor: pointer">Open save…</button>
+      <button style="white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #c9a14a; background: #fffaf0; color: #6b5020; box-shadow: 0 2px 6px rgba(138, 106, 28, 0.12); font: 600 15px Inter, system-ui, sans-serif; cursor: pointer">Reset game</button>
+    </div>
+    <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+      <h1 class="banquet-title" style="margin: 0; padding: 0 6px; font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 78px; line-height: 1.05; letter-spacing: 0.06em; white-space: nowrap">The Banquet</h1>
+      <div style="display: flex; align-items: center; gap: 18px"><span aria-hidden="true" style="display: flex; align-items: center; gap: 8px"><span class="banquet-gem" aria-hidden="true" style="width: 7px; height: 7px; background: #c9a14a; transform: rotate(45deg)"></span><span style="width: 110px; height: 1.5px; background: linear-gradient(90deg, transparent, #c9a14a)"></span></span><div style="font-family: Cinzel, Georgia, serif; font-size: 20px; font-weight: 800; letter-spacing: 0.32em; text-transform: uppercase; color: #8a6a1c">Appetizers</div><span aria-hidden="true" style="display: flex; align-items: center; gap: 8px"><span style="width: 110px; height: 1.5px; background: linear-gradient(90deg, #c9a14a, transparent)"></span><span class="banquet-gem" aria-hidden="true" style="width: 7px; height: 7px; background: #c9a14a; transform: rotate(45deg)"></span></span></div>
+    </div>
+  </header>
+
+  <main style="flex: 1; min-height: 0; padding: 18px 56px 12px">
+    <div style="height: 100%; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: 96px repeat(5, minmax(0, 1fr)); grid-auto-flow: column; gap: 14px">
+      <sc-for list="{{cats}}" as="cat" hint-placeholder-count="10">
+        <div style="display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 10px; border-radius: 10px; background: linear-gradient(160deg, #c39a36 0%, #a77c1c 45%, #8a6210 100%); box-shadow: inset 0 -3px 0 rgba(90, 64, 10, 0.25); color: #fff6df; font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 19px; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.02em">{{cat.name}}</div>
+        <sc-for list="{{cat.cells}}" as="cell" hint-placeholder-count="5">
+          <sc-if value="{{cell.open}}" hint-placeholder-val="{{true}}">
+            <button class="tile" style="border-radius: 10px; border: 1.5px solid #f0dfb2; background: #ffffff; color: #b5871c; font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 42px; box-shadow: 0 3px 10px rgba(138, 106, 28, 0.16); cursor: pointer">{{cell.label}}</button>
+          </sc-if>
+          <sc-if value="{{cell.used}}" hint-placeholder-val="{{false}}">
+            <div style="display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #efe5d0; color: #8f7f5f; font-size: 15px; font-weight: 600" aria-label="Played"></div>
+          </sc-if>
+        </sc-for>
+      </sc-for>
+    </div>
+  </main>
+
+  <footer style="height: 168px; flex-shrink: 0; box-sizing: border-box; padding: 6px 56px 22px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px">
+    <sc-for list="{{teams}}" as="team" hint-placeholder-count="8">
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: 12px; background: #f4e6c6; box-shadow: 0 6px 16px rgba(90, 64, 10, 0.22), 0 1px 3px rgba(90, 64, 10, 0.18); border: {{team.border}}">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <span style="font-size: 15px; font-weight: 700; color: #4a3a20">{{team.name}}</span>
+          <span role="img" aria-label="{{team.contractsLabel}}" style="display: flex; align-items: center; gap: 2px">
+            <sc-for list="{{team.seals}}" as="seal" hint-placeholder-count="2">
+              <sc-if value="{{seal.left}}" hint-placeholder-val="{{true}}"><img src="../assets/contracts/contract-scroll.png" alt="" style="width: 34px; height: 34px; object-fit: contain"></sc-if>
+              <sc-if value="{{seal.spent}}" hint-placeholder-val="{{false}}"><img src="../assets/contracts/contract-burned.png" alt="" style="width: 34px; height: 34px; object-fit: contain"></sc-if>
+            </sc-for>
+          </span>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 72px">
+          <div style="display: flex; align-items: center; min-width: 0">
+          <sc-if value="{{team.negative}}" hint-placeholder-val="{{false}}">
+            <span style="font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 28px; line-height: 1; color: #0028ff">{{team.score}}</span>
+          </sc-if>
+          <sc-if value="{{team.positive}}" hint-placeholder-val="{{true}}">
+            <span style="font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 28px; line-height: 1; color: #9c7419">{{team.score}}</span>
+          </sc-if>
+          </div>
+          <sc-if value="{{team.hasCurio}}" hint-placeholder-val="{{false}}">
+            <div style="flex-shrink: 0; width: 72px; height: 72px; box-sizing: border-box; border-radius: 8px; border: 1.5px solid #b78b21; background: #fffaf0; color: #5c4410; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 4px; font-family: Cinzel, Georgia, serif; font-size: 10px; font-weight: 800; line-height: 1.15" aria-label="Curio: {{team.curio}}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#9c7419" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6M12 9v12"/></svg><span>{{team.curio}}</span></div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-for>
+  </footer>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(44, 32, 12, 0.55)"></div>
+  <section role="dialog" aria-label="Adjust Team 3's score" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 760px; box-sizing: border-box; padding: 36px 40px 32px; border-radius: 24px; background: #fffaf0; border: 2px solid #c9a14a; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 14px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #8a6a1c">Manual correction</span>
+      <h2 style="margin: 0; font-family: Cinzel, Georgia, serif; font-size: 44px; font-weight: 900; line-height: 1.05; color: #9c7419">Adjust Team 3</h2>
+      <p style="margin: 0; font-size: 18px; line-height: 1.45; color: #7a6540">Add or take away points by hand. This doesn't change any question's result.</p>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 28px; border-radius: 18px; background: #f4e6c6; border: 1px solid #e3d0a4">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #7a6540">Now</span>
+        <span style="font-family: Cinzel, Georgia, serif; font-size: 46px; font-weight: 900; line-height: 1; color: #9c7419">800</span>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+        <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#a77c1c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+        <span style="font-family: Cinzel, Georgia, serif; font-size: 22px; font-weight: 900; color: #7a5512">+200</span>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #7a6540">After</span>
+        <span style="font-family: Cinzel, Georgia, serif; font-size: 46px; font-weight: 900; line-height: 1; color: #7a5512">1,000</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 10px"><button aria-pressed="false" style="flex: 1; height: 58px; border-radius: 12px; border: 2px solid #0028ff; background: #eef1ff; color: #0028ff; font-family: Cinzel, Georgia, serif; font-size: 22px; font-weight: 900; cursor: pointer">−500</button><button aria-pressed="false" style="flex: 1; height: 58px; border-radius: 12px; border: 2px solid #0028ff; background: #eef1ff; color: #0028ff; font-family: Cinzel, Georgia, serif; font-size: 22px; font-weight: 900; cursor: pointer">−200</button><button aria-pressed="false" style="flex: 1; height: 58px; border-radius: 12px; border: 2px solid #0028ff; background: #eef1ff; color: #0028ff; font-family: Cinzel, Georgia, serif; font-size: 22px; font-weight: 900; cursor: pointer">−100</button><button aria-pressed="false" style="flex: 1; height: 58px; border-radius: 12px; border: 2px solid #7a5512; background: #fff6dc; color: #7a5512; font-family: Cinzel, Georgia, serif; font-size: 22px; font-weight: 900; cursor: pointer">+100</button><button aria-pressed="true" style="flex: 1; height: 58px; border-radius: 12px; border: none; background: linear-gradient(160deg, #c39a36 0%, #a77c1c 45%, #8a6210 100%); color: #fff6df; box-shadow: 0 6px 16px rgba(138, 98, 16, 0.35); font-family: Cinzel, Georgia, serif; font-size: 22px; font-weight: 900; cursor: pointer">+200</button><button aria-pressed="false" style="flex: 1; height: 58px; border-radius: 12px; border: 2px solid #7a5512; background: #fff6dc; color: #7a5512; font-family: Cinzel, Georgia, serif; font-size: 22px; font-weight: 900; cursor: pointer">+500</button></div>
+    <label style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 15px; font-weight: 700; color: #3b2f1c">Or type any amount</span>
+      <input type="text" value="+200" aria-describedby="adjust-hint" style="height: 60px; box-sizing: border-box; padding: 0 20px; border-radius: 12px; border: 2px solid #b78b21; background: #ffffff; color: #3b2f1c; font-family: Cinzel, Georgia, serif; font-size: 26px; font-weight: 800; outline: none">
+      <span id="adjust-hint" style="font-size: 14px; color: #7a6540">Use a minus sign to take points away, for example −300.</span>
+    </label>
+    <div style="display: flex; justify-content: flex-end; gap: 12px">
+      <button style="white-space: nowrap; height: 52px; padding: 0 22px; border-radius: 12px; border: 1.5px solid #c9a14a; background: #fffaf0; color: #6b5020; box-shadow: 0 2px 6px rgba(138, 106, 28, 0.12); font: 700 17px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 10px">Cancel</button>
+      <button style="white-space: nowrap; height: 56px; padding: 0 34px; border-radius: 12px; border: none; background: linear-gradient(160deg, #c39a36 0%, #a77c1c 45%, #8a6210 100%); color: #fff6df; box-shadow: 0 6px 16px rgba(138, 98, 16, 0.35); font-family: Cinzel, Georgia, serif; font-size: 20px; font-weight: 900; letter-spacing: 0.06em; cursor: pointer; display: flex; align-items: center; gap: 10px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff6df" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Apply +200</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var names = ['Pee Pee Poo Poo Hard', "I Can't Read (Paratype)", 'GeoGuessr or Where is Zoro?', "Inumaki's Spotify Playlist", 'Match the Following', 'Rias Gremory Pics', 'Manga Panels', 'Shonen Slop', 'Retro', 'Pokémon'];
+    var values = ['200', '400', '600', '800', '1,000'];
+    var used = { '0-1': 'Team 3', '3-1': 'Team 3' };
+    var cats = names.map(function (n, c) {
+      return { name: n, cells: values.map(function (v, r) {
+        var by = used[c + '-' + r];
+        return { label: v, used: !!by, open: !by, by: by || '' };
+      }) };
+    });
+    var scores = [0, 0, 800, 0, -800, 0, 0, 0];
+    var left = [2, 2, 1, 2, 1, 2, 2, 2];
+    var curios = [null, null, null, null, null, null, null, null];
+    var teams = scores.map(function (s, i) {
+      return {
+        name: 'Team ' + (i + 1),
+        curio: curios[i] || '', hasCurio: !!curios[i], noCurio: !curios[i],
+                border: '1.5px solid #d6bd85',
+        score: s < 0 ? '−' + Math.abs(s).toLocaleString('en-US') : s.toLocaleString('en-US'),
+        negative: s < 0, positive: s >= 0,
+        seals: [0, 1].map(function (k) { var sp = k >= left[i]; return { spent: sp, left: !sp }; }),
+        contractsLabel: left[i] + (left[i] === 1 ? ' contract' : ' contracts') + ' left, ' + (2 - left[i]) + ' burned'
+      };
+    });
+    return { cats: cats, teams: teams };
+  }
+}
+</script>
+</body>
+</html>

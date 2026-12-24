@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Curtain rise into the main course</title>
+<!-- design-canvas runtime removed: read this file for markup and CSS values; see ../screens for the rendered picture -->
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+.banquet-title{background:linear-gradient(100deg, #a77c22 0%, #d9b45e 30%, #f3d98f 44%, #fff8e2 50%, #f3d98f 56%, #d9b45e 70%, #a77c22 100%);background-size:300% 100%;background-position:50% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 10px rgba(217, 180, 94, 0.25)) drop-shadow(0 0 28px rgba(160, 30, 40, 0.35));animation:banquet-shimmer 6s ease-in-out infinite,banquet-glow 6s ease-in-out infinite}
+@keyframes banquet-shimmer{0%{background-position:100% 0}55%{background-position:0% 0}100%{background-position:0% 0}}
+@keyframes banquet-glow{0%,100%{filter:drop-shadow(0 0 10px rgba(217, 180, 94, 0.25)) drop-shadow(0 0 28px rgba(160, 30, 40, 0.35))}50%{filter:drop-shadow(0 0 16px rgba(217, 180, 94, 0.45)) drop-shadow(0 0 36px rgba(160, 30, 40, 0.5))}}
+.banquet-gem{animation:banquet-twinkle 3s ease-in-out infinite}
+@keyframes banquet-twinkle{0%,100%{opacity:0.55;transform:rotate(45deg) scale(0.85)}50%{opacity:1;transform:rotate(45deg) scale(1.15)}}
+@media (prefers-reduced-motion: reduce){.banquet-title,.banquet-gem{animation:none}}
+.tile{transition:transform 140ms ease-out,box-shadow 140ms ease-out,background-color 140ms ease-out,border-color 140ms ease-out}.tile:hover{transform:translateY(-4px);background-color:#4a1820!important;border-color:#d9b45e!important;box-shadow:0 0 0 1px #d9b45e,0 10px 26px rgba(217,180,94,0.25)!important}
+@media (prefers-reduced-motion: reduce){.tile{transition:none}.tile:hover{transform:none}}
+a{color:#e0bd6a}a:hover{color:#f3dca0}
+.curio-live{animation:curio-glow 3.4s ease-in-out infinite;filter:drop-shadow(0 0 6px var(--g))}
+@keyframes curio-glow{0%,100%{filter:drop-shadow(0 0 5px var(--g))}50%{filter:drop-shadow(0 0 14px var(--g)) drop-shadow(0 0 3px var(--g))}}
+@media (prefers-reduced-motion: reduce){.curio-live{animation:none}}
+
+.cur-root{position:relative;overflow:hidden}
+.cur-panel{position:absolute;top:-4%;bottom:-4%;width:calc(50% + 220px + 6px);z-index:20;pointer-events:none;will-change:transform,filter;background:repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0) 18px, rgba(0, 0, 0, 0.22) 36px), linear-gradient(180deg, #2a0a10 0%, #16060a 55%, #0c0306 100%)}
+.cur-l{left:-220px;transform-origin:0 0;animation:cur-l 6.5s linear 1 both;box-shadow:inset -24px 0 36px rgba(0,0,0,0.45)}
+.cur-r{right:-220px;transform-origin:100% 0;animation:cur-r 6.5s linear 1 both;box-shadow:inset 24px 0 36px rgba(0,0,0,0.45)}
+@keyframes cur-l{0.00%{transform:translateX(0.00px) scaleX(1.0000) skewX(0.000deg);filter:brightness(1.000)}46.00%{transform:translateX(-0.00px) scaleX(1.0000) skewX(0.000deg);filter:brightness(1.000)}47.80%{transform:translateX(-0.04px) scaleX(0.9997) skewX(0.116deg);filter:brightness(1.000)}49.60%{transform:translateX(-0.32px) scaleX(0.9975) skewX(0.434deg);filter:brightness(0.999)}51.40%{transform:translateX(-1.03px) scaleX(0.9920) skewX(0.907deg);filter:brightness(0.997)}53.20%{transform:translateX(-2.31px) scaleX(0.9821) skewX(1.496deg);filter:brightness(0.993)}55.00%{transform:translateX(-4.26px) scaleX(0.9670) skewX(2.160deg);filter:brightness(0.988)}56.80%{transform:translateX(-6.95px) scaleX(0.9461) skewX(2.867deg);filter:brightness(0.980)}58.60%{transform:translateX(-10.41px) scaleX(0.9193) skewX(3.584deg);filter:brightness(0.970)}60.40%{transform:translateX(-14.62px) scaleX(0.8867) skewX(4.283deg);filter:brightness(0.957)}62.20%{transform:translateX(-19.57px) scaleX(0.8483) skewX(4.939deg);filter:brightness(0.943)}64.00%{transform:translateX(-25.19px) scaleX(0.8048) skewX(5.531deg);filter:brightness(0.927)}65.80%{transform:translateX(-31.39px) scaleX(0.7567) skewX(6.040deg);filter:brightness(0.908)}67.60%{transform:translateX(-38.09px) scaleX(0.7048) skewX(6.451deg);filter:brightness(0.889)}69.40%{transform:translateX(-45.18px) scaleX(0.6499) skewX(6.753deg);filter:brightness(0.868)}71.20%{transform:translateX(-52.52px) scaleX(0.5930) skewX(6.938deg);filter:brightness(0.847)}73.00%{transform:translateX(-60.00px) scaleX(0.5350) skewX(7.000deg);filter:brightness(0.825)}74.80%{transform:translateX(-67.48px) scaleX(0.4770) skewX(6.938deg);filter:brightness(0.803)}76.60%{transform:translateX(-74.82px) scaleX(0.4201) skewX(6.753deg);filter:brightness(0.782)}78.40%{transform:translateX(-81.91px) scaleX(0.3652) skewX(6.451deg);filter:brightness(0.761)}80.20%{transform:translateX(-88.61px) scaleX(0.3133) skewX(6.040deg);filter:brightness(0.742)}82.00%{transform:translateX(-94.81px) scaleX(0.2652) skewX(5.531deg);filter:brightness(0.723)}83.80%{transform:translateX(-100.43px) scaleX(0.2217) skewX(4.939deg);filter:brightness(0.707)}85.60%{transform:translateX(-105.38px) scaleX(0.1833) skewX(4.283deg);filter:brightness(0.693)}87.40%{transform:translateX(-109.59px) scaleX(0.1507) skewX(3.584deg);filter:brightness(0.680)}89.20%{transform:translateX(-113.05px) scaleX(0.1239) skewX(2.867deg);filter:brightness(0.670)}91.00%{transform:translateX(-115.74px) scaleX(0.1030) skewX(2.160deg);filter:brightness(0.662)}92.80%{transform:translateX(-117.69px) scaleX(0.0879) skewX(1.496deg);filter:brightness(0.657)}94.60%{transform:translateX(-118.97px) scaleX(0.0780) skewX(0.907deg);filter:brightness(0.653)}96.40%{transform:translateX(-119.68px) scaleX(0.0725) skewX(0.434deg);filter:brightness(0.651)}98.20%{transform:translateX(-119.96px) scaleX(0.0703) skewX(0.116deg);filter:brightness(0.650)}100.00%{transform:translateX(-120.00px) scaleX(0.0700) skewX(0.000deg);filter:brightness(0.650)}}
+@keyframes cur-r{0.00%{transform:translateX(0.00px) scaleX(1.0000) skewX(-0.000deg);filter:brightness(1.000)}46.00%{transform:translateX(0.00px) scaleX(1.0000) skewX(-0.000deg);filter:brightness(1.000)}47.80%{transform:translateX(0.04px) scaleX(0.9997) skewX(-0.116deg);filter:brightness(1.000)}49.60%{transform:translateX(0.32px) scaleX(0.9975) skewX(-0.434deg);filter:brightness(0.999)}51.40%{transform:translateX(1.03px) scaleX(0.9920) skewX(-0.907deg);filter:brightness(0.997)}53.20%{transform:translateX(2.31px) scaleX(0.9821) skewX(-1.496deg);filter:brightness(0.993)}55.00%{transform:translateX(4.26px) scaleX(0.9670) skewX(-2.160deg);filter:brightness(0.988)}56.80%{transform:translateX(6.95px) scaleX(0.9461) skewX(-2.867deg);filter:brightness(0.980)}58.60%{transform:translateX(10.41px) scaleX(0.9193) skewX(-3.584deg);filter:brightness(0.970)}60.40%{transform:translateX(14.62px) scaleX(0.8867) skewX(-4.283deg);filter:brightness(0.957)}62.20%{transform:translateX(19.57px) scaleX(0.8483) skewX(-4.939deg);filter:brightness(0.943)}64.00%{transform:translateX(25.19px) scaleX(0.8048) skewX(-5.531deg);filter:brightness(0.927)}65.80%{transform:translateX(31.39px) scaleX(0.7567) skewX(-6.040deg);filter:brightness(0.908)}67.60%{transform:translateX(38.09px) scaleX(0.7048) skewX(-6.451deg);filter:brightness(0.889)}69.40%{transform:translateX(45.18px) scaleX(0.6499) skewX(-6.753deg);filter:brightness(0.868)}71.20%{transform:translateX(52.52px) scaleX(0.5930) skewX(-6.938deg);filter:brightness(0.847)}73.00%{transform:translateX(60.00px) scaleX(0.5350) skewX(-7.000deg);filter:brightness(0.825)}74.80%{transform:translateX(67.48px) scaleX(0.4770) skewX(-6.938deg);filter:brightness(0.803)}76.60%{transform:translateX(74.82px) scaleX(0.4201) skewX(-6.753deg);filter:brightness(0.782)}78.40%{transform:translateX(81.91px) scaleX(0.3652) skewX(-6.451deg);filter:brightness(0.761)}80.20%{transform:translateX(88.61px) scaleX(0.3133) skewX(-6.040deg);filter:brightness(0.742)}82.00%{transform:translateX(94.81px) scaleX(0.2652) skewX(-5.531deg);filter:brightness(0.723)}83.80%{transform:translateX(100.43px) scaleX(0.2217) skewX(-4.939deg);filter:brightness(0.707)}85.60%{transform:translateX(105.38px) scaleX(0.1833) skewX(-4.283deg);filter:brightness(0.693)}87.40%{transform:translateX(109.59px) scaleX(0.1507) skewX(-3.584deg);filter:brightness(0.680)}89.20%{transform:translateX(113.05px) scaleX(0.1239) skewX(-2.867deg);filter:brightness(0.670)}91.00%{transform:translateX(115.74px) scaleX(0.1030) skewX(-2.160deg);filter:brightness(0.662)}92.80%{transform:translateX(117.69px) scaleX(0.0879) skewX(-1.496deg);filter:brightness(0.657)}94.60%{transform:translateX(118.97px) scaleX(0.0780) skewX(-0.907deg);filter:brightness(0.653)}96.40%{transform:translateX(119.68px) scaleX(0.0725) skewX(-0.434deg);filter:brightness(0.651)}98.20%{transform:translateX(119.96px) scaleX(0.0703) skewX(-0.116deg);filter:brightness(0.650)}100.00%{transform:translateX(120.00px) scaleX(0.0700) skewX(-0.000deg);filter:brightness(0.650)}}
+.cur-spot{position:absolute;inset:0;z-index:21;pointer-events:none;background:radial-gradient(ellipse 34% 70% at 50% -6%, rgba(255, 214, 140, 0.20) 0%, rgba(255, 214, 140, 0.06) 45%, transparent 70%);animation:cur-spot 6.5s ease-in-out 1 both}
+@keyframes cur-spot{0%,46%{opacity:1}70%,100%{opacity:0}}
+.cur-card{position:absolute;left:50%;top:50%;z-index:40;transform:translate(-50%,-50%);text-align:center;animation:cur-card 6.5s ease-in-out 1 both;pointer-events:none}
+.cur-title{background:linear-gradient(100deg, #a77c22 0%, #d9b45e 30%, #fff8e2 50%, #d9b45e 70%, #a77c22 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 18px rgba(0,0,0,0.8)) drop-shadow(0 0 24px rgba(217,180,94,0.4));animation:cur-shimmer 4.5s ease-in-out infinite,cur-halo 3s ease-in-out infinite}
+@keyframes cur-halo{0%,100%{filter:drop-shadow(0 4px 18px rgba(0,0,0,0.8)) drop-shadow(0 0 22px rgba(217,180,94,0.35))}50%{filter:drop-shadow(0 4px 18px rgba(0,0,0,0.8)) drop-shadow(0 0 40px rgba(240,200,110,0.7)) drop-shadow(0 0 8px rgba(255,236,180,0.5))}}
+.cur-shade{position:absolute;inset:0;z-index:15;pointer-events:none;background:radial-gradient(ellipse 60% 70% at 50% 50%, rgba(255,214,150,0.16) 0%, rgba(8,3,3,0.7) 70%);animation:cur-shade 6.5s ease-in-out 1 both}
+.cur-beam{position:absolute;left:50%;top:0;bottom:0;width:240px;margin-left:-120px;z-index:19;pointer-events:none;background:linear-gradient(90deg, transparent, rgba(255,220,160,0.28), transparent);filter:blur(12px);animation:cur-beam 6.5s ease-in-out 1 both}
+@keyframes cur-card{0%{opacity:0;transform:translate(-50%,-48%) scale(0.97)}10%,38%{opacity:1;transform:translate(-50%,-50%) scale(1)}46%,100%{opacity:0;transform:translate(-50%,-52%) scale(1.03)}}
+@keyframes cur-shade{0%,46%{opacity:1}100%{opacity:0}}
+@keyframes cur-beam{0%,45%{opacity:0;transform:scaleX(0.3)}57%{opacity:1;transform:scaleX(1.2)}80%,100%{opacity:0;transform:scaleX(4)}}
+@keyframes cur-shimmer{0%{background-position:100% 0}60%,100%{background-position:0% 0}}
+@media (prefers-reduced-motion: reduce){.cur-panel,.cur-spot,.cur-card,.cur-shade,.cur-beam{display:none}}
+</style>
+</helmet>
+<div class="cur-root" style="width: 1920px; height: 1080px; box-sizing: border-box; display: flex; flex-direction: column; background: #120b0b; font-family: Inter, system-ui, sans-serif; color: #fcf5e6">
+
+  <header style="height: 150px; flex-shrink: 0; box-sizing: border-box; position: relative; padding: 0 28px; display: flex; align-items: center; justify-content: flex-end; gap: 16px; background: #1d1011; border-bottom: 1.5px solid #5e2228">
+    <div style="position: relative; display: flex; gap: 10px; align-items: center">
+      <button style="white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 600 15px Inter, system-ui, sans-serif; cursor: pointer">Autosave to file…</button>
+      <button style="white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 600 15px Inter, system-ui, sans-serif; cursor: pointer">Open save…</button>
+      <button style="white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 600 15px Inter, system-ui, sans-serif; cursor: pointer">Reset game</button>
+    </div>
+    <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+      <h1 class="banquet-title" style="margin: 0; padding: 0 6px; font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 78px; line-height: 1.05; letter-spacing: 0.06em; white-space: nowrap">The Banquet</h1>
+      <div style="display: flex; align-items: center; gap: 18px"><span aria-hidden="true" style="display: flex; align-items: center; gap: 8px"><span class="banquet-gem" aria-hidden="true" style="width: 7px; height: 7px; background: #8e1c22; transform: rotate(45deg)"></span><span style="width: 110px; height: 1.5px; background: linear-gradient(90deg, transparent, #8e1c22)"></span></span><div style="font-family: Cinzel, Georgia, serif; font-size: 20px; font-weight: 800; letter-spacing: 0.32em; text-transform: uppercase; color: #fcf3de">Main course</div><span aria-hidden="true" style="display: flex; align-items: center; gap: 8px"><span style="width: 110px; height: 1.5px; background: linear-gradient(90deg, #8e1c22, transparent)"></span><span class="banquet-gem" aria-hidden="true" style="width: 7px; height: 7px; background: #8e1c22; transform: rotate(45deg)"></span></span></div>
+    </div>
+  </header>
+
+  <main style="flex: 1; min-height: 0; padding: 18px 56px 12px">
+    <div style="height: 100%; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: 96px repeat(5, minmax(0, 1fr)); grid-auto-flow: column; gap: 14px">
+      <sc-for list="{{cats}}" as="cat" hint-placeholder-count="10">
+        <div style="display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 10px; border-radius: 10px; background: linear-gradient(160deg, #5e1d24 0%, #3b1316 50%, #250b0e 100%); border: 1.5px solid #561c21; color: #fff0e4; font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 19px; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.02em">{{cat.name}}</div>
+        <sc-for list="{{cat.cells}}" as="cell" hint-placeholder-count="5">
+          <sc-if value="{{cell.open}}" hint-placeholder-val="{{true}}">
+            <button class="tile" style="border-radius: 10px; border: 1.5px solid #6a2228; background: #33121a; color: #fff4dc; font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 42px; box-shadow: inset 0 0 18px rgba(150, 30, 40, 0.35), 0 3px 10px rgba(0, 0, 0, 0.5); cursor: pointer">{{cell.label}}</button>
+          </sc-if>
+          <sc-if value="{{cell.used}}" hint-placeholder-val="{{false}}">
+            <div style="display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #150c0c; color: #c9b2a8; font-size: 15px; font-weight: 600" aria-label="Played"></div>
+          </sc-if>
+        </sc-for>
+      </sc-for>
+    </div>
+  </main>
+
+  <footer style="height: 168px; flex-shrink: 0; box-sizing: border-box; padding: 6px 56px 22px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px">
+    <sc-for list="{{teams}}" as="team" hint-placeholder-count="8">
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: 12px; background: #3a1c20; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5); border: {{team.border}}">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <span style="font-size: 15px; font-weight: 700; color: #f6ecd6">{{team.name}}</span>
+          <span role="img" aria-label="{{team.contractsLabel}}" style="display: flex; align-items: center; gap: 2px">
+            <sc-for list="{{team.seals}}" as="seal" hint-placeholder-count="2">
+              <sc-if value="{{seal.left}}" hint-placeholder-val="{{true}}"><img src="../assets/contracts/contract-scroll.png" alt="" style="width: 34px; height: 34px; object-fit: contain"></sc-if>
+              <sc-if value="{{seal.spent}}" hint-placeholder-val="{{false}}"><img src="../assets/contracts/contract-burned.png" alt="" style="width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 0 3px rgba(255, 140, 60, 0.65)) brightness(1.35)"></sc-if>
+            </sc-for>
+          </span>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 72px">
+          <div style="display: flex; align-items: center; min-width: 0">
+          <sc-if value="{{team.negative}}" hint-placeholder-val="{{false}}">
+            <span style="font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 28px; line-height: 1; color: #ff92a4">{{team.score}}</span>
+          </sc-if>
+          <sc-if value="{{team.positive}}" hint-placeholder-val="{{true}}">
+            <span style="font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 28px; line-height: 1; color: #efcd74">{{team.score}}</span>
+          </sc-if>
+          </div>
+          <sc-if value="{{team.hasCurio}}" hint-placeholder-val="{{false}}">
+            <div title="{{team.curio}}" role="img" aria-label="Curio: {{team.curio}}" style="flex-shrink: 0; width: 72px; height: 72px; box-sizing: border-box; border-radius: 10px; border: 1.5px solid #d9b45e; background: radial-gradient(circle, #3a1418 0%, #1f0c0e 100%); display: flex; align-items: center; justify-content: center; padding: 4px"><img class="curio-live" src="{{team.curioImg}}" alt="" style="--g: {{team.curioGlow}}; width: 58px; height: 58px; object-fit: contain"></div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-for>
+  </footer>
+
+  <div class="cur-shade" aria-hidden="true"></div>
+  <div class="cur-beam" aria-hidden="true"></div>
+  <div class="cur-panel cur-l" aria-hidden="true"></div>
+  <div class="cur-panel cur-r" aria-hidden="true"></div>
+  <div class="cur-spot" aria-hidden="true"></div>
+  <div class="cur-card" role="status">
+    <div style="font-family: Inter, system-ui, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.42em; text-transform: uppercase; color: #f3d98f; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9)">Midnight has struck</div>
+    <h1 class="cur-title" style="margin: 14px 0 10px; font-family: Cinzel, Georgia, serif; font-size: 120px; font-weight: 900; line-height: 1; letter-spacing: 0.04em; white-space: nowrap">The Main Course</h1>
+    <div style="font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-size: 30px; color: #fcf5e6; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95)">The table is set. Take your seats.</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var names = ['Pee Pee Poo Poo Hard', "I Can't Read (Paratype)", 'GeoGuessr or Where is Zoro?', "Inumaki's Spotify Playlist", 'Match the Following', 'Rias Gremory Pics', 'Manga Panels', 'Shonen Slop', 'Retro', 'Pokémon'];
+    var values = ['200', '400', '600', '800', '1,000'];
+    var used = {};
+    var cats = names.map(function (n, c) {
+      return { name: n, cells: values.map(function (v, r) {
+        var by = used[c + '-' + r];
+        return { label: v, used: !!by, open: !by, by: by || '' };
+      }) };
+    });
+    var scores = [1200, 600, 2400, 400, -400, 1800, 800, 0];
+    var left = [2, 2, 1, 2, 1, 2, 2, 2];
+    var curios = ['Saturn Devouring His Son', 'Soul Chain', "Jester's Mask", null, null, 'The Last Dance', 'Life Orb', null];
+    var curioArt = { "Jester's Mask": ['../assets/curios/jesters-mask.png', 'rgba(255, 245, 230, 0.6)'], 'Life Orb': ['../assets/curios/life-orb.png', 'rgba(245, 70, 190, 0.7)'], 'Soul Chain': ['../assets/curios/soul-chain.png', 'rgba(70, 170, 255, 0.85)'], 'Poisoned Chalice': ['../assets/curios/poisoned-chalice.png', 'rgba(210, 20, 40, 0.7)'], 'The Last Dance': ['../assets/curios/the-last-dance.png', 'rgba(230, 40, 70, 0.6)'], 'Saturn Devouring His Son': ['../assets/curios/saturn-devouring-his-son.png', 'rgba(230, 185, 90, 0.6)'] };
+    var teams = scores.map(function (s, i) {
+      return {
+        name: 'Team ' + (i + 1),
+        curio: curios[i] || '', hasCurio: !!curios[i], noCurio: !curios[i],
+        curioImg: curios[i] ? curioArt[curios[i]][0] : '', curioGlow: curios[i] ? curioArt[curios[i]][1] : 'transparent',
+                border: '1.5px solid #80363f',
+        score: s < 0 ? '−' + Math.abs(s).toLocaleString('en-US') : s.toLocaleString('en-US'),
+        negative: s < 0, positive: s >= 0,
+        seals: [0, 1].map(function (k) { var sp = k >= left[i]; return { spent: sp, left: !sp }; }),
+        contractsLabel: left[i] + (left[i] === 1 ? ' contract' : ' contracts') + ' left, ' + (2 - left[i]) + ' burned'
+      };
+    });
+    return { cats: cats, teams: teams };
+  }
+}
+</script>
+</body>
+</html>

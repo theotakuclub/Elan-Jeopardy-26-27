@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saturn unleashed on Deal with the Devil</title>
+<!-- design-canvas runtime removed: read this file for markup and CSS values; see ../screens for the rendered picture -->
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+.hell-title{background:linear-gradient(100deg,#8a0f12 0%,#d42a14 25%,#ff7a1a 42%,#ffd27a 50%,#ff7a1a 58%,#d42a14 75%,#8a0f12 100%);background-size:300% 100%;background-position:50% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(255,80,20,0.45)) drop-shadow(0 0 40px rgba(180,10,10,0.5));animation:hell-shimmer 5s ease-in-out infinite,hell-flicker 2.6s ease-in-out infinite}
+@keyframes hell-shimmer{0%{background-position:100% 0}55%{background-position:0% 0}100%{background-position:0% 0}}
+@keyframes hell-flicker{0%,100%{filter:drop-shadow(0 0 18px rgba(255,80,20,0.45)) drop-shadow(0 0 40px rgba(180,10,10,0.5))}40%{filter:drop-shadow(0 0 26px rgba(255,110,30,0.65)) drop-shadow(0 0 56px rgba(200,20,10,0.65))}70%{filter:drop-shadow(0 0 14px rgba(255,70,20,0.4)) drop-shadow(0 0 34px rgba(160,10,10,0.45))}}
+.hell-scroll{animation:hell-float 4s ease-in-out infinite}
+@keyframes hell-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+.hell-sigil{animation:hell-spin 120s linear infinite}
+@keyframes hell-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.hell-sigil-rev{animation:hell-spin-rev 80s linear infinite}
+@keyframes hell-spin-rev{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+.hell-pulse{animation:hell-pulse 3s ease-in-out infinite}
+@keyframes hell-pulse{0%,100%{opacity:0.75}50%{opacity:1}}
+.hell-tongue{transform-origin:50% 100%;animation-name:hell-tongue;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate}
+@keyframes hell-tongue{0%{transform:scale(1,1) translateX(0) skewX(0deg);opacity:0.9}30%{transform:scale(0.88,1.18) translateX(-7px) skewX(-5deg);opacity:1}60%{transform:scale(1.06,0.86) translateX(6px) skewX(4deg);opacity:0.8}100%{transform:scale(0.94,1.24) translateX(-3px) skewX(-2deg);opacity:1}}
+.hell-still{display:none}
+.hell-base{animation:hell-base 2.2s ease-in-out infinite alternate}
+@keyframes hell-base{0%{opacity:0.85}100%{opacity:1}}
+.hell-ember{animation-name:hell-rise;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes hell-rise{0%{transform:translate(0,0) scale(1);opacity:0}8%{opacity:1}50%{transform:translate(22px,-420px) scale(0.85)}100%{transform:translate(-14px,-860px) scale(0.4);opacity:0}}
+.hell-ember-b{animation-name:hell-rise-b}
+@keyframes hell-rise-b{0%{transform:translate(0,0) scale(1);opacity:0}8%{opacity:1}50%{transform:translate(-26px,-380px) scale(0.85)}100%{transform:translate(18px,-820px) scale(0.4);opacity:0}}
+.hell-hot{animation:hell-hot 1.2s ease-in-out infinite alternate}
+@keyframes hell-hot{0%{filter:drop-shadow(0 0 6px rgba(255,150,40,0.9)) drop-shadow(0 0 14px rgba(255,80,20,0.7))}100%{filter:drop-shadow(0 0 10px rgba(255,190,80,1)) drop-shadow(0 0 22px rgba(255,90,20,0.9))}}
+.hell-signed{animation:hell-burn 1.6s ease-in-out infinite alternate}
+@keyframes hell-burn{0%{box-shadow:0 0 0 2px #ff7a1a,0 0 24px rgba(255,90,20,0.45),0 0 60px rgba(200,20,10,0.35)}100%{box-shadow:0 0 0 2px #ffb04a,0 0 34px rgba(255,120,30,0.65),0 0 80px rgba(220,30,10,0.5)}}
+.hell-sign:hover{background-color:#3a0d0e!important;border-color:#ff7a1a!important}
+@media (prefers-reduced-motion: reduce){.hell-title,.hell-scroll,.hell-sigil,.hell-sigil-rev,.hell-pulse,.hell-tongue,.hell-base,.hell-ember,.hell-signed,.hell-hot{animation:none}.hell-ember{opacity:0}.hell-video{display:none}.hell-still{display:block}}
+
+.sat-live{animation:sat-float 5s ease-in-out infinite,sat-glow 3.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(230,185,90,0.6))}
+@keyframes sat-float{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+@keyframes sat-glow{0%,100%{filter:drop-shadow(0 0 10px rgba(230,185,90,0.55))}50%{filter:drop-shadow(0 0 26px rgba(255,190,90,0.9)) drop-shadow(0 0 6px rgba(255,120,60,0.6))}}
+.sat-banner{animation:sat-pulse 3.2s ease-in-out infinite}
+@keyframes sat-pulse{0%,100%{box-shadow:0 0 0 4px rgba(232,197,110,0.12), 0 0 30px rgba(230,150,60,0.3)}50%{box-shadow:0 0 0 6px rgba(232,197,110,0.22), 0 0 56px rgba(255,160,60,0.55)}}
+@media (prefers-reduced-motion: reduce){.sat-live,.sat-banner{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; width: 1920px; height: 1080px; box-sizing: border-box; display: flex; flex-direction: column; background: radial-gradient(ellipse 70% 55% at 50% 108%, #a3170f 0%, #5c0a08 35%, #240404 65%, #0c0202 100%); font-family: Inter, system-ui, sans-serif; color: #f4e3cf">
+
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 420px; pointer-events: none; overflow: hidden">
+    <div class="hell-base" style="position: absolute; left: -5%; right: -5%; bottom: -60px; height: 200px; background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(255, 190, 80, 0.55) 0%, rgba(255, 90, 20, 0.45) 35%, rgba(170, 20, 10, 0.35) 60%, transparent 80%); filter: blur(10px)"></div>
+    <video class="hell-video" autoplay loop muted playsinline poster="../assets/fire/fire-still.png" style="position: absolute; left: 0; bottom: -10px; width: 100%; height: 420px; object-fit: cover; mix-blend-mode: screen; opacity: 0.95">
+      <source src="../assets/fire/fire.webm" type="video/webm">
+      <source src="../assets/fire/fire.mp4" type="video/mp4">
+    </video>
+    <img class="hell-still" src="../assets/fire/fire-still.png" alt="" style="position: absolute; left: 0; bottom: -10px; width: 100%; height: 420px; object-fit: cover; mix-blend-mode: screen; opacity: 0.95">
+  </div>
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">
+    <sc-for list="{{embers}}" as="e" hint-placeholder-count="0">
+      <span class="{{e.cls}}" style="position: absolute; bottom: {{e.bottom}}; left: {{e.left}}; width: {{e.size}}; height: {{e.size}}; border-radius: 50%; background: {{e.color}}; box-shadow: 0 0 {{e.glow}} 2px rgba(255, 110, 30, 0.8); opacity: 0; animation-duration: {{e.dur}}; animation-delay: {{e.delay}}"></span>
+    </sc-for>
+  </div>
+
+  <header style="position: relative; height: 140px; flex-shrink: 0; box-sizing: border-box; padding: 0 56px; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(180deg, #160404 0%, rgba(22, 4, 4, 0.6) 100%); border-bottom: 1.5px solid #5a1410">
+    <button style="position: relative; white-space: nowrap; height: 52px; padding: 0 24px; border-radius: 12px; border: 1.5px solid #6e1a14; background: #1c0606; color: #f0d6b8; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); font: 600 17px Inter, system-ui, sans-serif; cursor: pointer">← Back</button>
+    <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+      <div style="font-family: Cinzel, Georgia, serif; font-size: 36px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #ffb35c; white-space: nowrap; text-shadow: 0 0 18px rgba(255, 100, 30, 0.45)">Inumaki's Spotify Playlist</div>
+      <div style="font-family: Cinzel, Georgia, serif; font-size: 50px; font-weight: 900; line-height: 1; color: #fff1d6; text-shadow: 0 0 16px rgba(255, 120, 40, 0.6)">600</div>
+    </div>
+    <button style="position: relative; white-space: nowrap; height: 52px; padding: 0 24px; border-radius: 12px; border: 1.5px solid #6e1a14; background: #1c0606; color: #f0d6b8; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); font: 600 17px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 10px">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#f0d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+      Home
+    </button>
+  </header>
+
+  <main style="position: relative; flex: 1; min-height: 0; box-sizing: border-box; padding: 14px 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px">
+    <div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 0; text-align: center">
+      <div style="position: relative; width: 220px; height: 220px; display: flex; align-items: center; justify-content: center">
+        <div class="hell-pulse" aria-hidden="true" style="position: absolute; inset: 30px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 90, 20, 0.35) 0%, rgba(160, 20, 10, 0.15) 55%, transparent 72%)"></div>
+        <svg aria-hidden="true" viewBox="0 0 200 200" fill="none" stroke="#c0221a" style="position: absolute; inset: 0; width: 220px; height: 220px; opacity: 0.85; filter: drop-shadow(0 0 4px rgba(255, 70, 20, 0.55))">
+          <g class="hell-sigil" style="transform-origin: 100px 100px"><circle cx="100" cy="100" r="98" stroke-width="1.3"/><circle cx="100" cy="100" r="95" stroke-width="0.5"/><line x1="100.00" y1="5.00" x2="100.00" y2="10.50" stroke-width="0.9"/><line x1="104.97" y1="5.13" x2="104.79" y2="8.63" stroke-width="0.4"/><line x1="109.93" y1="5.52" x2="109.56" y2="9.00" stroke-width="0.4"/><line x1="114.86" y1="6.17" x2="114.31" y2="9.63" stroke-width="0.4"/><line x1="119.75" y1="7.08" x2="119.02" y2="10.50" stroke-width="0.4"/><line x1="124.59" y1="8.24" x2="123.68" y2="11.62" stroke-width="0.4"/><line x1="129.36" y1="9.65" x2="128.28" y2="12.98" stroke-width="0.4"/><line x1="134.04" y1="11.31" x2="132.79" y2="14.58" stroke-width="0.4"/><line x1="138.64" y1="13.21" x2="137.22" y2="16.41" stroke-width="0.4"/><line x1="143.13" y1="15.35" x2="141.54" y2="18.47" stroke-width="0.4"/><line x1="147.50" y1="17.73" x2="144.75" y2="22.49" stroke-width="0.9"/><line x1="151.74" y1="20.33" x2="149.83" y2="23.26" stroke-width="0.4"/><line x1="155.84" y1="23.14" x2="153.78" y2="25.97" stroke-width="0.4"/><line x1="159.79" y1="26.17" x2="157.58" y2="28.89" stroke-width="0.4"/><line x1="163.57" y1="29.40" x2="161.23" y2="32.00" stroke-width="0.4"/><line x1="167.18" y1="32.82" x2="164.70" y2="35.30" stroke-width="0.4"/><line x1="170.60" y1="36.43" x2="168.00" y2="38.77" stroke-width="0.4"/><line x1="173.83" y1="40.21" x2="171.11" y2="42.42" stroke-width="0.4"/><line x1="176.86" y1="44.16" x2="174.03" y2="46.22" stroke-width="0.4"/><line x1="179.67" y1="48.26" x2="176.74" y2="50.17" stroke-width="0.4"/><line x1="182.27" y1="52.50" x2="177.51" y2="55.25" stroke-width="0.9"/><line x1="184.65" y1="56.87" x2="181.53" y2="58.46" stroke-width="0.4"/><line x1="186.79" y1="61.36" x2="183.59" y2="62.78" stroke-width="0.4"/><line x1="188.69" y1="65.96" x2="185.42" y2="67.21" stroke-width="0.4"/><line x1="190.35" y1="70.64" x2="187.02" y2="71.72" stroke-width="0.4"/><line x1="191.76" y1="75.41" x2="188.38" y2="76.32" stroke-width="0.4"/><line x1="192.92" y1="80.25" x2="189.50" y2="80.98" stroke-width="0.4"/><line x1="193.83" y1="85.14" x2="190.37" y2="85.69" stroke-width="0.4"/><line x1="194.48" y1="90.07" x2="191.00" y2="90.44" stroke-width="0.4"/><line x1="194.87" y1="95.03" x2="191.37" y2="95.21" stroke-width="0.4"/><line x1="195.00" y1="100.00" x2="189.50" y2="100.00" stroke-width="0.9"/><line x1="194.87" y1="104.97" x2="191.37" y2="104.79" stroke-width="0.4"/><line x1="194.48" y1="109.93" x2="191.00" y2="109.56" stroke-width="0.4"/><line x1="193.83" y1="114.86" x2="190.37" y2="114.31" stroke-width="0.4"/><line x1="192.92" y1="119.75" x2="189.50" y2="119.02" stroke-width="0.4"/><line x1="191.76" y1="124.59" x2="188.38" y2="123.68" stroke-width="0.4"/><line x1="190.35" y1="129.36" x2="187.02" y2="128.28" stroke-width="0.4"/><line x1="188.69" y1="134.04" x2="185.42" y2="132.79" stroke-width="0.4"/><line x1="186.79" y1="138.64" x2="183.59" y2="137.22" stroke-width="0.4"/><line x1="184.65" y1="143.13" x2="181.53" y2="141.54" stroke-width="0.4"/><line x1="182.27" y1="147.50" x2="177.51" y2="144.75" stroke-width="0.9"/><line x1="179.67" y1="151.74" x2="176.74" y2="149.83" stroke-width="0.4"/><line x1="176.86" y1="155.84" x2="174.03" y2="153.78" stroke-width="0.4"/><line x1="173.83" y1="159.79" x2="171.11" y2="157.58" stroke-width="0.4"/><line x1="170.60" y1="163.57" x2="168.00" y2="161.23" stroke-width="0.4"/><line x1="167.18" y1="167.18" x2="164.70" y2="164.70" stroke-width="0.4"/><line x1="163.57" y1="170.60" x2="161.23" y2="168.00" stroke-width="0.4"/><line x1="159.79" y1="173.83" x2="157.58" y2="171.11" stroke-width="0.4"/><line x1="155.84" y1="176.86" x2="153.78" y2="174.03" stroke-width="0.4"/><line x1="151.74" y1="179.67" x2="149.83" y2="176.74" stroke-width="0.4"/><line x1="147.50" y1="182.27" x2="144.75" y2="177.51" stroke-width="0.9"/><line x1="143.13" y1="184.65" x2="141.54" y2="181.53" stroke-width="0.4"/><line x1="138.64" y1="186.79" x2="137.22" y2="183.59" stroke-width="0.4"/><line x1="134.04" y1="188.69" x2="132.79" y2="185.42" stroke-width="0.4"/><line x1="129.36" y1="190.35" x2="128.28" y2="187.02" stroke-width="0.4"/><line x1="124.59" y1="191.76" x2="123.68" y2="188.38" stroke-width="0.4"/><line x1="119.75" y1="192.92" x2="119.02" y2="189.50" stroke-width="0.4"/><line x1="114.86" y1="193.83" x2="114.31" y2="190.37" stroke-width="0.4"/><line x1="109.93" y1="194.48" x2="109.56" y2="191.00" stroke-width="0.4"/><line x1="104.97" y1="194.87" x2="104.79" y2="191.37" stroke-width="0.4"/><line x1="100.00" y1="195.00" x2="100.00" y2="189.50" stroke-width="0.9"/><line x1="95.03" y1="194.87" x2="95.21" y2="191.37" stroke-width="0.4"/><line x1="90.07" y1="194.48" x2="90.44" y2="191.00" stroke-width="0.4"/><line x1="85.14" y1="193.83" x2="85.69" y2="190.37" stroke-width="0.4"/><line x1="80.25" y1="192.92" x2="80.98" y2="189.50" stroke-width="0.4"/><line x1="75.41" y1="191.76" x2="76.32" y2="188.38" stroke-width="0.4"/><line x1="70.64" y1="190.35" x2="71.72" y2="187.02" stroke-width="0.4"/><line x1="65.96" y1="188.69" x2="67.21" y2="185.42" stroke-width="0.4"/><line x1="61.36" y1="186.79" x2="62.78" y2="183.59" stroke-width="0.4"/><line x1="56.87" y1="184.65" x2="58.46" y2="181.53" stroke-width="0.4"/><line x1="52.50" y1="182.27" x2="55.25" y2="177.51" stroke-width="0.9"/><line x1="48.26" y1="179.67" x2="50.17" y2="176.74" stroke-width="0.4"/><line x1="44.16" y1="176.86" x2="46.22" y2="174.03" stroke-width="0.4"/><line x1="40.21" y1="173.83" x2="42.42" y2="171.11" stroke-width="0.4"/><line x1="36.43" y1="170.60" x2="38.77" y2="168.00" stroke-width="0.4"/><line x1="32.82" y1="167.18" x2="35.30" y2="164.70" stroke-width="0.4"/><line x1="29.40" y1="163.57" x2="32.00" y2="161.23" stroke-width="0.4"/><line x1="26.17" y1="159.79" x2="28.89" y2="157.58" stroke-width="0.4"/><line x1="23.14" y1="155.84" x2="25.97" y2="153.78" stroke-width="0.4"/><line x1="20.33" y1="151.74" x2="23.26" y2="149.83" stroke-width="0.4"/><line x1="17.73" y1="147.50" x2="22.49" y2="144.75" stroke-width="0.9"/><line x1="15.35" y1="143.13" x2="18.47" y2="141.54" stroke-width="0.4"/><line x1="13.21" y1="138.64" x2="16.41" y2="137.22" stroke-width="0.4"/><line x1="11.31" y1="134.04" x2="14.58" y2="132.79" stroke-width="0.4"/><line x1="9.65" y1="129.36" x2="12.98" y2="128.28" stroke-width="0.4"/><line x1="8.24" y1="124.59" x2="11.62" y2="123.68" stroke-width="0.4"/><line x1="7.08" y1="119.75" x2="10.50" y2="119.02" stroke-width="0.4"/><line x1="6.17" y1="114.86" x2="9.63" y2="114.31" stroke-width="0.4"/><line x1="5.52" y1="109.93" x2="9.00" y2="109.56" stroke-width="0.4"/><line x1="5.13" y1="104.97" x2="8.63" y2="104.79" stroke-width="0.4"/><line x1="5.00" y1="100.00" x2="10.50" y2="100.00" stroke-width="0.9"/><line x1="5.13" y1="95.03" x2="8.63" y2="95.21" stroke-width="0.4"/><line x1="5.52" y1="90.07" x2="9.00" y2="90.44" stroke-width="0.4"/><line x1="6.17" y1="85.14" x2="9.63" y2="85.69" stroke-width="0.4"/><line x1="7.08" y1="80.25" x2="10.50" y2="80.98" stroke-width="0.4"/><line x1="8.24" y1="75.41" x2="11.62" y2="76.32" stroke-width="0.4"/><line x1="9.65" y1="70.64" x2="12.98" y2="71.72" stroke-width="0.4"/><line x1="11.31" y1="65.96" x2="14.58" y2="67.21" stroke-width="0.4"/><line x1="13.21" y1="61.36" x2="16.41" y2="62.78" stroke-width="0.4"/><line x1="15.35" y1="56.87" x2="18.47" y2="58.46" stroke-width="0.4"/><line x1="17.73" y1="52.50" x2="22.49" y2="55.25" stroke-width="0.9"/><line x1="20.33" y1="48.26" x2="23.26" y2="50.17" stroke-width="0.4"/><line x1="23.14" y1="44.16" x2="25.97" y2="46.22" stroke-width="0.4"/><line x1="26.17" y1="40.21" x2="28.89" y2="42.42" stroke-width="0.4"/><line x1="29.40" y1="36.43" x2="32.00" y2="38.77" stroke-width="0.4"/><line x1="32.82" y1="32.82" x2="35.30" y2="35.30" stroke-width="0.4"/><line x1="36.43" y1="29.40" x2="38.77" y2="32.00" stroke-width="0.4"/><line x1="40.21" y1="26.17" x2="42.42" y2="28.89" stroke-width="0.4"/><line x1="44.16" y1="23.14" x2="46.22" y2="25.97" stroke-width="0.4"/><line x1="48.26" y1="20.33" x2="50.17" y2="23.26" stroke-width="0.4"/><line x1="52.50" y1="17.73" x2="55.25" y2="22.49" stroke-width="0.9"/><line x1="56.87" y1="15.35" x2="58.46" y2="18.47" stroke-width="0.4"/><line x1="61.36" y1="13.21" x2="62.78" y2="16.41" stroke-width="0.4"/><line x1="65.96" y1="11.31" x2="67.21" y2="14.58" stroke-width="0.4"/><line x1="70.64" y1="9.65" x2="71.72" y2="12.98" stroke-width="0.4"/><line x1="75.41" y1="8.24" x2="76.32" y2="11.62" stroke-width="0.4"/><line x1="80.25" y1="7.08" x2="80.98" y2="10.50" stroke-width="0.4"/><line x1="85.14" y1="6.17" x2="85.69" y2="9.63" stroke-width="0.4"/><line x1="90.07" y1="5.52" x2="90.44" y2="9.00" stroke-width="0.4"/><line x1="95.03" y1="5.13" x2="95.21" y2="8.63" stroke-width="0.4"/><circle cx="100" cy="100" r="88.5" stroke-width="0.6"/><path d="M-1.8 -2.4 L1.8 2.4 M-1.8 2.2 L1.8 2.2 M-1.8 -2.2 L1.8 -2.2" transform="translate(108.80 16.26) rotate(6)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 -2.2 L1.8 -2.2 M0 -2.9 L0 -2.4 M-1.8 2.2 L1.8 2.2" transform="translate(126.02 19.92) rotate(18)" stroke-width="0.7" stroke-linecap="round"/><path d="M0 -2.6 L0 2.6 M-1.8 -1 Q0 2.8 1.8 -1 M-1.8 2.2 L1.8 2.2" transform="translate(142.10 27.08) rotate(30)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 -2.4 L1.8 2.4 M0 -2.6 L0 2.6" transform="translate(156.34 37.43) rotate(42)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 -1 Q0 2.8 1.8 -1 M-1.8 -1 Q0 2.8 1.8 -1 M-1.8 0 L1.8 0" transform="translate(168.12 50.51) rotate(54)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 0 L1.8 0 M0 -2.9 L0 -2.4 M0 -2.9 L0 -2.4" transform="translate(176.92 65.75) rotate(66)" stroke-width="0.7" stroke-linecap="round"/><path d="M1.8 -2.4 L-1.8 2.4 M-1.8 -2.4 L1.8 2.4 M1.8 -2.4 L-1.8 2.4 M-1.8 -1 Q0 2.8 1.8 -1" transform="translate(182.36 82.49) rotate(78)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 -1 Q0 2.8 1.8 -1 M-1.8 -1 Q0 2.8 1.8 -1 M0 -2.9 L0 -2.4" transform="translate(184.20 100.00) rotate(90)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 -2.4 L1.8 2.4 M-1.8 2.2 L1.8 2.2 M1.8 -2.4 L-1.8 2.4" transform="translate(182.36 117.51) rotate(102)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 -1 Q0 2.8 1.8 -1 M1.8 -2.4 L-1.8 2.4 M-1.8 -1 Q0 2.8 1.8 -1" transform="translate(176.92 134.25) rotate(114)" stroke-width="0.7" stroke-linecap="round"/><path d="M0 -2.9 L0 -2.4 M-1.8 -1 Q0 2.8 1.8 -1 M0 -2.9 L0 -2.4" transform="translate(168.12 149.49) rotate(126)" stroke-width="0.7" stroke-linecap="round"/><path d="M0 -2.9 L0 -2.4 M-1.8 -2.2 L1.8 -2.2 M-1.8 -2.4 L1.8 2.4" transform="translate(156.34 162.57) rotate(138)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 -1 Q0 2.8 1.8 -1 M-1.8 -1 Q0 2.8 1.8 -1" transform="translate(142.10 172.92) rotate(150)" stroke-width="0.7" stroke-linecap="round"/><path d="M0 -2.6 L0 2.6 M-1.8 -1 Q0 2.8 1.8 -1 M0 -2.6 L0 2.6 M-1.8 -2.2 L1.8 -2.2" transform="translate(126.02 180.08) rotate(162)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 -1 Q0 2.8 1.8 -1 M-1.8 -2.4 L1.8 2.4 M-1.8 -1 Q0 2.8 1.8 -1 M1.8 -2.4 L-1.8 2.4" transform="translate(108.80 183.74) rotate(174)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 -2.4 L1.8 2.4 M0 -2.9 L0 -2.4 M-1.8 2.2 L1.8 2.2" transform="translate(91.20 183.74) rotate(186)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 2.2 L1.8 2.2 M0 -2.6 L0 2.6 M0 -2.9 L0 -2.4 M0 -2.9 L0 -2.4" transform="translate(73.98 180.08) rotate(198)" stroke-width="0.7" stroke-linecap="round"/><path d="M1.8 -2.4 L-1.8 2.4 M-1.8 0 L1.8 0" transform="translate(57.90 172.92) rotate(210)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 2.2 L1.8 2.2 M0 -2.9 L0 -2.4 M0 -2.6 L0 2.6" transform="translate(43.66 162.57) rotate(222)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 -2.2 L1.8 -2.2 M-1.8 -1 Q0 2.8 1.8 -1 M0 -2.9 L0 -2.4" transform="translate(31.88 149.49) rotate(234)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 -1 Q0 2.8 1.8 -1 M-1.8 -2.4 L1.8 2.4" transform="translate(23.08 134.25) rotate(246)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 0 L1.8 0 M0 -2.6 L0 2.6" transform="translate(17.64 117.51) rotate(258)" stroke-width="0.7" stroke-linecap="round"/><path d="M1.8 -2.4 L-1.8 2.4 M0 -2.9 L0 -2.4 M0 -2.9 L0 -2.4 M0 -2.6 L0 2.6" transform="translate(15.80 100.00) rotate(270)" stroke-width="0.7" stroke-linecap="round"/><path d="M0 -2.9 L0 -2.4 M-1.8 -2.4 L1.8 2.4 M0 -2.6 L0 2.6 M1.8 -2.4 L-1.8 2.4" transform="translate(17.64 82.49) rotate(282)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 -1 Q0 2.8 1.8 -1 M0 -2.9 L0 -2.4 M0 -2.9 L0 -2.4" transform="translate(23.08 65.75) rotate(294)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 2.2 L1.8 2.2 M-1.8 0 L1.8 0 M0 -2.6 L0 2.6 M-1.8 -1 Q0 2.8 1.8 -1" transform="translate(31.88 50.51) rotate(306)" stroke-width="0.7" stroke-linecap="round"/><path d="M-1.8 0 L1.8 0 M-1.8 -1 Q0 2.8 1.8 -1 M-1.8 0 L1.8 0" transform="translate(43.66 37.43) rotate(318)" stroke-width="0.7" stroke-linecap="round"/><path d="M0 -2.9 L0 -2.4 M-1.8 0 L1.8 0 M-1.8 2.2 L1.8 2.2 M1.8 -2.4 L-1.8 2.4" transform="translate(57.90 27.08) rotate(330)" stroke-width="0.7" stroke-linecap="round"/><path d="M1.8 -2.4 L-1.8 2.4 M0 -2.6 L0 2.6 M1.8 -2.4 L-1.8 2.4" transform="translate(73.98 19.92) rotate(342)" stroke-width="0.7" stroke-linecap="round"/><path d="M0 -2.6 L0 2.6 M0 -2.6 L0 2.6 M0 -2.6 L0 2.6 M0 -2.9 L0 -2.4" transform="translate(91.20 16.26) rotate(354)" stroke-width="0.7" stroke-linecap="round"/><circle cx="100" cy="100" r="80" stroke-width="0.9"/><circle cx="100" cy="100" r="77.5" stroke-width="0.7" stroke-dasharray="0.6 2.1" stroke-linecap="round"/></g>
+          <g class="hell-sigil-rev" style="transform-origin: 100px 100px"><circle cx="100" cy="100" r="72" stroke-width="1.1"/><path d="M100.00 28.00 L168.48 77.75 L142.32 158.25 L57.68 158.25 L31.52 77.75 Z" stroke-width="0.6" opacity="0.7"/><path d="M100.00 28.00 L142.32 158.25 L31.52 77.75 L168.48 77.75 L57.68 158.25 Z" stroke-width="1.4"/><circle cx="100" cy="100" r="27.8" stroke-width="0.8"/><path d="M100.00 127.80 L83.66 77.51 L126.44 108.59 L73.56 108.59 L116.34 77.51 Z" stroke-width="0.6" opacity="0.8"/><path d="M120.40 37.23 L132.36 76.49 L166.00 100.00 L132.36 123.51 L120.40 162.77 L87.64 138.04 L46.60 138.79 L60.00 100.00 L46.60 61.21 L87.64 61.96 Z" stroke-width="0.45" opacity="0.55"/><circle cx="100.00" cy="28.00" r="5" stroke-width="0.9" fill="#1a0404"/><circle cx="100.00" cy="28.00" r="2.6" stroke-width="0.5"/><circle cx="100.00" cy="28.00" r="0.9" fill="#e0521a" stroke="none"/><path d="M-3 -1.5 A3.4 3.4 0 1 0 3 -1.5 A2.6 2.6 0 1 1 -3 -1.5 Z" transform="translate(142.32 41.75) rotate(36)" stroke-width="0.6" fill="#7a0e0a"/><path d="M0 -2.2 L1.4 0 L0 2.2 L-1.4 0 Z" transform="translate(100.00 50.00) rotate(0)" stroke-width="0.5" fill="#b31b12"/><circle cx="168.48" cy="77.75" r="5" stroke-width="0.9" fill="#1a0404"/><circle cx="168.48" cy="77.75" r="2.6" stroke-width="0.5"/><circle cx="168.48" cy="77.75" r="0.9" fill="#e0521a" stroke="none"/><path d="M-3 -1.5 A3.4 3.4 0 1 0 3 -1.5 A2.6 2.6 0 1 1 -3 -1.5 Z" transform="translate(168.48 122.25) rotate(108)" stroke-width="0.6" fill="#7a0e0a"/><path d="M0 -2.2 L1.4 0 L0 2.2 L-1.4 0 Z" transform="translate(147.55 84.55) rotate(72)" stroke-width="0.5" fill="#b31b12"/><circle cx="142.32" cy="158.25" r="5" stroke-width="0.9" fill="#1a0404"/><circle cx="142.32" cy="158.25" r="2.6" stroke-width="0.5"/><circle cx="142.32" cy="158.25" r="0.9" fill="#e0521a" stroke="none"/><path d="M-3 -1.5 A3.4 3.4 0 1 0 3 -1.5 A2.6 2.6 0 1 1 -3 -1.5 Z" transform="translate(100.00 172.00) rotate(180)" stroke-width="0.6" fill="#7a0e0a"/><path d="M0 -2.2 L1.4 0 L0 2.2 L-1.4 0 Z" transform="translate(129.39 140.45) rotate(144)" stroke-width="0.5" fill="#b31b12"/><circle cx="57.68" cy="158.25" r="5" stroke-width="0.9" fill="#1a0404"/><circle cx="57.68" cy="158.25" r="2.6" stroke-width="0.5"/><circle cx="57.68" cy="158.25" r="0.9" fill="#e0521a" stroke="none"/><path d="M-3 -1.5 A3.4 3.4 0 1 0 3 -1.5 A2.6 2.6 0 1 1 -3 -1.5 Z" transform="translate(31.52 122.25) rotate(252)" stroke-width="0.6" fill="#7a0e0a"/><path d="M0 -2.2 L1.4 0 L0 2.2 L-1.4 0 Z" transform="translate(70.61 140.45) rotate(216)" stroke-width="0.5" fill="#b31b12"/><circle cx="31.52" cy="77.75" r="5" stroke-width="0.9" fill="#1a0404"/><circle cx="31.52" cy="77.75" r="2.6" stroke-width="0.5"/><circle cx="31.52" cy="77.75" r="0.9" fill="#e0521a" stroke="none"/><path d="M-3 -1.5 A3.4 3.4 0 1 0 3 -1.5 A2.6 2.6 0 1 1 -3 -1.5 Z" transform="translate(57.68 41.75) rotate(324)" stroke-width="0.6" fill="#7a0e0a"/><path d="M0 -2.2 L1.4 0 L0 2.2 L-1.4 0 Z" transform="translate(52.45 84.55) rotate(288)" stroke-width="0.5" fill="#b31b12"/></g>
+        </svg>
+        <img class="hell-scroll" src="../assets/contracts/contract-scroll.png" alt="" style="position: relative; width: 112px; height: 102px; object-fit: contain; transform: rotate(-4deg); filter: drop-shadow(0 0 22px rgba(255, 90, 20, 0.55))">
+      </div>
+      <h1 class="hell-title" style="position: relative; margin: -18px 0 0; padding: 0 8px; font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 76px; line-height: 1.05; letter-spacing: 0.05em; white-space: nowrap">A Deal with the Devil</h1>
+    </div>
+
+    <sc-if value="{{saturnOn}}" hint-placeholder-val="{{true}}">
+      <div class="sat-banner" role="status" style="position: relative; display: flex; align-items: center; gap: 22px; padding: 12px 34px 12px 18px; border-radius: 18px; background: linear-gradient(100deg, rgba(36, 12, 6, 0.96) 0%, rgba(74, 26, 10, 0.94) 50%, rgba(36, 12, 6, 0.96) 100%); border: 2px solid #e8c56e">
+        <img class="sat-live" src="../assets/curios/saturn-devouring-his-son.png" alt="" style="width: 62px; height: 76px; object-fit: contain">
+        <div style="display: flex; flex-direction: column; gap: 4px; text-align: left">
+          <span style="font-size: 15px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: #ffd27a">Saturn devours this question · Team 1</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 31px; font-weight: 700; line-height: 1.15; color: #fff3dc">Every point lost on a wrong answer is fed to Team 1.</span>
+        </div>
+      </div>
+    </sc-if>
+    <div style="position: relative; width: 100%; max-width: 1480px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px">
+      <sc-for list="{{teams}}" as="team" hint-placeholder-count="8">
+        <sc-if value="{{team.open}}" hint-placeholder-val="{{true}}">
+          <div style="display: flex; flex-direction: column; gap: 12px; padding: 18px 22px; border-radius: 16px; background: linear-gradient(160deg, #241010 0%, #140707 100%); border: 1.5px solid #4e1512; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 120, 60, 0.08)">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+              <span style="display: flex; align-items: center; gap: 10px"><span style="font-size: 22px; font-weight: 700; color: #f4e3cf">{{team.name}}</span><sc-if value="{{team.fed}}" hint-placeholder-val="{{false}}"><span style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 4px; border-radius: 999px; background: rgba(232, 197, 110, 0.16); border: 1px solid #e8c56e; font-size: 13px; font-weight: 800; color: #ffd27a"><img src="../assets/curios/saturn-devouring-his-son.png" alt="" style="width: 22px; height: 26px; object-fit: contain">Feeds</span></sc-if></span>
+              <span style="font-family: Cinzel, Georgia, serif; font-size: 24px; font-weight: 900; color: {{team.scoreColor}}">{{team.score}}</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between">
+              <span role="img" aria-label="{{team.contractsLabel}}" style="display: flex; gap: 4px">
+                <sc-for list="{{team.seals}}" as="seal" hint-placeholder-count="2">
+                  <sc-if value="{{seal.left}}" hint-placeholder-val="{{true}}"><img src="../assets/contracts/contract-scroll.png" alt="" style="width: 40px; height: 40px; object-fit: contain"></sc-if>
+                  <sc-if value="{{seal.spent}}" hint-placeholder-val="{{false}}"><img src="../assets/contracts/contract-burned.png" alt="" style="width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 0 3px rgba(255, 140, 60, 0.65)) brightness(1.35)"></sc-if>
+                </sc-for>
+              </span>
+              <span style="font-size: 14px; font-weight: 600; color: #c4a894">{{team.leftText}}</span>
+            </div>
+            <button class="hell-sign" onClick="{{team.toggle}}" style="height: 52px; border-radius: 12px; border: 1.5px solid #8e2414; background: #1a0505; color: #ffcf8a; font-family: Cinzel, Georgia, serif; font-size: 18px; font-weight: 800; letter-spacing: 0.06em; cursor: pointer">Sign the contract</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{team.signed}}" hint-placeholder-val="{{false}}">
+          <div class="hell-signed" style="display: flex; flex-direction: column; gap: 12px; padding: 18px 22px; border-radius: 16px; background: linear-gradient(160deg, #6a140c 0%, #3a0806 60%, #220404 100%); border: 1.5px solid #ff7a1a; box-shadow: 0 0 0 2px #ff7a1a, 0 0 24px rgba(255, 90, 20, 0.45), 0 0 60px rgba(200, 20, 10, 0.35); transform: translateY(-4px)">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+              <span style="display: flex; align-items: center; gap: 10px"><span style="font-size: 22px; font-weight: 700; color: #fff1d6">{{team.name}}</span><sc-if value="{{team.fed}}" hint-placeholder-val="{{false}}"><span style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 4px; border-radius: 999px; background: rgba(232, 197, 110, 0.16); border: 1px solid #e8c56e; font-size: 13px; font-weight: 800; color: #ffd27a"><img src="../assets/curios/saturn-devouring-his-son.png" alt="" style="width: 22px; height: 26px; object-fit: contain">Feeds</span></sc-if></span>
+              <span style="font-family: Cinzel, Georgia, serif; font-size: 24px; font-weight: 900; color: {{team.scoreColor}}">{{team.score}}</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between">
+              <span role="img" aria-label="{{team.contractsLabel}}" style="display: flex; gap: 4px">
+                <sc-for list="{{team.seals}}" as="seal" hint-placeholder-count="2">
+                  <sc-if value="{{seal.hot}}" hint-placeholder-val="{{true}}"><img class="hell-hot" src="../assets/contracts/contract-scroll.png" alt="" style="width: 46px; height: 46px; margin: -3px; object-fit: contain; transform: rotate(-8deg) scale(1.08); filter: drop-shadow(0 0 8px rgba(255, 170, 60, 0.95)) drop-shadow(0 0 18px rgba(255, 80, 20, 0.8))"></sc-if>
+                  <sc-if value="{{seal.cool}}" hint-placeholder-val="{{false}}"><img src="../assets/contracts/contract-scroll.png" alt="" style="width: 40px; height: 40px; object-fit: contain; opacity: 0.75"></sc-if>
+                  <sc-if value="{{seal.spent}}" hint-placeholder-val="{{false}}"><img src="../assets/contracts/contract-burned.png" alt="" style="width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 0 3px rgba(255, 140, 60, 0.65)) brightness(1.35)"></sc-if>
+                </sc-for>
+              </span>
+              <span style="font-size: 14px; font-weight: 700; color: #ffd27a">{{team.leftText}}</span>
+            </div>
+            <button onClick="{{team.toggle}}" style="height: 52px; border-radius: 12px; border: 1.5px solid #ffcf6b; background: linear-gradient(160deg, #ffb04a 0%, #e0521a 55%, #a3170f 100%); color: #1a0303; font-family: Cinzel, Georgia, serif; font-size: 18px; font-weight: 900; letter-spacing: 0.06em; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1a0303" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+              Signed in blood
+            </button>
+          </div>
+        </sc-if>
+        <sc-if value="{{team.locked}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 12px; padding: 18px 22px; border-radius: 16px; background: #120a0a; border: 1.5px dashed #3e2624; opacity: 0.75; filter: grayscale(0.6)">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+              <span style="display: flex; align-items: center; gap: 10px"><span style="font-size: 22px; font-weight: 700; color: #cbb8a8">{{team.name}}</span><sc-if value="{{team.fed}}" hint-placeholder-val="{{false}}"><span style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 4px; border-radius: 999px; background: rgba(232, 197, 110, 0.16); border: 1px solid #e8c56e; font-size: 13px; font-weight: 800; color: #ffd27a"><img src="../assets/curios/saturn-devouring-his-son.png" alt="" style="width: 22px; height: 26px; object-fit: contain">Feeds</span></sc-if></span>
+              <span style="font-family: Cinzel, Georgia, serif; font-size: 24px; font-weight: 900; color: {{team.scoreColor}}">{{team.score}}</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between">
+              <span role="img" aria-label="{{team.contractsLabel}}" style="display: flex; gap: 4px">
+                <img src="../assets/contracts/contract-burned.png" alt="" style="width: 40px; height: 40px; object-fit: contain; filter: brightness(1.35)">
+                <img src="../assets/contracts/contract-burned.png" alt="" style="width: 40px; height: 40px; object-fit: contain; filter: brightness(1.35)">
+              </span>
+              <span style="font-size: 14px; font-weight: 600; color: #b8a090">Both burned</span>
+            </div>
+            <button disabled style="height: 52px; border-radius: 12px; border: 1.5px solid #3e2624; background: transparent; color: #b8a090; font-family: Cinzel, Georgia, serif; font-size: 18px; font-weight: 800; letter-spacing: 0.06em">Nothing left to sell</button>
+          </div>
+        </sc-if>
+      </sc-for>
+    </div>
+  </main>
+
+  <footer style="position: relative; height: 124px; flex-shrink: 0; box-sizing: border-box; padding: 0 56px; display: flex; align-items: center; justify-content: space-between; gap: 24px; background: linear-gradient(0deg, rgba(14, 2, 2, 0.85) 0%, rgba(14, 2, 2, 0.4) 100%); border-top: 1.5px solid #5a1410">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #e08a5a">Souls bound to this question</span>
+      <span style="font-size: 26px; font-weight: 700; color: #fff1d6">{{summary}}</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 16px">
+      <sc-if value="{{saturnOff}}" hint-placeholder-val="{{false}}">
+        <button onClick="{{toggleSaturn}}" style="height: 70px; padding: 0 26px 0 12px; border-radius: 14px; border: 1.5px solid #e8c56e; background: #1c0a06; color: #ffe3a0; box-shadow: 0 0 22px rgba(230, 160, 60, 0.25); cursor: pointer; display: flex; align-items: center; gap: 12px; text-align: left">
+          <img src="../assets/curios/saturn-devouring-his-son.png" alt="" style="width: 40px; height: 50px; object-fit: contain; filter: drop-shadow(0 0 8px rgba(230, 185, 90, 0.65))">
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: Cinzel, Georgia, serif; font-size: 21px; font-weight: 900; letter-spacing: 0.04em">Unleash Saturn</span><span style="font-size: 13px; font-weight: 700; color: #e0b98a">Team 1's curio · before the clue</span></span>
+        </button>
+      </sc-if>
+      <sc-if value="{{saturnOn}}" hint-placeholder-val="{{true}}">
+        <button onClick="{{toggleSaturn}}" aria-pressed="true" style="height: 70px; padding: 0 22px 0 12px; border-radius: 14px; border: 1.5px solid #fff0b8; background: linear-gradient(160deg, #f3d27a 0%, #d9a94a 50%, #9a6a1a 100%); color: #2a0d06; box-shadow: 0 0 26px rgba(240, 190, 90, 0.45); cursor: pointer; display: flex; align-items: center; gap: 12px; text-align: left">
+          <img src="../assets/curios/saturn-devouring-his-son.png" alt="" style="width: 40px; height: 50px; object-fit: contain">
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: Cinzel, Georgia, serif; font-size: 21px; font-weight: 900; letter-spacing: 0.04em">Saturn unleashed</span><span style="font-size: 13px; font-weight: 700; color: #4a2a08">Tap to take it back</span></span>
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2a0d06" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </button>
+      </sc-if>
+      <button style="height: 70px; padding: 0 46px; border-radius: 14px; border: 1.5px solid #ffcf6b; background: linear-gradient(160deg, #ff8a2a 0%, #d42a14 50%, #7a0c0a 100%); color: #fff6e6; font-family: Cinzel, Georgia, serif; font-size: 26px; font-weight: 900; letter-spacing: 0.08em; box-shadow: 0 0 30px rgba(255, 90, 20, 0.5), 0 10px 26px rgba(0, 0, 0, 0.6); cursor: pointer; display: flex; align-items: center; gap: 14px">
+      Show question
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff6e6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var scores = [1200, 600, 2400, 400, -400, 1800, 800, 0];
+    var left = [2, 2, 1, 2, 1, 2, 2, 2];
+    var signed = (this.state && this.state.signed) || { 1: true };
+    var saturnOn = !(this.state && this.state.saturnOff);
+    var names = [];
+    var teams = scores.map(function (s, i) {
+      var sig = !!signed[i] && left[i] > 0;
+      if (sig) names.push('Team ' + (i + 1));
+      return {
+        name: 'Team ' + (i + 1),
+        score: s < 0 ? '−' + Math.abs(s).toLocaleString('en-US') : s.toLocaleString('en-US'),
+        scoreColor: s < 0 ? '#8fb4ff' : '#ffcf6b',
+        signed: sig, open: !sig && left[i] > 0, locked: left[i] === 0,
+        leftText: sig ? 'Contract staked' : (left[i] === 1 ? '1 contract left' : left[i] + ' contracts left'),
+        seals: [0, 1].map(function (k) { var sp = k >= left[i]; var hot = sig && k === left[i] - 1; return { spent: sp, left: !sp, hot: hot, cool: !sp && !hot }; }),
+        fed: saturnOn && i === 0,
+        contractsLabel: left[i] + ' of 2 contracts left',
+        toggle: function () { var next = Object.assign({}, signed); next[i] = !signed[i]; self.setState({ signed: next }); }
+      };
+    });
+    var summary = names.length === 0 ? 'No souls bound yet'
+      : names.length === 1 ? names[0] + ' has signed'
+      : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + ' have signed';
+    var embers = [];
+    var colors = ['#fff1b0', '#ffcf5a', '#ff9a2e', '#ff6a1a', '#ff4a14'];
+    for (var k = 0; k < 72; k++) {
+      var r = (k * 37) % 100, sz = 2 + (k * 7) % 5;
+      embers.push({ cls: k % 2 ? 'hell-ember hell-ember-b' : 'hell-ember', left: ((k * 53) % 100) + '%', bottom: (20 + (k * 13) % 120) + 'px', size: sz + 'px', glow: (4 + sz * 2) + 'px', color: colors[k % 5], dur: (5 + (r % 8)) + 's', delay: (-((k * 0.73) % 12)).toFixed(2) + 's' });
+    }
+    return { teams: teams, summary: summary, embers: embers, saturnOn: saturnOn, saturnOff: !saturnOn,
+      toggleSaturn: function () { self.setState({ saturnOff: saturnOn }); } };
+  }
+}
+</script>
+</body>
+</html>

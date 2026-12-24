@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Resume the autosave, main course</title>
+<!-- design-canvas runtime removed: read this file for markup and CSS values; see ../screens for the rendered picture -->
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+.banquet-title{background:linear-gradient(100deg, #a77c22 0%, #d9b45e 30%, #f3d98f 44%, #fff8e2 50%, #f3d98f 56%, #d9b45e 70%, #a77c22 100%);background-size:300% 100%;background-position:50% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 10px rgba(217, 180, 94, 0.25)) drop-shadow(0 0 28px rgba(160, 30, 40, 0.35));animation:banquet-shimmer 6s ease-in-out infinite,banquet-glow 6s ease-in-out infinite}
+@keyframes banquet-shimmer{0%{background-position:100% 0}55%{background-position:0% 0}100%{background-position:0% 0}}
+@keyframes banquet-glow{0%,100%{filter:drop-shadow(0 0 10px rgba(217, 180, 94, 0.25)) drop-shadow(0 0 28px rgba(160, 30, 40, 0.35))}50%{filter:drop-shadow(0 0 16px rgba(217, 180, 94, 0.45)) drop-shadow(0 0 36px rgba(160, 30, 40, 0.5))}}
+.banquet-gem{animation:banquet-twinkle 3s ease-in-out infinite}
+@keyframes banquet-twinkle{0%,100%{opacity:0.55;transform:rotate(45deg) scale(0.85)}50%{opacity:1;transform:rotate(45deg) scale(1.15)}}
+@media (prefers-reduced-motion: reduce){.banquet-title,.banquet-gem{animation:none}}
+.tile{transition:transform 140ms ease-out,box-shadow 140ms ease-out,background-color 140ms ease-out,border-color 140ms ease-out}.tile:hover{transform:translateY(-4px);background-color:#4a1820!important;border-color:#d9b45e!important;box-shadow:0 0 0 1px #d9b45e,0 10px 26px rgba(217,180,94,0.25)!important}
+@media (prefers-reduced-motion: reduce){.tile{transition:none}.tile:hover{transform:none}}
+a{color:#e0bd6a}a:hover{color:#f3dca0}
+.curio-live{animation:curio-glow 3.4s ease-in-out infinite;filter:drop-shadow(0 0 6px var(--g))}
+@keyframes curio-glow{0%,100%{filter:drop-shadow(0 0 5px var(--g))}50%{filter:drop-shadow(0 0 14px var(--g)) drop-shadow(0 0 3px var(--g))}}
+@media (prefers-reduced-motion: reduce){.curio-live{animation:none}}
+
+.flip-tile{position:relative;display:block;padding:0;border:none;background:transparent;perspective:900px;cursor:pointer;border-radius:10px;font:inherit}
+.flip-inner{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform 0.75s cubic-bezier(.3,.7,.25,1)}
+.flip-face{position:absolute;inset:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip-back{transform:rotateY(180deg);transition:filter 140ms ease-out}
+.flip-hint{position:absolute;left:0;right:0;bottom:7px;display:flex;align-items:center;justify-content:center;gap:5px;font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:800;letter-spacing:0.04em;opacity:0;transition:opacity 140ms ease-out}
+.flip-tile:hover .flip-hint{opacity:1}
+.flip-tile:hover .flip-back{filter:brightness(1.06)}
+@media (prefers-reduced-motion: reduce){.flip-inner{transition:none}}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; width: 1920px; height: 1080px; box-sizing: border-box; display: flex; flex-direction: column; background: #120b0b; font-family: Inter, system-ui, sans-serif; color: #fcf5e6">
+
+  <header style="height: 150px; flex-shrink: 0; box-sizing: border-box; position: relative; padding: 0 28px; display: flex; align-items: center; justify-content: flex-end; gap: 16px; background: #1d1011; border-bottom: 1.5px solid #5e2228">
+    <div style="position: relative; display: flex; gap: 10px; align-items: center">
+      <button style="white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 600 15px Inter, system-ui, sans-serif; cursor: pointer">Autosave to file…</button>
+      <button style="white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 600 15px Inter, system-ui, sans-serif; cursor: pointer">Open save…</button>
+      <button style="white-space: nowrap; height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 600 15px Inter, system-ui, sans-serif; cursor: pointer">Reset game</button>
+    </div>
+    <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+      <h1 class="banquet-title" style="margin: 0; padding: 0 6px; font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 78px; line-height: 1.05; letter-spacing: 0.06em; white-space: nowrap">The Banquet</h1>
+      <div style="display: flex; align-items: center; gap: 18px"><span aria-hidden="true" style="display: flex; align-items: center; gap: 8px"><span class="banquet-gem" aria-hidden="true" style="width: 7px; height: 7px; background: #8e1c22; transform: rotate(45deg)"></span><span style="width: 110px; height: 1.5px; background: linear-gradient(90deg, transparent, #8e1c22)"></span></span><div style="font-family: Cinzel, Georgia, serif; font-size: 20px; font-weight: 800; letter-spacing: 0.32em; text-transform: uppercase; color: #fcf3de">Main course</div><span aria-hidden="true" style="display: flex; align-items: center; gap: 8px"><span style="width: 110px; height: 1.5px; background: linear-gradient(90deg, #8e1c22, transparent)"></span><span class="banquet-gem" aria-hidden="true" style="width: 7px; height: 7px; background: #8e1c22; transform: rotate(45deg)"></span></span></div>
+    </div>
+  </header>
+
+  <main style="flex: 1; min-height: 0; padding: 18px 56px 12px">
+    <div style="height: 100%; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: 96px repeat(5, minmax(0, 1fr)); grid-auto-flow: column; gap: 14px">
+      <sc-for list="{{cats}}" as="cat" hint-placeholder-count="10">
+        <div style="display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 10px; border-radius: 10px; background: linear-gradient(160deg, #5e1d24 0%, #3b1316 50%, #250b0e 100%); border: 1.5px solid #561c21; color: #fff0e4; font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 19px; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.02em">{{cat.name}}</div>
+        <sc-for list="{{cat.cells}}" as="cell" hint-placeholder-count="5">
+          <button class="flip-tile" onClick="{{cell.toggle}}" aria-label="{{cell.aria}}">
+            <span class="flip-inner" style="transform: rotateY({{cell.rot}})">
+              <span class="flip-face tile" style="border-radius: 10px; border: 1.5px solid #6a2228; background: #33121a; color: #fff4dc; font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 42px; box-shadow: inset 0 0 18px rgba(150, 30, 40, 0.35), 0 3px 10px rgba(0, 0, 0, 0.5)">{{cell.label}}</span>
+              <span class="flip-face flip-back" aria-hidden="true" style="background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0 6px, transparent 6px 14px), #1d1011; border: 1.5px dashed #4a2228; color: rgba(239, 205, 116, 0.32); font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 34px">{{cell.label}}<span class="flip-hint" style="color: #efcd74"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Restore</span></span>
+            </span>
+          </button>
+        </sc-for>
+      </sc-for>
+    </div>
+  </main>
+
+  <footer style="height: 168px; flex-shrink: 0; box-sizing: border-box; padding: 6px 56px 22px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px">
+    <sc-for list="{{teams}}" as="team" hint-placeholder-count="8">
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: 12px; background: #3a1c20; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5); border: {{team.border}}">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <span style="font-size: 15px; font-weight: 700; color: #f6ecd6">{{team.name}}</span>
+          <span role="img" aria-label="{{team.contractsLabel}}" style="display: flex; align-items: center; gap: 2px">
+            <sc-for list="{{team.seals}}" as="seal" hint-placeholder-count="2">
+              <sc-if value="{{seal.left}}" hint-placeholder-val="{{true}}"><img src="../assets/contracts/contract-scroll.png" alt="" style="width: 34px; height: 34px; object-fit: contain"></sc-if>
+              <sc-if value="{{seal.spent}}" hint-placeholder-val="{{false}}"><img src="../assets/contracts/contract-burned.png" alt="" style="width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 0 3px rgba(255, 140, 60, 0.65)) brightness(1.35)"></sc-if>
+            </sc-for>
+          </span>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 72px">
+          <div style="display: flex; align-items: center; min-width: 0">
+          <sc-if value="{{team.negative}}" hint-placeholder-val="{{false}}">
+            <span style="font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 28px; line-height: 1; color: #ff92a4">{{team.score}}</span>
+          </sc-if>
+          <sc-if value="{{team.positive}}" hint-placeholder-val="{{true}}">
+            <span style="font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 28px; line-height: 1; color: #efcd74">{{team.score}}</span>
+          </sc-if>
+          </div>
+          <sc-if value="{{team.hasCurio}}" hint-placeholder-val="{{false}}">
+            <div title="{{team.curio}}" role="img" aria-label="Curio: {{team.curio}}" style="flex-shrink: 0; width: 72px; height: 72px; box-sizing: border-box; border-radius: 10px; border: 1.5px solid #d9b45e; background: radial-gradient(circle, #3a1418 0%, #1f0c0e 100%); display: flex; align-items: center; justify-content: center; padding: 4px"><img class="curio-live" src="{{team.curioImg}}" alt="" style="--g: {{team.curioGlow}}; width: 58px; height: 58px; object-fit: contain"></div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-for>
+  </footer>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.66)"></div>
+  <section role="dialog" aria-label="Resume the autosave" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 900px; box-sizing: border-box; padding: 36px 40px 32px; border-radius: 24px; background: #1a0d0e; border: 2px solid #d9b45e; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 14px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #d9b45e">Welcome back</span>
+      <h2 style="margin: 0; font-family: Cinzel, Georgia, serif; font-size: 44px; font-weight: 900; line-height: 1.05; color: #d9b45e">Pick up where you left off?</h2>
+    </div>
+    <p style="margin: 0; font-size: 19px; line-height: 1.5; color: #f1e6cf">The page was refreshed while this game was autosaving to a file. Your browser needs one click to reconnect to it.</p>
+    <div style="display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-radius: 18px; background: #24110f; border: 1px solid #4a1d21">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#d9b45e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+          <span style="font-size: 21px; font-weight: 800; color: #f1e6cf">gala-night.json</span>
+          <span style="font-size: 16px; font-weight: 600; color: #b8a08f">Last autosave Thu 24 Dec, 21:42 · two minutes before the refresh</span>
+        </div>
+        <span style="margin-left: auto; white-space: nowrap; height: 34px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #d9b45e; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #d9b45e">Main course · 25 of 50 plates</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px"><div style="display: flex; justify-content: space-between; align-items: baseline; padding: 8px 12px; border-radius: 10px; background: #1a0d0e; border: 1px solid #4a1d21"><span style="font-size: 15px; font-weight: 700; color: #f1e6cf">Team 1</span><span style="font-family: Cinzel, Georgia, serif; font-size: 18px; font-weight: 900; color: #efcd74">1,200</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; padding: 8px 12px; border-radius: 10px; background: #1a0d0e; border: 1px solid #4a1d21"><span style="font-size: 15px; font-weight: 700; color: #f1e6cf">Team 2</span><span style="font-family: Cinzel, Georgia, serif; font-size: 18px; font-weight: 900; color: #efcd74">600</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; padding: 8px 12px; border-radius: 10px; background: #1a0d0e; border: 1px solid #4a1d21"><span style="font-size: 15px; font-weight: 700; color: #f1e6cf">Team 3</span><span style="font-family: Cinzel, Georgia, serif; font-size: 18px; font-weight: 900; color: #efcd74">2,400</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; padding: 8px 12px; border-radius: 10px; background: #1a0d0e; border: 1px solid #4a1d21"><span style="font-size: 15px; font-weight: 700; color: #f1e6cf">Team 4</span><span style="font-family: Cinzel, Georgia, serif; font-size: 18px; font-weight: 900; color: #efcd74">400</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; padding: 8px 12px; border-radius: 10px; background: #1a0d0e; border: 1px solid #4a1d21"><span style="font-size: 15px; font-weight: 700; color: #f1e6cf">Team 5</span><span style="font-family: Cinzel, Georgia, serif; font-size: 18px; font-weight: 900; color: #ff8fa3">−400</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; padding: 8px 12px; border-radius: 10px; background: #1a0d0e; border: 1px solid #4a1d21"><span style="font-size: 15px; font-weight: 700; color: #f1e6cf">Team 6</span><span style="font-family: Cinzel, Georgia, serif; font-size: 18px; font-weight: 900; color: #efcd74">1,800</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; padding: 8px 12px; border-radius: 10px; background: #1a0d0e; border: 1px solid #4a1d21"><span style="font-size: 15px; font-weight: 700; color: #f1e6cf">Team 7</span><span style="font-family: Cinzel, Georgia, serif; font-size: 18px; font-weight: 900; color: #efcd74">800</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; padding: 8px 12px; border-radius: 10px; background: #1a0d0e; border: 1px solid #4a1d21"><span style="font-size: 15px; font-weight: 700; color: #f1e6cf">Team 8</span><span style="font-family: Cinzel, Georgia, serif; font-size: 18px; font-weight: 900; color: #efcd74">0</span></div></div>
+    </div>
+    <div style="display: flex; justify-content: flex-end; gap: 12px"><button style="white-space: nowrap; height: 52px; padding: 0 22px; border-radius: 12px; border: 1.5px solid #5e2a30; background: #1f0f11; color: #e6d6b8; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 700 17px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 10px">Start a new game</button><button style="white-space: nowrap; height: 56px; padding: 0 30px; border-radius: 12px; border: none; background: linear-gradient(160deg, #e3c06a 0%, #d9b45e 40%, #a77c22 100%); color: #2a0d10; box-shadow: 0 0 0 1px #f3d98f, 0 6px 18px rgba(217, 180, 94, 0.3); font-family: Cinzel, Georgia, serif; font-size: 20px; font-weight: 900; letter-spacing: 0.06em; cursor: pointer; display: flex; align-items: center; gap: 10px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2a0d10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3"/><path d="M8 21v-7h8v7"/></svg>Resume autosave</button></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var flipped = (this.state && this.state.flipped) || {};
+    var names = ['Pee Pee Poo Poo Hard', "I Can't Read (Paratype)", 'GeoGuessr or Where is Zoro?', "Inumaki's Spotify Playlist", 'Match the Following', 'Rias Gremory Pics', 'Manga Panels', 'Shonen Slop', 'Retro', 'Pokémon'];
+    var values = ['200', '400', '600', '800', '1,000'];
+    var used = { '0-1': 'Team 3', '3-1': 'Team 3', '5-2': 'Team 5', '2-0': 'Team 1', '6-3': 'Team 7', '8-1': 'Team 2', '9-2': 'Team 6' };
+    var cats = names.map(function (n, c) {
+      return { name: n, cells: values.map(function (v, r) {
+        var key = c + '-' + r, by = used[key];
+        var played = !!by && !flipped[key];
+        return { label: v, used: played, open: !played, by: by || '', rot: played ? '180deg' : '0deg',
+          aria: played ? v + ' points, played. Click to restore' : v + ' points',
+          toggle: function () { if (!by) return; var next = Object.assign({}, flipped); next[key] = !flipped[key]; self.setState({ flipped: next }); } };
+      }) };
+    });
+    var scores = [0, 0, 800, 0, -1200, 0, 0, 0];
+    var left = [2, 2, 1, 2, 0, 2, 2, 2];
+    var curios = ["Jester's Mask", null, 'Life Orb', null, 'Soul Chain', null, 'Poisoned Chalice', null];
+    var curioArt = { "Jester's Mask": ['../assets/curios/jesters-mask.png', 'rgba(255, 245, 230, 0.6)'], 'Life Orb': ['../assets/curios/life-orb.png', 'rgba(245, 70, 190, 0.7)'], 'Soul Chain': ['../assets/curios/soul-chain.png', 'rgba(70, 170, 255, 0.85)'], 'Poisoned Chalice': ['../assets/curios/poisoned-chalice.png', 'rgba(210, 20, 40, 0.7)'], 'The Last Dance': ['../assets/curios/the-last-dance.png', 'rgba(230, 40, 70, 0.6)'], 'Saturn Devouring His Son': ['../assets/curios/saturn-devouring-his-son.png', 'rgba(230, 185, 90, 0.6)'] };
+    var teams = scores.map(function (s, i) {
+      return {
+        name: 'Team ' + (i + 1),
+        curio: curios[i] || '', hasCurio: !!curios[i], noCurio: !curios[i],
+        curioImg: curios[i] ? curioArt[curios[i]][0] : '', curioGlow: curios[i] ? curioArt[curios[i]][1] : 'transparent',
+                border: '1.5px solid #80363f',
+        score: s < 0 ? '−' + Math.abs(s).toLocaleString('en-US') : s.toLocaleString('en-US'),
+        negative: s < 0, positive: s >= 0,
+        seals: [0, 1].map(function (k) { var sp = k >= left[i]; return { spent: sp, left: !sp }; }),
+        contractsLabel: left[i] + (left[i] === 1 ? ' contract' : ' contracts') + ' left, ' + (2 - left[i]) + ' burned'
+      };
+    });
+    return { cats: cats, teams: teams };
+  }
+}
+</script>
+</body>
+</html>

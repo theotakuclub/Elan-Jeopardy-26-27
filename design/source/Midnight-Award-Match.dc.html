@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Award points, match the following, after midnight</title>
+<!-- design-canvas runtime removed: read this file for markup and CSS values; see ../screens for the rendered picture -->
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=EB+Garamond:wght@500;600;700&family=Inter:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; width: 1920px; height: 1080px; box-sizing: border-box; display: flex; flex-direction: column; background: #120b0b; font-family: Inter, system-ui, sans-serif; color: #fcf5e6">
+
+  <header style="height: 130px; flex-shrink: 0; box-sizing: border-box; position: relative; padding: 0 56px; display: flex; align-items: center; justify-content: space-between; background: #1d1011; border-bottom: 1.5px solid #5e2228">
+    <div style="position: relative"><button style="white-space: nowrap; height: 52px; padding: 0 22px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 700 17px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 10px">← Back</button></div>
+    <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+      <div style="font-family: Cinzel, Georgia, serif; font-size: 32px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #fcf3de; white-space: nowrap">Match the Following</div>
+      <div style="font-family: Cinzel, Georgia, serif; font-size: 46px; font-weight: 900; line-height: 1; color: #efcd74">600</div>
+    </div>
+    <div style="position: relative; display: flex; gap: 10px; align-items: center">
+      <button style="white-space: nowrap; height: 52px; padding: 0 22px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 700 17px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 10px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>Edit signing</button>
+      <button style="white-space: nowrap; height: 52px; padding: 0 22px; border-radius: 12px; border: none; background: linear-gradient(160deg, #e3c06a 0%, #d9b45e 40%, #a77c22 100%); color: #2a0d10; box-shadow: 0 0 0 1px #f3d98f, 0 6px 18px rgba(217, 180, 94, 0.3); font: 700 17px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 10px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2a0d10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.7-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.3l6.1-.7z"/></svg>Award points</button>
+      <button style="white-space: nowrap; height: 52px; padding: 0 22px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 700 17px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 10px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</button>
+    </div>
+  </header>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 28px 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px">
+    <p style="margin: 0; max-width: 1500px; text-align: center; font-family: 'EB Garamond', Georgia, serif; font-size: 34px; font-weight: 600; line-height: 1.3; color: #f6ead2">Hunter x Hunter: match each Nen type to the personality Hisoka says goes with it.</p>
+    <div style="width: 100%; max-width: 1300px; display: flex; flex-direction: column; gap: 12px">
+      <span style="align-self: center; font-size: 14px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #efcd74">Answer · one point per correct match</span>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1.3fr); align-items: center; gap: 12px">
+        <div style="height: 70px; display: flex; align-items: center; gap: 16px; padding: 0 22px 0 12px; border-radius: 14px; background: #2c1518; border: 1.5px solid #74303a; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6)">
+          <span style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 10px; background: linear-gradient(160deg, #5e1d24 0%, #3b1316 50%, #250b0e 100%); color: #fff0e4; display: flex; align-items: center; justify-content: center; font-family: Inter, system-ui, sans-serif; font-size: 24px; font-weight: 800">1</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 30px; font-weight: 600; color: #f6ead2">Enhancer</span>
+        </div>
+        <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#d9b45e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="justify-self: center"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+        <div style="height: 70px; display: flex; align-items: center; gap: 16px; padding: 0 22px 0 12px; border-radius: 14px; background: #2c1518; border: 1.5px solid #74303a; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6)">
+          <span style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 10px; background: linear-gradient(160deg, #5e1d24 0%, #3b1316 50%, #250b0e 100%); color: #fff0e4; display: flex; align-items: center; justify-content: center; font-family: Inter, system-ui, sans-serif; font-size: 24px; font-weight: 800">C</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 30px; font-weight: 600; color: #f6ead2">Simple and determined</span>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1.3fr); align-items: center; gap: 12px">
+        <div style="height: 70px; display: flex; align-items: center; gap: 16px; padding: 0 22px 0 12px; border-radius: 14px; background: #2c1518; border: 1.5px solid #74303a; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6)">
+          <span style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 10px; background: linear-gradient(160deg, #5e1d24 0%, #3b1316 50%, #250b0e 100%); color: #fff0e4; display: flex; align-items: center; justify-content: center; font-family: Inter, system-ui, sans-serif; font-size: 24px; font-weight: 800">2</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 30px; font-weight: 600; color: #f6ead2">Emitter</span>
+        </div>
+        <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#d9b45e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="justify-self: center"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+        <div style="height: 70px; display: flex; align-items: center; gap: 16px; padding: 0 22px 0 12px; border-radius: 14px; background: #2c1518; border: 1.5px solid #74303a; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6)">
+          <span style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 10px; background: linear-gradient(160deg, #5e1d24 0%, #3b1316 50%, #250b0e 100%); color: #fff0e4; display: flex; align-items: center; justify-content: center; font-family: Inter, system-ui, sans-serif; font-size: 24px; font-weight: 800">E</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 30px; font-weight: 600; color: #f6ead2">Short-tempered</span>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1.3fr); align-items: center; gap: 12px">
+        <div style="height: 70px; display: flex; align-items: center; gap: 16px; padding: 0 22px 0 12px; border-radius: 14px; background: #2c1518; border: 1.5px solid #74303a; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6)">
+          <span style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 10px; background: linear-gradient(160deg, #5e1d24 0%, #3b1316 50%, #250b0e 100%); color: #fff0e4; display: flex; align-items: center; justify-content: center; font-family: Inter, system-ui, sans-serif; font-size: 24px; font-weight: 800">3</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 30px; font-weight: 600; color: #f6ead2">Conjurer</span>
+        </div>
+        <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#d9b45e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="justify-self: center"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+        <div style="height: 70px; display: flex; align-items: center; gap: 16px; padding: 0 22px 0 12px; border-radius: 14px; background: #2c1518; border: 1.5px solid #74303a; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6)">
+          <span style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 10px; background: linear-gradient(160deg, #5e1d24 0%, #3b1316 50%, #250b0e 100%); color: #fff0e4; display: flex; align-items: center; justify-content: center; font-family: Inter, system-ui, sans-serif; font-size: 24px; font-weight: 800">F</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 30px; font-weight: 600; color: #f6ead2">High-strung and nervous</span>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1.3fr); align-items: center; gap: 12px">
+        <div style="height: 70px; display: flex; align-items: center; gap: 16px; padding: 0 22px 0 12px; border-radius: 14px; background: #2c1518; border: 1.5px solid #74303a; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6)">
+          <span style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 10px; background: linear-gradient(160deg, #5e1d24 0%, #3b1316 50%, #250b0e 100%); color: #fff0e4; display: flex; align-items: center; justify-content: center; font-family: Inter, system-ui, sans-serif; font-size: 24px; font-weight: 800">4</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 30px; font-weight: 600; color: #f6ead2">Manipulator</span>
+        </div>
+        <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#d9b45e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="justify-self: center"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+        <div style="height: 70px; display: flex; align-items: center; gap: 16px; padding: 0 22px 0 12px; border-radius: 14px; background: #2c1518; border: 1.5px solid #74303a; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6)">
+          <span style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 10px; background: linear-gradient(160deg, #5e1d24 0%, #3b1316 50%, #250b0e 100%); color: #fff0e4; display: flex; align-items: center; justify-content: center; font-family: Inter, system-ui, sans-serif; font-size: 24px; font-weight: 800">B</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 30px; font-weight: 600; color: #f6ead2">Argumentative</span>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1.3fr); align-items: center; gap: 12px">
+        <div style="height: 70px; display: flex; align-items: center; gap: 16px; padding: 0 22px 0 12px; border-radius: 14px; background: #2c1518; border: 1.5px solid #74303a; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6)">
+          <span style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 10px; background: linear-gradient(160deg, #5e1d24 0%, #3b1316 50%, #250b0e 100%); color: #fff0e4; display: flex; align-items: center; justify-content: center; font-family: Inter, system-ui, sans-serif; font-size: 24px; font-weight: 800">5</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 30px; font-weight: 600; color: #f6ead2">Transmuter</span>
+        </div>
+        <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#d9b45e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="justify-self: center"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+        <div style="height: 70px; display: flex; align-items: center; gap: 16px; padding: 0 22px 0 12px; border-radius: 14px; background: #2c1518; border: 1.5px solid #74303a; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6)">
+          <span style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 10px; background: linear-gradient(160deg, #5e1d24 0%, #3b1316 50%, #250b0e 100%); color: #fff0e4; display: flex; align-items: center; justify-content: center; font-family: Inter, system-ui, sans-serif; font-size: 24px; font-weight: 800">A</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 30px; font-weight: 600; color: #f6ead2">Whimsical liars</span>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1.3fr); align-items: center; gap: 12px">
+        <div style="height: 70px; display: flex; align-items: center; gap: 16px; padding: 0 22px 0 12px; border-radius: 14px; background: #2c1518; border: 1.5px solid #74303a; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6)">
+          <span style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 10px; background: linear-gradient(160deg, #5e1d24 0%, #3b1316 50%, #250b0e 100%); color: #fff0e4; display: flex; align-items: center; justify-content: center; font-family: Inter, system-ui, sans-serif; font-size: 24px; font-weight: 800">6</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 30px; font-weight: 600; color: #f6ead2">Specialist</span>
+        </div>
+        <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#d9b45e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="justify-self: center"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+        <div style="height: 70px; display: flex; align-items: center; gap: 16px; padding: 0 22px 0 12px; border-radius: 14px; background: #2c1518; border: 1.5px solid #74303a; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6)">
+          <span style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 10px; background: linear-gradient(160deg, #5e1d24 0%, #3b1316 50%, #250b0e 100%); color: #fff0e4; display: flex; align-items: center; justify-content: center; font-family: Inter, system-ui, sans-serif; font-size: 24px; font-weight: 800">D</span>
+          <span style="font-family: 'EB Garamond', Georgia, serif; font-size: 30px; font-weight: 600; color: #f6ead2">Independent and individualistic</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer style="height: 110px; flex-shrink: 0; box-sizing: border-box; padding: 0 56px; display: flex; align-items: center; justify-content: space-between; gap: 24px; background: #1d1011; border-top: 1.5px solid #5e2228">
+    <div style="display: flex; align-items: center; gap: 14px">
+      <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #efcd74">Contracts signed</span>
+      <span style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 8px; border-radius: 999px; background: #3a1c20; border: 1.5px solid #80363f; font-size: 17px; font-weight: 700; color: #fcf3de"><img src="../assets/contracts/contract-scroll.png" alt="" style="width: 30px; height: 30px; object-fit: contain">Team 2</span>
+    </div>
+    <button style="white-space: nowrap; height: 52px; padding: 0 22px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 700 17px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 10px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/></svg>Hide answer</button>
+  </footer>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.62)"></div>
+  <section role="dialog" aria-label="Award points" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 26px 56px 24px; border-radius: 28px 28px 0 0; background: #1a0d0e; border-top: 3px solid #d9b45e; box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.35); display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: baseline; gap: 22px">
+      <h2 style="margin: 0; font-family: Cinzel, Georgia, serif; font-size: 40px; font-weight: 900; color: #efcd74">Who got it right?</h2>
+      <span style="font-size: 20px; font-weight: 600; color: #e0ccb8">Match the Following · 600 · 100 a match</span>
+      <span role="status" style="margin-left: auto; display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 16px; border-radius: 999px; background: #3a1a1d; border: 1px solid #904450"><span style="font-size: 16px; font-weight: 800; color: #fcf5e6">Matches left</span><span style="display: flex; gap: 6px"><span style="width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(160deg, #e3c06a 0%, #d9b45e 40%, #a77c22 100%)"></span><span style="width: 18px; height: 18px; border-radius: 50%; border: 2px solid #904450"></span><span style="width: 18px; height: 18px; border-radius: 50%; border: 2px solid #904450"></span><span style="width: 18px; height: 18px; border-radius: 50%; border: 2px solid #904450"></span><span style="width: 18px; height: 18px; border-radius: 50%; border: 2px solid #904450"></span><span style="width: 18px; height: 18px; border-radius: 50%; border: 2px solid #904450"></span></span><span style="font-family: Cinzel, Georgia, serif; font-size: 22px; font-weight: 900; color: #efcd74">1 of 6</span></span>
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: #efcd74"><img src="../assets/contracts/contract-scroll.png" alt="" style="width: 26px; height: 26px; object-fit: contain">Team 2 signed · pays ×2</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-radius: 16px; background: #311813; border: 1px solid #4a1d21; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08)">
+          <div style="display: flex; align-items: baseline; justify-content: space-between">
+            <span style="font-size: 22px; font-weight: 700; color: #fcf5e6">Team 1</span>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 24px; font-weight: 900; color: #efcd74">1,200</span>
+          </div>
+          <div style="display: flex; gap: 10px"><div style="display: flex; align-items: center; gap: 8px; flex: 1.35"><button aria-label="One fewer match" style="width: 50px; height: 56px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><div style="flex: 1; height: 56px; display: flex; align-items: baseline; justify-content: center; gap: 4px; padding-top: 10px; box-sizing: border-box; border-radius: 12px; background: #1d1011; color: #fcf5e6"><span style="font-family: Cinzel, Georgia, serif; font-size: 28px; font-weight: 900; line-height: 1">0</span><span style="font-size: 16px; font-weight: 800; opacity: 0.75">/ 6</span></div><button aria-label="One more match" style="width: 50px; height: 56px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button aria-pressed="false" style="flex: 1; height: 56px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 800 18px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Wrong</button></div>
+          <div style="min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"></div>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 30px; font-weight: 900; color: #e0ccb8; white-space: nowrap">—</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-radius: 16px; background: #311813; border: 1px solid #4a1d21; box-shadow: 0 0 0 2px #d9b45e, 0 0 26px rgba(217, 180, 94, 0.3)">
+          <div style="display: flex; align-items: baseline; justify-content: space-between">
+            <span style="font-size: 22px; font-weight: 700; color: #fcf5e6">Team 2</span>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 24px; font-weight: 900; color: #efcd74">600</span>
+          </div>
+          <div style="display: flex; gap: 10px"><div style="display: flex; align-items: center; gap: 8px; flex: 1.35"><button aria-label="One fewer match" style="width: 50px; height: 56px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><div style="flex: 1; height: 56px; display: flex; align-items: baseline; justify-content: center; gap: 4px; padding-top: 10px; box-sizing: border-box; border-radius: 12px; background: linear-gradient(160deg, #e3c06a 0%, #d9b45e 40%, #a77c22 100%); color: #2a0d10"><span style="font-family: Cinzel, Georgia, serif; font-size: 28px; font-weight: 900; line-height: 1">3</span><span style="font-size: 16px; font-weight: 800; opacity: 0.75">/ 6</span></div><button aria-label="One more match" style="width: 50px; height: 56px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button aria-pressed="false" style="flex: 1; height: 56px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 800 18px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Wrong</button></div>
+          <div style="min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"><span style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 6px; border-radius: 999px; background: #3a1a1d; border: 1px solid #904450; font-size: 13px; font-weight: 700; color: #fcf3de; white-space: nowrap"><img src="../assets/contracts/contract-scroll.png" alt="" style="width: 22px; height: 22px; object-fit: contain">Contract ×2</span></div>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 30px; font-weight: 900; color: #f3d98f; white-space: nowrap">+600</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-radius: 16px; background: #311813; border: 1px solid #4a1d21; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08)">
+          <div style="display: flex; align-items: baseline; justify-content: space-between">
+            <span style="font-size: 22px; font-weight: 700; color: #fcf5e6">Team 3</span>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 24px; font-weight: 900; color: #efcd74">2,400</span>
+          </div>
+          <div style="display: flex; gap: 10px"><div style="display: flex; align-items: center; gap: 8px; flex: 1.35"><button aria-label="One fewer match" style="width: 50px; height: 56px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><div style="flex: 1; height: 56px; display: flex; align-items: baseline; justify-content: center; gap: 4px; padding-top: 10px; box-sizing: border-box; border-radius: 12px; background: #1d1011; color: #fcf5e6"><span style="font-family: Cinzel, Georgia, serif; font-size: 28px; font-weight: 900; line-height: 1">0</span><span style="font-size: 16px; font-weight: 800; opacity: 0.75">/ 6</span></div><button aria-label="One more match" style="width: 50px; height: 56px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button aria-pressed="false" style="flex: 1; height: 56px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 800 18px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Wrong</button></div>
+          <div style="min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"></div>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 30px; font-weight: 900; color: #e0ccb8; white-space: nowrap">—</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-radius: 16px; background: #311813; border: 1px solid #4a1d21; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08)">
+          <div style="display: flex; align-items: baseline; justify-content: space-between">
+            <span style="font-size: 22px; font-weight: 700; color: #fcf5e6">Team 4</span>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 24px; font-weight: 900; color: #efcd74">400</span>
+          </div>
+          <div style="display: flex; gap: 10px"><div style="display: flex; align-items: center; gap: 8px; flex: 1.35"><button aria-label="One fewer match" style="width: 50px; height: 56px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><div style="flex: 1; height: 56px; display: flex; align-items: baseline; justify-content: center; gap: 4px; padding-top: 10px; box-sizing: border-box; border-radius: 12px; background: #1d1011; color: #fcf5e6"><span style="font-family: Cinzel, Georgia, serif; font-size: 28px; font-weight: 900; line-height: 1">0</span><span style="font-size: 16px; font-weight: 800; opacity: 0.75">/ 6</span></div><button aria-label="One more match" style="width: 50px; height: 56px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button aria-pressed="false" style="flex: 1; height: 56px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 800 18px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Wrong</button></div>
+          <div style="min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"></div>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 30px; font-weight: 900; color: #e0ccb8; white-space: nowrap">—</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-radius: 16px; background: #311813; border: 1px solid #4a1d21; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08)">
+          <div style="display: flex; align-items: baseline; justify-content: space-between">
+            <span style="font-size: 22px; font-weight: 700; color: #fcf5e6">Team 5</span>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 24px; font-weight: 900; color: #ff92a4">−400</span>
+          </div>
+          <div style="display: flex; gap: 10px"><div style="display: flex; align-items: center; gap: 8px; flex: 1.35"><button aria-label="One fewer match" style="width: 50px; height: 56px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><div style="flex: 1; height: 56px; display: flex; align-items: baseline; justify-content: center; gap: 4px; padding-top: 10px; box-sizing: border-box; border-radius: 12px; background: #1d1011; color: #fcf5e6"><span style="font-family: Cinzel, Georgia, serif; font-size: 28px; font-weight: 900; line-height: 1">0</span><span style="font-size: 16px; font-weight: 800; opacity: 0.75">/ 6</span></div><button aria-label="One more match" style="width: 50px; height: 56px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button aria-pressed="false" style="flex: 1; height: 56px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 800 18px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Wrong</button></div>
+          <div style="min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"></div>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 30px; font-weight: 900; color: #e0ccb8; white-space: nowrap">—</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-radius: 16px; background: #311813; border: 1px solid #4a1d21; box-shadow: 0 0 0 2px #d9b45e, 0 0 26px rgba(217, 180, 94, 0.3)">
+          <div style="display: flex; align-items: baseline; justify-content: space-between">
+            <span style="font-size: 22px; font-weight: 700; color: #fcf5e6">Team 6</span>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 24px; font-weight: 900; color: #efcd74">1,800</span>
+          </div>
+          <div style="display: flex; gap: 10px"><div style="display: flex; align-items: center; gap: 8px; flex: 1.35"><button aria-label="One fewer match" style="width: 50px; height: 56px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><div style="flex: 1; height: 56px; display: flex; align-items: baseline; justify-content: center; gap: 4px; padding-top: 10px; box-sizing: border-box; border-radius: 12px; background: linear-gradient(160deg, #e3c06a 0%, #d9b45e 40%, #a77c22 100%); color: #2a0d10"><span style="font-family: Cinzel, Georgia, serif; font-size: 28px; font-weight: 900; line-height: 1">2</span><span style="font-size: 16px; font-weight: 800; opacity: 0.75">/ 6</span></div><button aria-label="One more match" style="width: 50px; height: 56px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button aria-pressed="false" style="flex: 1; height: 56px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 800 18px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Wrong</button></div>
+          <div style="min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"></div>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 30px; font-weight: 900; color: #f3d98f; white-space: nowrap">+200</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-radius: 16px; background: #311813; border: 1px solid #4a1d21; box-shadow: 0 0 0 2px #c4303a, 0 0 26px rgba(200, 40, 50, 0.35)">
+          <div style="display: flex; align-items: baseline; justify-content: space-between">
+            <span style="font-size: 22px; font-weight: 700; color: #fcf5e6">Team 7</span>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 24px; font-weight: 900; color: #efcd74">800</span>
+          </div>
+          <div style="display: flex; gap: 10px"><div style="display: flex; align-items: center; gap: 8px; flex: 1.35"><button aria-label="One fewer match" style="width: 50px; height: 56px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><div style="flex: 1; height: 56px; display: flex; align-items: baseline; justify-content: center; gap: 4px; padding-top: 10px; box-sizing: border-box; border-radius: 12px; background: #1d1011; color: #fcf5e6"><span style="font-family: Cinzel, Georgia, serif; font-size: 28px; font-weight: 900; line-height: 1">0</span><span style="font-size: 16px; font-weight: 800; opacity: 0.75">/ 6</span></div><button aria-label="One more match" style="width: 50px; height: 56px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button aria-pressed="true" style="flex: 1; height: 56px; padding: 0 14px; border-radius: 12px; border: none; background: #8e1c22; color: #fff1d6; font: 800 18px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff1d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Wrong</button></div>
+          <div style="min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"><span style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 6px; border-radius: 999px; background: #3a1a1d; border: 1px solid #904450; font-size: 13px; font-weight: 700; color: #fcf3de; white-space: nowrap">Recoil −200</span></div>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 30px; font-weight: 900; color: #ff8fa3; white-space: nowrap">−800</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-radius: 16px; background: #311813; border: 1px solid #4a1d21; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08)">
+          <div style="display: flex; align-items: baseline; justify-content: space-between">
+            <span style="font-size: 22px; font-weight: 700; color: #fcf5e6">Team 8</span>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 24px; font-weight: 900; color: #efcd74">0</span>
+          </div>
+          <div style="display: flex; gap: 10px"><div style="display: flex; align-items: center; gap: 8px; flex: 1.35"><button aria-label="One fewer match" style="width: 50px; height: 56px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><div style="flex: 1; height: 56px; display: flex; align-items: baseline; justify-content: center; gap: 4px; padding-top: 10px; box-sizing: border-box; border-radius: 12px; background: #1d1011; color: #fcf5e6"><span style="font-family: Cinzel, Georgia, serif; font-size: 28px; font-weight: 900; line-height: 1">0</span><span style="font-size: 16px; font-weight: 800; opacity: 0.75">/ 6</span></div><button aria-label="One more match" style="width: 50px; height: 56px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button aria-pressed="false" style="flex: 1; height: 56px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 800 18px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e6d6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Wrong</button></div>
+          <div style="min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"></div>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 30px; font-weight: 900; color: #e0ccb8; white-space: nowrap">—</span>
+          </div>
+        </div>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 16px; border-top: 1px solid #4a1d21">
+      <span style="font-size: 19px; font-weight: 600; color: #e0ccb8">Team 2 +600 (3 matches, contract ×2) · Team 6 +200 · Team 7 −800 (Life Orb recoil). 1 match left to hand out.</span>
+      <div style="display: flex; gap: 12px">
+        <button style="white-space: nowrap; height: 52px; padding: 0 22px; border-radius: 12px; border: 1.5px solid #904450; background: #2c1518; color: #f6ecd6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font: 700 17px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 10px">Cancel</button>
+        <button style="white-space: nowrap; height: 58px; padding: 0 34px; border-radius: 12px; border: none; background: linear-gradient(160deg, #e3c06a 0%, #d9b45e 40%, #a77c22 100%); color: #2a0d10; box-shadow: 0 0 0 1px #f3d98f, 0 6px 18px rgba(217, 180, 94, 0.3); font-family: Cinzel, Georgia, serif; font-size: 20px; font-weight: 900; letter-spacing: 0.06em; cursor: pointer; display: flex; align-items: center; gap: 10px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2a0d10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Submit scores</button>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

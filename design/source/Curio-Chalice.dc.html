@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Poisoned Chalice poured</title>
+<!-- design-canvas runtime removed: read this file for markup and CSS values; see ../screens for the rendered picture -->
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@500;600;700;800&display=swap">
+<style>
+body{margin:0}
+.cm-title{background:linear-gradient(100deg, #a77c22 0%, #e3c06a 30%, #fff8e2 50%, #e3c06a 70%, #a77c22 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 18px rgba(0,0,0,0.8));animation:cm-shimmer 5s ease-in-out infinite}
+@keyframes cm-shimmer{0%{background-position:100% 0}60%,100%{background-position:0% 0}}
+.cm-rise{animation:cm-rise 0.7s cubic-bezier(.3,1.2,.5,1) both}
+@keyframes cm-rise{0%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:translateY(0)}}
+.cm-float{animation:cm-float 7s ease-in-out infinite}
+@keyframes cm-float{0%,100%{transform:translate(0,0) rotate(-2deg)}25%{transform:translate(5px,-15px) rotate(0.5deg)}50%{transform:translate(0,-26px) rotate(2.5deg)}75%{transform:translate(-5px,-13px) rotate(0deg)}}
+@media (prefers-reduced-motion: reduce){.cm-title,.cm-rise,.cm-float,[class*="cx-"]{animation:none!important}}
+
+.cx-tip{transform-origin:50% 80%;animation:cx-tip 1.2s cubic-bezier(.5,0,.3,1) 0.3s both}
+@keyframes cx-tip{0%{transform:rotate(0)}100%{transform:rotate(40deg) translateX(30px)}}
+.cx-drop{position:absolute;width:16px;height:22px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:radial-gradient(circle at 40% 35%,#ff6b7a,#a3101c 70%);box-shadow:0 0 12px rgba(255,40,60,0.7);opacity:0;animation:cx-drop 0.9s cubic-bezier(.5,0,.9,.5) both}
+@keyframes cx-drop{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}100%{opacity:0.9;transform:translate(var(--dx),var(--dy))}}
+.cx-sick{animation:cx-sick 1.2s ease-out 2.2s both}
+@keyframes cx-sick{0%{box-shadow:0 12px 30px rgba(0,0,0,0.6);border-color:#904450}100%{box-shadow:0 0 0 3px #7ec27a,0 0 46px rgba(120,220,120,0.45),inset 0 0 40px rgba(90,170,80,0.28);border-color:#9fe08f}}
+.cx-tag{animation:cm-rise 0.5s ease-out 2.6s both}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; width: 1920px; height: 1080px; box-sizing: border-box; display: flex; flex-direction: column; background: radial-gradient(ellipse 50% 60% at 50% 42%, rgba(120, 20, 30, 0.35) 0%, transparent 70%), repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0) 18px, rgba(0, 0, 0, 0.22) 36px), linear-gradient(180deg, #2a0a10 0%, #16060a 55%, #0c0306 100%); font-family: Inter, system-ui, sans-serif; color: #fcf5e6">
+  <header style="height: 104px; flex-shrink: 0; box-sizing: border-box; padding: 0 56px; display: flex; align-items: center; justify-content: space-between">
+    <span style="font-size: 16px; font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase; color: #efcd74">Curio used · Main course</span>
+    <button style="white-space: nowrap; height: 52px; padding: 0 22px; border-radius: 13px; border: 1.5px solid #904450; background: rgba(31, 15, 17, 0.9); color: #f6ecd6; font: 700 18px Inter, system-ui, sans-serif; cursor: pointer">↶ Undo</button>
+  </header>
+  <main style="position: relative; flex: 1; min-height: 0; box-sizing: border-box; padding: 0 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; text-align: center">
+    <div style="position: relative; width: 760px; height: 470px">
+      <div class="cx-tip" style="position: absolute; left: 280px; top: 0; width: 240px; height: 300px"><img class="cm-float" src="../assets/curios/poisoned-chalice.png" alt="The Poisoned Chalice" style="width: 240px; height: 300px; object-fit: contain; filter: drop-shadow(0 0 36px rgba(210, 20, 40, 0.65))"></div>
+      <span class="cx-drop" style="left: 560px; top: 150px; --dx: -20px; --dy: 150px; animation-delay: 1.30s"></span><span class="cx-drop" style="left: 566px; top: 150px; --dx: -26px; --dy: 156px; animation-delay: 1.52s"></span><span class="cx-drop" style="left: 572px; top: 150px; --dx: -32px; --dy: 162px; animation-delay: 1.74s"></span><span class="cx-drop" style="left: 578px; top: 150px; --dx: -38px; --dy: 168px; animation-delay: 1.96s"></span>
+      <div style="position: absolute; left: 430px; top: 300px"><div class="cx-sick" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 250px; padding: 18px 0; border-radius: 18px; background: linear-gradient(160deg, #3a1c20 0%, #1f0c0e 100%); border: 1.5px solid #904450; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6); "><span style="font-size: 24px; font-weight: 800; color: #fcf5e6">Team 4</span><span style="font-family: Cinzel, Georgia, serif; font-size: 34px; font-weight: 900; color: #efcd74">400</span><span class="cx-tag" style="margin-top: 6px; height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(126, 194, 122, 0.18); border: 1px solid #9fe08f; font-size: 13px; font-weight: 800; white-space: nowrap; color: #c8f5bd; display: flex; align-items: center">☠ Poisoned · next correct pays ½</span></div></div>
+      <div style="position: absolute; left: 60px; top: 330px; opacity: 0.55"><div class="" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 250px; padding: 18px 0; border-radius: 18px; background: linear-gradient(160deg, #3a1c20 0%, #1f0c0e 100%); border: 1.5px solid #904450; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6); "><span style="font-size: 24px; font-weight: 800; color: #fcf5e6">Team 5</span><span style="font-family: Cinzel, Georgia, serif; font-size: 34px; font-weight: 900; color: #ff92a4">−400</span><span style="font-size: 14px; font-weight: 700; color: #e0ccb8">Poured the cup</span></div></div>
+    </div>
+    <div class="cm-rise" style="animation-delay: 2.4s; display: flex; flex-direction: column; align-items: center; gap: 10px"><span style="font-size: 18px; font-weight: 800; letter-spacing: 0.32em; text-transform: uppercase; color: #efcd74">Poisoned Chalice · poured by Team 5</span><h1 class="cm-title" style="margin: 0; font-family: Cinzel, Georgia, serif; font-size: 92px; font-weight: 900; line-height: 1">The cup is poured</h1><p style="margin: 4px 0 0; font-family: 'EB Garamond', Georgia, serif; font-size: 34px; font-weight: 600; color: #fcf5e6">Team 4’s next correct answer pays only half.</p></div>
+  </main>
+  <footer style="height: 120px; flex-shrink: 0; box-sizing: border-box; padding: 0 56px 18px; display: flex; align-items: center; justify-content: space-between">
+    <span style="font-size: 22px; font-weight: 700; color: #e0ccb8">The poison waits for Team 4’s next correct answer. Undo takes it back until then.</span>
+    <button style="white-space: nowrap; height: 68px; padding: 0 38px; border-radius: 13px; border: 1.5px solid #f3d98f; background: linear-gradient(160deg, #e3c06a 0%, #d9b45e 40%, #a77c22 100%); color: #2a0d10; box-shadow: 0 8px 22px rgba(217, 180, 94, 0.3); font-family: Cinzel, Georgia, serif; font-size: 22px; font-weight: 900; letter-spacing: 0.05em; cursor: pointer">Back to the board →</button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
