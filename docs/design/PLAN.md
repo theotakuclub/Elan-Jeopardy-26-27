@@ -181,10 +181,15 @@ commit. No screen work starts on top of an unfinished engine change.
 - Persistence restores `parsed.opened ?? true`, so **every existing save loads
   straight onto the board**, never the gate.
 - New action `OPEN_GATES` → `{ opened: true }`.
-- `RESET_GAME` → back to the gate (pending **Q3**).
+- **Reset is a choice** (A4): the Reset dialog gets a checkbox, *"Start again
+  from the castle gate"*, unticked by default. `RESET_GAME` takes
+  `{ toGate: boolean }` and sets `opened: !toGate` — unticked clears the game
+  onto a fresh Appetizers board with the gates still open; ticked returns to
+  the gate so the ceremony and the names can be done again.
 - Tests (`tests/opening.test.ts`): fresh game is closed; `OPEN_GATES` opens it;
-  an old save without the field loads opened; reset returns to the gate;
-  `SET_TEAM_NAME` works before the gates open.
+  an old save without the field loads opened; `RESET_GAME {toGate:true}`
+  returns to the gate and `{toGate:false}` does not, both clearing everything
+  else; `SET_TEAM_NAME` works before the gates open.
 
 ### 3.2 The Last Dance: four questions
 
@@ -203,6 +208,9 @@ Engine:
   pays ±500 to both teams, appends the result, advances the step; a wrong
   answer sets `ended`. Each step is stored under its own `danceKey(questionId)`
   so re-awarding a step replaces it (the existing rule) and is exact.
+- **No third outcome** (A2): the verdict sheet has Right and Wrong only, as
+  the design draws it. A question nobody answers is the host's call between
+  Wrong (−500, the dance ends) and backing out of the dance.
 - Effects stay off the Dance: no contract, Life Orb, Chalice or Saturn.
 - `UNUSE_CURIO` for the Last Dance stays allowed only while nothing is scored.
 - Tests (`tests/curios.test.ts` + `tests/fullGame.test.ts`): four right pays
@@ -234,13 +242,33 @@ Engine:
 No engine change: `serializeSave(state)` (exists) → a Blob → an `<a download>`
 with the same shape the save file uses. Lives in `fileSync.ts`.
 
-### 3.5 Undo — **contradiction, see Q1**
+### 3.5 Undo — restored, for the Dessert and curio screens only (A1)
 
-The guide (§6.9) says "the engine has Undo" and the Dessert and curio screens
-show an **Undo** button. Undo was removed at Tanish's request on 24 Dec
-(`ac511d4`). I will not re-add or drop it silently: see question 1.
+Undo comes back exactly as it was before `ac511d4`: `src/engine/history.ts`
+(the recorded-vs-navigation rule and its plain-words labels), `GameState.history`
+capped at 30 and never persisted, the `UNDO` action, the reducer's recording
+wrapper, the curio `name` on a holding so a sale label reads properly, and the
+29 tests in `tests/undo.test.ts`. Done as `git revert --no-commit ac511d4`
+followed by two deliberate changes:
 
-### 3.6 Not engine changes (deliberately)
+- **No Undo button in the board header.** Guide §6.9 asked for one; Tanish
+  chose to leave the board header as the design draws it (Autosave to file… /
+  Open save… / Reset game). The revert's `App.tsx` button is removed again.
+- The button appears **only where the designs draw it**: top right of every
+  Dessert step and of each curio window and curio moment.
+
+Docs (`README.md`, `docs/THEMING.md`) say the same: Undo exists, and lives on
+the Dessert and curio screens.
+
+### 3.6 The Jester's Mask: no picker (A3)
+
+Wearing the mask marks the curio spent and plays the moment; a line tells the
+host to call the swap out loud from BuzzIn. No target is asked for and none is
+stored, so there is nothing for a reload to lose and nothing the site can get
+wrong about an order it does not track. `USE_CURIO` with no `targetTeamId`,
+exactly as the engine already handles it.
+
+### 3.7 Not engine changes (deliberately)
 
 - "Which transition has played" is component state, as the guide asks.
 - The auction gallery vs. the lot is component state, defaulting to the gallery
@@ -294,12 +322,12 @@ needs from someone else, and any decision it made. Tanish can turn teams on
 | # | Milestone | Owner | Files | Done when |
 |---|---|---|---|---|
 | **M0** | Kit in, branch, plan, `claude.md` rule 7 → `docs/design/` | me | docs, `claude.md` | committed (kit already is) |
-| **M1** | **Engine + data**: opening flag, 4-step Dance, Dessert stages + `final.json` shape, backup download. Tests first. | me, alone | `src/engine/**`, `schema/**`, `public/data/**`, `tests/**` | all tests green incl. the extended `fullGame`; build green |
+| **M1** | **Engine + data**: Undo restored (3.5), opening flag + reset choice, 4-step Dance, Dessert stages + `final.json` shape, backup download. Tests first. | me, alone | `src/engine/**`, `schema/**`, `public/data/**`, `tests/**` | all tests green incl. the extended `fullGame`; build green |
 | **M2** | **Theme foundation**: fonts, six look blocks, buttons, dialogs, overlays, reduced-motion, the `--ui-scale` | me, alone | `src/theme/tokens.css`, `base.css`, `fonts/`, `parts/*` | the existing site renders in day + night with no raw colours left in components |
 | **M3** | **Boards and team cards**: header + title + course name, category headers, tiles + hover + flip-to-restore, team cards (scrolls, curio box), inline name edit, autosave chip, Reset / Open save / Resume dialogs, `Dessert-Ready` | agent A | `Board.tsx`, `TeamBar.tsx`, `SaveStatus.tsx`, `ConfirmDialog.tsx`, `SaveFileDialog.tsx`, `DessertReady.tsx`, `screens/board.css` | `Main`, `AfterMidnight`, `TeamName`, `Reset`, `OpenSave`, `Resume` (+ night twins), `Dessert-Ready` match their pictures |
 | **M4** | **Question flow**: Deal (fire, sigil, signing, Saturn), 6 question + 6 answer types × 2 phases, gramophone, award sheets (binary / count / parts, effect chips), adjust dialog | agent B | `SigningPanel.tsx`, `QuestionView.tsx`, `MatchOptions.tsx`, `MatchPairs.tsx`, `Gramophone.tsx`, `VerdictPanel.tsx`, `AdjustDialog.tsx`, `screens/question.css` | 26 screens match; a wrong answer, a count and a parts award all read right |
 | **M5** | **Midnight**: Midnight Strikes, auction gallery / lot / sold / closed, curtains, curio window, each curio's moment, the 4-step Dance screens | agent C | `AuctionView.tsx`, `MidnightStrikes.tsx`, `CurtainTransition.tsx`, `CurioWindow.tsx`, `CurioMoment.tsx`, `DanceView.tsx`, `screens/auction.css` | 12 screens match; transitions play once, skippable |
-| **M6** | **Dessert**: bets, Offer, clue, jester's hand, counts, reveal, winner, tie, thanks | agent D | `FinalView.tsx`, `ScoringPanel.tsx`, `OfferPanel.tsx`, `JesterHand.tsx`, `CountsPanel.tsx`, `DessertResults.tsx`, `DessertWinner.tsx`, `ThanksCurtain.tsx`, `screens/dessert.css` | 10 screens match; bets and counts never leak their digits |
+| **M6** | **Dessert**: bets, Offer, clue, jester's hand, counts, reveal, winner, tie, thanks (each step carries the Undo button) | agent D | `FinalView.tsx`, `ScoringPanel.tsx`, `OfferPanel.tsx`, `JesterHand.tsx`, `CountsPanel.tsx`, `DessertResults.tsx`, `DessertWinner.tsx`, `ThanksCurtain.tsx`, `screens/dessert.css` | 10 screens match; bets and counts never leak their digits |
 | **M7** | **The opening**: gate, names, gates opening | agent E | `OpeningGate.tsx`, `screens/opening.css` | 3 screens match; the resting state is the *finished* look (no flash on reload) |
 | **M8** | **Review pass**: every screen against its picture, reduced motion, 1366×768, offline, house-rule greps, `docs/THEMING.md` complete | agent F (reviewer) + me | notes only; fixes go back to the owner | nothing left marked UNSKINNED; §9 of the guide satisfied |
 
@@ -346,22 +374,18 @@ rather have Playwright for pixel diffing, that is **Q4**.
 | **1366×768.** | One `--ui-scale`; every milestone screenshots both sizes. |
 | **Agents stepping on each other.** | Strict ownership table above; `App.tsx`, tokens and the engine are mine; `AGENT_NOTES.md` records every new token/class/attribute. |
 | **Content still missing** (categories 6–7, the A/B/C prompts, the 10 names, the 4 dance questions). | Placeholders that match the real shape, so dropping the real text in later changes no code. |
-| **Undo**, see Q1. | Blocking question before M1. |
+| **Undo was deleted and is now coming back.** | A clean `git revert` of one commit, then two small deliberate edits; its 29 tests come back with it and must be green before anything else in M1. |
 
 ---
 
-## 8. Questions for Tanish
+## 8. Questions for Tanish — **answered 24 Dec**
 
-1. **Undo.** The guide assumes the engine has Undo and the Dessert and curio
-   screens show an **Undo** button — but you had me remove Undo on 24 Dec
-   (commit `ac511d4`). Restore it (and add the board-header button the guide
-   asks for), or keep it gone and drop the Undo buttons from those screens?
-2. **The Last Dance: "no answer".** Right is +500 and on, wrong is −500 and
-   the dance ends. Is there a third outcome, and does it end the dance without
-   the −500?
-3. **Jester's Mask screen.** Ask "swap with which team?" and show the two chips
-   swapping, or just play the mask moment and mark it spent?
-4. **Reset game → the castle gate?** The guide suggests yes.
+| # | Question | Answer |
+|---|---|---|
+| 1 | Undo, after it was deleted | **Bring it back for the Dessert and curio screens only.** No board-header Undo (guide §6.9 is overridden). See 3.5. |
+| 2 | A "no answer" outcome in the Last Dance | **No third button.** Right and Wrong only. See 3.2. |
+| 3 | The Jester's Mask screen | **Just the mask moment**, no picker. See 3.6. |
+| 4 | Reset game → the castle gate | **A checkbox in the Reset dialog**: ticked goes back to the gate, unticked resets onto a fresh board. See 3.1. |
 
 Two things I am **not** asking about, and will do unless you say otherwise:
 
