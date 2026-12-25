@@ -329,24 +329,39 @@ pairs, so the host enters a count instead.
 
 ## `final.json`
 
-The question shape above, **plus** a `category` title.
+The question shape above, **plus** a `category` title, the three prompts the
+jester deals, and the sealed list he opens afterwards.
 
 ```json
 {
-  "id": "final-authors",
-  "category": "Famous Authors",
+  "id": "dessert-fit-the-brief",
+  "category": "Fit the Brief",
   "value": 0,
   "type": "text",
-  "prompt": "His novel, published in two parts in 1605 and 1615, follows a self-made knight who mistakes windmills for giants.",
-  "answer": { "text": "Who is Miguel de Cervantes?" },
-  "notes": "Accept “Cervantes”. The novel is Don Quixote."
+  "prompt": "Name as many anime as you can that fit the prompt your team picks. 90 seconds.",
+  "prompts": [
+    "A character who hides behind a mask",
+    "A feast, a banquet or a cursed meal",
+    "Someone who signs away their soul"
+  ],
+  "obviousList": ["Naruto", "One Piece", "Death Note"],
+  "answer": { "text": "Every title on the jester's list costs that team 1 from its count." },
+  "notes": "Enter the counts on the Counts step; the website does the settlement."
 }
 ```
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `category` | string | yes | Shown beside the "Dessert" label. |
+| `prompt` | string | yes | The instruction read out before the cards are dealt. |
+| `prompts` | string[] | yes | **Exactly three**: the cards A, B and C the jester deals. Each team answers whichever it picks. Shown at the *clue* step. |
+| `obviousList` | string[] | yes | **1 to 20** titles, no two the same (case ignored). The jester's sealed list, opened at the *Jester's hand* step: every title on it costs the team that wrote it **1** from its count, so a count can go below zero. |
 | `value` | integer | yes | Part of the shared shape, but **not displayed** — Dessert is settled from each team's bet and the host's count of its list, not from the question's value. `0` is the convention. |
+
+The engine never reads the lists themselves: the host enters one **count** per
+team and the engine settles from the counts and the bets. `obviousList` is
+there to be read out, and to be seen on screen, not to be matched against
+anything automatically.
 
 Dessert also supports `media`, exactly like any other question.
 
@@ -365,7 +380,7 @@ not in code.
       "id": "the-last-dance",
       "name": "The Last Dance",
       "startingBid": 300,
-      "effect": "You and a partner team play a 500-point question off the board, alone. Right: both +500. Wrong: both −500.",
+      "effect": "You and a partner team dance through four 500-point questions off the board. Each right answer: both +500 and on. A wrong answer: both −500 and the dance ends.",
       "flavour": "The music slows. One by one, the dancers leave the floor…"
     }
   ]

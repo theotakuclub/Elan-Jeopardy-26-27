@@ -30,6 +30,8 @@ const final = {
   value: 0,
   type: 'text',
   prompt: 'Who wrote it?',
+  prompts: ['A masked character', 'A cursed meal', 'A soul signed away'],
+  obviousList: ['Naruto', 'One Piece'],
   answer: { text: 'Who is Cervantes?' },
 };
 

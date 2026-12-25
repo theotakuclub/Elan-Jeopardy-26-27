@@ -1,15 +1,45 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://elan-jeopardy.local/schema/final.schema.json",
-  "title": "Final Jeopardy question",
-  "description": "The question shape from category.schema.json, plus a category title.",
+  "title": "The Dessert question",
+  "description": "The question shape from category.schema.json, plus a category title, the three prompts the jester deals and the sealed list of obvious answers he opens afterwards.",
   "allOf": [
-    { "$ref": "https://elan-jeopardy.local/schema/category.schema.json#/$defs/question" },
+    {
+      "$ref": "https://elan-jeopardy.local/schema/category.schema.json#/$defs/question"
+    },
     {
       "type": "object",
-      "required": ["category"],
+      "required": [
+        "category",
+        "prompts",
+        "obviousList"
+      ],
       "properties": {
-        "category": { "type": "string", "minLength": 1, "description": "Shown beside the \"Final Jeopardy\" label." }
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Shown beside the \"Dessert\" label."
+        },
+        "prompts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "The three cards the jester deals: A, B and C. Each team answers whichever it picks.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "obviousList": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "description": "The jester's sealed list, opened once the lists are in. Every title on it costs the team that wrote it one from its count, so a count can go below zero.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       }
     }
   ]

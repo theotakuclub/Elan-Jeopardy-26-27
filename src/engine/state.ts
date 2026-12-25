@@ -25,7 +25,15 @@ import {
 } from './curios';
 import { settleAwards } from './effects';
 import { canSign, signaturesFor } from './contracts';
-import { betProblems, dessertAwards, dessertReady, offerEligible, revealOrder } from './dessert';
+import {
+  betProblems,
+  dessertAwards,
+  dessertReady,
+  dessertStageIndex,
+  offerEligible,
+  revealOrder,
+} from './dessert';
+import type { DessertStage } from './dessert';
 import { pushHistory, undoEntry } from './history';
 import { applyAwards, invertAwards } from './scoring';
 import type { Verdict } from './scoring';
@@ -86,12 +94,13 @@ export function openVerdicts(state: GameState): Record<string, Verdict> {
  */
 /**
  * What an open view becomes when the settlement under it is taken back: the
- * results are no longer true, so the overlay drops back to the clue and the
- * Apply button comes alive again. Any other view is left alone.
+ * results are no longer true, so the overlay drops back to the counts — the
+ * step the host is actually working on — and Apply comes alive again. Any
+ * other view is left alone.
  */
 function unsettled(open: GameState['open']): GameState['open'] {
   if (!open || open.kind !== 'final' || open.stage !== 'results') return open;
-  return { ...open, stage: 'clue', awarded: false };
+  return { ...open, stage: 'counts', awarded: false };
 }
 
 /** The same, with any open sheet put away. */
@@ -150,18 +159,29 @@ function applyAction(state: GameState, action: Action): GameState {
       };
     }
 
-    case 'OPEN_FINAL':
+    case 'OPEN_FINAL': {
+      // Dessert reopens on the furthest step the game has actually reached,
+      // so closing it by accident mid-round costs nothing. The bets come
+      // first: nothing is shown until they are all in.
+      const stage: DessertStage =
+        state.dessertResult !== null
+          ? 'results'
+          : Object.keys(state.counts).length > 0
+            ? 'counts'
+            : Object.keys(state.wagers).length > 0
+              ? 'clue'
+              : 'wager';
       return {
         ...state,
         open: {
           kind: 'final',
-          // The bets come first: nothing is shown until they are all in.
-          stage: Object.keys(state.wagers).length > 0 ? 'clue' : 'wager',
+          stage,
           revealed: false,
           scoringOpen: false,
-          awarded: false,
+          awarded: state.dessertResult !== null,
         },
       };
+    }
 
     case 'REVEAL_ANSWER':
       if (!state.open) return state;
@@ -245,6 +265,26 @@ function applyAction(state: GameState, action: Action): GameState {
       return state.open?.kind === 'final'
         ? { ...state, open: { ...state.open, stage: 'clue', scoringOpen: false } }
         : state;
+
+    case 'SHOW_JESTER_HAND':
+      // Only from the clue: the sealed list is opened once, after it is read.
+      return state.open?.kind === 'final' && state.open.stage === 'clue'
+        ? { ...state, open: { ...state.open, stage: 'jester', scoringOpen: false } }
+        : state;
+
+    case 'SHOW_COUNTS':
+      // Only from the jester's hand: the counts are taken knowing what is on it.
+      return state.open?.kind === 'final' && state.open.stage === 'jester'
+        ? { ...state, open: { ...state.open, stage: 'counts', scoringOpen: false } }
+        : state;
+
+    case 'GO_TO_DESSERT_STEP': {
+      // The step bar walks backwards only. Forward is each step's own action,
+      // so a step is never skipped and nothing is settled out of order.
+      if (state.open?.kind !== 'final') return state;
+      if (dessertStageIndex(action.step) >= dessertStageIndex(state.open.stage)) return state;
+      return { ...state, open: { ...state.open, stage: action.step, scoringOpen: false } };
+    }
 
     case 'SET_COUNTS': {
       const undone = undoDessert(state);

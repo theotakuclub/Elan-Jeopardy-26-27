@@ -12,11 +12,24 @@ interface ConfirmDialogProps {
   confirmLabel: string;
   /** Shown above the buttons when the confirmation carries a choice. */
   choice?: ConfirmChoice;
+  /**
+   * One more thing the host can do here instead of confirming — downloading a
+   * backup before a reset, say. It does not close the dialog.
+   */
+  aside?: { label: string; onClick: () => void };
   onCancel: () => void;
   onConfirm: () => void;
 }
 
-export function ConfirmDialog({ title, text, confirmLabel, choice, onCancel, onConfirm }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  title,
+  text,
+  confirmLabel,
+  choice,
+  aside,
+  onCancel,
+  onConfirm,
+}: ConfirmDialogProps) {
   return (
     <section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-heading">
       <div className="confirm-dialog__sheet">
@@ -36,6 +49,11 @@ export function ConfirmDialog({ title, text, confirmLabel, choice, onCancel, onC
           </label>
         ) : null}
         <div className="confirm-dialog__actions">
+          {aside ? (
+            <button type="button" className="confirm-dialog__aside" onClick={aside.onClick}>
+              {aside.label}
+            </button>
+          ) : null}
           <button type="button" className="confirm-dialog__cancel" onClick={onCancel}>
             Cancel
           </button>

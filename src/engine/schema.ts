@@ -11,6 +11,8 @@
 import { z } from 'zod';
 import {
   DANCE_QUESTIONS,
+  DESSERT_OBVIOUS_MAX,
+  DESSERT_PROMPTS,
   LAST_DANCE_VALUE,
   MAX_ANSWER_PARTS,
   MAX_IMAGES_PER_QUESTION,
@@ -292,10 +294,39 @@ export const CategorySchema = z
     });
   });
 
-/** Final Jeopardy: the question shape plus a category title. */
+/**
+ * Dessert: the question shape, a category title, the three prompts the jester
+ * deals, and the sealed list of obvious answers he opens afterwards.
+ *
+ * Exactly three prompts, because the design deals three cards and the teams
+ * pick one. The sealed list has at least one name on it and at most twenty —
+ * it is read out loud, and a list longer than that is a different game.
+ */
 export const FinalQuestionSchema = QuestionObject.extend({
   category: z.string().min(1),
-}).superRefine(checkQuestionShape);
+  /** The three cards: A, B and C. Each team answers whichever it picks. */
+  prompts: z.array(z.string().trim().min(1)).length(DESSERT_PROMPTS),
+  /**
+   * The jester's sealed list. Every title on it costs the team that wrote it
+   * one from its count, so a count can go below zero.
+   */
+  obviousList: z.array(z.string().trim().min(1)).min(1).max(DESSERT_OBVIOUS_MAX),
+})
+  .superRefine(checkQuestionShape)
+  .superRefine((final, ctx) => {
+    const seen = new Set<string>();
+    final.obviousList.forEach((title, i) => {
+      const key = title.trim().toLowerCase();
+      if (seen.has(key)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['obviousList', i],
+          message: `"${title}" is on the jester's list twice`,
+        });
+      }
+      seen.add(key);
+    });
+  });
 
 /**
  * last-dance.json: the questions played off the board by two teams at once,

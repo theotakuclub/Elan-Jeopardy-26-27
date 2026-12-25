@@ -85,6 +85,30 @@ export async function writeHandle(handle: WritableHandle, text: string): Promise
   }
 }
 
+/**
+ * Hand the host a copy of the game as a file, with no picker and no handle.
+ *
+ * Autosave is the safety net during the Gala; this is the one before
+ * something irreversible — Reset, or opening someone else's save. It works in
+ * every browser, including the ones that cannot autosave at all, because an
+ * <a download> is all it needs.
+ *
+ * The text comes from the engine's serializeSave, so a backup is the same
+ * file the game writes itself and loads straight back.
+ */
+export function downloadSave(text: string, filename: string): void {
+  const blob = new Blob([text], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // Let the click start the download before the blob goes away.
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
 export type { WritableHandle };
 
 /* ------------------------------------------------------------------------ *

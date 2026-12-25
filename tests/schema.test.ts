@@ -159,15 +159,64 @@ describe('media must match the declared type', () => {
 });
 
 describe('final.json', () => {
+  /** The question shape plus everything Dessert adds to it. */
+  function validFinal(overrides: Record<string, unknown> = {}) {
+    return {
+      ...validQuestion({ id: 'final-authors' }),
+      category: 'Famous Authors',
+      prompts: ['A masked character', 'A cursed meal', 'A soul signed away'],
+      obviousList: ['Naruto', 'One Piece'],
+      ...overrides,
+    };
+  }
+
   it('needs a category title', () => {
     const result = validateFinal('final.json', validQuestion({ id: 'final-authors' }));
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.issues[0].field).toBe('category');
+    if (!result.ok) expect(result.issues.some((i) => i.field === 'category')).toBe(true);
   });
 
-  it('accepts the question shape plus a category', () => {
-    const result = validateFinal('final.json', { ...validQuestion({ id: 'final-authors' }), category: 'Famous Authors' });
-    expect(result.ok).toBe(true);
+  it('accepts the question shape plus a category, three prompts and the sealed list', () => {
+    expect(validateFinal('final.json', validFinal()).ok).toBe(true);
+  });
+
+  it('wants exactly three prompts: the jester deals three cards', () => {
+    for (const prompts of [[], ['A'], ['A', 'B'], ['A', 'B', 'C', 'D']]) {
+      const result = validateFinal('final.json', validFinal({ prompts }));
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.issues.some((i) => i.field.startsWith('prompts'))).toBe(true);
+    }
+  });
+
+  it('refuses an empty prompt or an empty name on the list', () => {
+    expect(validateFinal('final.json', validFinal({ prompts: ['A', '', 'C'] })).ok).toBe(false);
+    expect(validateFinal('final.json', validFinal({ obviousList: ['Naruto', '  '] })).ok).toBe(false);
+  });
+
+  it('wants a sealed list with something on it, and not a hundred things', () => {
+    expect(validateFinal('final.json', validFinal({ obviousList: [] })).ok).toBe(false);
+    expect(
+      validateFinal('final.json', validFinal({ obviousList: Array.from({ length: 21 }, (_, i) => `Anime ${i}`) })).ok,
+    ).toBe(false);
+    expect(
+      validateFinal('final.json', validFinal({ obviousList: Array.from({ length: 20 }, (_, i) => `Anime ${i}`) })).ok,
+    ).toBe(true);
+  });
+
+  it('refuses the same title twice on the sealed list', () => {
+    const result = validateFinal('final.json', validFinal({ obviousList: ['Naruto', 'naruto'] }));
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.issues.some((i) => i.problem.includes('twice'))).toBe(true);
+  });
+
+  it('needs both: a final.json missing either is rejected', () => {
+    const noPrompts = validFinal();
+    delete (noPrompts as Record<string, unknown>).prompts;
+    expect(validateFinal('final.json', noPrompts).ok).toBe(false);
+
+    const noList = validFinal();
+    delete (noList as Record<string, unknown>).obviousList;
+    expect(validateFinal('final.json', noList).ok).toBe(false);
   });
 });
 

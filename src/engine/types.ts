@@ -1,6 +1,7 @@
 /** Engine-wide types. Pure data: no React, no DOM. */
 import type { Category } from './Category';
 import type { CellKey } from './cellKey';
+import type { DessertStage } from './dessert';
 import type { CurioData, FinalQuestionData, QuestionData } from './schema';
 import type { Holding } from './auction';
 import type { HistoryEntry } from './history';
@@ -82,11 +83,12 @@ export type OpenView =
   | {
       kind: 'final';
       /**
-       * Dessert runs in four acts: "wager" collects the secret bets,
-       * "offer" lets the bottom teams fold, "clue" shows the prompt, and
-       * "results" reveals the counts and the settlement.
+       * Dessert runs in six steps: "wager" collects the secret bets, "offer"
+       * lets the bottom teams fold, "clue" deals the three prompts, "jester"
+       * opens the sealed list of obvious answers, "counts" takes each team's
+       * final count, and "results" settles and reveals it. See DESSERT_STAGES.
        */
-      stage: 'wager' | 'offer' | 'clue' | 'results';
+      stage: DessertStage;
       revealed: boolean;
       /** Is the winner picker on top of the overlay? */
       scoringOpen: boolean;
@@ -195,6 +197,12 @@ export type Action =
   | { type: 'EDIT_WAGERS' }
   | { type: 'TOGGLE_FOLD'; teamId: string }
   | { type: 'CLOSE_OFFER' }
+  /** The clue is read; open the jester's sealed list. */
+  | { type: 'SHOW_JESTER_HAND' }
+  /** The list is read; take each team's count. */
+  | { type: 'SHOW_COUNTS' }
+  /** The step bar: back to a step already walked, never forward. */
+  | { type: 'GO_TO_DESSERT_STEP'; step: DessertStage }
   | { type: 'SET_COUNTS'; counts: Record<string, number> }
   | { type: 'APPLY_DESSERT' }
   | { type: 'REVEAL_NEXT' }

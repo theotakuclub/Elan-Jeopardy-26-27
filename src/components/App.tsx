@@ -27,6 +27,8 @@ import {
   danceTotal,
   openVerdicts,
   scoringPlan,
+  saveFileName,
+  serializeSave,
   signaturesFor,
   undoableLabel,
 } from '../engine';
@@ -38,7 +40,9 @@ import { ConfirmDialog } from './ConfirmDialog';
 import { DanceView } from './DanceView';
 import { SaveStatus } from './SaveStatus';
 import { ErrorScreen } from './ErrorScreen';
+import { downloadSave } from './fileSync';
 import { CountsPanel } from './CountsPanel';
+import { JesterHand } from './JesterHand';
 import { DessertResults } from './DessertResults';
 import { OfferPanel } from './OfferPanel';
 import { FinalView } from './FinalView';
@@ -113,6 +117,8 @@ export function App() {
   const winners = dessertWinners(state);
   const standing = state.teams.filter((t) => !state.folded.includes(t.id));
   const canApply = standing.length > 0 && standing.every((t) => Number.isInteger(state.counts[t.id]));
+  // What is on the table: every standing team's bet added up.
+  const pot = standing.reduce((sum, t) => sum + (state.wagers[t.id] ?? 0), 0);
   // The four steps of a dance, in the order last-dance.json lists them.
   const danceIds = danceQuestions.map((q) => q.id);
   const danceReady = danceIds.length === DANCE_QUESTIONS;
@@ -404,6 +410,8 @@ export function App() {
           revealed={open.revealed}
           awarded={open.awarded}
           canApply={canApply}
+          pot={pot}
+          undoLabel={undoableLabel(state)}
           offer={
             <OfferPanel
               teams={state.teams}
@@ -412,6 +420,22 @@ export function App() {
               folded={state.folded}
               onToggle={(teamId) => dispatch({ type: 'TOGGLE_FOLD', teamId })}
               onClose={() => dispatch({ type: 'CLOSE_OFFER' })}
+            />
+          }
+          jester={
+            <JesterHand
+              titles={final.obviousList}
+              onCount={() => dispatch({ type: 'SHOW_COUNTS' })}
+            />
+          }
+          counts={
+            <CountsPanel
+              teams={state.teams}
+              folded={state.folded}
+              counts={state.counts}
+              context={scoringContext}
+              onCancel={() => dispatch({ type: 'GO_TO_DESSERT_STEP', step: 'jester' })}
+              onSubmit={(counts) => dispatch({ type: 'SET_COUNTS', counts })}
             />
           }
           results={
@@ -430,9 +454,12 @@ export function App() {
           onBack={() => dispatch({ type: 'CLOSE_VIEW' })}
           onDone={() => dispatch({ type: 'CLOSE_VIEW_AND_MARK_USED' })}
           onReveal={() => dispatch({ type: 'REVEAL_ANSWER' })}
-          onEnterCounts={() => dispatch({ type: 'OPEN_SCORING' })}
           onApply={() => dispatch({ type: 'APPLY_DESSERT' })}
           onEnterWagers={() => dispatch({ type: 'EDIT_WAGERS' })}
+          onShowJester={() => dispatch({ type: 'SHOW_JESTER_HAND' })}
+          onShowCounts={() => dispatch({ type: 'SHOW_COUNTS' })}
+          onStepBack={(step) => dispatch({ type: 'GO_TO_DESSERT_STEP', step })}
+          onUndo={() => dispatch({ type: 'UNDO' })}
         />
       ) : null}
 
@@ -447,17 +474,6 @@ export function App() {
           initial={openVerdicts(state)}
           onCancel={() => dispatch({ type: 'CLOSE_SCORING' })}
           onSubmit={(awards, verdicts) => dispatch({ type: 'AWARD_POINTS', awards, verdicts })}
-        />
-      ) : null}
-
-      {open?.kind === 'final' && open.scoringOpen && open.stage !== 'wager' && open.stage !== 'offer' ? (
-        <CountsPanel
-          teams={state.teams}
-          folded={state.folded}
-          counts={state.counts}
-          context={scoringContext}
-          onCancel={() => dispatch({ type: 'CLOSE_SCORING' })}
-          onSubmit={(counts) => dispatch({ type: 'SET_COUNTS', counts })}
         />
       ) : null}
 
@@ -525,6 +541,10 @@ export function App() {
             label: 'Start again from the castle gate',
             checked: resetToGate,
             onChange: setResetToGate,
+          }}
+          aside={{
+            label: 'Download a backup',
+            onClick: () => downloadSave(serializeSave(state), saveFileName()),
           }}
           onCancel={() => {
             setResetToGate(false);

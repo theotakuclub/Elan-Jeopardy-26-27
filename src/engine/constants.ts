@@ -109,4 +109,8 @@ export const DANCE_QUESTIONS = 4;
 export const DESSERT_BROKE_MAX_BET: number = 1000;
 
 /** How many teams, from the bottom of the board, the jester offers the fold to. */
+/** How many prompts the jester deals at Dessert: cards A, B and C. */
+export const DESSERT_PROMPTS = 3;
+/** The most names the jester's sealed list may hold. */
+export const DESSERT_OBVIOUS_MAX = 20;
 export const DESSERT_OFFER_TEAMS = 3;

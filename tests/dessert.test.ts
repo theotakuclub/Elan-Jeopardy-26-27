@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   DESSERT_BROKE_MAX_BET,
+  DESSERT_STAGES,
   betProblem,
   betProblems,
   createInitialState,
   dessertAwards,
   dessertReady,
+  dessertStageIndex,
   dessertWinners,
   deserializeSave,
   offerEligible,
@@ -37,9 +39,14 @@ function play(
   next = reducer(next, { type: 'SET_WAGERS', wagers: bets });
   for (const id of folds) next = reducer(next, { type: 'TOGGLE_FOLD', teamId: id });
   next = reducer(next, { type: 'CLOSE_OFFER' });
+  next = reducer(next, { type: 'SHOW_JESTER_HAND' });
+  next = reducer(next, { type: 'SHOW_COUNTS' });
   next = reducer(next, { type: 'SET_COUNTS', counts });
   return reducer(next, { type: 'APPLY_DESSERT' });
 }
+
+/** The stage the Dessert overlay is showing, or null when it is not open. */
+const stageOf = (s: GameState) => (s.open?.kind === 'final' ? s.open.stage : null);
 
 describe('bets', () => {
   it('lets a team bet anything up to its score', () => {
@@ -280,8 +287,9 @@ describe('applying, and changing your mind', () => {
     expect(state.open).toMatchObject({ stage: 'results', awarded: true });
 
     state = reducer(state, { type: 'SET_COUNTS', counts: { 'team-1': 2, 'team-2': 8 } });
-    // Nothing is settled any more, so the overlay must not keep showing a result.
-    expect(state.open).toMatchObject({ stage: 'clue', awarded: false });
+    // Nothing is settled any more, so the overlay must not keep showing a
+    // result: it steps back to the counts, where the host is.
+    expect(state.open).toMatchObject({ stage: 'counts', awarded: false });
     expect(state.dessertResult).toBeNull();
   });
 
@@ -385,5 +393,121 @@ describe('dessertAwards on its own', () => {
   it('returns nothing when the counts are incomplete', () => {
     const state = { ...game([1000, 1000]), counts: { 'team-1': 5 } };
     expect(dessertAwards(state)).toEqual([]);
+  });
+});
+
+describe('the six steps of Dessert', () => {
+  const four = () => game([1000, 900, 800, 700]);
+
+  it('runs them in order, and each step is reached by its own action', () => {
+    expect(DESSERT_STAGES).toEqual(['wager', 'offer', 'clue', 'jester', 'counts', 'results']);
+
+    let state = reducer(four(), { type: 'OPEN_FINAL' });
+    expect(stageOf(state)).toBe('wager');
+
+    state = reducer(state, { type: 'SET_WAGERS', wagers: { 'team-1': 100, 'team-2': 100 } });
+    expect(stageOf(state)).toBe('offer');
+
+    state = reducer(state, { type: 'CLOSE_OFFER' });
+    expect(stageOf(state)).toBe('clue');
+
+    state = reducer(state, { type: 'SHOW_JESTER_HAND' });
+    expect(stageOf(state)).toBe('jester');
+
+    state = reducer(state, { type: 'SHOW_COUNTS' });
+    expect(stageOf(state)).toBe('counts');
+
+    state = reducer(state, { type: 'SET_COUNTS', counts: { 'team-1': 5, 'team-2': 3, 'team-3': 1, 'team-4': 0 } });
+    expect(stageOf(state)).toBe('counts');
+
+    state = reducer(state, { type: 'APPLY_DESSERT' });
+    expect(stageOf(state)).toBe('results');
+  });
+
+  it('will not skip a step forward', () => {
+    const bets = reducer(four(), { type: 'OPEN_FINAL' });
+    // The jester's hand is two steps away from the bets, and the counts three.
+    expect(reducer(bets, { type: 'SHOW_JESTER_HAND' })).toBe(bets);
+    expect(reducer(bets, { type: 'SHOW_COUNTS' })).toBe(bets);
+
+    const offer = reducer(bets, { type: 'SET_WAGERS', wagers: { 'team-1': 100 } });
+    expect(reducer(offer, { type: 'SHOW_COUNTS' })).toBe(offer);
+    expect(stageOf(reducer(offer, { type: 'SHOW_JESTER_HAND' }))).toBe('offer');
+  });
+
+  it('steps back to a step already walked, and never forward', () => {
+    let state = play(four(), { 'team-1': 300, 'team-2': 200, 'team-3': 100, 'team-4': 100 }, [], {
+      'team-1': 7,
+      'team-2': 4,
+      'team-3': 2,
+      'team-4': 1,
+    });
+    expect(stageOf(state)).toBe('results');
+
+    // Back to the clue to read it out again.
+    state = reducer(state, { type: 'GO_TO_DESSERT_STEP', step: 'clue' });
+    expect(stageOf(state)).toBe('clue');
+
+    // ...and forward is not this action's job.
+    expect(reducer(state, { type: 'GO_TO_DESSERT_STEP', step: 'counts' })).toBe(state);
+    expect(reducer(state, { type: 'GO_TO_DESSERT_STEP', step: 'clue' })).toBe(state);
+    expect(stageOf(reducer(state, { type: 'GO_TO_DESSERT_STEP', step: 'wager' }))).toBe('wager');
+  });
+
+  it('moves no money by stepping about', () => {
+    const settled = play(four(), { 'team-1': 300, 'team-2': 200, 'team-3': 100, 'team-4': 100 }, [], {
+      'team-1': 7,
+      'team-2': 4,
+      'team-3': 2,
+      'team-4': 1,
+    });
+    const scores = settled.teams.map((t) => t.score);
+    let state = reducer(settled, { type: 'GO_TO_DESSERT_STEP', step: 'jester' });
+    state = reducer(state, { type: 'SHOW_COUNTS' });
+    expect(state.teams.map((t) => t.score)).toEqual(scores);
+    expect(state.dessertResult).toEqual(settled.dessertResult);
+  });
+
+  it('reopens Dessert where the host left it', () => {
+    const four4 = four();
+    expect(stageOf(reducer(four4, { type: 'OPEN_FINAL' }))).toBe('wager');
+
+    let state = reducer(four4, { type: 'OPEN_FINAL' });
+    state = reducer(state, { type: 'SET_WAGERS', wagers: { 'team-1': 100, 'team-2': 100 } });
+    state = reducer(state, { type: 'CLOSE_VIEW' });
+    expect(stageOf(reducer(state, { type: 'OPEN_FINAL' }))).toBe('clue');
+
+    state = reducer(state, { type: 'OPEN_FINAL' });
+    state = reducer(state, { type: 'GO_TO_DESSERT_STEP', step: 'clue' });
+    state = reducer(state, { type: 'SHOW_JESTER_HAND' });
+    state = reducer(state, { type: 'SHOW_COUNTS' });
+    state = reducer(state, { type: 'SET_COUNTS', counts: { 'team-1': 2, 'team-2': 1, 'team-3': 0, 'team-4': 0 } });
+    state = reducer(state, { type: 'CLOSE_VIEW' });
+    expect(stageOf(reducer(state, { type: 'OPEN_FINAL' }))).toBe('counts');
+
+    state = reducer(state, { type: 'OPEN_FINAL' });
+    state = reducer(state, { type: 'APPLY_DESSERT' });
+    state = reducer(state, { type: 'CLOSE_VIEW' });
+    expect(stageOf(reducer(state, { type: 'OPEN_FINAL' }))).toBe('results');
+  });
+
+  it('drops the results view back to the counts when the counts change under it', () => {
+    let state = play(four(), { 'team-1': 300, 'team-2': 200, 'team-3': 100, 'team-4': 100 }, [], {
+      'team-1': 7,
+      'team-2': 4,
+      'team-3': 2,
+      'team-4': 1,
+    });
+    expect(stageOf(state)).toBe('results');
+    state = reducer(state, { type: 'SET_COUNTS', counts: { 'team-1': 1, 'team-2': 9, 'team-3': 2, 'team-4': 1 } });
+    // Back to the step the host is actually on, not two steps further back.
+    expect(stageOf(state)).toBe('counts');
+    expect(state.dessertResult).toBeNull();
+  });
+
+  it('orders the steps for the step bar', () => {
+    expect(dessertStageIndex('wager')).toBe(0);
+    expect(dessertStageIndex('results')).toBe(DESSERT_STAGES.length - 1);
+    expect(dessertStageIndex('jester')).toBeLessThan(dessertStageIndex('counts'));
   });
 });

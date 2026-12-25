@@ -103,7 +103,7 @@ One click and it carries on.
 | **Undo** | On the Dessert steps and the curio screens: takes back the last thing that moved a score, and says what that was. |
 | **Autosave to file…** | Pick a file once; from then on every change writes itself to it. |
 | **Open save…** | Open an existing save, and keep writing to that same file. |
-| **Reset game** | Clears everything, after a confirmation. Tick *Start again from the castle gate* in that confirmation to return to the opening ceremony; leave it unticked to land straight on a fresh board. |
+| **Reset game** | Clears everything, after a confirmation that offers **Download a backup** first. Tick *Start again from the castle gate* in that confirmation to return to the opening ceremony; leave it unticked to land straight on a fresh board. |
 
 ### Undo
 
@@ -292,23 +292,39 @@ or C* — so there is no single right answer: teams write their lists, the guide
 check them, and the host enters a **count** per team. The counts decide who
 wins; the **bets** decide how much changes hands.
 
-1. Press **Dessert**. The clue stays hidden and the bet sheet opens first —
-   type each team's bet and press **Save bets**. (**Edit bets** reopens it.)
+Dessert runs in **six steps**, named across the top of the screen:
+
+> Bets · The Offer · The clue · Jester's hand · Counts · Reveal
+
+The step bar says where you are. A step already walked can be clicked to go
+**back** to it — to read the clue out again, say — and nothing is unsettled by
+visiting it. Going **forward** is always the step's own button, so a step is
+never skipped.
+
+1. **Bets.** Press **Dessert**. The clue stays hidden and the bet sheet opens
+   first — type each team's bet and press **Save bets**. (**Edit bets**
+   reopens it.)
    - A team may bet anything from 0 up to its own score.
    - A team on 0 or less is not shut out: it may bet up to **1000** on credit.
      (`DESSERT_BROKE_MAX_BET` in `src/engine/constants.ts`; set it to 0 to shut
      broke teams out instead.)
    - The sheet refuses a bet in the engine's own words — *"Quizzly Bears has
      only 800 to bet"* — and nothing is saved until every bet is legal.
-2. **The jester's Offer.** The **bottom three teams by score** (plus anyone
-   level with the third from bottom) are offered a way out. A team that folds
-   gets its bet back, takes no part in the settlement, and **cannot win**.
-   Folding is a toggle. Press **Close the Offer** when the floor has decided.
-3. The clue appears. Press **Show answer** when the lists are in.
-4. Press **Enter counts** and type how many each standing team got. A count may
-   be **negative**: every title on the jester's obvious list costs the team 1.
-5. Press **Apply**. The winners are the standing teams with the **highest
-   count**, ties included.
+2. **The Offer.** The **bottom three teams by score** (plus anyone level with
+   the third from bottom) are offered a way out. A team that folds gets its bet
+   back, takes no part in the settlement, and **cannot win**. Folding is a
+   toggle. Press **Close the Offer** when the floor has decided.
+3. **The clue.** The jester deals three cards — prompts **A**, **B** and **C**
+   from `final.json` — beside the pot, which is every standing team's bet added
+   up. Each team picks one prompt and writes its list. Press **Time is up · the
+   jester's hand** when the lists are in.
+4. **The jester's hand.** His sealed list is opened: every title on it costs the
+   team that wrote it **one** from its count. Read it out, then press **Count
+   the anime**.
+5. **Counts.** Type how many each standing team got. A count may be
+   **negative**, because of the list above.
+6. **Reveal.** Press **Settle the table**. The winners are the standing teams
+   with the **highest count**, ties included.
 
 **How the settlement pays.** Each winner W takes from each other standing team
 L the **smaller of the two bets** — `min(bet of L, bet of W)` — so nobody can
@@ -321,18 +337,23 @@ round creates and destroys nothing — the points only move.
 > Three teams standing, all with 400 on the table. Teams 1 and 2 tie on 7
 > titles, team 3 has 2. Team 3 pays 400 in all — 200 to each winner.
 
-**The reveal.** After Apply, the results view shows the standing teams
+**The reveal.** After settling, the results view shows the standing teams
 **lowest count first**: press **Reveal next** to turn one team over at a time,
 and the settlement appears once everyone is out.
 
-Nothing is applied until you press Apply. Afterwards, **re-entering the counts,
-changing a fold, or editing the bets undoes the previous settlement exactly
-first** — the scores land where they would have if you had got it right the
-first time. Apply stays unavailable while any standing team has no count, and
-while every team has folded.
+Nothing is applied until you press **Settle the table**. Afterwards,
+**re-entering the counts, changing a fold, or editing the bets undoes the
+previous settlement exactly first** — the scores land where they would have if
+you had got it right the first time, and the screen steps back to the counts so
+you can settle again. Settling stays unavailable while any standing team has no
+count, and while every team has folded.
 
-The clue itself lives in `public/data/final.json`, with the three conditions
-and the obvious list as placeholders to fill in before the event.
+Every step carries an **Undo** button, and closing Dessert by accident costs
+nothing: reopening it returns to the furthest step the round has reached.
+
+The clue itself lives in `public/data/final.json` — the three prompts in
+`prompts` and the jester's list in `obviousList`, both placeholders to fill in
+before the event.
 
 ---
 

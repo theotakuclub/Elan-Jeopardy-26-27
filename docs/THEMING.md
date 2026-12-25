@@ -100,19 +100,38 @@ the same BEM style.
 
 ### Dessert overlay
 
-Mirrors the question overlay: `.final-view`, `.final-view__header`,
-`__close`, `__heading`, `__label`, `__category`, `__actions`, `__award-button`,
-`__done`, `__body`, `__prompt`, `__answer`, `__reveal-button`,
-`__answer-label`, `__answer-text`.
+Six steps at the jester's table, one `data-stage` each: `wager`, `offer`,
+`clue`, `jester`, `counts`, `results`. Mirrors the question overlay for
+`.final-view`, `.final-view__header`, `__close`, `__heading`, `__label`,
+`__category`, `__actions`, `__award-button`, `__done`, `__body`, `__answer`,
+`__reveal-button`, `__answer-label`, `__answer-text`.
 
 | Class | Element |
 | --- | --- |
+| `.final-view__steps`, `__step`, `__step-button` **(added, UNSKINNED)** | The step bar across the top. `__step` carries `data-state`; `__steps` carries `data-step` with the step the host is on. A step ahead is a `disabled` button, because the bar only walks backwards. |
+| `.final-view__undo` **(added, UNSKINNED)** | Undo, top right of every step. Carries `data-undo`. |
+| `.final-view__footer` **(added, UNSKINNED)** | The row of actions along the bottom: Edit bets, the step's own forward button, Settle, Home. |
+| `.final-view__advance` **(added, UNSKINNED)** | The forward button, which says where it goes: "Time is up · the jester's hand" on the clue, "Count the anime" on the jester's hand. Only one is ever on screen. |
+| `.final-view__prompts`, `__prompt-card`, `__prompt-letter`, `__prompt-label`, `__prompt-text` **(added, UNSKINNED)** | The three cards the jester deals, shown on `clue` alone. `__prompts` carries `data-count` and each card `data-card` (`A`, `B`, `C`), so the suits can differ. |
+| `.final-view__pot`, `__pot-label`, `__pot-amount` **(added, UNSKINNED)** | Every standing team's bet added up, beside the cards. |
+| `.final-view__rules`, `__rule` **(added, UNSKINNED)** | The three reminders along the bottom of the clue: romaji or English, sequels count once, the jester's list costs 1. |
 | `.final-view__wager-button` **(added)** | "Enter bets" / "Edit bets". |
 | `.final-view__wager-notice` **(added)** | The message shown while the bets are still being collected, in place of the clue. Shown on the bet stage alone. |
-| `.final-view__counts-button` **(added)** | "Enter counts": opens the sheet where the host types how many titles each team got. Hidden on the bet and Offer stages. |
 | `.final-view__match`, `__match-group`, `__match-item`, `__match-label`, `__match-text` **(added)** | As the question overlay's, for a Dessert matching clue. Hidden during the bet and Offer stages along with the clue. |
 | `.final-view__pairs`, `__pair`, `__pair-side`, `__pair-label`, `__pair-image`, `__pair-text`, `__pair-arrow` **(added)** | As the question overlay's. |
-| `.final-view__award-button` | Reused for "Apply" / "Settled". Dessert is settled from the counts, so the button runs the settlement rather than opening a sheet. Hidden on the bet and Offer stages, and disabled until every standing team has a count. |
+| `.final-view__award-button` | Reused for "Settle the table" / "Settled". Dessert is settled from the counts, so the button runs the settlement rather than opening a sheet. Shown on the counts and reveal steps, and disabled until every standing team has a count. |
+
+### The jester's hand
+
+Shown inside the Dessert overlay on `data-stage="jester"`: the sealed list,
+opened. Its content is `final.json`'s `obviousList`, never hard-coded.
+
+| Class | Element |
+| --- | --- |
+| `.jester-hand`, `__title`, `__lead` **(added, UNSKINNED)** | The step and its two lines of copy. |
+| `.jester-hand__cards`, `__card`, `__number`, `__name`, `__cost` **(added, UNSKINNED)** | One card per title, numbered, each showing the −1 it costs. `__cards` carries `data-count`, so a list of six and a list of twenty can be laid out differently. |
+| `.jester-hand__rule`, `__rule-label` **(added, UNSKINNED)** | The line along the bottom restating what the list does. |
+| `.jester-hand__count` **(added, UNSKINNED)** | **Count the anime →**, on to the counts. |
 
 ### The jester's Offer
 
@@ -181,6 +200,7 @@ None of these exist in the mockup; they are built from the same tokens.
 | --- | --- |
 | `.confirm-dialog`, `__sheet`, `__title`, `__text`, `__actions`, `__cancel`, `__confirm` | The "Reset the game?" confirmation, the adjust-a-score box and the "that save could not be loaded" message. `__confirm` carries `data-adjust` on the adjust box, where the action is not destructive and so reads as the accent rather than the warning colour. |
 | `.confirm-dialog__choice`, `__choice-input`, `__choice-label` **(added, UNSKINNED)** | One tick box inside a confirmation, for a choice made with it. Only the Reset confirmation has one today: *Start again from the castle gate*. The `<label>` wraps both, so the whole row is clickable. |
+| `.confirm-dialog__aside` **(added, UNSKINNED)** | One more thing the host can do in a confirmation instead of confirming, which does not close it. Today that is **Download a backup**, offered before a reset. It sits in `__actions` beside Cancel, and should read as the quietest thing there. |
 | `.adjust__quick`, `__quick-button`, `__input`, `__error`, `__score` **(added)** | Correcting one team's score by hand. `__quick-button` and `__score` carry `data-negative`; `__input` carries `data-invalid`. |
 | `.error-screen`, `__inner`, `__title`, `__intro`, `__list`, `__item`, `__file`, `__field`, `__problem`, `__hint` | Shown instead of the board when a JSON file is missing or malformed. |
 | `.loading-screen` | Shown while the data is being fetched. |
@@ -211,7 +231,7 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-awarded` | `.question-view__award-button`, `.final-view__award-button` | `"true"` / `"false"` | Points have been submitted for this question. |
 | `data-stage` **(added)** | `.question-view` | `signing`, `clue` | `signing` is the Deal with the Devil stage: the component renders the signing panel **instead of** the clue, so the question cannot leak even with no CSS. The attribute is there so the theme can dress the stage differently. |
 | `data-stage` **(added)** | `.dance-view` | `clue`, `over` | `over` is a dance that has finished, one way or the other: the component shows `.dance-view__end` and the theme hides the clue behind it. |
-| `data-stage` **(added)** | `.final-view` | `wager`, `offer`, `clue`, `results` | `wager` and `offer` both hide the clue and answer; `wager` alone shows `.final-view__wager-notice`. `offer` renders the jester's Offer and `results` the settlement, each in place of nothing else — the clue stays up under the results. |
+| `data-stage` **(added)** | `.final-view` | `wager`, `offer`, `clue`, `jester`, `counts`, `results` | Which of the six steps is showing. `wager` and `offer` both hide the clue and answer; `wager` alone shows `.final-view__wager-notice`. Each of `offer`, `jester`, `counts` and `results` renders its own panel in place of the cards, and `clue` renders the three prompt cards and the pot. |
 | `data-mode` **(added)** | `.scoring-panel` | `binary`, `count`, `parts`, `wager`, `counts` | Which job the sheet is doing. The first three are how a board question is scored (all-or-nothing, how-many-correct, tick-the-parts); `parts` widens the rows to `--scoring-columns-parts`. `wager` is Dessert's bet sheet and `counts` its how-many-titles sheet, which accepts negative numbers. |
 | `data-checked` **(added)** | `.confirm-dialog__choice` | `"true"` or absent | The tick box is ticked. On the `<label>`, so the whole row can show it rather than only the box. |
 | `data-undo` **(added)** | `.dance-view__undo` | `"true"` | The Undo button. It is `disabled` when there is nothing to undo, and its label grows to "Undo: &lt;what&gt;" when there is — so it wants a width that can take a sentence, or an ellipsis. Undo is drawn on the curio screens and the Dessert steps, never in the board header. |

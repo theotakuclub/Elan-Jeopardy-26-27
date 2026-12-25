@@ -3,9 +3,26 @@
   "category": "Fit the Brief",
   "value": 0,
   "type": "text",
-  "prompt": "Name as many anime as you can that fit ANY of these:\n\nA — [PLACEHOLDER: first condition]\nB — [PLACEHOLDER: second condition]\nC — [PLACEHOLDER: third condition]\n\nType your list in Discord. 90 seconds.",
+  "prompt": "Name as many anime as you can that fit the prompt your team picks. Type your list in your Discord channel. 90 seconds.",
+  "prompts": [
+    "PLACEHOLDER A — replace before the event. A character who hides behind a mask.",
+    "PLACEHOLDER B — replace before the event. A feast, a banquet or a cursed meal.",
+    "PLACEHOLDER C — replace before the event. Someone who signs away their soul."
+  ],
+  "obviousList": [
+    "PLACEHOLDER 1 — replace before the event",
+    "PLACEHOLDER 2 — replace before the event",
+    "PLACEHOLDER 3 — replace before the event",
+    "PLACEHOLDER 4 — replace before the event",
+    "PLACEHOLDER 5 — replace before the event",
+    "PLACEHOLDER 6 — replace before the event",
+    "PLACEHOLDER 7 — replace before the event",
+    "PLACEHOLDER 8 — replace before the event",
+    "PLACEHOLDER 9 — replace before the event",
+    "PLACEHOLDER 10 — replace before the event"
+  ],
   "answer": {
-    "text": "[PLACEHOLDER: the obvious list the guides strike off — replace before the event]"
+    "text": "Each team's list is checked by another team. Every title on the jester's sealed list above costs that team 1 from its count, so a count can go below zero."
   },
-  "notes": "PLACEHOLDER — replace A, B, C and the obvious list before the event. Each team's list is checked by another team. Every title that appears on the jester's obvious list costs that team 1 from its count, so a count can go below zero. Enter the final counts here; the website does the settlement."
+  "notes": "PLACEHOLDER — replace the three prompts and the ten names on the jester's list before the event. Enter the final counts on the Counts step; the website does the settlement."
 }

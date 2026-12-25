@@ -39,3 +39,12 @@ Everything else is listed per milestone in `PLAN.md` §5.
 - **M1c** The Undo button is drawn for the first time, as `.dance-view__undo`
   with `data-undo="true"`. **M5/M6**: reuse that class and attribute on the curio
   windows and Dessert steps so one rule skins them all.
+- **M1d** Dessert is six steps. `DESSERT_STAGES` and `dessertStageIndex` are
+  exported; `data-stage` on `.final-view` carries the step. **M6**: the screens
+  all exist as structure — step bar, three prompt cards + pot, `JesterHand`,
+  the inline counts sheet, the reveal. What is missing is the masked input
+  (`ScoringPanel`/`CountsPanel` still show plain digits, which leaks how many
+  there are), `DessertWinner`, `ThanksCurtain` and the felt look.
+- **M1d** `downloadSave(text, filename)` is in `fileSync.ts` and
+  `ConfirmDialog` takes an `aside` action. **M3**: the Reset and Open-save
+  dialogs both want *Download a backup*; Reset already has it.

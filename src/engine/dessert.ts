@@ -13,6 +13,25 @@ import { DESSERT_BROKE_MAX_BET, DESSERT_OFFER_TEAMS } from './constants';
 import type { Award } from './scoring';
 import type { GameState, Team } from './types';
 
+/* ------------------------------------------------------------------------ *
+ * The six steps of Dessert.
+ *
+ * The host walks them in order — bets, the Offer, the clue, the jester's
+ * sealed hand, the counts, the reveal — and the step bar at the top can take
+ * them back to any step already walked. The order lives here so the reducer
+ * and the step bar read it from the same place.
+ * ------------------------------------------------------------------------ */
+
+export const DESSERT_STAGES = ['wager', 'offer', 'clue', 'jester', 'counts', 'results'] as const;
+
+export type DessertStage = (typeof DESSERT_STAGES)[number];
+
+/** Where a step sits in the walk, for comparing one with another. */
+export function dessertStageIndex(stage: DessertStage): number {
+  return DESSERT_STAGES.indexOf(stage);
+}
+
+
 /**
  * Why this bet cannot stand, in words the host can read out — or null when it
  * can. A team bets what it has; a team with nothing left is allowed a small

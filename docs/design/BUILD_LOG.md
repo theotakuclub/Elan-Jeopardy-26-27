@@ -138,3 +138,56 @@ they imply, not yet matched visually — the ballroom look is M5.
 
 **Deferred.** All of the dance's new classes are UNSKINNED, logged in
 `docs/THEMING.md`. The four real questions are still to be written.
+
+---
+
+## 2026-12-25 — M1d: Dessert gains its two missing steps, and a backup button
+
+**Six steps, not four** (PLAN.md §3.3). `wager → offer → clue → jester →
+counts → results`, with the order owned by `DESSERT_STAGES` in `dessert.ts` so
+the reducer and the step bar read it from one place. New actions
+`SHOW_JESTER_HAND` (clue → jester) and `SHOW_COUNTS` (jester → counts), each
+refusing to fire from anywhere else, so a step is never skipped.
+`GO_TO_DESSERT_STEP { step }` is the step bar: **backwards only**, by comparing
+indices, which needs no new state and cannot walk into a step that has not
+happened.
+
+Two smaller corrections fell out of it. A recount used to drop the overlay all
+the way back to the clue; it now lands on the counts, the step the host is
+actually on. And `OPEN_FINAL` reopens on the furthest step the round has
+reached — results if it is settled, counts if the counts are in, the clue if
+the bets are — so closing Dessert by accident costs nothing.
+
+**`final.json` grew two fields**, in one change with the Zod schema,
+`schema/final.schema.json`, `docs/SCHEMA.md`, the README and the placeholder
+data: `prompts` (exactly three, the cards A/B/C) and `obviousList` (1–20 names,
+no two the same, case ignored). The engine never reads the lists — it settles
+from counts and bets — so the sealed list is there to be read out and seen.
+
+**Components.** `JesterHand.tsx` is new. `FinalView` is rebuilt around the six
+steps: the step bar with `data-state` per step, the three prompt cards with the
+pot beside them, the jester's hand, the counts sheet **inline as its own step**
+rather than as a sheet floating over the clue, and the Undo button. The old
+"Enter counts" header button is gone with it.
+
+**Download a backup** (PLAN.md §3.4). `downloadSave(text, filename)` in
+`fileSync.ts` — a Blob and an `<a download>`, no picker, no handle, works in
+browsers that cannot autosave at all. `ConfirmDialog` takes an optional `aside`
+action and the Reset confirmation offers it, so the most destructive button in
+the game now sits next to a way of keeping the game first.
+
+**Browser check.** The whole round driven in headless Chrome, four teams on
+1200/1000/800/600 betting 400/300/200/100 and counting 7/5/5/2: every step
+advanced on its own button, the clue showed 3 cards and a pot of 1,000, the
+jester's hand showed 10, and settling paid Team 1 +600 against −300/−200/−100,
+3,600 on the table before and after. The step bar walked back to the clue with
+nothing unsettled, and the steps ahead were disabled. Harness deleted, dev
+server stopped.
+
+**Tests** 337 passed (+12). `fullGame.test.ts` now walks the real steps and
+checks that a recount steps back off the reveal. **Build** green, CSS
+unchanged — every new class is UNSKINNED and logged in `docs/THEMING.md`.
+
+**Deferred.** The bet and count inputs are still plain visible `type="text"`
+fields: the masked four-pip face that hides how many digits a number has is
+M6's, along with the whole felt look. Everything new here is structure.

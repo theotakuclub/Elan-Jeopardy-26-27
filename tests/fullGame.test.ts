@@ -476,6 +476,16 @@ describe('a whole Gala of the Grotesque', () => {
     expect(eligible).toContain('team-7');
     state = reducer(state, { type: 'TOGGLE_FOLD', teamId: 'team-7' });
     state = reducer(state, { type: 'CLOSE_OFFER' });
+    expect(state.open).toMatchObject({ stage: 'clue' });
+
+    // The three cards are dealt, the lists are written, and the jester opens
+    // his sealed hand before a single count is taken.
+    expect(finalQuestion.prompts).toHaveLength(3);
+    expect(finalQuestion.obviousList.length).toBeGreaterThan(0);
+    state = reducer(state, { type: 'SHOW_JESTER_HAND' });
+    expect(state.open).toMatchObject({ stage: 'jester' });
+    state = reducer(state, { type: 'SHOW_COUNTS' });
+    expect(state.open).toMatchObject({ stage: 'counts' });
 
     // The counts, with two teams tied at the top.
     const counts: Record<string, number> = {
@@ -510,6 +520,8 @@ describe('a whole Gala of the Grotesque', () => {
     // The guides recount: Team 8 actually had the most. The old settlement
     // comes off first, exactly, and the new one goes on.
     state = reducer(state, { type: 'SET_COUNTS', counts: { ...counts, 'team-8': 14 } });
+    // A recount steps the screen back off the reveal to the counts.
+    expect(state.open).toMatchObject({ stage: 'counts', awarded: false });
     books.pay('team-1', -600);
     books.pay('team-2', -750);
     books.pay('team-3', 350);
