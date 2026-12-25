@@ -18,6 +18,8 @@ import './theme/parts/dialogs.css';
 import './theme/screens/board.css';
 import './theme/screens/question.css';
 import './theme/screens/auction.css';
+import './theme/screens/dessert.css';
+import './theme/screens/opening.css';
 
 import { App } from './components/App';
 

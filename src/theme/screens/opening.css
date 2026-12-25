@@ -1,0 +1,12 @@
+/* ==========================================================================
+   Opening — the castle gate, the naming of the eight teams, and the gates swinging open
+
+   Structure and skin together, because they are read together. Raw values
+   live in tokens/opening.css; this file reads var(--…) and nothing else.
+
+   One-shot animations define their START inside the keyframes and REST on
+   their finished look, declared outside them. Reduced motion switches
+   animations off, so the resting declaration is what a reduced-motion
+   browser — and a reload — lands on. fill-mode: forwards is not a way to
+   reach a resting style.
+   ========================================================================== */

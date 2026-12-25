@@ -1,0 +1,10 @@
+/* ==========================================================================
+   Tokens: Dessert
+
+   Raw values used only by dessert's screens. Imported from the top of
+   tokens.css, so it is read before anything that uses it, and kept apart so
+   the shared palette does not grow a row for every screen in the game.
+
+   Everything here is a primitive or a semantic token. Nothing else in the
+   theme may hold a hex code, an rgba() or a bare px — see docs/THEMING.md.
+   ========================================================================== */

@@ -1,0 +1,12 @@
+/* ==========================================================================
+   Dessert — every Dessert-* screen: the bet sheet, the jester's Offer, the three dealt cards, the jester's hand, the counts step, the slow reveal, the winner's pedestal and the thank-you curtain
+
+   Structure and skin together, because they are read together. Raw values
+   live in tokens/dessert.css; this file reads var(--…) and nothing else.
+
+   One-shot animations define their START inside the keyframes and REST on
+   their finished look, declared outside them. Reduced motion switches
+   animations off, so the resting declaration is what a reduced-motion
+   browser — and a reload — lands on. fill-mode: forwards is not a way to
+   reach a resting style.
+   ========================================================================== */
