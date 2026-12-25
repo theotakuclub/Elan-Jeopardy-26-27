@@ -9,7 +9,7 @@
  */
 import { useMemo, useState } from 'react';
 import type { Team } from '../engine';
-import { betProblem, formatScore, parseAmount } from '../engine';
+import { DESSERT_BROKE_MAX_BET, betProblem, formatScore, parseAmount } from '../engine';
 
 interface ScoringPanelProps {
   teams: Team[];
@@ -17,11 +17,10 @@ interface ScoringPanelProps {
   context: string;
   /** Bets already entered, used to prefill the boxes when editing them. */
   wagers?: Record<string, number>;
-  onCancel: () => void;
   onSubmitWagers: (wagers: Record<string, number>) => void;
 }
 
-export function ScoringPanel({ teams, context, wagers, onCancel, onSubmitWagers }: ScoringPanelProps) {
+export function ScoringPanel({ teams, context, wagers, onSubmitWagers }: ScoringPanelProps) {
   const [amounts, setAmounts] = useState<Record<string, string>>(() =>
     Object.fromEntries(teams.map((t) => [t.id, wagers?.[t.id] !== undefined ? String(wagers[t.id]) : ''])),
   );
@@ -45,10 +44,15 @@ export function ScoringPanel({ teams, context, wagers, onCancel, onSubmitWagers 
   const invalid = new Set(Object.keys(problems));
   const firstProblem = teams.map((t) => problems[t.id]).find(Boolean);
 
+  // How many are in. A box the host has typed into is sealed, whatever the
+  // figure behind it: the count says how far round the table they have got,
+  // and nothing about anybody's bet.
+  const sealed = teams.filter((t) => (amounts[t.id] ?? '').trim() !== '').length;
+
   const summary =
     showErrors && firstProblem
       ? firstProblem
-      : 'Type each team’s secret bet. A team bets what it has. Nothing changes until the counts are in.';
+      : `${sealed} of ${teams.length} · bets stay hidden until the reveal`;
 
   const submit = () => {
     if (invalid.size > 0) {
@@ -93,7 +97,7 @@ export function ScoringPanel({ teams, context, wagers, onCancel, onSubmitWagers 
                   type="text"
                   inputMode="numeric"
                   pattern="[0-9]+"
-                  placeholder="Bet"
+                  placeholder="Type the bet"
                   autoComplete="off"
                   data-invalid={isInvalid ? 'true' : undefined}
                   aria-invalid={isInvalid || undefined}
@@ -103,20 +107,34 @@ export function ScoringPanel({ teams, context, wagers, onCancel, onSubmitWagers 
                     if (e.key === 'Enter') submit();
                   }}
                 />
+                {/* What this team may stake, in the same terms betProblem()
+                    would refuse it: a team at or below zero bets on credit. */}
+                <span className="scoring-panel__limit">
+                  {team.score > 0
+                    ? `Up to ${formatScore(team.score)}`
+                    : `Out of points · may bet up to ${formatScore(DESSERT_BROKE_MAX_BET)}`}
+                </span>
               </div>
             );
           })}
         </div>
 
         <footer className="scoring-panel__footer">
-          <span className="scoring-panel__summary" data-invalid={showErrors && Boolean(firstProblem) ? 'true' : undefined}>
-            {summary}
-          </span>
-          <button type="button" className="scoring-panel__cancel" onClick={onCancel}>
-            Cancel
-          </button>
+          {/* The counts sheet words its footer the same way, and for the same
+              reason: the only thing the room may learn from this screen is
+              how many bets are in. There is no Cancel — the design draws one
+              way out of the bet sheet, and it is Board, in the header. */}
+          <div className="scoring-panel__note">
+            <span className="scoring-panel__eyebrow">Bets sealed</span>
+            <span
+              className="scoring-panel__summary"
+              data-invalid={showErrors && Boolean(firstProblem) ? 'true' : undefined}
+            >
+              {summary}
+            </span>
+          </div>
           <button type="button" className="scoring-panel__submit" onClick={submit}>
-            Save bets
+            Reveal the Offer →
           </button>
         </footer>
       </div>

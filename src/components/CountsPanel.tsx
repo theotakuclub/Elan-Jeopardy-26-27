@@ -4,9 +4,14 @@
  *
  * A count may be NEGATIVE — the penalties can take a team below zero — so
  * this does not reject a minus sign the way the bet sheet does. Folded teams
- * are not asked: they are out of the round.
+ * are shown but not asked: they are out of the round, and the card says so
+ * and what came back to them.
  *
- * Nothing is applied until the host presses Apply.
+ * What is typed NEVER appears on the screen. The box wears a fixed face of
+ * four pips whatever is behind it, so a rival reading the room's projector
+ * cannot even count the digits. (`Dessert-Counts.jpg` draws a password field,
+ * one dot per digit; that leaks, and the brief forbids it.) Nothing is
+ * applied until the host settles.
  */
 import { useState } from 'react';
 import { formatScore, parseAmount } from '../engine';
@@ -16,12 +21,21 @@ interface CountsPanelProps {
   teams: Team[];
   folded: readonly string[];
   counts: Readonly<Record<string, number>>;
+  /** What each team bet: a folded team is told what came back to it. */
+  bets: Readonly<Record<string, number>>;
   context: string;
-  onCancel: () => void;
-  onSubmit: (counts: Record<string, number>) => void;
+  /** Save the counts AND settle the pot, in that order. */
+  onSettle: (counts: Record<string, number>) => void;
 }
 
-export function CountsPanel({ teams, folded, counts, context, onCancel, onSubmit }: CountsPanelProps) {
+export function CountsPanel({
+  teams,
+  folded,
+  counts,
+  bets,
+  context,
+  onSettle,
+}: CountsPanelProps) {
   const standing = teams.filter((t) => !folded.includes(t.id));
   const [entered, setEntered] = useState<Record<string, string>>(() =>
     Object.fromEntries(standing.map((t) => [t.id, counts[t.id] !== undefined ? String(counts[t.id]) : ''])),
@@ -30,25 +44,30 @@ export function CountsPanel({ teams, folded, counts, context, onCancel, onSubmit
 
   const bad = new Set(standing.filter((t) => parseAmount(entered[t.id] ?? '') === null).map((t) => t.id));
   const blank = standing.filter((t) => (entered[t.id] ?? '').trim() === '').length;
+  const ready = standing.length > 0 && bad.size === 0 && blank === 0;
 
   const summary =
     showErrors && bad.size > 0
       ? 'A count must be a whole number. It may be negative — the penalties can take a team below zero.'
-      : blank > 0
-        ? `${blank} still to enter. Nothing changes until you press Apply.`
-        : 'Every count is in. Nothing changes until you press Apply.';
+      : `${standing.length - blank} of ${standing.length} entered · counts stay hidden until the reveal`;
 
-  const submit = () => {
+  /** Everything typed, as numbers. Blanks and nonsense are left out. */
+  const collect = (): Record<string, number> | null => {
     if (bad.size > 0) {
       setShowErrors(true);
-      return;
+      return null;
     }
     const parsed: Record<string, number> = {};
     for (const team of standing) {
       const value = parseAmount(entered[team.id] ?? '');
       if (value !== null && (entered[team.id] ?? '').trim() !== '') parsed[team.id] = value;
     }
-    onSubmit(parsed);
+    return parsed;
+  };
+
+  const settle = () => {
+    const parsed = collect();
+    if (parsed) onSettle(parsed);
   };
 
   return (
@@ -61,38 +80,63 @@ export function CountsPanel({ teams, folded, counts, context, onCancel, onSubmit
     >
       <div className="scoring-panel__sheet">
         <header className="scoring-panel__header">
+          <span className="scoring-panel__eyebrow">{context}</span>
           <h2 className="scoring-panel__title" id="counts-heading">
-            Final counts
+            Count the anime
           </h2>
-          <span className="scoring-panel__context">{context}</span>
+          <p className="scoring-panel__lead">
+            Count each valid anime once, then take one away for every answer on the jester&rsquo;s
+            sealed list.
+          </p>
         </header>
 
         <div className="scoring-panel__rows">
-          {standing.map((team) => {
+          {teams.map((team, i) => {
+            const hasFolded = folded.includes(team.id);
             const isInvalid = showErrors && bad.has(team.id);
             return (
-              <div className="scoring-panel__row" key={team.id}>
+              <div
+                className="scoring-panel__row"
+                key={team.id}
+                data-seat={i + 1}
+                data-folded={hasFolded ? 'true' : undefined}
+              >
                 <label className="scoring-panel__team" htmlFor={`count-${team.id}`}>
                   <span className="scoring-panel__name">{team.name}</span>
-                  <span className="scoring-panel__score" data-negative={team.score < 0 ? 'true' : undefined}>
-                    {formatScore(team.score)}
+                  <span className="scoring-panel__state">
+                    {hasFolded ? 'Folded' : 'Bet sealed'}
                   </span>
                 </label>
-                <input
-                  className="scoring-panel__custom-input"
-                  id={`count-${team.id}`}
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="Count"
-                  autoComplete="off"
-                  data-invalid={isInvalid ? 'true' : undefined}
-                  aria-invalid={isInvalid || undefined}
-                  value={entered[team.id] ?? ''}
-                  onChange={(e) => setEntered((prev) => ({ ...prev, [team.id]: e.target.value }))}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') submit();
-                  }}
-                />
+
+                {hasFolded ? (
+                  <span className="scoring-panel__limit">
+                    {formatScore(bets[team.id] ?? 0)} returned · not counted
+                  </span>
+                ) : (
+                  <>
+                    <span className="scoring-panel__secret">
+                      <input
+                        className="scoring-panel__custom-input"
+                        id={`count-${team.id}`}
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="Type the count"
+                        autoComplete="off"
+                        data-invalid={isInvalid ? 'true' : undefined}
+                        aria-invalid={isInvalid || undefined}
+                        aria-label={`${team.name} count, hidden`}
+                        value={entered[team.id] ?? ''}
+                        onChange={(e) => setEntered((prev) => ({ ...prev, [team.id]: e.target.value }))}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') settle();
+                        }}
+                      />
+                    </span>
+                    <span className="scoring-panel__limit">
+                      Type it in · stays hidden until the reveal
+                    </span>
+                  </>
+                )}
               </div>
             );
           })}
@@ -102,14 +146,22 @@ export function CountsPanel({ teams, folded, counts, context, onCancel, onSubmit
         </div>
 
         <footer className="scoring-panel__footer">
-          <span className="scoring-panel__summary" data-invalid={showErrors && bad.size > 0 ? 'true' : undefined}>
-            {summary}
-          </span>
-          <button type="button" className="scoring-panel__cancel" onClick={onCancel}>
-            Cancel
-          </button>
-          <button type="button" className="scoring-panel__submit" onClick={submit}>
-            Save counts
+          <div className="scoring-panel__note">
+            <span className="scoring-panel__eyebrow">Counts entered</span>
+            <span
+              className="scoring-panel__summary"
+              data-invalid={showErrors && bad.size > 0 ? 'true' : undefined}
+            >
+              {summary}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="scoring-panel__settle"
+            disabled={!ready}
+            onClick={settle}
+          >
+            Settle the pot →
           </button>
         </footer>
       </div>

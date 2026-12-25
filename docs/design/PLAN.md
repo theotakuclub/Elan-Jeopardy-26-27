@@ -581,3 +581,24 @@ the plan says so rather than the code quietly disagreeing with it.
 4. **The names panel sets a typed name at the clue face's normal weight**,
    not bold. Changed against what the component's first draft did, on the
    strength of `Opening-Names.jpg`.
+
+## 15. What M6 changed about this plan
+
+1. **Where the host is standing is never game state — now three times over.**
+   The auction's view, the opening's stage, and now the payout (the winner
+   lives inside `DessertResults`) and the last curtain (a flag in `App`). The
+   engine learns only what actually happened.
+
+2. **The plan sized Dessert for the design's pictures; the engine allows
+   more.** Two places had to be taught to give: the reveal row (six drawn,
+   eight seated) and the payout (one or two champions drawn, up to eight
+   possible). Both keep the drawn look at the drawn numbers. Worth applying
+   to anything else drawn at fewer than eight.
+
+3. **The counts sheet has one action, not three.** The design draws one, and
+   the step bar is the way back. The cost is that typed counts are lost if
+   the host steps away before settling — accepted, and logged.
+
+4. **Two pictures were overruled on the brief's own rules**: the password
+   field that leaks a digit count, and the team names on face-down reveal
+   cards. Both were raised before being built.

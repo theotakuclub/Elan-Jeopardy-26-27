@@ -2,13 +2,25 @@
  * Dessert's reveal: the counts come out lowest first, so the room climbs
  * towards the winner, and the settlement follows.
  *
- * Everything shown here has ALREADY been applied — the host pressed Apply —
+ * Everything shown here has ALREADY been applied — the host settled the pot —
  * so this is theatre over a settled result, not a step that can change it.
+ *
+ * A card that has not been turned shows NOTHING but its place in the queue.
+ * `revealOrder()` sorts by count, so printing the name on a face-down card
+ * would hand the room the whole ranking before the first card turned.
+ * (`Dessert-Reveal.jpg` draws the names; docs/THEMING.md does not, and the
+ * reveal is the reason the step exists.)
+ *
+ * The payout — crowns, pedestal, final standings — is the same step seen
+ * from the other side, once every card is up. Which of the two the host is
+ * looking at is not game state: a reload lands back on the cards.
  *
  * Structure only: every visual decision belongs in src/theme/.
  */
+import { useState } from 'react';
 import { formatScore } from '../engine';
 import type { Award, Team } from '../engine';
+import { DessertWinner } from './DessertWinner';
 
 interface DessertResultsProps {
   teams: Team[];
@@ -22,11 +34,11 @@ interface DessertResultsProps {
   revealed: number;
   /** What the settlement paid, once applied. */
   awards: readonly Award[] | null;
+  /** Every standing team's bet added up: what is on the table. */
+  pot: number;
   onRevealNext: () => void;
-}
-
-function withSign(amount: number): string {
-  return amount > 0 ? `+${amount}` : String(amount);
+  /** The Gala is over: mark Dessert played and drop the curtain. */
+  onEndGala: () => void;
 }
 
 export function DessertResults({
@@ -38,50 +50,92 @@ export function DessertResults({
   winners,
   revealed,
   awards,
+  pot,
   onRevealNext,
+  onEndGala,
 }: DessertResultsProps) {
+  const [payout, setPayout] = useState(false);
+
   const byId = new Map(teams.map((t) => [t.id, t]));
-  const paid = new Map((awards ?? []).map((a) => [a.teamId, a.amount]));
-  const allOut = revealed >= order.length;
+  const seats = new Map(teams.map((team, i) => [team.id, i + 1]));
+  const allOut = revealed >= order.length && order.length > 0;
+
+  // The highest count among the cards already face up, and who holds it.
+  const shown = order.slice(0, revealed);
+  const leaderId = shown.reduce<string | null>(
+    (best, id) => (best === null || (counts[id] ?? 0) > (counts[best] ?? 0) ? id : best),
+    null,
+  );
+
+  if (payout && allOut) {
+    return (
+      <DessertWinner
+        teams={teams}
+        bets={bets}
+        counts={counts}
+        folded={folded}
+        winners={winners}
+        awards={awards}
+        onBack={() => setPayout(false)}
+        onEndGala={onEndGala}
+      />
+    );
+  }
 
   return (
-    <div className="dessert-results" data-revealed={allOut ? 'all' : String(revealed)}>
-      <p className="dessert-results__lead">
-        {allOut
-          ? 'Every count is out.'
-          : `Lowest first. ${order.length - revealed} still to come.`}
+    <section
+      className="dessert-results"
+      data-revealed={allOut ? 'all' : String(revealed)}
+      aria-labelledby="reveal-heading"
+    >
+      <div className="dessert-results__head">
+        <span className="dessert-results__eyebrow">Dessert · the jester&rsquo;s table</span>
+        <h3 className="dessert-results__title" id="reveal-heading">
+          The reveal
+        </h3>
+        <p className="dessert-results__lead">
+          Cards turn from the fewest anime to the most. The last card standing takes the pot.
+        </p>
+      </div>
+
+      <p className="dessert-results__pot">
+        <span className="dessert-results__pot-chips" aria-hidden="true" />
+        <span className="dessert-results__pot-label">In the pot</span>
+        <span className="dessert-results__pot-amount">{formatScore(pot)}</span>
       </p>
 
-      <ol className="dessert-results__list">
+      <ol className="dessert-results__list" data-count={order.length}>
         {order.map((teamId, index) => {
           const team = byId.get(teamId);
-          const shown = index < revealed;
+          const faceUp = index < revealed;
           const isWinner = winners.includes(teamId);
+          const queue = index === revealed ? 'next' : index === order.length - 1 ? 'last' : undefined;
           return (
             <li
               className="dessert-results__row"
               key={teamId}
-              data-revealed={shown ? 'true' : 'false'}
-              data-winner={shown && isWinner ? 'true' : undefined}
+              data-seat={seats.get(teamId)}
+              data-revealed={faceUp ? 'true' : 'false'}
+              data-queue={faceUp ? undefined : queue}
+              data-winner={faceUp && isWinner ? 'true' : undefined}
             >
-              <span className="dessert-results__name">{shown ? team?.name : '—'}</span>
-              <span className="dessert-results__count">
-                {shown ? `${counts[teamId]} titles` : '? titles'}
+              <span className="dessert-results__turn">
+                <span className="dessert-results__face" data-face="back" aria-hidden={faceUp}>
+                  <span className="dessert-results__queue">
+                    {queue === 'next' ? 'Next' : queue === 'last' ? 'Last' : ''}
+                  </span>
+                </span>
+                <span className="dessert-results__face" data-face="front" aria-hidden={!faceUp}>
+                  <span className="dessert-results__name">{faceUp ? team?.name : '—'}</span>
+                  <span className="dessert-results__count">
+                    <span className="dessert-results__count-value">
+                      {faceUp ? counts[teamId] : '?'}
+                    </span>
+                    <span className="dessert-results__count-unit">anime</span>
+                  </span>
+                  <span className="dessert-results__bet">Bet {formatScore(bets[teamId] ?? 0)}</span>
+                </span>
               </span>
-              <span className="dessert-results__bet">bet {bets[teamId] ?? 0}</span>
-              {shown && allOut ? (
-                <span
-                  className="dessert-results__delta"
-                  data-negative={(paid.get(teamId) ?? 0) < 0 ? 'true' : undefined}
-                >
-                  {paid.get(teamId) ? withSign(paid.get(teamId) as number) : '—'}
-                </span>
-              ) : null}
-              {shown && allOut ? (
-                <span className="dessert-results__score">
-                  now {formatScore(team?.score ?? 0)}
-                </span>
-              ) : null}
             </li>
           );
         })}
@@ -89,24 +143,46 @@ export function DessertResults({
 
       {folded.length > 0 ? (
         <p className="dessert-results__folded">
-          Folded, and untouched:{' '}
-          {folded.map((id) => byId.get(id)?.name ?? id).join(', ')}
+          Folded, and untouched: {folded.map((id) => byId.get(id)?.name ?? id).join(', ')}
         </p>
       ) : null}
 
-      {allOut ? (
-        <p className="dessert-results__verdict">
-          {winners.length === 0
-            ? 'Nobody was left standing.'
-            : winners.length === 1
-              ? `${byId.get(winners[0])?.name ?? 'One team'} takes it.`
-              : `A tie: ${winners.map((id) => byId.get(id)?.name ?? id).join(' and ')} share it.`}
-        </p>
-      ) : (
-        <button type="button" className="dessert-results__next" onClick={onRevealNext}>
-          Reveal next
-        </button>
-      )}
-    </div>
+      <footer className="dessert-results__footer">
+        <div className="dessert-results__note">
+          <span className="dessert-results__eyebrow">Lowest first</span>
+          {allOut ? (
+            <span className="dessert-results__verdict">
+              {winners.length === 0
+                ? 'Nobody was left standing.'
+                : winners.length === 1
+                  ? `Every count is out · ${byId.get(winners[0])?.name ?? 'one team'} takes it`
+                  : `Every count is out · ${winners
+                      .map((id) => byId.get(id)?.name ?? id)
+                      .join(' and ')} share it`}
+            </span>
+          ) : (
+            <span className="dessert-results__summary">
+              {revealed} of {order.length} revealed
+              {leaderId
+                ? ` · ${byId.get(leaderId)?.name ?? 'one team'} leads with ${counts[leaderId]} so far`
+                : ' · nothing turned yet'}
+            </span>
+          )}
+        </div>
+
+        {allOut ? (
+          <button type="button" className="dessert-results__payout" onClick={() => setPayout(true)}>
+            The house pays out →
+          </button>
+        ) : (
+          <button type="button" className="dessert-results__next" onClick={onRevealNext}>
+            <span className="dessert-results__pip-mark" aria-hidden="true">
+              ♦
+            </span>{' '}
+            Reveal next
+          </button>
+        )}
+      </footer>
+    </section>
   );
 }

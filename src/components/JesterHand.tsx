@@ -5,6 +5,11 @@
  * count can go below zero. The list is content, not code: it comes from
  * `final.json`'s `obviousList`.
  *
+ * The cards are dealt in from the deck one after another and turn face up;
+ * their RESTING state is the finished one — dealt, face up, in place — so a
+ * reload, or a browser that has been told to leave motion alone, lands on
+ * the opened hand rather than on an empty table.
+ *
  * Structure only: every visual decision belongs in src/theme/.
  */
 
@@ -17,16 +22,20 @@ interface JesterHandProps {
 export function JesterHand({ titles, onCount }: JesterHandProps) {
   return (
     <section className="jester-hand" aria-labelledby="jester-hand-heading">
-      <h3 className="jester-hand__title" id="jester-hand-heading">
-        The jester&rsquo;s final hand
-      </h3>
-      <p className="jester-hand__lead">
-        He saw your answers coming. Anything on his list does not count.
-      </p>
+      <div className="jester-hand__head">
+        <span className="jester-hand__eyebrow">Dessert · the jester&rsquo;s table</span>
+        <h3 className="jester-hand__title" id="jester-hand-heading">
+          The jester&rsquo;s final hand
+        </h3>
+        <p className="jester-hand__lead">
+          He saw your answers coming. Anything on his list does not count.
+        </p>
+      </div>
 
       <ol className="jester-hand__cards" data-count={titles.length}>
         {titles.map((title, i) => (
-          <li className="jester-hand__card" key={`${title}-${i}`}>
+          <li className="jester-hand__card" key={`${title}-${i}`} data-seat={i + 1}>
+            <span className="jester-hand__pip" aria-hidden="true" />
             <span className="jester-hand__number" aria-hidden="true">
               {i + 1}
             </span>
@@ -36,14 +45,17 @@ export function JesterHand({ titles, onCount }: JesterHandProps) {
         ))}
       </ol>
 
-      <p className="jester-hand__rule">
-        <span className="jester-hand__rule-label">The sealed list, opened</span>
-        Every answer on this list costs one from that team&rsquo;s count.
-      </p>
-
-      <button type="button" className="jester-hand__count" onClick={onCount}>
-        Count the anime &rarr;
-      </button>
+      <footer className="jester-hand__footer">
+        <div className="jester-hand__note">
+          <span className="jester-hand__rule-label">The sealed list, opened</span>
+          <span className="jester-hand__rule">
+            Every answer on this list costs one from that team&rsquo;s count
+          </span>
+        </div>
+        <button type="button" className="jester-hand__count" onClick={onCount}>
+          Count the anime →
+        </button>
+      </footer>
     </section>
   );
 }

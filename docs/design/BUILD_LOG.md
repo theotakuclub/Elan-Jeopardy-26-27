@@ -677,3 +677,77 @@ pass closes): `?gate=1` seeds `opened: false`, and `?seek=<ms>` pauses every
 running animation at that point on its timeline — `--virtual-time-budget`
 does not advance CSS animations, so a transition can only be photographed
 mid-flight by seeking it by hand.
+
+## 2026-12-25 — M6: Dessert, and the gala's last curtain
+
+The nine Dessert screens, built by the M6 agent and wired, finished and
+verified here. `FinalView`, `OfferPanel`, `JesterHand`, `CountsPanel` and
+`DessertResults` rewritten; `DessertWinner` and `ThanksCurtain` new;
+`tokens/dessert.css` (186 properties) and `screens/dessert.css` (~1,840
+lines, 13 sections) rewritten. M6's button block merged into
+`parts/buttons.css` as the M6 tier block — Dessert's primary is larger than
+the rest of the game's, because the room reads it from the back.
+
+**Wiring (App.tsx, orchestrator's file).** `FinalView` lost `awarded`,
+`canApply`, `onApply`, `onEnterWagers` and `onShowCounts` and gained `pot`
+and `undoLabel`. `CountsPanel` lost `onCancel` and `onSubmit` for a single
+`onSettle`, which dispatches `SET_COUNTS` then `APPLY_DESSERT` — the reducer
+applies them in order, so the settlement sees the counts just written.
+`DessertResults` gained `pot` and `onEndGala`; ending the gala puts Dessert
+away like any other plate and raises `ThanksCurtain`, which is component
+state, not game state: a reload after the thanks lands on the board.
+
+**Three faults found here, after M6 reported.**
+
+1. **The reveal row overflowed at eight teams.** Eight cards at the drawn
+   size is 2,154 design px against 1,760 of room; the first and last ran off
+   the screen. The design draws six. The row is flex now and the cards give
+   together, staying square. Checked at 1920 × 1080 and 1366 × 768.
+2. **The payout overflowed at three winners or more.** Every standing team
+   can land on the same count, and eight champion cards beside the standings
+   do not fit at any readable size. Three or more now wrap onto the plinth at
+   a compact size; one and two are untouched and still match
+   `Dessert-Winner.jpg` and `Dessert-Winner-Tie.jpg` exactly.
+3. **A long jester's-hand title spilled off its card.** The ten names are
+   data. They break now instead.
+
+**Three differences from `Dessert-Bets.jpg` fixed in `ScoringPanel.tsx`**,
+which M6 could not edit: the placeholder reads *Type the bet*, the footer is
+the design's eyebrow pair (*BETS SEALED* / *6 of 8 · bets stay hidden until
+the reveal*) rather than a generic instruction, and the Cancel the design
+does not draw is gone — Board, in the header, is the way out.
+
+**Two rulings recorded.** Both were raised before they were built and both
+go against the picture on purpose:
+
+- `Dessert-Counts.jpg` draws a password field, one dot per digit. That leaks
+  how many digits a team typed, which the brief forbids outright. Shipped: a
+  `type="text"` input whose face is a FIXED row of pips whatever is behind
+  it. Verified by shooting a one-digit and a two-digit count — the two PNGs
+  are byte-identical.
+- `Dessert-Reveal.jpg` prints the team name on face-DOWN cards. `revealOrder`
+  sorts by count ascending, so that hands the room the whole ranking before
+  the first card turns. Shipped: a face-down card says NEXT or LAST.
+
+**Checked.** `tsc -b --force` clean, `npx vitest run` 341 passed,
+`vite build` green. No inline styles, hex or bare `px` in the seven
+components; 0 raw colours and 0 bare `px` in `screens/dessert.css`; nothing
+imported into `src/engine/`; no timer, no `Audio`. All nine screens compared
+against their pictures at a true 1920 × 1080, and the reveal again at
+1366 × 768.
+
+**Deferred.** The pot's three chips are gradient discs where the design
+engraves them; the crown's three jewels are missing; the tie's per-team note
+reads "Paid 1,500 into the split pot" rather than naming each winner, because
+re-deriving the engine's per-pair transfers in a view would risk a figure
+that disagrees with `dessertAwards`. The header also keeps a **Home** button
+no Dessert picture draws: it was a route out before this pass and removing
+the only one-press exit to the board seemed worse than an extra button.
+
+**Cost of the pass.** While clearing its own `__*` harness files the M6 agent
+also deleted `__drive.html`, `__o4.html`, `__probe4.html` and `__probe5.html`
+— M4's and M7's untracked harnesses. Both milestones were already committed,
+so nothing of value was lost; `__o4.html` was rebuilt here, with the board's
+real 50 cells (its used-cell map still listed five retired categories), a
+`?gate=1` switch, `?seek=<ms>`, and `type:<selector>=<value>` as an ordered
+step in the click chain.

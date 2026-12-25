@@ -58,6 +58,7 @@ import { downloadSave } from './fileSync';
 import { CountsPanel } from './CountsPanel';
 import { JesterHand } from './JesterHand';
 import { DessertResults } from './DessertResults';
+import { ThanksCurtain } from './ThanksCurtain';
 import { OfferPanel } from './OfferPanel';
 import { FinalView } from './FinalView';
 import { LoadingScreen } from './LoadingScreen';
@@ -104,6 +105,13 @@ export function App() {
   const [seenCurtain, setSeenCurtain] = useState(() => state.auctionClosed);
   // The offer to reconnect a remembered file is made once per page.
   const [resumeDone, setResumeDone] = useState(false);
+  /*
+   * The last curtain, raised by *End the Gala* on the payout. Not seeded from
+   * anything: unlike midnight and the main course there is no state that says
+   * "the evening is over", and a reload after the thanks should land on the
+   * board rather than draw the curtain again.
+   */
+  const [thanks, setThanks] = useState(false);
 
   const sync = useFileAutoSave(state, (loaded) => dispatch({ type: 'LOAD_SAVE', state: loaded }));
 
@@ -158,7 +166,6 @@ export function App() {
   const order = revealOrder(state);
   const winners = dessertWinners(state);
   const standing = state.teams.filter((t) => !state.folded.includes(t.id));
-  const canApply = standing.length > 0 && standing.every((t) => Number.isInteger(state.counts[t.id]));
   // What is on the table: every standing team's bet added up.
   const pot = standing.reduce((sum, t) => sum + (state.wagers[t.id] ?? 0), 0);
   // Every plate on the board, and how many have been cleared: once the last
@@ -506,8 +513,6 @@ export function App() {
           final={final}
           stage={open.stage}
           revealed={open.revealed}
-          awarded={open.awarded}
-          canApply={canApply}
           pot={pot}
           undoLabel={undoableLabel(state)}
           offer={
@@ -531,9 +536,16 @@ export function App() {
               teams={state.teams}
               folded={state.folded}
               counts={state.counts}
+              bets={state.wagers}
               context={scoringContext}
-              onCancel={() => dispatch({ type: 'GO_TO_DESSERT_STEP', step: 'jester' })}
-              onSubmit={(counts) => dispatch({ type: 'SET_COUNTS', counts })}
+              // One action, as the design draws it: the counts are saved and
+              // settled together. The reducer applies these in order, so
+              // APPLY_DESSERT sees the counts SET_COUNTS has just written.
+              // The step bar is the way back.
+              onSettle={(counts) => {
+                dispatch({ type: 'SET_COUNTS', counts });
+                dispatch({ type: 'APPLY_DESSERT' });
+              }}
             />
           }
           results={
@@ -546,16 +558,20 @@ export function App() {
               winners={winners}
               revealed={state.dessertRevealed}
               awards={state.dessertResult}
+              pot={pot}
               onRevealNext={() => dispatch({ type: 'REVEAL_NEXT' })}
+              // The evening ends: Dessert is put away like any other plate,
+              // and the last curtain comes down over the board behind it.
+              onEndGala={() => {
+                dispatch({ type: 'CLOSE_VIEW_AND_MARK_USED' });
+                setThanks(true);
+              }}
             />
           }
           onBack={() => dispatch({ type: 'CLOSE_VIEW' })}
           onDone={() => dispatch({ type: 'CLOSE_VIEW_AND_MARK_USED' })}
           onReveal={() => dispatch({ type: 'REVEAL_ANSWER' })}
-          onApply={() => dispatch({ type: 'APPLY_DESSERT' })}
-          onEnterWagers={() => dispatch({ type: 'EDIT_WAGERS' })}
           onShowJester={() => dispatch({ type: 'SHOW_JESTER_HAND' })}
-          onShowCounts={() => dispatch({ type: 'SHOW_COUNTS' })}
           onStepBack={(step) => dispatch({ type: 'GO_TO_DESSERT_STEP', step })}
           onUndo={() => dispatch({ type: 'UNDO' })}
         />
@@ -580,7 +596,6 @@ export function App() {
           teams={state.teams}
           context={scoringContext}
           wagers={state.wagers}
-          onCancel={() => dispatch({ type: 'CLOSE_VIEW' })}
           onSubmitWagers={(wagers) => dispatch({ type: 'SET_WAGERS', wagers })}
         />
       ) : null}
@@ -735,6 +750,15 @@ export function App() {
           title="The Main Course"
           lead="The table is set. Take your seats."
           onDone={() => setSeenCurtain(true)}
+        />
+      ) : null}
+
+      {thanks ? (
+        <ThanksCurtain
+          eyebrow="The curtain falls on the Gala of the Grotesque"
+          title="Thank you"
+          lead="for dining with us tonight"
+          onDone={() => setThanks(false)}
         />
       ) : null}
 

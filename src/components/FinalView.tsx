@@ -8,10 +8,17 @@
  * never skipped. `data-stage` carries the step, so the theme can dress each
  * one without the component knowing anything about how it looks.
  *
+ * This file draws the table itself — the felt, the header, the step bar and
+ * Undo — and the one step that has no panel of its own: the clue. The other
+ * five steps are panels handed in as children, and each carries its own head
+ * and its own footer, so the line of copy that counts the bets lives in the
+ * component that holds the bets. The theme gives every one of those heads and
+ * footers the same geometry, so the host sees one unchanging chrome.
+ *
  * Structure only: every visual decision belongs in src/theme/.
  */
 import type { ReactNode } from 'react';
-import { DESSERT_STAGES, dessertStageIndex } from '../engine';
+import { DESSERT_STAGES, dessertStageIndex, formatScore } from '../engine';
 import type { DessertStage, FinalQuestionData } from '../engine';
 
 /** What the step bar calls each step. */
@@ -31,8 +38,7 @@ interface FinalViewProps {
   final: FinalQuestionData;
   stage: DessertStage;
   revealed: boolean;
-  awarded: boolean;
-  /** Every team's bet added up: what is on the table. */
+  /** Every standing team's bet added up: what is on the table. */
   pot: number;
   /** The jester's Offer, shown at the "offer" step. */
   offer: ReactNode;
@@ -40,19 +46,14 @@ interface FinalViewProps {
   jester: ReactNode;
   /** The counts sheet, shown at the "counts" step. */
   counts: ReactNode;
-  /** The reveal and settlement, shown at the "results" step. */
+  /** The reveal, the settlement and the winner, shown at the "results" step. */
   results: ReactNode;
-  /** Is there enough entered for Apply to mean anything? */
-  canApply: boolean;
   /** What Undo would take back, or null when there is nothing to take back. */
   undoLabel: string | null;
   onBack: () => void;
   onDone: () => void;
   onReveal: () => void;
-  onApply: () => void;
-  onEnterWagers: () => void;
   onShowJester: () => void;
-  onShowCounts: () => void;
   onStepBack: (step: DessertStage) => void;
   onUndo: () => void;
 }
@@ -61,25 +62,24 @@ export function FinalView({
   final,
   stage,
   revealed,
-  awarded,
   pot,
   offer,
   jester,
   counts,
   results,
-  canApply,
   undoLabel,
   onBack,
   onDone,
   onReveal,
-  onApply,
-  onEnterWagers,
   onShowJester,
-  onShowCounts,
   onStepBack,
   onUndo,
 }: FinalViewProps) {
   const here = dessertStageIndex(stage);
+
+  // Only two steps are drawn by this file; the other four hand in a panel
+  // that carries its own head, so a heading here would be said twice.
+  const ownHeading = stage === 'wager' || stage === 'clue';
 
   return (
     <section
@@ -89,23 +89,35 @@ export function FinalView({
       data-revealed={revealed ? 'true' : 'false'}
       role="dialog"
       aria-modal="true"
-      aria-labelledby="final-heading"
+      aria-label={`Dessert · ${final.category}`}
     >
+      <span className="final-view__edge" aria-hidden="true" />
+
       <header className="final-view__header">
-        <button
-          type="button"
-          className="final-view__close"
-          aria-label="Back to board without marking Dessert done"
-          onClick={onBack}
-        >
-          ← Board
-        </button>
+        <div className="final-view__exits">
+          <button
+            type="button"
+            className="final-view__close"
+            aria-label="Back to the board without marking Dessert played"
+            onClick={onBack}
+          >
+            ← Board
+          </button>
+          <button
+            type="button"
+            className="final-view__done"
+            aria-label="Leave Dessert and mark it played"
+            onClick={onDone}
+          >
+            Home
+          </button>
+        </div>
 
         <ol className="final-view__steps" data-step={stage}>
           {DESSERT_STAGES.map((step, i) => {
             const state = i < here ? 'done' : i === here ? 'now' : 'ahead';
             return (
-              <li className="final-view__step" key={step} data-state={state}>
+              <li className="final-view__step" key={step} data-state={state} data-seat={i + 1}>
                 <button
                   type="button"
                   className="final-view__step-button"
@@ -127,23 +139,28 @@ export function FinalView({
             className="final-view__undo"
             data-undo="true"
             disabled={undoLabel === null}
+            // undoableLabel() returns a whole sentence; the chip reads one word.
             title={undoLabel ?? undefined}
             onClick={onUndo}
           >
-            {undoLabel === null ? 'Undo' : `Undo: ${undoLabel}`}
+            Undo
           </button>
         </div>
       </header>
 
-      <div className="final-view__body">
-        <h2 className="final-view__heading" id="final-heading">
-          <span className="final-view__label">Dessert · {final.category}</span>
-          <span className="final-view__category">{final.prompt}</span>
-        </h2>
+      {ownHeading ? (
+        <div className="final-view__heading">
+          <span className="final-view__label">Dessert · the jester&rsquo;s table</span>
+          <h2 className="final-view__title">
+            {stage === 'wager' ? 'Place your bets' : final.category}
+          </h2>
+          {stage === 'clue' ? <p className="final-view__lead">{final.prompt}</p> : null}
+        </div>
+      ) : null}
 
+      <div className="final-view__body">
         <p className="final-view__wager-notice">
-          Every bet goes in first, in secret. Press “Enter bets” to type them — the prompts stay
-          hidden until they are all in.
+          Every bet goes in first, in secret — the prompts stay hidden until they are all in.
         </p>
 
         {stage === 'offer' ? offer : null}
@@ -152,70 +169,65 @@ export function FinalView({
         {stage === 'results' ? results : null}
 
         {stage === 'clue' ? (
-          <>
+          <div className="final-view__table">
             <ol className="final-view__prompts" data-count={final.prompts.length}>
               {final.prompts.map((text, i) => (
-                <li className="final-view__prompt-card" key={`${text}-${i}`} data-card={PROMPT_LABELS[i] ?? i + 1}>
+                <li
+                  className="final-view__prompt-card"
+                  key={`${text}-${i}`}
+                  data-card={PROMPT_LABELS[i] ?? i + 1}
+                  data-seat={i + 1}
+                >
                   <span className="final-view__prompt-letter" aria-hidden="true">
                     {PROMPT_LABELS[i] ?? i + 1}
                   </span>
-                  <span className="final-view__prompt-label">Prompt {PROMPT_LABELS[i] ?? i + 1}</span>
+                  <span className="final-view__prompt-pip" aria-hidden="true" />
+                  <span className="final-view__prompt-label">
+                    Prompt {PROMPT_LABELS[i] ?? i + 1}
+                  </span>
                   <span className="final-view__prompt-text">{text}</span>
                 </li>
               ))}
             </ol>
             <p className="final-view__pot">
+              <span className="final-view__pot-chips" aria-hidden="true" />
               <span className="final-view__pot-label">The pot</span>
-              <span className="final-view__pot-amount">{pot.toLocaleString('en-US')}</span>
+              <span className="final-view__pot-amount">{formatScore(pot)}</span>
             </p>
+          </div>
+        ) : null}
+      </div>
+
+      {stage === 'clue' ? (
+        <footer className="final-view__footer">
+          <div className="final-view__note">
             <ul className="final-view__rules">
               <li className="final-view__rule">Romaji or English both count</li>
               <li className="final-view__rule">Sequels count once</li>
-              <li className="final-view__rule">Each anime on the jester&rsquo;s sealed list: &minus;1</li>
+              <li className="final-view__rule">
+                Each anime on the jester&rsquo;s sealed list: &minus;1
+              </li>
             </ul>
-          </>
-        ) : null}
+            <div
+              className="final-view__answer"
+              data-revealed={revealed ? 'true' : 'false'}
+              aria-live="polite"
+            >
+              <button type="button" className="final-view__reveal-button" onClick={onReveal}>
+                Scoring rule
+              </button>
+              <p className="final-view__answer-label">How the lists are checked</p>
+              {final.answer.text ? (
+                <p className="final-view__answer-text">{final.answer.text}</p>
+              ) : null}
+            </div>
+          </div>
 
-        <div className="final-view__answer" data-revealed={revealed ? 'true' : 'false'} aria-live="polite">
-          <button type="button" className="final-view__reveal-button" onClick={onReveal}>
-            Show the scoring rule
-          </button>
-          <p className="final-view__answer-label">How the lists are checked</p>
-          {final.answer.text ? <p className="final-view__answer-text">{final.answer.text}</p> : null}
-        </div>
-      </div>
-
-      <footer className="final-view__footer">
-        <button type="button" className="final-view__wager-button" aria-haspopup="dialog" onClick={onEnterWagers}>
-          {stage === 'wager' ? 'Enter bets' : 'Edit bets'}
-        </button>
-
-        {stage === 'clue' ? (
           <button type="button" className="final-view__advance" onClick={onShowJester}>
             Time is up · the jester&rsquo;s hand →
           </button>
-        ) : null}
-        {stage === 'jester' ? (
-          <button type="button" className="final-view__advance" onClick={onShowCounts}>
-            Count the anime →
-          </button>
-        ) : null}
-        {stage === 'counts' || stage === 'results' ? (
-          <button
-            type="button"
-            className="final-view__award-button"
-            data-awarded={awarded ? 'true' : 'false'}
-            disabled={!canApply}
-            onClick={onApply}
-          >
-            {awarded ? 'Settled' : 'Settle the table'}
-          </button>
-        ) : null}
-
-        <button type="button" className="final-view__done" onClick={onDone}>
-          Home
-        </button>
-      </footer>
+        </footer>
+      ) : null}
     </section>
   );
 }

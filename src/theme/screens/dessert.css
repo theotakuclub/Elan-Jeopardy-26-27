@@ -9,4 +9,1903 @@
    animations off, so the resting declaration is what a reduced-motion
    browser — and a reload — lands on. fill-mode: forwards is not a way to
    reach a resting style.
+
+   Reading order:
+     1. the table           the felt, its gold frame, the header, the steps
+     2. the shared chrome   every step's head and every step's footer
+     3. the playing card    one card, worn by five screens
+     4. the sealed boxes    bets and counts, which never show a digit
+     5. the bets            .scoring-panel[data-mode='wager']
+     6. the Offer           .offer
+     7. the clue            the three dealt prompts and the pot
+     8. the jester's hand   .jester-hand
+     9. the counts          .scoring-panel[data-mode='counts']
+    10. the reveal          .dessert-results, and the slow turn
+    11. the payout          .dessert-winner
+    12. the last curtain    .thanks
+    13. buttons             for the orchestrator to merge into parts/
    ========================================================================== */
+
+/* ==========================================================================
+   1. THE TABLE
+   ========================================================================== */
+
+.final-view {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  padding: var(--dessert-frame-pad);
+  background: var(--felt-room);
+  font-family: var(--font-sans);
+  color: var(--ink);
+}
+
+/* The felt and its gold frame, drawn behind everything. The rings are box
+   shadows so they sit in the 22px margin the room leaves around the cloth. */
+.final-view__edge {
+  position: absolute;
+  inset: var(--dessert-frame-pad);
+  border-radius: var(--dessert-frame-radius);
+  background: var(--felt-cloth);
+  box-shadow:
+    0 0 0 calc(4 * var(--step)) var(--felt-frame-gold),
+    0 0 0 calc(9 * var(--step)) var(--felt-frame-dark),
+    0 0 0 calc(11 * var(--step)) var(--felt-frame-brass),
+    inset 0 0 calc(120 * var(--step)) var(--felt-vignette),
+    inset 0 0 0 calc(2 * var(--step)) var(--felt-frame-inner);
+  pointer-events: none;
+}
+.final-view__edge::after {
+  content: '';
+  position: absolute;
+  inset: var(--dessert-frame-inset);
+  border-radius: var(--dessert-frame-inner-radius);
+  border: var(--border-width) solid var(--felt-frame-hair);
+}
+
+/* Two suits ghosted on the cloth, behind the Offer only. */
+.final-view[data-stage='offer'] .final-view__edge::before,
+.final-view[data-stage='offer'] .final-view__header::after {
+  position: absolute;
+  font-family: var(--font-clue);
+  font-size: var(--felt-mark-size);
+  line-height: 1;
+  pointer-events: none;
+}
+.final-view[data-stage='offer'] .final-view__edge::before {
+  content: '\2663';
+  left: var(--felt-mark-left);
+  top: var(--felt-mark-top);
+  color: var(--felt-mark-pale);
+  transform: var(--felt-mark-tilt-left);
+}
+.final-view[data-stage='offer'] .final-view__header::after {
+  content: '\2665';
+  right: var(--felt-mark-right);
+  top: var(--felt-mark-top-right);
+  color: var(--felt-mark-red);
+  transform: var(--felt-mark-tilt-right);
+  z-index: 0;
+}
+
+/* The rows are named rather than left to auto-placement: four of the six
+   steps draw no heading and no footer of their own, and an auto-placed body
+   would land in an `auto` row and collapse to its content. */
+.final-view__header { position: relative; grid-row: 1; }
+.final-view__heading { position: relative; grid-row: 2; }
+.final-view__body { position: relative; grid-row: 3; }
+.final-view__footer { position: relative; grid-row: 4; }
+
+.final-view__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: var(--dessert-header-height);
+  padding: 0 var(--dessert-header-pad);
+}
+.final-view__exits {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--step));
+  flex-shrink: 0;
+}
+.final-view__actions {
+  margin-inline-start: 0;
+  flex-shrink: 0;
+}
+
+/* --- The step bar: six chips, one per step, each wearing a suit --------- */
+.final-view__steps {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--step));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+.final-view__step {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--step));
+}
+.final-view__step + .final-view__step::before {
+  content: '';
+  width: calc(18 * var(--step));
+  height: var(--border-width);
+  background: var(--felt-rule);
+}
+.final-view__step-button {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--step));
+  height: var(--dessert-chip-height);
+  min-height: var(--dessert-chip-height);
+  padding: 0 calc(16 * var(--step)) 0 calc(10 * var(--step));
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-dessert-step);
+  font-weight: var(--font-weight-black);
+  white-space: nowrap;
+}
+.final-view__step-button::before {
+  content: var(--seat-suit);
+  font-family: var(--font-clue);
+  font-size: var(--font-size-dessert-suit);
+  line-height: 1;
+}
+
+/* --- The heading: eyebrow, shimmering title, one italic line ----------- */
+.final-view__heading,
+.offer__head,
+.jester-hand__head,
+.scoring-panel[data-mode='counts'] .scoring-panel__header,
+.dessert-results__head,
+.dessert-winner__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(8 * var(--step));
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 var(--dessert-page-pad);
+  text-align: center;
+}
+.final-view[data-stage='wager'] .final-view__heading {
+  height: var(--dessert-heading-height);
+}
+
+.final-view__label,
+.offer__eyebrow,
+.jester-hand__eyebrow,
+.jester-hand__rule-label,
+.scoring-panel[data-mode='counts'] .scoring-panel__eyebrow,
+.scoring-panel[data-mode='wager'] .scoring-panel__eyebrow,
+.dessert-results__eyebrow,
+.dessert-winner__eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-table-eyebrow);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--gold-400);
+}
+
+.final-view__title,
+.offer__title,
+.jester-hand__title,
+.scoring-panel[data-mode='counts'] .scoring-panel__title,
+.dessert-results__title,
+.dessert-winner__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-dessert-headline);
+  font-weight: var(--font-weight-black);
+  line-height: 1.05;
+  letter-spacing: var(--letter-spacing-caps);
+  background-image: var(--gold-shimmer-night);
+  background-size: 300% 100%;
+  background-position: 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: dessert-shimmer 6s ease-in-out infinite;
+}
+@keyframes dessert-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  55%,
+  100% {
+    background-position: 0 0;
+  }
+}
+
+.final-view__lead,
+.offer__lead,
+.jester-hand__lead,
+.scoring-panel[data-mode='counts'] .scoring-panel__lead,
+.dessert-results__lead,
+.dessert-winner__lead {
+  margin: 0;
+  max-width: none;
+  font-family: var(--font-clue);
+  font-size: var(--font-size-dessert-sub);
+  font-style: italic;
+  color: var(--cream-500);
+}
+
+/* --- The body. Each step's panel fills it and runs its own footer. ----- */
+.final-view__body {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
+}
+.offer,
+.jester-hand,
+.dessert-results,
+.dessert-winner,
+.final-view__table,
+.scoring-panel[data-mode='counts'] .scoring-panel__sheet {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The bet notice is the one thing the wager step says in the body; the sheet
+   is an overlay above it, so the notice never shows. */
+.final-view__wager-notice {
+  display: none;
+}
+
+/* ==========================================================================
+   2. THE SHARED CHROME: one footer bar, whichever panel draws it
+   ========================================================================== */
+
+.final-view__footer,
+.offer__footer,
+.jester-hand__footer,
+.scoring-panel[data-mode='counts'] .scoring-panel__footer,
+.dessert-results__footer,
+.dessert-winner__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: calc(24 * var(--step));
+  flex-shrink: 0;
+  height: var(--dessert-footer-height);
+  padding: 0 var(--dessert-page-pad) calc(14 * var(--step));
+}
+
+.final-view__note,
+.offer__note,
+.jester-hand__note,
+.scoring-panel[data-mode='counts'] .scoring-panel__note,
+.scoring-panel[data-mode='wager'] .scoring-panel__note,
+.dessert-results__note,
+.dessert-winner__note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(4 * var(--step));
+  min-width: 0;
+  margin-right: auto;
+  text-align: left;
+}
+
+.offer__summary,
+.jester-hand__rule,
+.scoring-panel[data-mode='counts'] .scoring-panel__summary,
+.dessert-results__summary,
+.dessert-results__verdict,
+.dessert-winner__verdict {
+  margin: 0;
+  font-size: var(--font-size-dessert-footer);
+  font-weight: var(--font-weight-black);
+  color: var(--ink);
+}
+
+.jester-hand__rule-label,
+.scoring-panel[data-mode='counts'] .scoring-panel__note .scoring-panel__eyebrow,
+.scoring-panel[data-mode='wager'] .scoring-panel__note .scoring-panel__eyebrow,
+.offer__note .offer__eyebrow,
+.dessert-results__note .dessert-results__eyebrow,
+.dessert-winner__note .dessert-winner__eyebrow {
+  font-size: var(--font-size-dessert-footer-label);
+  letter-spacing: calc(0.18em);
+}
+
+.scoring-panel[data-mode='counts'] .scoring-panel__summary[data-invalid='true'] {
+  color: var(--negative);
+}
+
+/* ==========================================================================
+   3. THE PLAYING CARD — ivory stock, a seat pip in each corner
+   ========================================================================== */
+
+.scoring-panel[data-mode='wager'] .scoring-panel__row,
+.scoring-panel[data-mode='counts'] .scoring-panel__row,
+.offer__team,
+.jester-hand__card,
+.dessert-winner__card,
+.dessert-results__face[data-face='front'],
+.final-view__prompt-card {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--step));
+  padding: var(--dessert-card-pad);
+  border: var(--border-width) solid var(--card-edge);
+  border-radius: var(--dessert-card-radius);
+  background: var(--card-stock);
+  box-shadow: var(--card-shadow);
+  color: var(--card-ink);
+}
+
+/* The two corners: the seat number over its suit at the top left, and the
+   suit alone, upside down, at the bottom right — as a real card is printed.
+   Both are drawn from --seat-suit, so no markup carries a glyph. */
+.scoring-panel[data-mode='wager'] .scoring-panel__row::before,
+.scoring-panel[data-mode='counts'] .scoring-panel__row::before,
+.offer__team::before,
+.jester-hand__card::before,
+.dessert-winner__card::before {
+  content: attr(data-seat) '\A' var(--seat-suit);
+  position: absolute;
+  left: calc(14 * var(--step));
+  top: calc(12 * var(--step));
+  white-space: pre;
+  text-align: center;
+  line-height: 1;
+  font-family: var(--font-clue);
+  font-size: var(--font-size-dessert-pip);
+  font-weight: var(--font-weight-bold);
+  color: var(--seat-ink);
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__row::after,
+.scoring-panel[data-mode='counts'] .scoring-panel__row::after,
+.offer__team::after,
+.jester-hand__card::after,
+.dessert-winner__card::after {
+  content: var(--seat-suit);
+  position: absolute;
+  right: calc(14 * var(--step));
+  bottom: calc(10 * var(--step));
+  line-height: 1;
+  font-family: var(--font-clue);
+  font-size: var(--font-size-dessert-pip);
+  color: var(--seat-ink);
+  transform: rotate(180deg);
+}
+
+/* The card's top line: the team on the left, its figure on the right. */
+.scoring-panel[data-mode='wager'] .scoring-panel__team,
+.scoring-panel[data-mode='counts'] .scoring-panel__team,
+.offer__line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(10 * var(--step));
+  min-width: 0;
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__name,
+.scoring-panel[data-mode='counts'] .scoring-panel__name,
+.offer__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-dessert-card-name);
+  font-weight: var(--font-weight-black);
+  color: var(--card-ink);
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__score,
+.offer__score {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: var(--font-size-dessert-card-name);
+  font-weight: var(--font-weight-black);
+  color: var(--card-ink);
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__score[data-negative='true'],
+.offer__score[data-negative='true'] {
+  color: var(--card-pip-red);
+}
+
+/* The quiet caption under the box. */
+.scoring-panel[data-mode='wager'] .scoring-panel__limit,
+.scoring-panel[data-mode='counts'] .scoring-panel__limit,
+.scoring-panel[data-mode='counts'] .scoring-panel__state,
+.offer__state,
+.dessert-results__bet {
+  font-size: var(--font-size-dessert-card-note);
+  font-weight: var(--font-weight-bold);
+  color: var(--card-ink-quiet);
+}
+
+/* ==========================================================================
+   4. THE SEALED BOXES
+
+   A bet and a count NEVER show a digit, and never show how MANY digits:
+   the box wears a fixed face of four pips whatever is behind it. The value
+   is in the input, not in the picture of it.
+   ========================================================================== */
+
+.scoring-panel[data-mode='wager'] .scoring-panel__custom-input,
+.scoring-panel[data-mode='counts'] .scoring-panel__custom-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--dessert-slot-height);
+  padding: 0 calc(16 * var(--step));
+  border-radius: var(--dessert-slot-radius);
+  font-family: var(--font-clue);
+  font-size: var(--font-size-dessert-secret);
+  letter-spacing: calc(0.3em);
+  outline: none;
+}
+
+/* Empty: a dashed gold box inviting the figure in. */
+.scoring-panel[data-mode='wager'] .scoring-panel__custom-input:placeholder-shown {
+  background-color: var(--bet-empty);
+  background-image: none;
+  border: calc(2 * var(--step)) dashed var(--bet-empty-edge);
+  color: var(--card-ink);
+  caret-color: var(--card-ink);
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__custom-input::placeholder {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-dessert-winner-line);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: normal;
+  color: var(--bet-placeholder);
+}
+
+/* Entered: a dark slot with FOUR pips — not one per digit. */
+.scoring-panel[data-mode='wager'] .scoring-panel__custom-input:not(:placeholder-shown),
+.scoring-panel[data-mode='counts'] .scoring-panel__custom-input:not(:placeholder-shown) {
+  color: transparent;
+  caret-color: transparent;
+  background-image:
+    radial-gradient(circle, var(--pip-ink) 0 50%, transparent 50%),
+    radial-gradient(circle, var(--pip-ink) 0 50%, transparent 50%),
+    radial-gradient(circle, var(--pip-ink) 0 50%, transparent 50%),
+    radial-gradient(circle, var(--pip-ink) 0 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-size: var(--pip-size) var(--pip-size);
+  background-position:
+    var(--pip-start) 50%,
+    calc(var(--pip-start) + var(--pip-gap)) 50%,
+    calc(var(--pip-start) + 2 * var(--pip-gap)) 50%,
+    calc(var(--pip-start) + 3 * var(--pip-gap)) 50%;
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__custom-input:not(:placeholder-shown) {
+  background-color: var(--felt-slot);
+  border: var(--border-width) solid var(--felt-slot-edge);
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__custom-input:focus,
+.scoring-panel[data-mode='counts'] .scoring-panel__custom-input:focus {
+  box-shadow: var(--secret-focus);
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__custom-input[data-invalid='true'],
+.scoring-panel[data-mode='counts'] .scoring-panel__custom-input[data-invalid='true'] {
+  border-color: var(--card-pip-red);
+}
+
+/* "Sealed", once a bet is in: the host's only confirmation, and it says
+   nothing about the figure. It hangs off the name line rather than the card,
+   which has both its corners spoken for by the suit. */
+.scoring-panel[data-mode='wager']
+  .scoring-panel__row:has(.scoring-panel__custom-input:not(:placeholder-shown))
+  .scoring-panel__team::after {
+  content: '\2713\00a0Sealed';
+  position: absolute;
+  right: calc(36 * var(--step));
+  top: calc(82 * var(--step));
+  font-family: var(--font-sans);
+  font-size: var(--font-size-dessert-card-note);
+  font-weight: var(--font-weight-black);
+  color: var(--sealed-ink);
+}
+
+/* The bet sheet's rows carry no seat of their own — the sheet is the
+   orchestrator's file — so the card counts itself and picks its suit from
+   where it sits. Eight teams, four suits, round again. */
+.scoring-panel[data-mode='wager'] .scoring-panel__rows {
+  counter-reset: seat;
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__row {
+  counter-increment: seat;
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__row::before {
+  content: counter(seat) '\A' var(--seat-suit);
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__row:nth-child(4n + 1) {
+  --seat-suit: '\2660';
+  --seat-ink: var(--card-pip-black);
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__row:nth-child(4n + 2) {
+  --seat-suit: '\2665';
+  --seat-ink: var(--card-pip-red);
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__row:nth-child(4n + 3) {
+  --seat-suit: '\2666';
+  --seat-ink: var(--card-pip-red);
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__row:nth-child(4n + 4) {
+  --seat-suit: '\2663';
+  --seat-ink: var(--card-pip-black);
+}
+
+/* The counts box: the same sealed face, with the struck-through eye that
+   says out loud that nothing here is being shown. */
+.scoring-panel[data-mode='counts'] .scoring-panel__secret {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: calc(64 * var(--step));
+  border-radius: var(--dessert-slot-radius);
+  background: var(--felt-slot);
+  border: var(--border-width) solid var(--felt-slot-edge);
+}
+.scoring-panel[data-mode='counts'] .scoring-panel__secret::after {
+  content: '';
+  position: absolute;
+  right: calc(18 * var(--step));
+  width: var(--dessert-icon);
+  height: var(--dessert-icon);
+  background: var(--sealed-ink);
+  mask: url('../media/eye-off.svg') center / contain no-repeat;
+  -webkit-mask: url('../media/eye-off.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+.scoring-panel[data-mode='counts'] .scoring-panel__custom-input {
+  flex: 1;
+  height: 100%;
+  padding: 0 calc(56 * var(--step)) 0 calc(18 * var(--step));
+  border: none;
+  background-color: transparent;
+  color: var(--pip-ink);
+}
+.scoring-panel[data-mode='counts'] .scoring-panel__custom-input::placeholder {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-dessert-exit);
+  letter-spacing: normal;
+  color: var(--count-placeholder);
+}
+
+/* ==========================================================================
+   5. THE BETS — Dessert-Bets
+
+   The bet sheet is a sibling of the table, not a child of it, so it is
+   placed over the felt in exactly the room the body and footer would have
+   had. Only the sheet takes the pointer, so the step bar, Undo and Board
+   stay live underneath.
+   ========================================================================== */
+
+.scoring-panel[data-mode='wager'] {
+  position: fixed;
+  top: calc(
+    var(--dessert-frame-pad) + var(--dessert-header-height) + var(--dessert-heading-height)
+  );
+  right: var(--dessert-frame-pad);
+  bottom: var(--dessert-frame-pad);
+  left: var(--dessert-frame-pad);
+  z-index: calc(var(--z-overlay) + 1);
+  display: flex;
+  align-items: stretch;
+  background: none;
+  pointer-events: none;
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__header {
+  display: none;
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+  background: none;
+  box-shadow: none;
+  pointer-events: auto;
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__rows,
+.scoring-panel[data-mode='counts'] .scoring-panel__rows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(4, var(--table-card-width));
+  grid-auto-rows: var(--dessert-card-height);
+  justify-content: center;
+  align-content: center;
+  gap: var(--dessert-card-gap);
+  padding: calc(18 * var(--step)) var(--dessert-page-pad) 0;
+  background: none;
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(24 * var(--step));
+  flex-shrink: 0;
+  height: var(--dessert-footer-height);
+  padding: 0 var(--dessert-page-pad) calc(14 * var(--step));
+  background: none;
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__summary {
+  margin: 0;
+  font-size: var(--font-size-dessert-footer);
+  font-weight: var(--font-weight-black);
+  color: var(--ink);
+}
+.scoring-panel[data-mode='wager'] .scoring-panel__summary[data-invalid='true'] {
+  color: var(--negative);
+}
+
+/* ==========================================================================
+   6. THE OFFER — Dessert-Offer
+   ========================================================================== */
+
+.offer__teams {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(4, var(--table-card-width));
+  grid-auto-rows: var(--dessert-card-height);
+  justify-content: center;
+  align-content: center;
+  gap: var(--dessert-card-gap);
+  padding: calc(18 * var(--step)) var(--dessert-page-pad) 0;
+}
+
+/* A team being offered the way out is lit; the rest of the room is laid
+   face down and faded, because there is nothing to decide about it. */
+.offer__team[data-offer-eligible='true'] {
+  border-color: var(--gold-500);
+  box-shadow: var(--card-lit);
+}
+.offer__team[data-offer-eligible='false'] {
+  opacity: var(--card-dim);
+  filter: saturate(var(--card-dim-saturation));
+}
+
+.offer__choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(10 * var(--step));
+}
+.offer__fold,
+.offer__stay {
+  min-height: var(--dessert-slot-height);
+  padding: 0 calc(10 * var(--step));
+  border-radius: var(--dessert-slot-radius);
+  font-size: var(--font-size-dessert-card-note);
+  font-weight: var(--font-weight-black);
+  white-space: nowrap;
+}
+.offer__team[data-folded='true'] .offer__state {
+  color: var(--card-ink-gold);
+}
+
+/* ==========================================================================
+   7. THE CLUE — Dessert-Clue: three cards dealt, and the pot beside them
+   ========================================================================== */
+
+.final-view__table {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: calc(40 * var(--step));
+  padding: calc(18 * var(--step)) var(--dessert-page-pad) 0;
+}
+
+.final-view__prompts {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: calc(24 * var(--step));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.final-view__prompt-card {
+  align-items: center;
+  justify-content: flex-start;
+  width: var(--dessert-prompt-width);
+  height: var(--dessert-prompt-height);
+  padding: calc(26 * var(--step)) calc(24 * var(--step));
+  text-align: center;
+}
+.final-view__prompt-letter {
+  position: absolute;
+  left: calc(22 * var(--step));
+  top: calc(18 * var(--step));
+  font-family: var(--font-display);
+  font-size: var(--font-size-dessert-prompt-letter);
+  font-weight: var(--font-weight-black);
+  line-height: 1;
+  color: var(--seat-ink);
+}
+.final-view__prompt-letter::after {
+  content: '\A' var(--seat-suit);
+  white-space: pre;
+  font-family: var(--font-clue);
+  font-size: var(--font-size-dessert-card-note);
+}
+/* The big suit in the middle of the card. */
+.final-view__prompt-pip {
+  margin-top: calc(60 * var(--step));
+  font-family: var(--font-clue);
+  font-size: var(--font-size-dessert-prompt-suit);
+  line-height: 1;
+  color: var(--seat-ink);
+}
+.final-view__prompt-pip::before {
+  content: var(--seat-suit);
+}
+.final-view__prompt-label {
+  margin-top: calc(18 * var(--step));
+  font-size: var(--font-size-dessert-prompt-label);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--card-ink-gold);
+}
+.final-view__prompt-text {
+  font-family: var(--font-clue);
+  font-size: var(--font-size-dessert-prompt-text);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  color: var(--card-ink);
+}
+/* The upside-down letter in the far corner, as a real card prints it. */
+.final-view__prompt-card::after {
+  content: attr(data-card) '\A' var(--seat-suit);
+  position: absolute;
+  right: calc(22 * var(--step));
+  bottom: calc(18 * var(--step));
+  white-space: pre;
+  text-align: center;
+  line-height: 1;
+  font-family: var(--font-display);
+  font-size: var(--font-size-dessert-prompt-letter);
+  font-weight: var(--font-weight-black);
+  color: var(--seat-ink);
+  transform: rotate(180deg);
+}
+
+/* --- The pot: a stack of chips under a figure -------------------------- */
+.final-view__pot,
+.dessert-results__pot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(6 * var(--step));
+  margin: 0;
+  flex-shrink: 0;
+}
+.final-view__pot-chips,
+.dessert-results__pot-chips {
+  position: relative;
+  width: calc(170 * var(--step));
+  height: var(--dessert-pot-size);
+  animation: dessert-pot-glow 3.4s ease-in-out infinite;
+  filter: var(--pot-glow-low);
+}
+@keyframes dessert-pot-glow {
+  0%,
+  100% {
+    filter: var(--pot-glow-low);
+  }
+  50% {
+    filter: var(--pot-glow-high);
+  }
+}
+.final-view__pot-chips::before,
+.final-view__pot-chips::after,
+.dessert-results__pot-chips::before,
+.dessert-results__pot-chips::after {
+  content: '';
+  position: absolute;
+  width: var(--dessert-chip-size);
+  height: var(--dessert-chip-size);
+  border-radius: 50%;
+  box-shadow: var(--chip-shadow);
+}
+.final-view__pot-chips::before,
+.dessert-results__pot-chips::before {
+  left: calc(14 * var(--step));
+  top: calc(44 * var(--step));
+  background: var(--chip-gold);
+  border: calc(6 * var(--step)) dashed var(--chip-rim-gold);
+  transform: rotate(-17deg);
+}
+.final-view__pot-chips::after,
+.dessert-results__pot-chips::after {
+  right: calc(14 * var(--step));
+  top: calc(40 * var(--step));
+  background: var(--chip-copper);
+  border: calc(6 * var(--step)) dashed var(--chip-rim-copper);
+  transform: rotate(23deg);
+}
+/* The chip on top of the stack, drawn on the element itself. It has to be a
+   closest-side disc: a plain radial-gradient paints the whole box. */
+.final-view__pot-chips,
+.dessert-results__pot-chips {
+  background-image: var(--chip-silver-disc);
+  background-repeat: no-repeat;
+  background-position: center calc(14 * var(--step));
+  background-size: var(--dessert-chip-size) var(--dessert-chip-size);
+}
+
+.final-view__pot-label,
+.dessert-results__pot-label {
+  font-size: var(--font-size-dessert-pot-label);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--gold-400);
+}
+.final-view__pot-amount,
+.dessert-results__pot-amount {
+  font-family: var(--font-display);
+  font-size: var(--font-size-dessert-pot);
+  font-weight: var(--font-weight-black);
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* --- The three reminders along the foot of the clue -------------------- */
+.final-view[data-stage='clue'] .final-view__note {
+  flex-direction: row;
+  align-items: center;
+  gap: calc(14 * var(--step));
+  flex-wrap: wrap;
+}
+.final-view__rules {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(10 * var(--step));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.final-view__rule {
+  height: var(--dessert-exit-height);
+  display: flex;
+  align-items: center;
+  padding: 0 calc(16 * var(--step));
+  border: var(--border-width) solid var(--felt-chip-edge);
+  border-radius: var(--radius-lg);
+  background: var(--felt-chip-quiet);
+  font-size: var(--font-size-dessert-exit);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink);
+}
+
+/* The scoring rule sits where the reminders are, and takes their place.
+   base.css draws it as a full-width dashed slab; on the felt it is one more
+   chip in the row, so the width, the slab and the dashes all come off. */
+.final-view__answer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: calc(12 * var(--step));
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+}
+.final-view:not([data-stage='clue']) .final-view__answer,
+.final-view[data-revealed='true'] .final-view__rules {
+  display: none;
+}
+.final-view__answer-label {
+  margin: 0;
+  font-size: var(--font-size-dessert-footer-label);
+  font-weight: var(--font-weight-black);
+  letter-spacing: calc(0.18em);
+  text-transform: uppercase;
+  color: var(--gold-400);
+}
+.final-view__answer-text {
+  margin: 0;
+  max-width: calc(900 * var(--step));
+  font-family: var(--font-clue);
+  font-size: var(--font-size-dessert-exit);
+  color: var(--ink);
+}
+.final-view__answer[data-revealed='true'] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(2 * var(--step));
+}
+
+/* ==========================================================================
+   8. THE JESTER'S HAND — Dessert-Jester
+
+   Ten small cards dealt off the deck one after another. They REST dealt and
+   face up; the keyframes hold the deck, the throw and the turn.
+   ========================================================================== */
+
+.jester-hand__cards {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(5, var(--dessert-hand-width));
+  grid-auto-rows: var(--dessert-hand-height);
+  justify-content: center;
+  align-content: start;
+  column-gap: calc(26 * var(--step));
+  row-gap: calc(22 * var(--step));
+  margin: 0;
+  padding: calc(18 * var(--step)) var(--dessert-page-pad) 0;
+  list-style: none;
+  perspective: var(--thanks-perspective);
+}
+.jester-hand__card {
+  justify-content: center;
+  padding: calc(14 * var(--step)) calc(18 * var(--step)) calc(12 * var(--step))
+    calc(44 * var(--step));
+  transform: none;
+  opacity: 1;
+  animation: dessert-deal var(--duration-deal) var(--easing-deal);
+}
+@keyframes dessert-deal {
+  0% {
+    transform: translate(0, calc(-760 * var(--step))) rotate(-38deg) scale(0.55);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0) rotate(0) scale(1);
+    opacity: 1;
+  }
+}
+.jester-hand__card:nth-child(1) { animation-delay: calc(0 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(2) { animation-delay: calc(1 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(3) { animation-delay: calc(2 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(4) { animation-delay: calc(3 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(5) { animation-delay: calc(4 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(6) { animation-delay: calc(5 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(7) { animation-delay: calc(6 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(8) { animation-delay: calc(7 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(9) { animation-delay: calc(8 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(10) { animation-delay: calc(9 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(11) { animation-delay: calc(10 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(12) { animation-delay: calc(11 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(13) { animation-delay: calc(12 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(14) { animation-delay: calc(13 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(15) { animation-delay: calc(14 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(16) { animation-delay: calc(15 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(17) { animation-delay: calc(16 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(18) { animation-delay: calc(17 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(19) { animation-delay: calc(18 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(20) { animation-delay: calc(19 * var(--duration-deal-step)); }
+
+/* A longer list is dealt smaller rather than off the table. */
+.jester-hand__cards[data-count='11'],
+.jester-hand__cards[data-count='12'],
+.jester-hand__cards[data-count='13'],
+.jester-hand__cards[data-count='14'],
+.jester-hand__cards[data-count='15'],
+.jester-hand__cards[data-count='16'],
+.jester-hand__cards[data-count='17'],
+.jester-hand__cards[data-count='18'],
+.jester-hand__cards[data-count='19'],
+.jester-hand__cards[data-count='20'] {
+  grid-template-columns: repeat(7, calc(200 * var(--step)));
+  grid-auto-rows: calc(140 * var(--step));
+}
+
+.jester-hand__number {
+  position: absolute;
+  left: calc(14 * var(--step));
+  top: calc(10 * var(--step));
+  opacity: 0;
+}
+.jester-hand__name {
+  font-family: var(--font-clue);
+  font-size: var(--font-size-dessert-hand-name);
+  font-weight: var(--font-weight-black);
+  line-height: 1.15;
+  color: var(--card-ink);
+  /* The ten names are data, and nothing stops one being longer than the
+     card. A title that will not fit breaks rather than spilling onto the
+     felt — a card with words hanging off it looks broken, a card with a
+     tight wrap only looks full. */
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.jester-hand__cost {
+  position: absolute;
+  right: calc(16 * var(--step));
+  bottom: calc(12 * var(--step));
+  font-family: var(--font-sans);
+  font-size: var(--font-size-dessert-card-note);
+  font-weight: var(--font-weight-black);
+  color: var(--card-pip-red);
+}
+/* The hand's cards keep the number-over-suit corner but drop the second,
+   upside-down pip: the −1 lives there instead. */
+.jester-hand__card::after {
+  content: none;
+}
+
+/* ==========================================================================
+   9. THE COUNTS — Dessert-Counts
+   ========================================================================== */
+
+.scoring-panel[data-mode='counts'] {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+  background: none;
+}
+.scoring-panel[data-mode='counts'] .scoring-panel__sheet {
+  width: 100%;
+  max-height: none;
+  background: none;
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+}
+/* skin.css rules the sheet off with hairlines; the felt wants none of them. */
+.scoring-panel[data-mode='counts'] .scoring-panel__header,
+.scoring-panel[data-mode='counts'] .scoring-panel__footer {
+  border: none;
+}
+.scoring-panel[data-mode='counts'] .scoring-panel__row[data-folded='true'] {
+  opacity: var(--card-dim);
+  filter: saturate(var(--card-dim-saturation));
+}
+.scoring-panel[data-mode='counts'] .scoring-panel__row[data-folded='true'] .scoring-panel__state {
+  color: var(--card-ink-gold);
+}
+
+/* ==========================================================================
+   10. THE REVEAL — Dessert-Reveal
+
+   A card turns when its row is marked face up. Its RESTING look is the
+   finished one — face up, flat, in place — declared outside the keyframes,
+   so reduced motion and a reload both land on the turned card.
+   ========================================================================== */
+
+.dessert-results__list {
+  flex: 1;
+  min-height: 0;
+  /* Flex, not a column grid: the design draws six cards, and the game seats
+     EIGHT. Eight at the drawn size is 2,154 design px against 1,760 of room,
+     so the cards have to be allowed to give. They shrink together and stay
+     square; at six and under they sit at exactly the size drawn. */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(22 * var(--step));
+  margin: 0;
+  padding: calc(14 * var(--step)) var(--dessert-page-pad) 0;
+  list-style: none;
+}
+.dessert-results__row {
+  position: relative;
+  flex: 0 1 var(--dessert-reveal-size);
+  min-width: 0;
+  aspect-ratio: 1;
+  max-height: var(--dessert-reveal-size);
+  perspective: var(--thanks-perspective);
+  transform: none;
+}
+.dessert-results__row[data-revealed='true'] {
+  animation: dessert-lift var(--duration-turn) var(--easing-turn);
+}
+@keyframes dessert-lift {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(calc(-46 * var(--step))) scale(1.12);
+  }
+  70% {
+    transform: translateY(calc(-10 * var(--step))) scale(1.03);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dessert-results__turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(180deg);
+}
+.dessert-results__row[data-revealed='true'] .dessert-results__turn {
+  transform: rotateY(0);
+  animation: dessert-turn var(--duration-turn) var(--easing-turn);
+}
+@keyframes dessert-turn {
+  0%,
+  20% {
+    transform: rotateY(180deg);
+  }
+  75%,
+  100% {
+    transform: rotateY(0);
+  }
+}
+
+.dessert-results__face {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.dessert-results__face[data-face='back'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(12 * var(--step));
+  border-radius: var(--dessert-card-radius);
+  background: var(--card-back-mount);
+  box-shadow: var(--card-shadow);
+  transform: rotateY(180deg);
+}
+.dessert-results__face[data-face='back']::before {
+  content: '';
+  position: absolute;
+  inset: calc(12 * var(--step));
+  border-radius: calc(10 * var(--step));
+  border: calc(2 * var(--step)) solid var(--felt-frame-gold);
+  background: var(--card-back);
+}
+.dessert-results__queue {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: var(--font-size-dessert-back-name);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--gold-400);
+}
+.dessert-results__face[data-face='front'] {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+}
+.dessert-results__row[data-winner='true'] .dessert-results__face[data-face='front'] {
+  border-color: var(--gold-500);
+  box-shadow: var(--card-lit);
+}
+.dessert-results__name {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-dessert-card-name);
+  font-weight: var(--font-weight-black);
+  color: var(--card-ink);
+}
+.dessert-results__count {
+  display: flex;
+  align-items: baseline;
+  gap: calc(10 * var(--step));
+}
+.dessert-results__count-value {
+  font-family: var(--font-display);
+  font-size: var(--font-size-dessert-count);
+  font-weight: var(--font-weight-black);
+  line-height: 1;
+  color: var(--card-ink);
+}
+.dessert-results__count-unit {
+  font-size: var(--font-size-dessert-count-unit);
+  font-weight: var(--font-weight-bold);
+  color: var(--card-ink-quiet);
+}
+/* The corner pips belong to the row, which knows the seat; they are hidden
+   while the card is face down so the back stays blank. */
+.dessert-results__row::after {
+  content: var(--seat-suit);
+  position: absolute;
+  right: calc(14 * var(--step));
+  bottom: calc(10 * var(--step));
+  z-index: 1;
+  line-height: 1;
+  font-family: var(--font-clue);
+  font-size: var(--font-size-dessert-pip);
+  color: var(--seat-ink);
+  opacity: 0;
+  transform: rotate(180deg);
+}
+.dessert-results__row[data-revealed='true']::after {
+  opacity: 1;
+}
+.dessert-results__row::before {
+  content: attr(data-seat) '\A' var(--seat-suit);
+  position: absolute;
+  left: calc(14 * var(--step));
+  top: calc(12 * var(--step));
+  z-index: 1;
+  white-space: pre;
+  text-align: center;
+  line-height: 1;
+  font-family: var(--font-clue);
+  font-size: var(--font-size-dessert-pip);
+  font-weight: var(--font-weight-bold);
+  color: var(--seat-ink);
+  opacity: 0;
+}
+.dessert-results__row[data-revealed='true']::before {
+  opacity: 1;
+}
+
+.dessert-results__folded {
+  flex-shrink: 0;
+  margin: calc(18 * var(--step)) 0 0;
+  padding: 0 var(--dessert-page-pad);
+  text-align: center;
+  font-size: var(--font-size-dessert-card-note);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   11. THE PAYOUT — Dessert-Winner and Dessert-Winner-Tie
+
+   One component, one or several crowns. A tie stands its winners side by
+   side on a plinth; a single winner has the pedestal to itself.
+   ========================================================================== */
+
+/* The payout holds the falling suits, so it is the frame they fall inside. */
+.dessert-winner {
+  position: relative;
+}
+.dessert-winner__head,
+.dessert-winner__body,
+.dessert-winner__footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Suits drifting down over the payout. They REST fallen and invisible, which
+   is also where a reduced-motion browser leaves them: no motion, no litter. */
+.dessert-winner__fall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.dessert-winner__fleck {
+  position: absolute;
+  top: calc(-40 * var(--step));
+  font-family: var(--font-clue);
+  font-size: var(--fleck-size);
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(var(--fleck-drift));
+  animation: dessert-fall var(--fleck-duration) linear;
+}
+@keyframes dessert-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(0);
+  }
+  8% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(var(--fleck-drift)) rotate(var(--fleck-spin));
+  }
+}
+.dessert-winner__fleck[data-fleck='1'] { left: 8%; color: var(--card-pip-red); animation-delay: 0s; }
+.dessert-winner__fleck[data-fleck='2'] { left: 15%; color: var(--gold-400); animation-delay: 0.7s; }
+.dessert-winner__fleck[data-fleck='3'] { left: 24%; color: var(--card-pip-red); animation-delay: 1.5s; }
+.dessert-winner__fleck[data-fleck='4'] { left: 33%; color: var(--gold-400); animation-delay: 0.3s; }
+.dessert-winner__fleck[data-fleck='5'] { left: 41%; color: var(--card-pip-red); animation-delay: 2.1s; }
+.dessert-winner__fleck[data-fleck='6'] { left: 48%; color: var(--gold-400); animation-delay: 1.1s; }
+.dessert-winner__fleck[data-fleck='7'] { left: 57%; color: var(--card-pip-red); animation-delay: 2.6s; }
+.dessert-winner__fleck[data-fleck='8'] { left: 65%; color: var(--gold-400); animation-delay: 0.9s; }
+.dessert-winner__fleck[data-fleck='9'] { left: 72%; color: var(--card-pip-red); animation-delay: 1.8s; }
+.dessert-winner__fleck[data-fleck='10'] { left: 80%; color: var(--gold-400); animation-delay: 0.1s; }
+.dessert-winner__fleck[data-fleck='11'] { left: 88%; color: var(--card-pip-red); animation-delay: 2.4s; }
+.dessert-winner__fleck[data-fleck='12'] { left: 94%; color: var(--gold-400); animation-delay: 1.3s; }
+.dessert-winner__fleck[data-fleck='1']::before,
+.dessert-winner__fleck[data-fleck='5']::before,
+.dessert-winner__fleck[data-fleck='9']::before { content: '\2665'; }
+.dessert-winner__fleck[data-fleck='2']::before,
+.dessert-winner__fleck[data-fleck='6']::before,
+.dessert-winner__fleck[data-fleck='10']::before { content: '\2660'; }
+.dessert-winner__fleck[data-fleck='3']::before,
+.dessert-winner__fleck[data-fleck='7']::before,
+.dessert-winner__fleck[data-fleck='11']::before { content: '\2666'; }
+.dessert-winner__fleck[data-fleck='4']::before,
+.dessert-winner__fleck[data-fleck='8']::before,
+.dessert-winner__fleck[data-fleck='12']::before { content: '\2663'; }
+
+.dessert-winner__body {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(40 * var(--step));
+  padding: calc(18 * var(--step)) var(--dessert-page-pad) 0;
+}
+.dessert-winner__pedestal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  /* The design draws one champion, or two. The engine allows eight: every
+     team can land on the same count. The plinth and the cards on it give
+     rather than run off the cloth — the standings beside them never move. */
+  min-width: 0;
+}
+.dessert-winner__champions {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(24 * var(--step));
+  min-width: 0;
+}
+.dessert-winner__champion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(10 * var(--step));
+  /* The card inside is sized from here, so this is the piece that gives. */
+  flex: 0 1 var(--dessert-winner-width);
+  min-width: 0;
+}
+.dessert-winner[data-shared='true'] .dessert-winner__champion {
+  flex-basis: var(--dessert-share-width);
+}
+
+/* Three champions or more. The row wraps rather than running off the cloth,
+   and the cards come down to a size eight of them can be read at. Nothing
+   here applies to the one- and two-winner payouts the design draws.
+
+   Every rule names the root as well, so it outranks the two-winner block
+   further down this file — same specificity would simply lose to it. */
+.dessert-winner[data-shared='true'] .dessert-winner__champions:has(> :nth-child(3)) {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: calc(14 * var(--step));
+}
+.dessert-winner[data-shared='true']
+  .dessert-winner__champions:has(> :nth-child(3))
+  .dessert-winner__champion {
+  flex-basis: var(--dessert-share-many-width);
+}
+.dessert-winner[data-shared='true']
+  .dessert-winner__champions:has(> :nth-child(3))
+  .dessert-winner__card {
+  max-width: var(--dessert-share-many-width);
+  height: var(--dessert-share-many-height);
+  padding: calc(12 * var(--step)) calc(16 * var(--step));
+}
+.dessert-winner[data-shared='true']
+  .dessert-winner__champions:has(> :nth-child(3))
+  .dessert-winner__name {
+  font-size: var(--font-size-dessert-share-name-many);
+}
+.dessert-winner[data-shared='true']
+  .dessert-winner__champions:has(> :nth-child(3))
+  .dessert-winner__delta {
+  font-size: var(--font-size-dessert-share-delta-many);
+}
+.dessert-winner[data-shared='true']
+  .dessert-winner__champions:has(> :nth-child(3))
+  .dessert-winner__takes {
+  display: none;
+}
+.dessert-winner[data-shared='true']
+  .dessert-winner__champions:has(> :nth-child(3))
+  .dessert-winner__crown {
+  width: var(--dessert-crown-many-width);
+  height: var(--dessert-crown-many-height);
+}
+
+/* The crown, cut out of a gold wash — no picture file, so nothing to fetch. */
+.dessert-winner__crown {
+  width: var(--dessert-crown-width);
+  height: var(--dessert-crown-height);
+  background: var(--crown-fill);
+  clip-path: polygon(
+    6.7% 83.6%,
+    13.3% 27.3%,
+    33.3% 56.4%,
+    50% 12.7%,
+    66.7% 56.4%,
+    86.7% 27.3%,
+    93.3% 83.6%,
+    93.3% 100%,
+    6.7% 100%
+  );
+  transform: translateY(0) rotate(-4deg);
+  animation: dessert-bob 3s ease-in-out infinite;
+}
+@keyframes dessert-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(calc(-8 * var(--step))) rotate(4deg);
+  }
+}
+.dessert-winner[data-shared='true'] .dessert-winner__crown {
+  width: calc(110 * var(--step));
+  height: calc(80 * var(--step));
+}
+
+.dessert-winner__card {
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: var(--dessert-winner-width);
+  height: var(--dessert-winner-height);
+  padding: calc(18 * var(--step)) calc(44 * var(--step));
+  border-color: var(--gold-500);
+  box-shadow: var(--card-lit);
+  text-align: center;
+  gap: calc(4 * var(--step));
+}
+.dessert-winner[data-shared='true'] .dessert-winner__card {
+  max-width: var(--dessert-share-width);
+  height: var(--dessert-share-height);
+}
+.dessert-winner__takes {
+  font-size: var(--font-size-dessert-card-note);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--card-ink-gold);
+}
+.dessert-winner__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: var(--font-size-dessert-winner-name);
+  font-weight: var(--font-weight-black);
+  line-height: 1.05;
+  color: var(--card-ink);
+}
+.dessert-winner[data-shared='true'] .dessert-winner__name {
+  font-size: var(--font-size-dessert-share-name);
+}
+.dessert-winner__line {
+  font-size: var(--font-size-dessert-winner-line);
+  font-weight: var(--font-weight-bold);
+  color: var(--card-ink-quiet);
+}
+.dessert-winner__delta {
+  margin-top: calc(6 * var(--step));
+  font-family: var(--font-display);
+  font-size: var(--font-size-dessert-winner-delta);
+  font-weight: var(--font-weight-black);
+  color: var(--payout-win-ink);
+}
+.dessert-winner[data-shared='true'] .dessert-winner__delta {
+  font-size: var(--font-size-dessert-share-delta);
+}
+.dessert-winner__nobody {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-dessert-sub);
+  color: var(--ink-muted);
+}
+
+.dessert-winner__plinth {
+  position: relative;
+  width: var(--dessert-plinth-width);
+  height: var(--dessert-plinth-height);
+  margin-top: calc(14 * var(--step));
+  border-radius: calc(8 * var(--step)) calc(8 * var(--step)) calc(3 * var(--step))
+    calc(3 * var(--step));
+  background: var(--plinth-face);
+  box-shadow: var(--plinth-shadow);
+}
+.dessert-winner__plinth::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: var(--dessert-plinth-shade-width);
+  height: var(--dessert-plinth-shade-height);
+  margin-left: calc(var(--dessert-plinth-shade-width) / -2);
+  border-radius: 0 0 calc(10 * var(--step)) calc(10 * var(--step));
+  background: var(--plinth-shade);
+  box-shadow: inset 0 calc(3 * var(--step)) 0 var(--felt-frame-hair);
+}
+/* The plinth's dark block is out of flow, so the tie line clears it. */
+.dessert-winner__tie {
+  margin-top: calc(var(--dessert-plinth-shade-height) + 14 * var(--step));
+  font-size: var(--font-size-dessert-tie);
+  font-weight: var(--font-weight-black);
+  letter-spacing: calc(0.16em);
+  text-transform: uppercase;
+  color: var(--gold-400);
+}
+
+/* --- Final standings --------------------------------------------------- */
+.dessert-winner__standings {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--step));
+  width: var(--dessert-standings-width);
+  flex-shrink: 0;
+}
+.dessert-winner__standings-label {
+  font-size: var(--font-size-dessert-footer-label);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--gold-400);
+}
+.dessert-winner__list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--step));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dessert-winner__row {
+  display: grid;
+  grid-template-columns: var(--dessert-standings-rank) minmax(0, 1fr) auto var(
+      --dessert-standings-score
+    );
+  align-items: center;
+  gap: calc(16 * var(--step));
+  height: var(--dessert-standings-row);
+  padding: 0 calc(20 * var(--step));
+  border: var(--border-width) solid var(--felt-row-edge);
+  border-radius: calc(14 * var(--step));
+  background: var(--felt-row);
+}
+.dessert-winner__row[data-winner='true'] {
+  border-color: var(--gold-500);
+  background: var(--felt-row-win);
+}
+.dessert-winner__rank {
+  font-family: var(--font-display);
+  font-size: var(--font-size-dessert-rank);
+  font-weight: var(--font-weight-black);
+  color: var(--gold-400);
+}
+.dessert-winner__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.dessert-winner__row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-dessert-row-name);
+  font-weight: var(--font-weight-black);
+  color: var(--ink);
+}
+.dessert-winner__row-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-dessert-row-note);
+  font-weight: var(--font-weight-bold);
+  color: var(--payout-level);
+}
+.dessert-winner__row-delta {
+  font-size: var(--font-size-dessert-row-delta);
+  font-weight: var(--font-weight-black);
+  white-space: nowrap;
+  color: var(--payout-up);
+}
+.dessert-winner__row-delta[data-negative='true'] {
+  color: var(--payout-down);
+}
+.dessert-winner__row[data-folded='true'] .dessert-winner__row-delta {
+  color: var(--payout-level);
+}
+.dessert-winner__row-score {
+  text-align: end;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: var(--font-size-dessert-row-score);
+  font-weight: var(--font-weight-black);
+  color: var(--ink);
+}
+.dessert-winner__row-score[data-negative='true'] {
+  color: var(--payout-down);
+}
+
+/* ==========================================================================
+   12. THE LAST CURTAIN — Dessert-Thanks
+
+   The velvet CLOSES, and the closed curtain is the picture the room is left
+   with. So the resting look is shut and lit, declared here; the keyframes
+   hold the open stage it comes from. A click, a key, reduced motion or a
+   reload all land on the finished picture.
+   ========================================================================== */
+
+.thanks {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-sheet) + 1);
+  overflow: hidden;
+}
+.thanks__panel {
+  position: absolute;
+  top: calc(-4 * var(--step));
+  bottom: calc(-4 * var(--step));
+  width: calc(50% + 226 * var(--step));
+  background: var(--thanks-velvet);
+  transform: translateX(0) scaleX(1);
+  pointer-events: none;
+}
+.thanks__panel[data-side='start'] {
+  left: calc(-220 * var(--step));
+  transform-origin: 0 0;
+  box-shadow: var(--thanks-shade-start);
+  animation: thanks-close-start var(--duration-thanks) linear 1;
+}
+.thanks__panel[data-side='end'] {
+  right: calc(-220 * var(--step));
+  transform-origin: 100% 0;
+  box-shadow: var(--thanks-shade-end);
+  animation: thanks-close-end var(--duration-thanks) linear 1;
+}
+@keyframes thanks-close-start {
+  0%,
+  8% {
+    transform: translateX(calc(-120 * var(--step))) scaleX(0.07);
+    filter: brightness(0.65);
+  }
+  50%,
+  100% {
+    transform: translateX(0) scaleX(1);
+    filter: brightness(1);
+  }
+}
+@keyframes thanks-close-end {
+  0%,
+  8% {
+    transform: translateX(calc(120 * var(--step))) scaleX(0.07);
+    filter: brightness(0.65);
+  }
+  50%,
+  100% {
+    transform: translateX(0) scaleX(1);
+    filter: brightness(1);
+  }
+}
+
+.thanks__spot {
+  position: absolute;
+  inset: 0;
+  background: var(--thanks-spot);
+  opacity: 1;
+  pointer-events: none;
+  animation: thanks-light var(--duration-thanks) ease-in-out 1;
+}
+@keyframes thanks-light {
+  0%,
+  50% {
+    opacity: 0;
+  }
+  62%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.thanks__card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  animation: thanks-card var(--duration-thanks) ease-out 1;
+}
+@keyframes thanks-card {
+  0%,
+  55% {
+    opacity: 0;
+    transform: translate(-50%, -44%) scale(0.94);
+  }
+  70%,
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+.thanks__eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-thanks-eyebrow);
+  font-weight: var(--font-weight-black);
+  letter-spacing: calc(0.42em);
+  text-transform: uppercase;
+  color: var(--thanks-ink);
+}
+.thanks__title {
+  margin: calc(18 * var(--step)) 0 calc(8 * var(--step));
+  font-family: var(--font-display);
+  font-size: var(--font-size-thanks-title);
+  font-weight: var(--font-weight-black);
+  line-height: 1;
+  letter-spacing: var(--letter-spacing-caps);
+  white-space: nowrap;
+  background-image: var(--gold-shimmer-night);
+  background-size: 300% 100%;
+  background-position: 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: var(--thanks-halo-low);
+  animation:
+    thanks-shimmer 4.5s ease-in-out infinite,
+    thanks-halo 3s ease-in-out infinite;
+}
+@keyframes thanks-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  60%,
+  100% {
+    background-position: 0 0;
+  }
+}
+@keyframes thanks-halo {
+  0%,
+  100% {
+    filter: var(--thanks-halo-low);
+  }
+  50% {
+    filter: var(--thanks-halo-high);
+  }
+}
+.thanks__rule {
+  width: var(--dessert-thanks-rule-width);
+  height: calc(2 * var(--step));
+  margin: calc(10 * var(--step)) auto calc(20 * var(--step));
+  background: var(--thanks-rule);
+  transform: scaleX(1);
+  animation: thanks-rule var(--duration-thanks) ease-out 1;
+}
+@keyframes thanks-rule {
+  0%,
+  64% {
+    transform: scaleX(0);
+  }
+  78%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+.thanks__lead {
+  font-family: var(--font-clue);
+  font-size: var(--font-size-thanks-lead);
+  font-style: italic;
+  color: var(--cream-400);
+}
+.thanks__suits {
+  margin-top: calc(18 * var(--step));
+  font-family: var(--font-clue);
+  font-size: var(--font-size-thanks-suits);
+  letter-spacing: calc(0.6em);
+  color: var(--gold-400);
+}
+
+.thanks__mote {
+  position: absolute;
+  bottom: calc(-20 * var(--step));
+  width: calc(6 * var(--step));
+  height: calc(6 * var(--step));
+  border-radius: 50%;
+  background: var(--thanks-mote);
+  box-shadow: var(--thanks-mote-glow);
+  opacity: 0;
+  pointer-events: none;
+  animation: thanks-mote 8s linear infinite;
+}
+@keyframes thanks-mote {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(calc(-900 * var(--step))) translateX(calc(40 * var(--step)));
+    opacity: 0;
+  }
+}
+.thanks__mote[data-mote='0'] { left: 35%; animation-delay: 5s; }
+.thanks__mote[data-mote='1'] { left: 39%; animation-delay: 6.2s; animation-duration: 9.5s; }
+.thanks__mote[data-mote='2'] { left: 44%; animation-delay: 7.1s; animation-duration: 7.4s; }
+.thanks__mote[data-mote='3'] { left: 47%; animation-delay: 8.6s; animation-duration: 10.2s; }
+.thanks__mote[data-mote='4'] { left: 51%; animation-delay: 5.4s; animation-duration: 8.8s; }
+.thanks__mote[data-mote='5'] { left: 54%; animation-delay: 9.7s; animation-duration: 7.2s; }
+.thanks__mote[data-mote='6'] { left: 60%; animation-delay: 6.5s; animation-duration: 10.9s; }
+.thanks__mote[data-mote='7'] { left: 64%; animation-delay: 10.1s; animation-duration: 8.2s; }
+.thanks__mote[data-mote='8'] { left: 68%; animation-delay: 7.6s; animation-duration: 9.1s; }
+.thanks__mote[data-mote='9'] { left: 70%; animation-delay: 5.8s; animation-duration: 7.9s; }
+
+/* A click or a key takes the host straight to the finished picture. Nothing
+   is dismissed by it: the way out is the button. */
+.thanks[data-skipped='true'] .thanks__panel,
+.thanks[data-skipped='true'] .thanks__spot,
+.thanks[data-skipped='true'] .thanks__card,
+.thanks[data-skipped='true'] .thanks__rule,
+.thanks[data-skipped='true'] .thanks__mote {
+  animation: none;
+}
+.thanks[data-skipped='true'] .thanks__mote {
+  display: none;
+}
+
+.thanks__exit {
+  position: absolute;
+  right: calc(40 * var(--step));
+  bottom: calc(34 * var(--step));
+  z-index: 1;
+  height: var(--dessert-exit-height);
+  min-height: var(--dessert-exit-height);
+  font-size: var(--font-size-dessert-exit);
+}
+
+/* ==========================================================================
+   13. 1366 × 768
+
+   One design pixel does the work: --step keys off both axes, so nothing here
+   needs a second layout. The one exception is the jester's hand, which at
+   twenty names would otherwise run past the felt.
+   ========================================================================== */
+@media (max-width: 1100px) {
+  .scoring-panel[data-mode='wager'] .scoring-panel__rows,
+  .scoring-panel[data-mode='counts'] .scoring-panel__rows,
+  .offer__teams {
+    grid-template-columns: repeat(2, var(--table-card-width));
+  }
+  .jester-hand__cards {
+    grid-template-columns: repeat(4, var(--dessert-hand-width));
+  }
+}

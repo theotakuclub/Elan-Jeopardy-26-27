@@ -328,3 +328,141 @@
   color: var(--ink);
   border-color: var(--gold);
 }
+
+/* --- M6: Dessert sits at the far end of the room -------------------------
+   The same three roles, sized for the last table of the night: Dessert's
+   primary is larger than the rest of the game's, because the room reads it
+   from the back. The step chips go with them — they are buttons too.
+
+   primary    Reveal the Offer, Deal the clue, Time is up, Count the anime,
+              Settle the pot, Reveal next, The house pays out, End the Gala
+   secondary  the Offer card's Fold / Stay in
+   ghost      Board, Home, Undo, Back to the reveal, Back to the board,
+              and the wager sheet's Cancel
+   ------------------------------------------------------------------------ */
+/* --- primary ------------------------------------------------------------ */
+.final-view__advance,
+.offer__close,
+.jester-hand__count,
+.scoring-panel[data-mode='wager'] .scoring-panel__submit,
+.scoring-panel__settle,
+.dessert-results__next,
+.dessert-results__payout,
+.dessert-winner__end {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--step));
+  flex-shrink: 0;
+  height: var(--dessert-primary-height);
+  min-height: var(--dessert-primary-height);
+  padding: 0 var(--dessert-primary-pad);
+  border: var(--border-width) solid var(--gold-100);
+  border-radius: calc(14 * var(--step));
+  background: linear-gradient(
+    160deg,
+    var(--gold-300) 0%,
+    var(--gold-500) 45%,
+    var(--gold-700) 100%
+  );
+  box-shadow: var(--shadow-button);
+  font-family: var(--font-display);
+  font-size: var(--font-size-dessert-primary);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-caps);
+  white-space: nowrap;
+  color: var(--ink-on-gold);
+}
+.final-view__advance:hover:not(:disabled),
+.offer__close:hover:not(:disabled),
+.jester-hand__count:hover:not(:disabled),
+.scoring-panel[data-mode='wager'] .scoring-panel__submit:hover:not(:disabled),
+.scoring-panel__settle:hover:not(:disabled),
+.dessert-results__next:hover:not(:disabled),
+.dessert-results__payout:hover:not(:disabled),
+.dessert-winner__end:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.dessert-results__pip-mark,
+.dessert-winner__pip-mark {
+  font-family: var(--font-clue);
+}
+
+/* --- secondary: the two choices on an Offer card ------------------------ */
+.offer__fold,
+.offer__stay {
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-black);
+  color: var(--card-ink);
+  background: var(--bet-empty);
+  border: var(--border-width) solid var(--card-edge);
+  box-shadow: none;
+}
+.offer__fold[data-selected='true'],
+.offer__stay[data-selected='true'] {
+  background: linear-gradient(160deg, var(--gold-300), var(--gold-500));
+  border-color: var(--gold-100);
+  color: var(--ink-on-gold);
+}
+.offer__fold:hover:not(:disabled),
+.offer__stay:hover:not(:disabled) {
+  border-color: var(--gold-500);
+}
+
+/* --- ghost: Board, Home, Undo, Back, and the curtain's way out ---------- */
+.final-view__close,
+.final-view__done,
+.final-view__undo,
+.final-view__reveal-button,
+.scoring-panel[data-mode='wager'] .scoring-panel__cancel,
+.dessert-winner__back,
+.thanks__exit {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--step));
+  flex-shrink: 0;
+  height: var(--dessert-exit-height);
+  min-height: var(--dessert-exit-height);
+  padding: 0 calc(22 * var(--step));
+  border: var(--border-width) solid var(--felt-chip-edge);
+  border-radius: calc(14 * var(--step));
+  background: var(--felt-chip-quiet);
+  box-shadow: none;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-dessert-exit);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  color: var(--ink);
+}
+.final-view__close:hover:not(:disabled),
+.final-view__done:hover:not(:disabled),
+.final-view__undo:hover:not(:disabled),
+.final-view__reveal-button:hover:not(:disabled),
+.scoring-panel[data-mode='wager'] .scoring-panel__cancel:hover:not(:disabled),
+.dessert-winner__back:hover:not(:disabled),
+.thanks__exit:hover {
+  border-color: var(--gold-500);
+  color: var(--ink-strong);
+}
+
+/* The step chips: the one the host is on is gold, a step already walked is
+   outlined in gold, a step ahead is quiet and cannot be pressed. */
+.final-view__step-button {
+  border: var(--border-width) solid var(--felt-chip-edge);
+  background: none;
+  color: var(--ink);
+  box-shadow: none;
+}
+.final-view__step[data-state='done'] .final-view__step-button {
+  border-color: var(--gold-500);
+  background: none;
+  color: var(--gold-400);
+}
+.final-view__step[data-state='now'] .final-view__step-button {
+  border-color: var(--gold-100);
+  background: linear-gradient(160deg, var(--gold-300), var(--gold-500));
+  color: var(--ink-on-gold);
+}
+.final-view__step[data-state='ahead'] .final-view__step-button {
+  opacity: 1;
+  color: var(--ink-muted);
+}

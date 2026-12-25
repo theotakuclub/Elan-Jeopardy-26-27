@@ -7,4 +7,302 @@
 
    Everything here is a primitive or a semantic token. Nothing else in the
    theme may hold a hex code, an rgba() or a bare px — see docs/THEMING.md.
+
+   Sizes are design pixels: calc(42 * var(--step)) is 42px at 1920x1080.
    ========================================================================== */
+
+/* ==========================================================================
+   1. PRIMITIVES — named after what they ARE, never where they are used.
+   ========================================================================== */
+:root {
+  /* --- The table: green felt under a gold frame ------------------------- */
+  --felt-cloth: radial-gradient(
+    ellipse 72% 62% at 50% 46%,
+    #1b6e52 0%,
+    #135842 38%,
+    #0d3d2e 72%,
+    #082a20 100%
+  );
+  --felt-room: radial-gradient(ellipse 80% 60% at 50% 0%, #2a2018 0%, #0d0a08 60%, #060504 100%);
+  --felt-frame-gold: #c9a14a;
+  --felt-frame-dark: #17110c;
+  --felt-frame-brass: #6e5420;
+  --felt-frame-inner: rgba(255, 236, 180, 0.12);
+  --felt-frame-hair: rgba(227, 192, 106, 0.22);
+  --felt-vignette: rgba(0, 0, 0, 0.55);
+  /* The suits that drift down over the payout. */
+  --fleck-size: calc(22 * var(--step));
+  --fleck-drift: calc(1120 * var(--step));
+  --fleck-duration: 9s;
+  --fleck-spin: 420deg;
+
+  /* The two suits ghosted on the cloth behind the Offer. */
+  --felt-mark-pale: rgba(243, 234, 214, 0.08);
+  --felt-mark-red: rgba(179, 32, 44, 0.16);
+  --felt-mark-size: calc(120 * var(--step));
+  --felt-mark-left: calc(70 * var(--step));
+  --felt-mark-right: calc(80 * var(--step));
+  --felt-mark-top: calc(120 * var(--step));
+  /* measured from the header's own top, which sits at the frame padding */
+  --felt-mark-top-right: calc(108 * var(--step));
+  --felt-mark-tilt-left: rotate(-14deg);
+  --felt-mark-tilt-right: rotate(12deg);
+  --felt-slot: #14271f;
+  --felt-slot-edge: #2c5a47;
+  --felt-chip-quiet: rgba(4, 20, 15, 0.55);
+  --felt-chip-edge: rgba(243, 234, 214, 0.35);
+  --felt-rule: rgba(243, 234, 214, 0.25);
+  --felt-row: rgba(4, 20, 15, 0.45);
+  --felt-row-edge: rgba(243, 234, 214, 0.18);
+  --felt-row-win: linear-gradient(100deg, rgba(240, 210, 126, 0.28), rgba(240, 210, 126, 0.08));
+
+  /* --- The cards: ivory stock, black and red pips ----------------------- */
+  --card-stock: linear-gradient(170deg, #fbf5e6 0%, #efe4c9 100%);
+  --card-edge: #d8c9a4;
+  --card-ink: #1b1712;
+  --card-ink-quiet: #5e5340;
+  --card-ink-gold: #8a6a1c;
+  --card-pip-black: #1b1b1b;
+  --card-pip-red: #b3202c;
+  --card-shadow: 0 calc(12 * var(--step)) calc(28 * var(--step)) rgba(0, 0, 0, 0.45);
+  --card-lit: 0 calc(12 * var(--step)) calc(28 * var(--step)) rgba(0, 0, 0, 0.45),
+    0 0 0 calc(3 * var(--step)) #d9b45e, 0 0 calc(30 * var(--step)) rgba(217, 180, 94, 0.4);
+  --card-dim: 0.74;
+  --card-dim-saturation: 0.55;
+  --card-back: repeating-linear-gradient(
+      45deg,
+      rgba(227, 192, 106, 0.28) 0 calc(2 * var(--step)),
+      transparent calc(2 * var(--step)) calc(16 * var(--step))
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(227, 192, 106, 0.28) 0 calc(2 * var(--step)),
+      transparent calc(2 * var(--step)) calc(16 * var(--step))
+    ),
+    radial-gradient(circle, #17694d 0%, #0d3d2e 100%);
+  --card-back-mount: #f3ead6;
+
+  /* --- The sealed boxes: a face of four pips, never a digit -------------- */
+  --pip-ink: #e3c06a;
+  --pip-size: calc(9 * var(--step));
+  --pip-gap: calc(26 * var(--step));
+  --pip-start: calc(26 * var(--step));
+  --sealed-ink: #9fe0c0;
+  --bet-empty: #fffdf6;
+  --bet-empty-edge: #c9a14a;
+  --bet-placeholder: #9a8b6c;
+  --count-placeholder: rgba(243, 234, 214, 0.45);
+  --secret-focus: 0 0 0 calc(3 * var(--step)) rgba(227, 192, 106, 0.55);
+
+  /* --- The pot: a stack of chips --------------------------------------- */
+  --chip-gold: radial-gradient(circle at 34% 30%, #fff6c8 0%, #e6c25e 46%, #8a6210 100%);
+  --chip-silver: radial-gradient(circle at 34% 30%, #ffffff 0%, #cdd2da 46%, #6b717a 100%);
+  --chip-copper: radial-gradient(circle at 34% 30%, #ffe4d8 0%, #e2a389 46%, #8a4a3a 100%);
+  --chip-gold-disc: radial-gradient(
+    circle closest-side at 50% 50%,
+    #fff6c8 0%,
+    #e6c25e 46%,
+    #8a6210 99%,
+    transparent 100%
+  );
+  --chip-silver-disc: radial-gradient(
+    circle closest-side at 50% 50%,
+    #ffffff 0%,
+    #cdd2da 46%,
+    #6b717a 99%,
+    transparent 100%
+  );
+  --chip-copper-disc: radial-gradient(
+    circle closest-side at 50% 50%,
+    #ffe4d8 0%,
+    #e2a389 46%,
+    #8a4a3a 99%,
+    transparent 100%
+  );
+  --chip-rim-gold: #8a6210;
+  --chip-rim-silver: #3c4048;
+  --chip-rim-copper: #5a2a1e;
+  --chip-shadow: 0 calc(4 * var(--step)) calc(5 * var(--step)) rgba(0, 0, 0, 0.55);
+  --pot-glow-low: drop-shadow(0 0 calc(14 * var(--step)) rgba(227, 192, 106, 0.35));
+  --pot-glow-high: drop-shadow(0 0 calc(34 * var(--step)) rgba(255, 214, 120, 0.7));
+
+  /* --- The crown and its pedestal --------------------------------------- */
+  --crown-fill: linear-gradient(180deg, #fff0b8 0%, #e3c06a 50%, #a77c22 100%);
+  --plinth-face: linear-gradient(180deg, #f0d27e 0%, #c99a3a 55%, #8a6210 100%);
+  --plinth-shade: linear-gradient(180deg, #1a120c 0%, #0b0806 100%);
+  --plinth-shadow: 0 calc(10 * var(--step)) calc(24 * var(--step)) rgba(0, 0, 0, 0.5);
+  --payout-up: #9fe0c0;
+  --payout-down: #ff9aa6;
+  --payout-level: #cfc4a8;
+  --payout-win-ink: #1f7a55;
+
+  /* --- The last curtain -------------------------------------------------- */
+  --thanks-velvet: repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.22) 0,
+      rgba(0, 0, 0, 0) calc(18 * var(--step)),
+      rgba(0, 0, 0, 0.22) calc(36 * var(--step))
+    ),
+    linear-gradient(180deg, #2a0a10 0%, #16060a 55%, #0c0306 100%);
+  --thanks-spot: radial-gradient(
+    ellipse 36% 72% at 50% -6%,
+    rgba(255, 214, 140, 0.24) 0%,
+    rgba(255, 214, 140, 0.07) 45%,
+    transparent 70%
+  );
+  --thanks-ink: #f3d98f;
+  --thanks-rule: linear-gradient(90deg, transparent, #e3c06a, transparent);
+  --thanks-mote: #f3d98c;
+  --thanks-mote-glow: 0 0 calc(10 * var(--step)) rgba(243, 217, 140, 0.9);
+  --thanks-shade-start: inset calc(-24 * var(--step)) 0 calc(36 * var(--step)) rgba(0, 0, 0, 0.45);
+  --thanks-shade-end: inset calc(24 * var(--step)) 0 calc(36 * var(--step)) rgba(0, 0, 0, 0.45);
+  --thanks-halo-low: drop-shadow(0 calc(4 * var(--step)) calc(18 * var(--step)) rgba(0, 0, 0, 0.8));
+  --thanks-halo-high: drop-shadow(0 calc(4 * var(--step)) calc(18 * var(--step)) rgba(0, 0, 0, 0.8))
+    drop-shadow(0 0 calc(48 * var(--step)) rgba(240, 200, 110, 0.75));
+
+  /* --- Sizes, all written at the drawn 1920x1080 size -------------------- */
+  --dessert-frame-pad: calc(22 * var(--step));
+  --dessert-frame-radius: calc(58 * var(--step));
+  --dessert-frame-inset: calc(12 * var(--step));
+  --dessert-frame-inner-radius: calc(48 * var(--step));
+  --dessert-header-height: calc(104 * var(--step));
+  /* The bet sheet is laid over the table, so it has to know how tall the
+     heading above it is. Only the wager step needs the mirror. */
+  --dessert-heading-height: calc(126 * var(--step));
+  --dessert-header-pad: calc(64 * var(--step));
+  --dessert-footer-height: calc(118 * var(--step));
+  --dessert-page-pad: calc(80 * var(--step));
+  --table-card-width: calc(372 * var(--step));
+  --dessert-card-height: calc(226 * var(--step));
+  --dessert-card-radius: calc(18 * var(--step));
+  --dessert-card-pad: calc(18 * var(--step)) calc(22 * var(--step)) calc(16 * var(--step))
+    calc(46 * var(--step));
+  --dessert-card-gap: calc(26 * var(--step));
+  --dessert-slot-height: calc(60 * var(--step));
+  --dessert-slot-radius: calc(12 * var(--step));
+  --dessert-chip-height: calc(40 * var(--step));
+  --dessert-exit-height: calc(52 * var(--step));
+  --dessert-primary-height: calc(74 * var(--step));
+  --dessert-primary-pad: calc(44 * var(--step));
+  --dessert-prompt-width: calc(425 * var(--step));
+  --dessert-prompt-height: calc(420 * var(--step));
+  --dessert-hand-width: calc(250 * var(--step));
+  --dessert-hand-height: calc(170 * var(--step));
+  --dessert-reveal-size: calc(250 * var(--step));
+  --dessert-pot-size: calc(130 * var(--step));
+  --dessert-chip-size: calc(70 * var(--step));
+  --dessert-crown-width: calc(150 * var(--step));
+  --dessert-crown-height: calc(110 * var(--step));
+  --dessert-winner-width: calc(520 * var(--step));
+  --dessert-winner-height: calc(300 * var(--step));
+  --dessert-share-width: calc(290 * var(--step));
+  --dessert-share-height: calc(280 * var(--step));
+  /* Three or more champions: beyond anything the design draws, but the
+     engine allows it — every standing team can land on the same count. The
+     plinth holds smaller cards, two rows deep if it has to. */
+  --dessert-share-many-width: calc(210 * var(--step));
+  --dessert-share-many-height: calc(170 * var(--step));
+  --dessert-crown-many-width: calc(74 * var(--step));
+  --dessert-crown-many-height: calc(54 * var(--step));
+  --dessert-standings-width: calc(760 * var(--step));
+  --dessert-standings-row: calc(62 * var(--step));
+  --dessert-standings-rank: calc(46 * var(--step));
+  --dessert-standings-score: calc(120 * var(--step));
+  --dessert-plinth-width: calc(640 * var(--step));
+  --dessert-plinth-height: calc(26 * var(--step));
+  --dessert-plinth-shade-width: calc(600 * var(--step));
+  --dessert-plinth-shade-height: calc(34 * var(--step));
+  --dessert-thanks-rule-width: calc(520 * var(--step));
+  --dessert-icon: calc(22 * var(--step));
+
+  /* --- Type, all at the drawn size --------------------------------------- */
+  --font-size-table-eyebrow: calc(16 * var(--step));
+  --font-size-dessert-headline: calc(66 * var(--step));
+  --font-size-dessert-sub: calc(24 * var(--step));
+  --font-size-dessert-step: calc(15 * var(--step));
+  --font-size-dessert-suit: calc(17 * var(--step));
+  --font-size-dessert-exit: calc(18 * var(--step));
+  --font-size-dessert-card-name: calc(25 * var(--step));
+  --font-size-dessert-card-note: calc(15 * var(--step));
+  --font-size-dessert-pip: calc(22 * var(--step));
+  --font-size-dessert-secret: calc(30 * var(--step));
+  --font-size-dessert-footer: calc(28 * var(--step));
+  --font-size-dessert-footer-label: calc(15 * var(--step));
+  --font-size-dessert-primary: calc(26 * var(--step));
+  --font-size-dessert-prompt-letter: calc(34 * var(--step));
+  --font-size-dessert-prompt-suit: calc(58 * var(--step));
+  --font-size-dessert-prompt-label: calc(15 * var(--step));
+  --font-size-dessert-prompt-text: calc(30 * var(--step));
+  --font-size-dessert-pot-label: calc(15 * var(--step));
+  --font-size-dessert-pot: calc(52 * var(--step));
+  --font-size-dessert-hand-name: calc(31 * var(--step));
+  --font-size-dessert-count: calc(76 * var(--step));
+  --font-size-dessert-count-unit: calc(18 * var(--step));
+  --font-size-dessert-back-name: calc(24 * var(--step));
+  --font-size-dessert-winner-name: calc(58 * var(--step));
+  --font-size-dessert-share-name: calc(46 * var(--step));
+  --font-size-dessert-winner-line: calc(20 * var(--step));
+  --font-size-dessert-winner-delta: calc(52 * var(--step));
+  --font-size-dessert-share-delta: calc(44 * var(--step));
+  --font-size-dessert-share-name-many: calc(20 * var(--step));
+  --font-size-dessert-share-delta-many: calc(28 * var(--step));
+  --font-size-dessert-rank: calc(26 * var(--step));
+  --font-size-dessert-row-name: calc(23 * var(--step));
+  --font-size-dessert-row-note: calc(14 * var(--step));
+  --font-size-dessert-row-delta: calc(20 * var(--step));
+  --font-size-dessert-row-score: calc(28 * var(--step));
+  --font-size-dessert-tie: calc(17 * var(--step));
+  --font-size-thanks-eyebrow: calc(20 * var(--step));
+  --font-size-thanks-title: calc(190 * var(--step));
+  --font-size-thanks-lead: calc(30 * var(--step));
+  --font-size-thanks-suits: calc(22 * var(--step));
+
+  /* --- Motion. One-shots only; each rests on its finished look. ---------- */
+  --duration-deal: 1.05s;
+  --duration-turn: 1.9s;
+  --duration-deal-step: 0.14s;
+  --duration-thanks: 9s;
+  --easing-deal: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --easing-turn: cubic-bezier(0.45, 0, 0.2, 1);
+  --thanks-perspective: calc(1200 * var(--step));
+}
+
+/* ==========================================================================
+   2. THE FOUR SUITS
+
+   A Dessert card wears the suit of its seat: 1 spade, 2 heart, 3 diamond,
+   4 club, and round again. Both corners are drawn from these two custom
+   properties, so adding a ninth team adds a selector here and nothing else.
+   ========================================================================== */
+[data-seat='1'],
+[data-seat='5'],
+[data-seat='9'],
+[data-seat='13'],
+[data-seat='17'] {
+  --seat-suit: '\2660';
+  --seat-ink: var(--card-pip-black);
+}
+[data-seat='2'],
+[data-seat='6'],
+[data-seat='10'],
+[data-seat='14'],
+[data-seat='18'] {
+  --seat-suit: '\2665';
+  --seat-ink: var(--card-pip-red);
+}
+[data-seat='3'],
+[data-seat='7'],
+[data-seat='11'],
+[data-seat='15'],
+[data-seat='19'] {
+  --seat-suit: '\2666';
+  --seat-ink: var(--card-pip-red);
+}
+[data-seat='4'],
+[data-seat='8'],
+[data-seat='12'],
+[data-seat='16'],
+[data-seat='20'] {
+  --seat-suit: '\2663';
+  --seat-ink: var(--card-pip-black);
+}
