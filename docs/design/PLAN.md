@@ -397,6 +397,38 @@ Two things I am **not** asking about, and will do unless you say otherwise:
 
 ---
 
+## 10. What M1 changed about this plan
+
+Written after M1, as the brief asks: where the build differed from the plan,
+the plan says so rather than the code quietly disagreeing with it.
+
+- **§3.2 the Dance has no stored `ended`.** It is derived from the results
+  (`danceEnded`, `danceComplete`, `danceOver`, `danceStepScored`,
+  `danceCurrentQuestionId`, `danceTotal`). A stored flag would be a second
+  version of the truth, and correcting a misheard "wrong" to "right" has to be
+  able to start the music again — free with a derivation, a thing to remember
+  to reset with a flag. `dancesPlayed` is gone for the same reason: one dance
+  plays every question, so there is nothing left for it to remember.
+- **§3.2 the dance is started with all four ids.** `USE_CURIO` takes
+  `danceQuestionIds: string[]` and refuses anything but exactly
+  `DANCE_QUESTIONS` of them, no two the same. The engine then advances the
+  steps itself rather than asking the component for the next question.
+- **§3.3 the counts are a step, not a sheet.** `CountsPanel` renders inline on
+  `data-stage="counts"`; the "Enter counts" header button is gone. The
+  settlement button moved to the footer with the other per-step actions.
+- **§3.3 a recount lands on the counts.** `unsettled()` used to drop the
+  overlay back to the clue; with six steps that is two steps too far.
+- **M1 touched components, which the milestone table said it would not.** New
+  engine states are not reachable without structure to reach them: the
+  Dessert step bar and the jester's hand (M6), the four-step `DanceView` (M5),
+  the Reset tick box and its backup button (M3). All of it is unstyled and
+  logged UNSKINNED, so **M3, M5 and M6 restyle rather than build** those
+  parts. Nothing else in their scope changed.
+- **Undo has no board-header button** and, until M5/M6, appears only on the
+  dance and on every Dessert step.
+
+---
+
 ## 9. Definition of done (from the guide §9)
 
 - Every screen in `SCREEN_INDEX.md` exists and matches its picture at
