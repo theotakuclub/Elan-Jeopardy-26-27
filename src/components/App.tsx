@@ -42,6 +42,7 @@ import { CurioMoment } from './CurioMoment';
 import type { CurioMomentVariant } from './CurioMoment';
 import { CurioWindow } from './CurioWindow';
 import { CurtainTransition } from './CurtainTransition';
+import { replayFromUrl } from './devReplay';
 import { MidnightStrikes } from './MidnightStrikes';
 import { OpeningGate } from './OpeningGate';
 import { Board } from './Board';
@@ -100,9 +101,20 @@ export function App() {
    * reload is not a second midnight. Seeded from where the game already is,
    * so a reload in the middle of the auction lands on the auction rather
    * than replaying the clock the host has already watched.
+   *
+   * They are also RE-ARMED, further down, when the game goes back behind the
+   * trigger. Seeding alone made these "have I shown it in this tab", not
+   * "has this event happened": any load past the threshold — a refresh, and
+   * then for the rest of that tab a Reset, an Undo under twenty-five, or a
+   * save opened from earlier in the evening — left the flag stuck true, and
+   * the transition never played again however often the event came round.
    */
   const [seenMidnight, setSeenMidnight] = useState(() => gamePhase(state) !== 'appetizers');
   const [seenCurtain, setSeenCurtain] = useState(() => state.auctionClosed);
+  /*
+   * Dev-only, from ?replay=midnight / ?replay=curtain. Null in any build.
+   */
+  const [replay, setReplay] = useState(replayFromUrl);
   // The offer to reconnect a remembered file is made once per page.
   const [resumeDone, setResumeDone] = useState(false);
   /*
@@ -142,6 +154,28 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [dispatch, open, state.resetConfirmOpen, adjusting, loadProblem, using, moment, picked]);
 
+  /*
+   * Where the evening stands. Computed before the early returns below,
+   * because the two effects under it are hooks: React counts hooks per
+   * render, and a hook that sits after a `return` is skipped on the renders
+   * that take it — "Rendered more hooks than during the previous render",
+   * and a white screen the moment the board finishes loading.
+   */
+  const phase = gamePhase(state);
+
+  /*
+   * Re-arm. The trigger is an EDGE, not a level: once the game is back
+   * behind it, the next crossing is a new event and plays again. Setting
+   * state to the value it already holds is a no-op in React, so these cost
+   * nothing on the renders where the game has not moved.
+   */
+  useEffect(() => {
+    if (phase === 'appetizers') setSeenMidnight(false);
+  }, [phase]);
+  useEffect(() => {
+    if (!state.auctionClosed) setSeenCurtain(false);
+  }, [state.auctionClosed]);
+
   if (content.kind === 'loading') return <LoadingScreen />;
   if (content.kind === 'error') return <ErrorScreen issues={content.issues} />;
 
@@ -154,7 +188,6 @@ export function App() {
     openQuestion = openCategory?.questionById(open.questionId);
   }
 
-  const phase = gamePhase(state);
   const openKey = openCellKey(state.open);
   const signed = signaturesFor(state, openKey);
   // Contracts left for every team, for the signing stage and the team bar.
@@ -740,16 +773,24 @@ export function App() {
         once and can be skipped with a click or any key; neither counts
         anything down and neither makes a sound.
       */}
-      {phase === 'midnight' && !seenMidnight ? (
-        <MidnightStrikes onDone={() => setSeenMidnight(true)} />
+      {replay === 'midnight' || (phase === 'midnight' && !seenMidnight) ? (
+        <MidnightStrikes
+          onDone={() => {
+            setSeenMidnight(true);
+            setReplay(null);
+          }}
+        />
       ) : null}
 
-      {state.auctionClosed && !seenCurtain ? (
+      {replay === 'curtain' || (state.auctionClosed && !seenCurtain) ? (
         <CurtainTransition
           eyebrow="Midnight has struck"
           title="The Main Course"
           lead="The table is set. Take your seats."
-          onDone={() => setSeenCurtain(true)}
+          onDone={() => {
+            setSeenCurtain(true);
+            setReplay(null);
+          }}
         />
       ) : null}
 

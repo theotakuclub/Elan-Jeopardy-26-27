@@ -896,3 +896,60 @@ from the board question and neither renders. Narrowing it is a schema change
 — Zod, JSON schema, SCHEMA.md, dummy data and README together — and the
 content pass has not happened yet, so it is written down in THEMING.md
 instead: do not put them in `final.json`.
+
+## 2026-12-25 — Midnight Strikes and the Main Course curtain play on their events
+
+**The bug.** Neither transition played. Both were armed by a `useState`
+initialiser seeded from the saved game — `seenMidnight` from the phase,
+`seenCurtain` from `auctionClosed` — so that a refresh would not make the host
+sit through midnight twice. That part was right. What was missing was the other
+half: nothing ever set either flag back to `false`. A `useState` initialiser
+runs once per page load, so **any** load that found the game already past the
+trigger left that transition dead for the whole life of the tab — through a
+Reset, through a save opened from earlier in the evening, and through every
+later crossing of the trigger. A host who had been clicking around the auction
+and then reloaded never saw the clock again.
+
+It was not the animation. Measured on a fresh load at twenty-four plates,
+closing the twenty-fifth mounts `.midnight` at 1920×1080 with
+`animation-name: midnight-stage`, `play-state: running`, over the auction at
+`z-index: 300`. The keyframes, the `both` fill and the reduced-motion path were
+all already correct, and the `useFinishWithoutMotion` probe added in M8 matches
+real `@keyframes` for both.
+
+**The fix.** Keep the seeding, and re-arm on the falling edge: `seenMidnight`
+goes back to `false` whenever the phase returns to `appetizers`, `seenCurtain`
+whenever `auctionClosed` goes back to `false`. The trigger is an edge, not a
+level. Setting state to the value it already holds is a no-op in React, so the
+two effects cost nothing on the renders where the game has not moved.
+
+The hooks sit **above** the `loading` / `error` early returns. They did not at
+first, and React counts hooks per render: "Rendered more hooks than during the
+previous render", and a white screen the moment the board finished loading.
+`gamePhase(state)` needs no loaded content, so it moves up with them.
+
+**Dev replay.** `src/components/devReplay.ts`, reached as `?replay=midnight`
+and `?replay=curtain`. `import.meta.env.DEV` is substituted with a literal when
+Vite builds, so the production bundle reads `if (!false) return null` and the
+minifier drops the rest — confirmed on `dist/`: `replayFromUrl` 0 hits,
+`URLSearchParams` 0 hits, the `['midnight','curtain']` literal 0 hits. An
+unknown value is ignored.
+
+**Checked.** Six frames of each against `design/screens/Midnight-Strikes--frames.jpg`
+and `Curtain--frames.jpg`, at a true 1920×1080, seeking with the Web Animations
+API: midnight at 0.8 / 4.2 / 6.2 / 9.0 / 12.6 / 14.9 s — empty clock with the
+moon below, moon rising with the minute hand climbing, moon settled at XII with
+the ring flashing, blood-red moon under MIDNIGHT, curtains parting, the gallery.
+Curtain at 0.3 / 1.6 / 2.9 / 4.3 / 5.5 / 6.4 s — closed velvet, the glowing
+title, the title gone, the board through the gap, wider, the night board whole.
+Both skip buttons dismiss and land on the right screen. Neither overlay
+dispatches anything, so the undo history is untouched. Refreshing past either
+trigger still stays silent.
+
+341 tests, `tsc -b --force` and `vite build` green.
+
+**Deferred.** Re-arming after a Reset or an opened save is not reachable by
+clicking in a headless run — nothing in the UI re-opens a closed auction
+(`.auction__reopen` only walks the stage back to the lot), and the save picker
+needs the File System Access API. The edge itself is verified by the three
+cases that are reachable: the live trigger plays, and neither reload replays.
