@@ -100,8 +100,41 @@ One click and it carries on.
 | **Dessert** | Collects every team's bet, runs the jester's Offer, then shows the clue. Settled from the host's counts — see below. |
 | Team name field | Click and type. |
 | Click a team's **score** | Opens a box to correct that team by hand — quick ±100/200/500 buttons, or type any amount. |
+| **Undo** | On the Dessert steps and the curio screens: takes back the last thing that moved a score, and says what that was. |
 | **Autosave to file…** | Pick a file once; from then on every change writes itself to it. |
 | **Open save…** | Open an existing save, and keep writing to that same file. |
+
+### Undo
+
+Every step of Dessert, and every curio window and curio moment, carries an
+**Undo** button. It takes back the last thing that could have moved a score —
+and says what it is about to undo, so you can read it before you press it:
+
+> Undo: Sold the Jester's Mask to Team 3
+
+It covers scores and re-scores, signatures, sales and un-sales, using and
+un-using a curio, the Last Dance, manual adjustments, renaming a team, marking
+a cell used or putting it back, and every step of Dessert (bets, folds,
+counts, the settlement). Each press goes back exactly one step, restoring the
+game as it stood — however many contracts and curios were stacked on top of it.
+
+What it does **not** touch is navigation: opening and closing a question,
+showing the answer, moving between auction lots, turning over the next Dessert
+count. Those change nothing to take back, so they are never recorded and never
+get in the way of the step you actually want.
+
+The last **30** steps are kept, and only in the browser's memory: reloading the
+page clears them. The scores themselves are saved as always — it is the
+*ability to undo* them that does not survive a refresh. Starting a new game or
+opening a save file clears the history too, since undoing into a game that is
+no longer on screen would be worse than no button at all.
+
+A name typed letter by letter counts as one step, not twelve.
+
+The board header does not carry Undo. It keeps the three controls the design
+draws — Autosave to file…, Open save… and Reset game — and a mis-scored tile is
+fixed by re-opening it and scoring it again, which the engine already undoes
+exactly.
 
 ### Deal with the Devil
 
@@ -326,6 +359,7 @@ src/
     curios.ts                   the Soul Chain, the Last Dance, the lock
     effects.ts                  what a question pays, once the curios speak
     dessert.ts                  bets, the Offer, counts and the settlement
+    history.ts                  what Undo records, and what it will say
     persistence.ts              localStorage
   components/                   React. Structure only, styled by class name.
   theme/
@@ -567,6 +601,8 @@ They cover the engine only — the part with no UI in it:
 - **a whole game** — 25 appetizer tiles, the auction, every curio cashed in
   and Dessert, driven through the real reducer with the real shipped data,
   checking every team's score at each checkpoint
+- **undo** — what is recorded and what is not, one step back after each kind
+  of action, the 30-step limit, and that it never reaches a save file
 - **Dessert** — bet validation (including a broke team on credit), who the
   Offer reaches when scores tie, capped takes, a winner that bet less than a
   loser, ties split and rounded, folded teams left alone, a winner that bet 0,

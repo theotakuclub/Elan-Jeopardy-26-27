@@ -6,6 +6,7 @@ export * from './cellKey';
 export * from './match';
 export * from './scoring';
 export * from './auction';
+export * from './history';
 export * from './contracts';
 export * from './curios';
 export * from './dessert';

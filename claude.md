@@ -10,7 +10,16 @@ A locally hosted Jeopardy game: 10 categories × 5 questions, a Final Jeopardy r
 4. **Schema is the contract.** If you change the question shape, update all of these in the same change: the Zod schema, `schema/category.schema.json`, `docs/SCHEMA.md`, the dummy data, and the README.
 5. **All state changes go through named reducer actions.** No ad-hoc state mutation from components.
 6. **The host decides every outcome; the engine only does the arithmetic.** Never score a team on its own. The host says who was right, who was wrong, how many matches a team got, or which parts it answered, and the engine turns that into points using the question's own `value`. Dessert is the same: the host enters each team's bet and, once the lists are checked, how many titles each team got; the engine works out who won and moves the points between the teams. Nothing is applied until the host presses Submit, and submitting a question again replaces its previous result rather than paying twice.
-7.  **The mockup is the design reference.** `docs/reference/Jeopardy mockup.html` defines the intended look and class names. When changing visuals, keep to it unless I say otherwise, and make all visual changes inside `src/theme/` only.
+7.  **The design kit is the design reference.** `design/screens/*.jpg` are the
+    pictures to match, `design/source/*.dc.html` the exact markup and CSS they
+    came from (reference only, never imported), and `docs/design/` holds the
+    brief (`DESIGN_BUILD_GUIDE.md`), the screen list (`SCREEN_INDEX.md`), the
+    keyframes (`ANIMATIONS.md`), the build plan (`PLAN.md`) and the running
+    `BUILD_LOG.md`. The old `docs/reference/Jeopardy mockup.html` is history,
+    not the target. All visual changes still go inside `src/theme/` only.
+8.  **Offline on game night.** No Google Fonts, no CDN, no network request of
+    any kind at runtime. Fonts and theme media are bundled from `src/theme/`,
+    content media from `public/media/`.
 
 ## Working style
 - Keep things simple. Prefer the smallest change that works, and make it easy to extend later.
