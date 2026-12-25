@@ -751,3 +751,32 @@ so nothing of value was lost; `__o4.html` was rebuilt here, with the board's
 real 50 cells (its used-cell map still listed five retired categories), a
 `?gate=1` switch, `?seek=<ms>`, and `type:<selector>=<value>` as an ordered
 step in the click chain.
+
+## 2026-12-25 — The three rulings, settled
+
+Three things M4 deliberately left undecided, now ruled on by Tanish.
+
+1. **The `Q-ImageText` kicker — left out.** The design prints *GUESS THAT
+   POKÉMON!* above the instruction and no schema field carries one. We ship
+   the instruction line the data already has; nothing to add and nothing to
+   fill in. If a kicker is ever wanted it needs a real optional field (Zod,
+   JSON schema, SCHEMA.md, dummy data and README together), not a line
+   hard-coded against one category.
+2. **The poisoned team is ringed in green, as drawn.** New
+   `--ring-award-poison` in `tokens/question.css`, built from the Chalice's
+   own `--poison-edge` / `--poison-halo` in `tokens/auction.css` so the ring
+   and the cup always agree. Applied with
+   `.scoring-panel__row[data-effects~='chalice'][data-verdict]`, last and one
+   attribute heavier than the gold and the red above it, so it wins whichever
+   way the verdict went. The row's *Chalice ½ · 200 → 100* chip stays — the
+   ring is what the room reads from the back. This is the only second ring
+   colour anywhere in the theme.
+3. **"100 a match" is gone.** No real matching question divides evenly
+   (200/6, 400/6, 600/7, 800/7, 1000/7), so the line could only ever print a
+   figure no team would be awarded. The per-team counts and deltas already
+   say what each match was worth. The *parts* note ("four parts, 250 each")
+   is untouched — that one is true and does print.
+
+**Checked.** 341 tests pass, `tsc -b` and `vite build` green, 0 raw colours
+in `screens/question.css`. The green ring photographed on a poisoned team at
+a true 1920 × 1080.

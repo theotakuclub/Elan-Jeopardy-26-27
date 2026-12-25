@@ -146,17 +146,15 @@ export function VerdictPanel({
   const saturnName = nameOf(settlement.context.saturnTeamId);
 
   // A question that does not simply pay its value says so beside its name,
-  // the way the design writes it: "Pokémon · 1,000 · four parts, 250 each"
-  // and "Match the Following · 600 · 100 a match". The "each" is only the
-  // truth when the parts are worth the same, so it is only said then.
+  // the way the design writes it: "Pokémon · 1,000 · four parts, 250 each".
+  // The "each" is only the truth when the parts are worth the same, so it is
+  // only said then.
   const partsNote = (() => {
-    // Only when it divides: the engine rounds the whole award, so a third of
-    // 400 is not "67 a match" three times over and must not be written so.
-    if (plan.kind === 'count') {
-      return plan.parts > 0 && value % plan.parts === 0
-        ? ` · ${formatScore(value / plan.parts)} a match`
-        : '';
-    }
+    // Matching questions say nothing. Award-Match.jpg writes "100 a match",
+    // and no real matching question divides evenly — 200/6, 400/6, 600/7,
+    // 800/7, 1000/7 — so the line could only ever print a figure no team
+    // would be awarded. Dropped on the host's ruling; the per-team counts
+    // and deltas already say what each match was worth.
     if (plan.kind !== 'parts') return '';
     const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
     const n = plan.parts.length;

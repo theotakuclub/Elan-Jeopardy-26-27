@@ -14,6 +14,13 @@
    does. Everything else reuses tokens.css's palette.
    ========================================================================== */
 :root {
+  /* The poisoned team's ring, as Midnight-Award-Chalice.jpg draws it: the
+     Chalice's own green instead of the gold every other scored row gets.
+     Built from tokens/auction.css's poison colours so the ring and the cup
+     always agree, and set once here because those are on :root in every
+     look. */
+  --ring-award-poison: 0 0 0 calc(2 * var(--step)) var(--poison-edge), 0 0 22px var(--poison-halo);
+
   /* Fire, embers and the sigil. The Deal is the only screen that burns. */
   --ember-100: #ffd27a;
   --ember-300: #ffb04a;

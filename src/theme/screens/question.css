@@ -1376,6 +1376,13 @@
 .scoring-panel .scoring-panel__row[data-verdict='wrong'] {
   box-shadow: var(--ring-award-wrong);
 }
+/* The poisoned team is rung in the Chalice's green, as the design draws it,
+   whichever way the verdict went. Last, and one attribute heavier, so it
+   beats the gold and the red above. The row's Chalice ½ chip still spells
+   out what happened — the ring is what the room reads from the back. */
+.scoring-panel .scoring-panel__row[data-effects~='chalice'][data-verdict] {
+  box-shadow: var(--ring-award-poison);
+}
 .scoring-panel__name {
   font-size: var(--font-size-award-name);
   font-weight: var(--font-weight-bold);
