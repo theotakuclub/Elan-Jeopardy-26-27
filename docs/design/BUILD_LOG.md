@@ -582,3 +582,44 @@ the working tree, because M6 and M7 are mid-flight in the same checkout.
 - `A-Text.jpg` sets the answer on two lines and drops the "&" between them.
   That is hand composition, not something derivable from the string, so ours
   wraps the one sentence the data carries.
+
+## 2026-12-25 — M4b: the Last Dance, checked at last
+
+The four dance screens were deferred from M5 because `DanceView` borrows
+`.question-view`, which M4 was rewriting at the time. Checked now against
+`Curio-Dance.jpg`, `Curio-Dance-Verdict.jpg`, `Curio-Dance-Complete.jpg` and
+`Curio-Dance-Ended.jpg`, and they were hiding three real faults:
+
+1. **The music box was never on the floor.** `DanceView` takes an optional
+   `curio` prop and draws the box from it — and `App.tsx` never passed one,
+   so both the dance and the final bow had an empty left column where the
+   design puts the music box. One line in `App.tsx`.
+2. **An empty gold frame under every dance clue.** `screens/question.css`
+   hid an unrevealed answer with
+   `.question-view:not([data-dance='true'])[data-revealed='false']`, so the
+   dance kept the box and `base.css` hid only its contents. The exemption is
+   gone: an answer not yet shown is not there at all, on the floor as much as
+   on the board.
+3. **The two team cards sat underneath the footer** on both end screens. The
+   foot is `position: absolute; bottom: 0`, and the panel that centres above
+   it did not reserve its strip. The panel now pads itself by the new
+   `--dance-end-foot`, and the music box came down from 250 to 200 to match
+   the drawing.
+
+Also: "1 steps right, then a wrong answer" is now "1 step right", and a
+misstep on the very first question reads "A wrong answer on the first step"
+instead of "0 steps right".
+
+**Checked**: `npx vitest run` — 341 passed. `tsc -b` and `vite build` green
+on the staged tree. All four dance screens re-shot at a true 1920 x 1080 and
+compared.
+
+**Deferred.** The design spells its numbers — "ALL FOUR QUESTIONS RIGHT",
+"Four answers, four steps" — where ours prints digits. Same nit already
+logged against the auction's closing summary; it wants one small
+number-to-words helper, applied in both places at once.
+
+**Worth knowing for every screenshot from here.** The first shot after a CSS
+edit can be the **old** CSS: Vite's watcher has not caught up. Two of these
+three faults appeared fixed and then did not, until the shot was repeated.
+Shoot twice, or probe `getComputedStyle` to confirm.

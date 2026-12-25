@@ -489,6 +489,9 @@ export function App() {
           complete={danceComplete(state.dance)}
           total={danceTotal(state.dance)}
           undoLabel={undoableLabel(state)}
+          // The music box itself: the floor and the final bow are both drawn
+          // around it, and without this the dance has an empty left column.
+          curio={curios.find((c) => c.id === CURIO_LAST_DANCE)}
           onBack={() => dispatch({ type: 'CLOSE_VIEW' })}
           onReveal={() => dispatch({ type: 'REVEAL_ANSWER' })}
           onScore={(verdict) => dispatch({ type: 'AWARD_DANCE_STEP', verdict })}

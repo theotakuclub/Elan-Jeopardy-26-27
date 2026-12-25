@@ -53,6 +53,17 @@ interface DanceViewProps {
   onUndo: () => void;
 }
 
+/**
+ * How far they got before the music stopped. One step is not "1 steps", and
+ * a first-question misstep is not "0 steps right" — it is no steps at all.
+ */
+function endedLine(results: readonly DanceVerdict[]): string {
+  const right = results.filter((r) => r === 'right').length;
+  if (right === 0) return 'A wrong answer on the first step. The dance is over.';
+  const steps = right === 1 ? '1 step' : `${right} steps`;
+  return `${steps} right, then a wrong answer. The dance is over.`;
+}
+
 const VERDICTS: ReadonlyArray<{ kind: DanceVerdict; label: string; amount: number }> = [
   { kind: 'right', label: 'Right', amount: LAST_DANCE_VALUE },
   { kind: 'wrong', label: 'Wrong', amount: -LAST_DANCE_VALUE },
@@ -251,9 +262,7 @@ export function DanceView({
             </p>
             <h3 className="dance-view__end-title">{ended ? 'The music stops' : 'The final bow'}</h3>
             <p className="dance-view__end-text">
-              {ended
-                ? `${results.filter((r) => r === 'right').length} steps right, then a wrong answer. The dance is over.`
-                : `${steps} answers, ${steps} steps, not one misstep.`}
+              {ended ? endedLine(results) : `${steps} answers, ${steps} steps, not one misstep.`}
             </p>
             <div className="dance-view__end-teams">
               {[holder, partner].map((team) => (

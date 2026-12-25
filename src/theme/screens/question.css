@@ -488,7 +488,10 @@
 
 /* Nothing of the answer card exists until the host asks for it: the reveal
    button lives in the footer now, so the box itself can simply go. */
-.question-view:not([data-dance='true'])[data-revealed='false'] .question-view__answer {
+/* An answer not yet shown is not there at all — on the dance floor as much as
+   on the board. Exempting the dance left an empty gold frame under its clue
+   where the design draws nothing. */
+.question-view[data-revealed='false'] .question-view__answer {
   display: none;
 }
 

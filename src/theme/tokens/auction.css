@@ -104,6 +104,7 @@
   --dance-header-height: calc(130 * var(--step));
   --dance-footer-height: calc(120 * var(--step));
   --dance-art: calc(440 * var(--step));
+  --dance-end-foot: calc(110 * var(--step));
   --dance-pip-size: calc(60 * var(--step));
   --dance-pip-size-large: calc(72 * var(--step));
   --dance-pip-size-small: calc(40 * var(--step));

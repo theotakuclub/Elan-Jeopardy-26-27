@@ -2597,8 +2597,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-5);
-  padding: 0 calc(56 * var(--step));
+  gap: var(--space-4);
+  /* The foot is absolutely positioned across the bottom, so the panel has to
+     keep its own hands off that strip — without this the two team cards end
+     up underneath it, and the host cannot read the scores the dance paid. */
+  padding: 0 calc(56 * var(--step)) var(--dance-end-foot);
   text-align: center;
 }
 .dance-view__end-art {
@@ -2607,8 +2610,8 @@
   justify-content: center;
 }
 .dance-view__end-image {
-  width: calc(250 * var(--step));
-  height: calc(250 * var(--step));
+  width: calc(200 * var(--step));
+  height: calc(200 * var(--step));
   object-fit: contain;
   filter: drop-shadow(0 0 calc(50 * var(--step)) var(--curio-glow, transparent));
 }
@@ -2694,7 +2697,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-5);
-  height: calc(110 * var(--step));
+  height: var(--dance-end-foot);
   padding: 0 calc(56 * var(--step)) calc(18 * var(--step));
 }
 .dance-view__end-note {
