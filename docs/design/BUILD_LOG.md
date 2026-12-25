@@ -464,6 +464,14 @@ in `tokens/auction.css`, where they belong. No raw `px` in `screens/
 auction.css`. The M3 board was re-shot under reduced motion after the
 `base.css` change: unchanged.
 
+**1366 x 768 and offline, checked after the commit.** The auction's closing
+summary, the night board and the curio window were re-shot at 1366 x 768:
+everything shrinks together through `--step`, nothing is clipped and nothing
+reflows. The built output fetches nothing at run time — every `url()` is a
+`data:` URI (50 inlined SVGs), a relative `./` asset, or a `#id` fragment.
+The only `http://` strings left in the bundle are XML namespace URIs inside
+React and Zod, which are identifiers, not addresses.
+
 **Deferred.**
 
 - Numbers inside a curio's effect text are not coloured (the design paints
