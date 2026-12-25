@@ -59,9 +59,11 @@ input::placeholder { color: var(--color-placeholder); }
   box-shadow: var(--shadow-board);
 }
 .board__category {
-  background: var(--color-category);
-  border-radius: var(--radius-sm);
-  color: var(--color-on-accent);
+  background: var(--surface-category);
+  border: var(--border-width) solid var(--border-category);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-tile-inset);
+  color: var(--ink-category);
   font-family: var(--font-display);
   font-size: var(--font-size-category);
   font-weight: var(--font-weight-black);

@@ -1,11 +1,19 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-// Theme: tokens first, then structure, then skin. Replacing this folder
+// Theme: tokens first (which pull in the bundled fonts), then structure,
+// then the old skin, then the new parts on top of it. Replacing this folder
 // re-skins the whole app without touching engine/ or components/.
+//
+// skin.css is the first build's look, kept while the screens move onto the
+// Gala design one milestone at a time; parts/ comes after it so a part that
+// has been redrawn wins over the rule it replaces. It goes when the last
+// screen is off it.
 import './theme/tokens.css';
 import './theme/base.css';
 import './theme/skin.css';
+import './theme/parts/buttons.css';
+import './theme/parts/dialogs.css';
 
 import { App } from './components/App';
 

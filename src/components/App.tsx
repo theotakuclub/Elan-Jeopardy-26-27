@@ -302,7 +302,7 @@ export function App() {
         : '';
 
   return (
-    <>
+    <div className="app-root" data-look={phase === 'appetizers' ? 'day' : 'night'} data-phase={phase}>
       <main className="app" data-phase={phase} data-chalice-target={state.chalice?.targetTeamId}>
         <Board
           categories={categories}
@@ -556,6 +556,6 @@ export function App() {
           }}
         />
       ) : null}
-    </>
+    </div>
   );
 }

@@ -58,6 +58,7 @@ export function QuestionView({
   return (
     <section
       className="question-view"
+      data-look={stage === 'signing' ? 'hell' : undefined}
       data-type={question.type}
       data-stage={stage}
       data-saturn={saturnBound ? 'true' : undefined}

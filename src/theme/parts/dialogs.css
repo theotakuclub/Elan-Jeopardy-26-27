@@ -1,0 +1,135 @@
+/* ==========================================================================
+   OVERLAYS, DIALOGS AND SHEETS — the chrome every screen sits in.
+
+   Three shapes, described once:
+
+     overlay      a fullscreen screen: the question, Dessert, the auction.
+                  It takes the page colour of whatever look it carries.
+     dialog       a centred card on a flat backdrop: Reset, adjust a score,
+                  choose a target. 24px radius, gold border.
+     sheet        slides up from the bottom edge with a coloured top border:
+                  the scoring sheets.
+
+   No backdrop-filter anywhere — the game-night laptop drives a projector and
+   a blurred full-screen layer is the one thing that reliably costs frames.
+   The backdrop is a flat translucent colour instead.
+   ========================================================================== */
+
+/* --- The page itself ----------------------------------------------------- */
+.app-root {
+  background-color: var(--surface-page);
+  background-image: var(--surface-page-image);
+  background-size: cover;
+  background-position: center;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-base);
+}
+
+/* --- Fullscreen overlays -------------------------------------------------- */
+.question-view,
+.final-view,
+.auction {
+  background-color: var(--surface-page);
+  background-image: var(--surface-page-image);
+  background-size: cover;
+  background-position: center;
+  color: var(--ink);
+}
+
+.question-view__header,
+.final-view__header,
+.auction__header {
+  background: var(--surface-bar);
+  border-bottom: var(--border-width) solid var(--border-soft);
+  box-shadow: var(--shadow-button);
+}
+
+/* --- Centred dialogs ------------------------------------------------------ */
+.confirm-dialog,
+.target {
+  background: var(--backdrop);
+}
+
+.confirm-dialog__sheet,
+.target__sheet {
+  background: var(--surface-panel);
+  color: var(--ink);
+  border: var(--border-width-strong) solid var(--border-gold);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-dialog);
+  padding: var(--space-6);
+}
+
+.confirm-dialog__title {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-black);
+  font-size: var(--font-size-screen-title);
+  letter-spacing: var(--letter-spacing-caps);
+  color: var(--gold-text);
+}
+
+.confirm-dialog__text {
+  font-family: var(--font-clue);
+  font-size: var(--font-size-body);
+  color: var(--ink-muted);
+}
+
+/* One tick box inside a confirmation — today, "start again from the gate". */
+.confirm-dialog__choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  cursor: pointer;
+}
+.confirm-dialog__choice[data-checked] {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 12%, var(--surface-raised));
+}
+.confirm-dialog__choice-input {
+  accent-color: var(--gold);
+  width: var(--space-4);
+  height: var(--space-4);
+}
+.confirm-dialog__choice-label {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-button);
+  color: var(--ink);
+}
+
+/* --- Bottom sheets --------------------------------------------------------- */
+.scoring-panel {
+  background: var(--backdrop);
+}
+
+.scoring-panel__sheet {
+  background: var(--surface-panel);
+  color: var(--ink);
+  border-top: var(--border-width-strong) solid var(--gold);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: var(--shadow-sheet);
+}
+
+/* --- Inputs ----------------------------------------------------------------
+   A base, like the buttons: :where() so a sheet's own input rule wins. */
+:where(.app-root input) {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-input);
+  color: var(--ink);
+  background: var(--surface-input);
+  border: var(--border-width) solid var(--border-soft);
+  border-radius: var(--radius-sm);
+}
+.app-root input:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus);
+  outline-offset: var(--focus-ring-offset);
+  border-color: var(--gold);
+}
+:where(.app-root input)::placeholder {
+  color: var(--ink-muted);
+}

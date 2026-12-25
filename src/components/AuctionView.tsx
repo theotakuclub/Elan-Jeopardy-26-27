@@ -66,6 +66,7 @@ export function AuctionView({
   return (
     <section
       className="auction"
+      data-look="velvet"
       data-sold={holding ? 'true' : 'false'}
       role="dialog"
       aria-modal="true"

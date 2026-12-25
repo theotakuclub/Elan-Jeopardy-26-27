@@ -108,6 +108,7 @@ export function DanceView({
   return (
     <section
       className="question-view dance-view"
+      data-look="ballroom"
       data-dance="true"
       data-type={question.type}
       data-stage={over ? 'over' : 'clue'}

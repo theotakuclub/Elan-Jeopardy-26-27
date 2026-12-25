@@ -84,6 +84,7 @@ export function FinalView({
   return (
     <section
       className="final-view"
+      data-look="felt"
       data-stage={stage}
       data-revealed={revealed ? 'true' : 'false'}
       role="dialog"

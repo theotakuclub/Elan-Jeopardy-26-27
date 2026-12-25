@@ -1,208 +1,779 @@
-/* ==========================================================================
-   DESIGN TOKENS — every design decision lives here. Nothing in base.css or
-   skin.css uses a raw colour, font or size; they only read var(--...).
-   Theme: soft light blue / cyan.
+@import './fonts/fonts.css';
 
-   Ported verbatim from docs/reference/"Jeopardy mockup.html".
-   The mockup's PREVIEW-ONLY tokens (--preview-*, --z-preview) are deleted.
+/* ==========================================================================
+   DESIGN TOKENS — Gala of the Grotesque.
+
+   Every design decision lives here. Nothing in base.css, parts/, screens/ or
+   skin.css uses a raw colour, font or size; they only read var(--...).
+
+   The file has three parts:
+
+     1. PRIMITIVES   the raw palette, the type scale, spacing, radii, motion.
+                     Named after what they ARE (--gold-500), never after
+                     where they are used.
+     2. LOOKS        six blocks, one per [data-look], which assign the
+                     SEMANTIC tokens (--surface-page, --ink, --gold…) from
+                     those primitives. A screen picks a look and inherits
+                     every colour in it; no component ever names a look.
+     3. LEGACY       the token names the first build used, re-pointed at the
+                     semantic ones. They keep skin.css working while the
+                     screens move across one milestone at a time, and go
+                     when skin.css does.
+
+   Looks: day · night · hell · velvet · ballroom · felt · castle.
+   See docs/design/DESIGN_BUILD_GUIDE.md §2 and docs/THEMING.md.
+   ========================================================================== */
+
+/* ==========================================================================
+   1. PRIMITIVES
    ========================================================================== */
 :root {
-  /* --- Page background (swap --page-background-image for a picture later) --- */
-  --page-background-image: none;
-  --page-background-gradient: linear-gradient(160deg, #eaf9fe 0%, #d2f0fa 55%, #bfe6f6 100%);
-  --page-background-color: #d6f1fa;
+  /* --- Gold: the one thread through every look ------------------------- */
+  --gold-100: #fff6df;
+  --gold-200: #f3dca0;
+  --gold-300: #f0cf74;
+  --gold-400: #efcd74;
+  --gold-500: #d9b45e;
+  --gold-600: #c9a14a;
+  --gold-700: #a77c22;
+  --gold-800: #8a6a1c;
+  --gold-900: #5c4410;
+  --gold-gradient-day: linear-gradient(160deg, #c39a36 0%, #a77c1c 45%, #8a6210 100%);
+  --gold-gradient-night: linear-gradient(160deg, #e3c06a 0%, #d9b45e 45%, #a77c22 100%);
+  --gold-gradient-button: linear-gradient(170deg, #f0cf74 0%, #d9b45e 46%, #b08a2c 100%);
+  --gold-shimmer: linear-gradient(
+    100deg,
+    #8f6614 0%, #b8892a 30%, #d4a943 44%, #f0cf74 50%, #d4a943 56%, #b8892a 70%, #8f6614 100%
+  );
 
-  /* --- Colour: surfaces --- */
-  --color-surface: #ffffff;
-  --color-surface-raised: #f2fafd;
-  --color-board-frame: rgba(255, 255, 255, 0.55);
-  --color-border: #b7deed;
-  --color-border-strong: #3d93bd;
-  --color-backdrop: rgba(11, 53, 80, 0.45);
+  /* --- Ivory and parchment (day) --------------------------------------- */
+  --ivory-50: #fffaf0;
+  --ivory-100: #fdf9ef;
+  --ivory-200: #f4ebd9;
+  --ivory-300: #f4e6c6;
+  --ivory-400: #efe5d0;
+  --ivory-500: #ead9b0;
+  --ivory-600: #f0dfb2;
+  --ivory-700: #d8c9a4;
+  --brown-500: #7a6540;
+  --brown-700: #4a3a20;
+  --brown-900: #3b2f1c;
 
-  /* --- Colour: board --- */
-  --color-category: #0e6ea8;
-  --color-cell: #1a86c4;
-  --color-cell-hover: #0f75b0;
-  --color-cell-text: #ffffff;
-  --color-cell-used: #d3ebf5;
-  --color-cell-used-text: #8fb3c4;
+  /* --- Wine (night, velvet, the ballroom) ------------------------------- */
+  --wine-950: #0c0306;
+  --wine-900: #120b0b;
+  --wine-850: #1d1011;
+  --wine-800: #250b0e;
+  --wine-700: #2a0a10;
+  --wine-600: #2c1518;
+  --wine-500: #33121a;
+  --wine-400: #3a1c20;
+  --wine-300: #3b1316;
+  --wine-250: #4a2228;
+  --wine-200: #5e1d24;
+  --wine-150: #561c21;
+  --wine-100: #6a2228;
+  --wine-rose: #904450;
+  --crimson-500: #8e1c22;
+  --crimson-400: #b3202c;
+  --cream-100: #fff8e2;
+  --cream-200: #fff4dc;
+  --cream-300: #fff0e4;
+  --cream-400: #fcf5e6;
+  --cream-500: #f6ecd6;
+  --cream-600: #e0ccb8;
 
-  /* --- Colour: text --- */
-  --color-text: #0b3550;
-  --color-text-muted: #3f6b82;
-  --color-on-accent: #ffffff;
-  --color-accent: #0e6ea8;
-  --color-accent-hover: #0b5f92;
-  --color-negative: #b8322a;
-  --color-positive: #1d7a45;
-  --color-placeholder: #557a8e;
+  /* --- Hell (Deal with the Devil) --------------------------------------- */
+  --hell-900: #0b0304;
+  --hell-800: #15070a;
+  --hell-700: #1e0a0c;
+  --ember-500: #ff7a2f;
+  --ember-600: #e2561c;
+  --blood-500: #a81622;
 
-  /* --- Colour: states --- */
-  --color-secondary-hover: #e3f4fb;
-  --color-focus: #0b3550;
-  --color-focus-on-accent: #ffffff;
-  --color-input-bg: #ffffff;
-  --color-media-bg: #e9f6fb;
-  --color-transparent: transparent;
-  --opacity-disabled: 0.45;
+  /* --- Felt (the jester's card table) ----------------------------------- */
+  --felt-900: #072019;
+  --felt-700: #0f3a2c;
+  --felt-600: #14493a;
+  --felt-500: #1b5a47;
+  --card-ivory: #f3ead6;
 
-  /* --- Typography: families --- */
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Helvetica Neue", Arial, system-ui, sans-serif;
-  --font-clue: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  /* --- Castle (the opening gate) ---------------------------------------- */
+  --stone-900: #0a0b0d;
+  --stone-800: #14161a;
+  --stone-700: #22262c;
 
-  /* --- Typography: weights, leading, tracking --- */
-  --font-weight-regular: 400;
+  /* --- Scores: never plain red on the day board ------------------------- */
+  --score-negative-day: #0028ff;
+  --score-negative-night: #ff92a4;
+  --score-positive-day: #1d7a45;
+  --score-positive-night: #7fd8a4;
+
+  /* --- Fonts ------------------------------------------------------------ */
+  /* Cinzel: titles, values, numbers, the buttons that matter.
+     EB Garamond: questions, flavour, italics.
+     Inter: UI labels, small text, team names.
+     All three are bundled in fonts/ — never fetched from the network. */
+  --font-display: Cinzel, Georgia, "Times New Roman", serif;
+  --font-clue: "EB Garamond", Georgia, "Iowan Old Style", serif;
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --font-weight-regular: 500;
   --font-weight-bold: 700;
   --font-weight-black: 900;
   --line-height-tight: 1.1;
-  --line-height-base: 1.3;
+  --line-height-base: 1.35;
   --letter-spacing-caps: 0.03em;
+  --letter-spacing-wide: 0.32em;
+  --letter-spacing-title: 0.06em;
 
-  /* --- Typography: fluid type scale (readable across a room) --- */
-  --font-size-category: clamp(0.75rem, min(1vw, 2vh), 1.45rem);
-  --font-size-cell: clamp(1.25rem, min(2.4vw, 4.6vh), 3rem);
-  --font-size-final-button: clamp(1rem, min(1.5vw, 2.8vh), 1.9rem);
-  --font-size-team-name: clamp(0.85rem, min(1vw, 1.9vh), 1.3rem);
-  --font-size-team-score: clamp(1.2rem, min(2vw, 3.6vh), 2.5rem);
-  --font-size-header: clamp(1rem, min(1.6vw, 3vh), 2rem);
-  --font-size-header-value: clamp(1.25rem, min(2.2vw, 4vh), 2.75rem);
-  --font-size-prompt: clamp(1.5rem, min(3.8vw, 7vh), 5rem);
-  --font-size-prompt-media: clamp(1.25rem, min(2.4vw, 4.2vh), 3.25rem);
-  --font-size-prompt-gallery: clamp(1.1rem, min(1.8vw, 3.4vh), 2.5rem);
-  --font-size-prompt-long: clamp(1rem, min(1.5vw, 2.7vh), 2rem);
-  --font-size-answer: clamp(1.25rem, min(2.6vw, 4.6vh), 3.25rem);
-  --font-size-answer-list: clamp(1rem, min(1.7vw, 3vh), 2.25rem);
-  --font-size-image-number: clamp(1rem, min(1.6vw, 3vh), 2rem);
-  --font-size-label: clamp(0.75rem, min(0.9vw, 1.7vh), 1.1rem);
-  --font-size-button: clamp(0.85rem, min(1.05vw, 2vh), 1.35rem);
-  --font-size-scoring-name: clamp(0.85rem, min(1.05vw, 2vh), 1.35rem);
-  --font-size-scoring-score: clamp(1rem, min(1.5vw, 2.8vh), 1.9rem);
-  --font-size-input: clamp(1rem, min(1.05vw, 2vh), 1.35rem);
+  /* --- One scale for the whole design ----------------------------------
+     The designs are drawn at 1920×1080. --step is ONE design pixel: 1px on a
+     1920-wide screen, about 0.71px at 1366×768, and never more than 1px. So
+     `calc(78 * var(--step))` is "78px in the design", and the whole thing
+     shrinks together rather than being redesigned at a smaller size.
 
-  /* --- Spacing --- */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-page: clamp(0.5rem, 0.8vw, 1.25rem);
-  --space-frame-block: clamp(0.75rem, 3vh, 2.5rem);
-  --space-frame-inline: clamp(1rem, 3.5vw, 4.5rem);
-  --space-board-frame: clamp(0.4rem, 0.8vw, 1rem);
-  --gap-board: clamp(3px, 0.35vw, 8px);
-  --gap-panel: clamp(0.4rem, 0.6vw, 0.9rem);
-  --gap-question: clamp(0.5rem, 1.6vh, 1.5rem);
-  --gap-gallery: clamp(0.5rem, 1vw, 1.25rem);
+     It has to be a LENGTH, not a ratio: CSS cannot divide a length by a
+     length to get a number, so min(1, 100vw/1920) is invalid and silently
+     takes every size with it. Both axes are capped so an unusually short
+     window shrinks too instead of overflowing. */
+  --step: min(1px, calc(100vw / 1920), calc(100vh / 1080));
 
-  /* --- Sizing & layout --- */
+  /* --- Type scale, in design pixels ------------------------------------- */
+  --font-size-title: calc(78 * var(--step));
+  --font-size-subtitle: calc(20 * var(--step));
+  --font-size-category: calc(19 * var(--step));
+  --font-size-cell: calc(42 * var(--step));
+  --font-size-cell-back: calc(34 * var(--step));
+  --font-size-header: calc(22 * var(--step));
+  --font-size-header-value: calc(34 * var(--step));
+  --font-size-prompt: calc(52 * var(--step));
+  --font-size-prompt-media: calc(34 * var(--step));
+  --font-size-prompt-gallery: calc(26 * var(--step));
+  --font-size-prompt-long: calc(30 * var(--step));
+  --font-size-answer: calc(38 * var(--step));
+  --font-size-answer-list: calc(24 * var(--step));
+  --font-size-image-number: calc(22 * var(--step));
+  --font-size-team-name: calc(15 * var(--step));
+  --font-size-team-score: calc(34 * var(--step));
+  --font-size-button: calc(15 * var(--step));
+  --font-size-button-primary: calc(17 * var(--step));
+  --font-size-label: calc(13 * var(--step));
+  --font-size-body: calc(17 * var(--step));
+  --font-size-final-button: calc(26 * var(--step));
+  --font-size-scoring-name: calc(16 * var(--step));
+  --font-size-scoring-score: calc(22 * var(--step));
+  --font-size-input: calc(18 * var(--step));
+  --font-size-verdict: calc(14 * var(--step));
+  --font-size-screen-title: calc(34 * var(--step));
+  --font-size-code: calc(13 * var(--step));
+  --font-size-pair: calc(22 * var(--step));
+  --font-size-pair-arrow: calc(26 * var(--step));
+  --font-size-match: calc(24 * var(--step));
+
+  /* --- Spacing, in design pixels ---------------------------------------- */
+  --space-1: calc(4 * var(--step));
+  --space-2: calc(8 * var(--step));
+  --space-3: calc(12 * var(--step));
+  --space-4: calc(16 * var(--step));
+  --space-5: calc(24 * var(--step));
+  --space-6: calc(32 * var(--step));
+  --space-7: calc(48 * var(--step));
+  --space-page: calc(12 * var(--step));
+  --space-frame-block: calc(18 * var(--step));
+  --space-frame-inline: calc(56 * var(--step));
+  --space-board-frame: 0px;
+  --gap-board: calc(14 * var(--step));
+  --gap-panel: calc(10 * var(--step));
+  --gap-question: calc(16 * var(--step));
+  --gap-gallery: calc(14 * var(--step));
+  --gap-adjust: calc(8 * var(--step));
+  --gap-verdict: calc(8 * var(--step));
+  --gap-match-row: calc(8 * var(--step));
+  --gap-match-column: calc(32 * var(--step));
+  --gap-match-label: calc(10 * var(--step));
+  --gap-pairs: calc(14 * var(--step));
+  --gap-pair: calc(8 * var(--step));
+
+  /* --- Sizing & layout --------------------------------------------------- */
   --board-columns: 10;
   --board-rows: 5;
-  --board-category-min-height: clamp(3.25rem, 8.5vh, 6.5rem);
+  --board-header-height: calc(150 * var(--step));
+  --board-category-min-height: calc(96 * var(--step));
+  --team-bar-height: calc(168 * var(--step));
   --team-columns: 8;
   --scoring-columns: 4;
-  --control-height: clamp(2.25rem, 4.6vh, 3.25rem);
-  --control-height-small: clamp(1.75rem, 3.6vh, 2.5rem);
-  --final-button-height: clamp(2.5rem, 5.5vh, 4.25rem);
-  --image-height: clamp(10rem, 50vh, 44rem);
-  --image-aspect: 16 / 9;
-  --gallery-columns: 4;
-  --gallery-image-height: clamp(5rem, 24vh, 24rem);
-  --gallery-aspect: 4 / 3;
-  --image-number-size: clamp(1.75rem, min(2.6vw, 4.6vh), 3.25rem);
-  --audio-max-width: 40rem;
-  --prompt-max-width: 48ch;
-  --answer-max-width: 64rem;
-  --answer-min-height: clamp(3.5rem, 8vh, 6rem);
-  --custom-input-min-width: 4.5rem;
-  --sheet-max-height: 92%;
-
-  /* --- Borders & radius --- */
-  --border-width: 1px;
-  --border-width-strong: 2px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
-  --radius-pill: 999px;
-  --focus-ring-width: 4px;
-  --focus-ring-offset: 3px;
-
-  /* --- Shadows --- */
-  --shadow-board: 0 10px 30px rgba(11, 53, 80, 0.12);
-  --shadow-cell: inset 0 -3px 0 rgba(8, 50, 80, 0.22);
-  --shadow-text-cell: 0 1px 0 rgba(8, 50, 80, 0.35);
-  --shadow-card: 0 2px 8px rgba(11, 53, 80, 0.08);
-  --shadow-overlay-bar: 0 2px 10px rgba(11, 53, 80, 0.08);
-  --shadow-sheet: 0 -8px 32px rgba(11, 53, 80, 0.2);
-
-  /* --- Motion --- */
-  --duration-fast: 120ms;
-  --duration-base: 180ms;
-  --easing: ease-out;
-
-  /* --- Layers --- */
-  --z-overlay: 100;
-  --z-sheet: 200;
-
-  /* --- Added by the app (not in the mockup). See docs/THEMING.md. --- */
-  --answer-image-height: clamp(4rem, 14vh, 10rem);
-  /* A text-only clue leaves the screen free, so its answer picture can be
-     much larger than one sharing the screen with a clue picture. */
-  --answer-image-height-text: clamp(5rem, 28vh, 20rem);
-  --screen-max-width: 60rem;
-  --confirm-max-width: 32rem;
-  --font-size-screen-title: clamp(1.25rem, min(2.2vw, 4vh), 2.5rem);
-  --font-size-code: clamp(0.8rem, min(1vw, 1.8vh), 1.15rem);
-  --match-max-width: 72rem;
-  --gap-match-row: clamp(0.15rem, 0.8vh, 0.6rem);
-  --gap-match-column: clamp(0.75rem, 2.5vw, 3rem);
-  --gap-match-label: clamp(0.4rem, 0.8vw, 0.9rem);
-  --match-label-width: 1.5em;
-  /* Scoring a question: the verdict buttons and the running total per team. */
-  --verdict-min-width: 5rem;
   --scoring-columns-parts: 2;
   --quick-adjust-columns: 6;
-  --gap-adjust: clamp(0.3rem, 0.6vw, 0.6rem);
+  --control-height: calc(44 * var(--step));
+  --control-height-small: calc(34 * var(--step));
+  --final-button-height: calc(58 * var(--step));
+  --contract-seal-size: calc(34 * var(--step));
+  --curio-box-size: calc(64 * var(--step));
+  --image-height: clamp(10rem, 46vh, 40rem);
+  --image-aspect: 16 / 9;
+  --gallery-columns: 4;
+  --gallery-columns-dense: 6;
+  --gallery-image-height: clamp(5rem, 24vh, 24rem);
+  --gallery-image-height-dense: clamp(4rem, 21vh, 18rem);
+  --gallery-aspect: 4 / 3;
+  --image-number-size: calc(38 * var(--step));
+  --audio-max-width: calc(640 * var(--step));
+  --prompt-max-width: 48ch;
+  --answer-max-width: calc(1100 * var(--step));
+  --answer-max-width-pairs: none;
+  --answer-min-height: calc(80 * var(--step));
+  --answer-image-height: clamp(4rem, 14vh, 10rem);
+  --answer-image-height-text: clamp(5rem, 28vh, 20rem);
+  --custom-input-min-width: calc(80 * var(--step));
+  --sheet-max-height: 92%;
+  --screen-max-width: calc(900 * var(--step));
+  --confirm-max-width: calc(520 * var(--step));
+  --match-max-width: calc(1200 * var(--step));
+  --match-label-width: 1.5em;
+  --verdict-min-width: calc(84 * var(--step));
   --count-value-width: 3.5em;
   --delta-width: 4em;
-  --gap-verdict: clamp(0.3rem, 0.5vw, 0.6rem);
-  --font-size-verdict: clamp(0.75rem, min(0.95vw, 1.8vh), 1.2rem);
-  --color-positive-soft: #e3f6ea;
-  --color-negative-soft: #fbe8e7;
-  /* Revealed answer of a matching question: the pairs, lined up. */
-  /* The pairs are a grid of pictures, so their answer box runs the full width
-     of the clue area rather than being capped like a line of answer text. */
-  --answer-max-width-pairs: none;
-  /* Derived from the picture size, so a column is always wide enough to hold
-     a whole pair however big the pictures are. */
-  --pair-chrome-width: 9rem;
-  --pair-min-width-mixed: calc(var(--pair-image-width) + var(--pair-chrome-width) + 7rem);
-  --pair-min-width-images: calc(2 * var(--pair-image-width) + var(--pair-chrome-width));
-  --pair-min-width-text: 34rem;
+  --pair-chrome-width: calc(144 * var(--step));
   --pair-image-height: clamp(3rem, 16vh, 11rem);
   --pair-image-width: clamp(5rem, 11vw, 14rem);
-  --gap-pairs: clamp(0.4rem, 1.2vh, 1.1rem);
-  --gap-pair: clamp(0.3rem, 0.6vw, 0.7rem);
-  --font-size-pair: clamp(0.85rem, min(1.35vw, 2.5vh), 1.75rem);
-  --font-size-pair-arrow: clamp(1rem, min(1.6vw, 3vh), 2.1rem);
-  --font-size-match: clamp(0.9rem, min(1.5vw, 2.6vh), 1.9rem);
-  /* Galleries of 8 or more: smaller pictures, more per row, so two rows still fit. */
-  --gallery-columns-dense: 6;
-  --gallery-image-height-dense: clamp(4rem, 21vh, 18rem);
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --pair-min-width-mixed: calc(var(--pair-image-width) + var(--pair-chrome-width) + 7rem);
+  --pair-min-width-images: calc(2 * var(--pair-image-width) + var(--pair-chrome-width));
+  --pair-min-width-text: calc(520 * var(--step));
+
+  /* --- Borders & radius -------------------------------------------------- */
+  --border-width: calc(1.5 * var(--step));
+  --border-width-strong: calc(2 * var(--step));
+  --radius-sm: calc(8 * var(--step));
+  --radius-md: calc(10 * var(--step));
+  --radius-lg: calc(12 * var(--step));
+  --radius-xl: calc(24 * var(--step));
+  --radius-pill: 999px;
+  --focus-ring-width: calc(3 * var(--step));
+  --focus-ring-offset: calc(2 * var(--step));
+
+  /* --- Motion ------------------------------------------------------------ */
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --duration-flip: 750ms;
+  --easing: ease-out;
+  --easing-flip: cubic-bezier(0.3, 0.7, 0.25, 1);
+
+  /* --- Layers ------------------------------------------------------------ */
+  --z-transition: 50;
+  --z-overlay: 100;
+  --z-sheet: 200;
+  --z-dialog: 300;
+
+  --color-transparent: transparent;
+  --opacity-disabled: 0.45;
 }
 
+/* ==========================================================================
+   2. LOOKS — one block per [data-look]. These assign the semantic tokens.
+
+   A look is inherited, so putting data-look on a screen dresses everything
+   inside it. The app root maps the phase (day before midnight, night after),
+   and any screen with a look of its own carries that look itself.
+   ========================================================================== */
+
+/* --- Day: gold and ivory. Appetizers, and everything before midnight.
+       Also the default on :root, so the page behind the app is never a
+       flash of browser white before React has rendered. ------------------- */
+:root,
+[data-look='day'] {
+  --surface-page: var(--ivory-200);
+  --surface-page-image: none;
+  --surface-bar: var(--ivory-100);
+  --surface-panel: var(--ivory-50);
+  --surface-raised: var(--ivory-300);
+  --surface-sunken: var(--ivory-400);
+  --surface-input: #ffffff;
+  --surface-media: var(--ivory-400);
+
+  --ink: var(--brown-900);
+  --ink-muted: var(--brown-500);
+  --ink-strong: var(--brown-700);
+  --ink-on-gold: var(--gold-100);
+  --ink-on-accent: var(--gold-100);
+
+  --gold: var(--gold-600);
+  --gold-text: var(--gold-800);
+  --gold-value: #9c7419;
+  --gold-fill: var(--gold-gradient-day);
+
+  --border-soft: var(--ivory-500);
+  --border-gold: var(--gold-600);
+  --border-tile: var(--ivory-600);
+  --border-dashed: var(--ivory-700);
+
+  --surface-tile: #ffffff;
+  --surface-tile-hover: #fff8e4;
+  --ink-tile: #b5871c;
+  --surface-tile-back: var(--ivory-400);
+  --ink-tile-back: rgba(143, 127, 95, 0.55);
+  --tile-back-stripes: rgba(143, 127, 95, 0.07);
+  --surface-category: var(--gold-gradient-day);
+  --ink-category: var(--gold-100);
+  --border-category: transparent;
+  --surface-team: var(--ivory-300);
+  --ink-team: var(--brown-700);
+
+  --accent: var(--gold-700);
+  --accent-hover: var(--gold-800);
+  --negative: var(--score-negative-day);
+  --positive: var(--score-positive-day);
+  --negative-soft: #fbe8e7;
+  --positive-soft: #e3f6ea;
+
+  --backdrop: rgba(28, 20, 8, 0.66);
+  --focus: var(--brown-900);
+  --focus-on-accent: var(--gold-100);
+
+  --shadow-tile: 0 3px 10px rgba(138, 106, 28, 0.16);
+  --shadow-tile-hover: 0 10px 22px rgba(138, 106, 28, 0.28);
+  --shadow-tile-inset: inset 0 -3px 0 rgba(90, 64, 10, 0.25);
+  --shadow-card: 0 6px 16px rgba(90, 64, 10, 0.22), 0 1px 3px rgba(90, 64, 10, 0.18);
+  --shadow-button: 0 2px 6px rgba(138, 106, 28, 0.12);
+  --shadow-dialog: 0 24px 64px rgba(60, 42, 8, 0.35);
+  --shadow-sheet: 0 -8px 32px rgba(90, 64, 10, 0.25);
+  --shadow-text-cell: none;
+}
+
+/* --- Night: wine and gold. The main course, and everything after the
+       auction. The values here are the BOOSTED ones: the first night designs
+       were too dim on a projector, so text, muted text, gold text and the
+       panel were all brightened. Do not darken them back. ------------------ */
+[data-look='night'] {
+  --surface-page: var(--wine-900);
+  --surface-page-image: none;
+  --surface-bar: var(--wine-850);
+  --surface-panel: var(--wine-600);
+  --surface-raised: var(--wine-400);
+  --surface-sunken: var(--wine-850);
+  --surface-input: var(--wine-500);
+  --surface-media: var(--wine-800);
+
+  --ink: var(--cream-500);
+  --ink-muted: var(--cream-600);
+  --ink-strong: var(--cream-200);
+  --ink-on-gold: var(--wine-900);
+  --ink-on-accent: var(--wine-900);
+
+  --gold: var(--gold-500);
+  --gold-text: var(--gold-400);
+  --gold-value: var(--gold-500);
+  --gold-fill: var(--gold-gradient-night);
+
+  --border-soft: var(--wine-200);
+  --border-gold: var(--gold-700);
+  --border-tile: var(--wine-100);
+  --border-dashed: var(--wine-250);
+
+  --surface-tile: var(--wine-500);
+  --surface-tile-hover: #45161f;
+  --ink-tile: var(--cream-200);
+  --surface-tile-back: var(--wine-850);
+  --ink-tile-back: rgba(239, 205, 116, 0.32);
+  --tile-back-stripes: rgba(255, 255, 255, 0.03);
+  --surface-category: linear-gradient(160deg, #5e1d24 0%, #3b1316 50%, #250b0e 100%);
+  --ink-category: var(--cream-300);
+  --border-category: var(--wine-150);
+  --surface-team: var(--wine-400);
+  --ink-team: var(--cream-500);
+
+  --accent: var(--gold-500);
+  --accent-hover: var(--gold-400);
+  --negative: var(--score-negative-night);
+  --positive: var(--score-positive-night);
+  --negative-soft: rgba(255, 146, 164, 0.14);
+  --positive-soft: rgba(127, 216, 164, 0.14);
+
+  --backdrop: rgba(6, 2, 3, 0.72);
+  --focus: var(--gold-400);
+  --focus-on-accent: var(--wine-900);
+
+  --shadow-tile: inset 0 0 18px rgba(150, 30, 40, 0.35), 0 3px 10px rgba(0, 0, 0, 0.5);
+  --shadow-tile-hover: inset 0 0 22px rgba(190, 40, 52, 0.45), 0 10px 24px rgba(0, 0, 0, 0.6);
+  --shadow-tile-inset: inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 8px 20px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-button: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.7);
+  --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.6);
+  --shadow-text-cell: none;
+}
+
+/* --- Hell: Deal with the Devil. The same in both phases. ----------------- */
+[data-look='hell'] {
+  --surface-page: var(--hell-900);
+  --surface-page-image: none;
+  --surface-bar: var(--hell-800);
+  --surface-panel: var(--hell-700);
+  --surface-raised: #2a0e10;
+  --surface-sunken: var(--hell-900);
+  --surface-input: #2a0e10;
+  --surface-media: var(--hell-800);
+
+  --ink: var(--cream-400);
+  --ink-muted: #d3a98f;
+  --ink-strong: var(--cream-100);
+  --ink-on-gold: var(--hell-900);
+  --ink-on-accent: var(--hell-900);
+
+  --gold: var(--gold-500);
+  --gold-text: var(--gold-400);
+  --gold-value: var(--ember-500);
+  --gold-fill: linear-gradient(170deg, var(--ember-500) 0%, var(--ember-600) 55%, var(--blood-500) 100%);
+
+  --border-soft: #46181a;
+  --border-gold: var(--ember-600);
+  --border-tile: #5a1d1f;
+  --border-dashed: #46181a;
+
+  --surface-tile: var(--hell-700);
+  --surface-tile-hover: #2a0e10;
+  --ink-tile: var(--cream-400);
+  --surface-tile-back: var(--hell-800);
+  --ink-tile-back: rgba(255, 122, 47, 0.3);
+  --tile-back-stripes: rgba(255, 122, 47, 0.06);
+  --surface-category: linear-gradient(160deg, #3a1012 0%, #240a0c 50%, #140406 100%);
+  --ink-category: var(--cream-300);
+  --border-category: #5a1d1f;
+  --surface-team: #2a0e10;
+  --ink-team: var(--cream-400);
+
+  --accent: var(--ember-500);
+  --accent-hover: var(--ember-600);
+  --negative: var(--score-negative-night);
+  --positive: var(--score-positive-night);
+  --negative-soft: rgba(168, 22, 34, 0.25);
+  --positive-soft: rgba(127, 216, 164, 0.14);
+
+  --backdrop: rgba(4, 1, 2, 0.8);
+  --focus: var(--ember-500);
+  --focus-on-accent: var(--hell-900);
+
+  --shadow-tile: 0 3px 10px rgba(0, 0, 0, 0.6);
+  --shadow-tile-hover: 0 10px 24px rgba(226, 86, 28, 0.35);
+  --shadow-tile-inset: inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.7);
+  --shadow-button: 0 2px 10px rgba(226, 86, 28, 0.3);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.8);
+  --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.7);
+  --shadow-text-cell: none;
+}
+
+/* --- Velvet: the Midnight Auction, the curtains, the curio screens. ------ */
+[data-look='velvet'] {
+  --surface-page: var(--wine-700);
+  --surface-page-image: none;
+  --surface-bar: var(--wine-950);
+  --surface-panel: var(--wine-600);
+  --surface-raised: var(--wine-400);
+  --surface-sunken: var(--wine-950);
+  --surface-input: var(--wine-500);
+  --surface-media: var(--wine-800);
+
+  --ink: var(--cream-400);
+  --ink-muted: var(--cream-600);
+  --ink-strong: var(--cream-100);
+  --ink-on-gold: var(--wine-950);
+  --ink-on-accent: var(--wine-950);
+
+  --gold: var(--gold-500);
+  --gold-text: var(--gold-400);
+  --gold-value: var(--gold-300);
+  --gold-fill: var(--gold-gradient-night);
+
+  --border-soft: var(--wine-150);
+  --border-gold: var(--gold-700);
+  --border-tile: var(--wine-100);
+  --border-dashed: var(--wine-250);
+
+  --surface-tile: var(--wine-500);
+  --surface-tile-hover: #45161f;
+  --ink-tile: var(--cream-200);
+  --surface-tile-back: var(--wine-850);
+  --ink-tile-back: rgba(239, 205, 116, 0.32);
+  --tile-back-stripes: rgba(255, 255, 255, 0.03);
+  --surface-category: linear-gradient(160deg, #4a141c 0%, #2a0a10 50%, #14050a 100%);
+  --ink-category: var(--cream-300);
+  --border-category: var(--wine-150);
+  --surface-team: var(--wine-400);
+  --ink-team: var(--cream-400);
+
+  --accent: var(--gold-500);
+  --accent-hover: var(--gold-400);
+  --negative: var(--score-negative-night);
+  --positive: var(--score-positive-night);
+  --negative-soft: rgba(255, 146, 164, 0.14);
+  --positive-soft: rgba(127, 216, 164, 0.14);
+
+  --backdrop: rgba(8, 2, 4, 0.78);
+  --focus: var(--gold-400);
+  --focus-on-accent: var(--wine-950);
+
+  --shadow-tile: 0 3px 10px rgba(0, 0, 0, 0.55);
+  --shadow-tile-hover: 0 10px 24px rgba(0, 0, 0, 0.65);
+  --shadow-tile-inset: inset 0 -3px 0 rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.65);
+  --shadow-button: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.75);
+  --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.65);
+  --shadow-text-cell: none;
+}
+
+/* --- Ballroom: the Last Dance. Velvet, turned towards dark rose. --------- */
+[data-look='ballroom'] {
+  --surface-page: #2b0a14;
+  --surface-page-image: none;
+  --surface-bar: #1a0610;
+  --surface-panel: #3a1020;
+  --surface-raised: #4a1628;
+  --surface-sunken: #1a0610;
+  --surface-input: #3a1020;
+  --surface-media: #250810;
+
+  --ink: var(--cream-400);
+  --ink-muted: #e3b9c4;
+  --ink-strong: var(--cream-100);
+  --ink-on-gold: #1a0610;
+  --ink-on-accent: #1a0610;
+
+  --gold: var(--gold-500);
+  --gold-text: var(--gold-400);
+  --gold-value: var(--gold-300);
+  --gold-fill: var(--gold-gradient-night);
+
+  --border-soft: #5c2033;
+  --border-gold: var(--gold-700);
+  --border-tile: #6e2740;
+  --border-dashed: #5c2033;
+
+  --surface-tile: #3a1020;
+  --surface-tile-hover: #4a1628;
+  --ink-tile: var(--cream-200);
+  --surface-tile-back: #1a0610;
+  --ink-tile-back: rgba(239, 205, 116, 0.32);
+  --tile-back-stripes: rgba(255, 255, 255, 0.03);
+  --surface-category: linear-gradient(160deg, #5c2033 0%, #3a1020 50%, #1a0610 100%);
+  --ink-category: var(--cream-300);
+  --border-category: #6e2740;
+  --surface-team: #4a1628;
+  --ink-team: var(--cream-400);
+
+  --accent: var(--gold-500);
+  --accent-hover: var(--gold-400);
+  --negative: var(--score-negative-night);
+  --positive: var(--score-positive-night);
+  --negative-soft: rgba(255, 146, 164, 0.16);
+  --positive-soft: rgba(127, 216, 164, 0.14);
+
+  --backdrop: rgba(14, 3, 8, 0.78);
+  --focus: var(--gold-400);
+  --focus-on-accent: #1a0610;
+
+  --shadow-tile: 0 3px 10px rgba(0, 0, 0, 0.55);
+  --shadow-tile-hover: 0 10px 24px rgba(0, 0, 0, 0.65);
+  --shadow-tile-inset: inset 0 -3px 0 rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.6);
+  --shadow-button: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.75);
+  --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.65);
+  --shadow-text-cell: none;
+}
+
+/* --- Felt: Dessert, at the jester's card table. -------------------------- */
+[data-look='felt'] {
+  --surface-page: var(--felt-700);
+  --surface-page-image: none;
+  --surface-bar: var(--felt-900);
+  --surface-panel: var(--felt-600);
+  --surface-raised: var(--felt-500);
+  --surface-sunken: var(--felt-900);
+  --surface-input: var(--felt-900);
+  --surface-media: var(--felt-600);
+
+  --ink: var(--cream-400);
+  --ink-muted: #b6cdc2;
+  --ink-strong: var(--cream-100);
+  --ink-on-gold: var(--felt-900);
+  --ink-on-accent: var(--felt-900);
+
+  --gold: var(--gold-500);
+  --gold-text: var(--gold-400);
+  --gold-value: var(--gold-300);
+  --gold-fill: var(--gold-gradient-night);
+
+  --border-soft: #1d5b48;
+  --border-gold: var(--gold-700);
+  --border-tile: #1d5b48;
+  --border-dashed: #1d5b48;
+
+  --surface-tile: var(--card-ivory);
+  --surface-tile-hover: #fdf6e6;
+  --ink-tile: #23201a;
+  --surface-tile-back: var(--felt-600);
+  --ink-tile-back: rgba(239, 205, 116, 0.32);
+  --tile-back-stripes: rgba(255, 255, 255, 0.04);
+  --surface-category: linear-gradient(160deg, #1b5a47 0%, #14493a 50%, #0b2e24 100%);
+  --ink-category: var(--cream-300);
+  --border-category: #1d5b48;
+  --surface-team: var(--felt-600);
+  --ink-team: var(--cream-400);
+
+  --accent: var(--gold-500);
+  --accent-hover: var(--gold-400);
+  --negative: var(--crimson-400);
+  --positive: var(--score-positive-night);
+  --negative-soft: rgba(179, 32, 44, 0.18);
+  --positive-soft: rgba(127, 216, 164, 0.14);
+
+  --backdrop: rgba(3, 14, 11, 0.78);
+  --focus: var(--gold-400);
+  --focus-on-accent: var(--felt-900);
+
+  --shadow-tile: 0 8px 20px rgba(0, 0, 0, 0.45);
+  --shadow-tile-hover: 0 14px 28px rgba(0, 0, 0, 0.5);
+  --shadow-tile-inset: inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+  --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.5);
+  --shadow-button: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.6);
+  --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.55);
+  --shadow-text-cell: none;
+}
+
+/* --- Castle: the opening gate. ------------------------------------------- */
+[data-look='castle'] {
+  --surface-page: var(--stone-900);
+  --surface-page-image: none;
+  --surface-bar: var(--stone-800);
+  --surface-panel: var(--stone-700);
+  --surface-raised: #2c3138;
+  --surface-sunken: var(--stone-900);
+  --surface-input: var(--stone-800);
+  --surface-media: var(--stone-800);
+
+  --ink: var(--cream-400);
+  --ink-muted: #b9b4a6;
+  --ink-strong: var(--cream-100);
+  --ink-on-gold: var(--stone-900);
+  --ink-on-accent: var(--stone-900);
+
+  --gold: var(--gold-500);
+  --gold-text: var(--gold-400);
+  --gold-value: var(--gold-300);
+  --gold-fill: var(--gold-gradient-night);
+
+  --border-soft: #343a42;
+  --border-gold: var(--gold-700);
+  --border-tile: #343a42;
+  --border-dashed: #343a42;
+
+  --surface-tile: var(--stone-700);
+  --surface-tile-hover: #2c3138;
+  --ink-tile: var(--cream-200);
+  --surface-tile-back: var(--stone-800);
+  --ink-tile-back: rgba(239, 205, 116, 0.32);
+  --tile-back-stripes: rgba(255, 255, 255, 0.03);
+  --surface-category: linear-gradient(160deg, #2c3138 0%, #1b1f24 50%, #0f1114 100%);
+  --ink-category: var(--cream-300);
+  --border-category: #343a42;
+  --surface-team: var(--stone-700);
+  --ink-team: var(--cream-400);
+
+  --accent: var(--gold-500);
+  --accent-hover: var(--gold-400);
+  --negative: var(--score-negative-night);
+  --positive: var(--score-positive-night);
+  --negative-soft: rgba(255, 146, 164, 0.14);
+  --positive-soft: rgba(127, 216, 164, 0.14);
+
+  --backdrop: rgba(2, 3, 4, 0.8);
+  --focus: var(--gold-400);
+  --focus-on-accent: var(--stone-900);
+
+  --shadow-tile: 0 3px 10px rgba(0, 0, 0, 0.6);
+  --shadow-tile-hover: 0 10px 24px rgba(0, 0, 0, 0.7);
+  --shadow-tile-inset: inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.65);
+  --shadow-button: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.8);
+  --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.7);
+  --shadow-text-cell: none;
+}
+
+/* ==========================================================================
+   3. LEGACY ALIASES
+
+   The names the first build's base.css and skin.css read. They are pointed
+   at the semantic tokens above, so the whole app takes the Gala's colours
+   before a single screen has been rewritten. Each one goes as the screen
+   that uses it moves onto the new names, and the block goes with skin.css.
+
+   The selector has to name EVERY look-bearing element, not just :root. A
+   var() inside a custom property is resolved against the element the
+   declaration lands on and then inherits as a finished value — so an alias
+   declared only on :root would freeze at the day palette and the night board
+   would keep ivory tiles. Declared here, each look recomputes its own.
+   ========================================================================== */
+:root,
+[data-look] {
+  --page-background-image: var(--surface-page-image, none);
+  --page-background-gradient: none;
+  --page-background-color: var(--surface-page);
+
+  --color-surface: var(--surface-panel);
+  --color-surface-raised: var(--surface-raised);
+  --color-board-frame: transparent;
+  --color-border: var(--border-soft);
+  --color-border-strong: var(--border-gold);
+  --color-backdrop: var(--backdrop);
+
+  --color-category: var(--surface-category);
+  --color-cell: var(--surface-tile);
+  --color-cell-hover: var(--surface-tile-hover);
+  --color-cell-text: var(--ink-tile);
+  --color-cell-used: var(--surface-tile-back);
+  --color-cell-used-text: var(--ink-tile-back);
+
+  --color-text: var(--ink);
+  --color-text-muted: var(--ink-muted);
+  --color-on-accent: var(--ink-on-accent);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-negative: var(--negative);
+  --color-positive: var(--positive);
+  --color-negative-soft: var(--negative-soft);
+  --color-positive-soft: var(--positive-soft);
+  --color-placeholder: var(--ink-muted);
+
+  --color-secondary-hover: var(--surface-raised);
+  --color-focus: var(--focus);
+  --color-focus-on-accent: var(--focus-on-accent);
+  --color-input-bg: var(--surface-input);
+  --color-media-bg: var(--surface-media);
+
+  --shadow-board: none;
+  --shadow-cell: var(--shadow-tile-inset);
+  --shadow-overlay-bar: var(--shadow-button);
+}
+
+/* ==========================================================================
+   Reduced motion. Decorative loops stop entirely in base.css; here the
+   transition durations collapse so nothing eases anywhere.
+   ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0ms;
     --duration-base: 0ms;
+    --duration-flip: 0ms;
   }
 }
 
-/* Narrow-window fallback (below the 1366px target): only tokens change. */
+/* Narrower than the 1366 target: the design cannot shrink further without
+   folding, so the team bar and the scoring sheet wrap instead. */
 @media (max-width: 1100px) {
   :root {
     --team-columns: 4;

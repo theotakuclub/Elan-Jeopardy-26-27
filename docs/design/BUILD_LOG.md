@@ -191,3 +191,80 @@ unchanged — every new class is UNSKINNED and logged in `docs/THEMING.md`.
 **Deferred.** The bet and count inputs are still plain visible `type="text"`
 fields: the masked four-pip face that hides how many digits a number has is
 M6's, along with the whole felt look. Everything new here is structure.
+
+---
+
+## 2026-12-25 — M2: the theme foundation
+
+**Fonts, bundled.** `src/theme/fonts/` holds Cinzel, EB Garamond and Inter as
+twelve `.woff2` files (304 KB) with their OFL licences, `@import`ed from the
+top of `tokens.css`. Vite hashes them and rewrites the URLs relative, which
+`base: './'` needs. Nothing is fetched from fonts.googleapis.com.
+
+**`tokens.css` rewritten** in three parts: primitives (the raw palette, named
+for what they are), **seven look blocks** assigning the semantic tokens, and a
+legacy alias block re-pointing the first build's token names at the new
+semantics — which is what makes the whole app take the Gala's colours before a
+single screen has been redrawn. Looks: day, night, hell, velvet, ballroom,
+felt, castle. Night uses the boosted values.
+
+**One design pixel.** `--step: min(1px, calc(100vw / 1920), calc(100vh / 1080))`.
+Sizes are written as `calc(42 * var(--step))` — "42px in the design" — so
+1366×768 is the same design smaller.
+
+**`parts/buttons.css` and `parts/dialogs.css`** describe the three button tiers
+(primary, secondary, ghost) and the three container shapes (fullscreen overlay,
+centred dialog, bottom sheet) once each, by role. Imported after `skin.css`, so
+a redrawn part wins over the rule it replaces.
+
+**`.app-root`** is new in `App.tsx`: one element carrying `data-look`, with the
+board and every overlay inside it. `QuestionView` carries `hell` at the signing
+stage, `AuctionView` `velvet`, `DanceView` `ballroom`, `FinalView` `felt`.
+
+**Three real bugs, found by looking rather than by testing.**
+
+1. `--ui-scale: min(1, calc(100vw / 1920))` is **invalid CSS** — a number and a
+   length in one `min()`. Every size that used it fell back and the board
+   collapsed into stripes. The scale has to be a length; CSS cannot divide a
+   length by a length to get a number.
+2. The shared button base `.app-root button` (0,1,1) outranked `.board__cell`
+   (0,1,0), so every tile took the 15px UI font instead of its 42px Cinzel.
+   The base now sits inside `:where()` and has no specificity at all.
+3. Night changed only the page colour: the legacy aliases were declared on
+   `:root`, and a `var()` inside a custom property resolves where it is
+   *declared*, then inherits as a finished value. They are now selected by
+   `:root, [data-look]`, so each look recomputes its own.
+
+Also: `text-transform: capitalize` was rewriting button labels ("Reset
+Everything"), and the day backdrop at 0.52 left the board legible through a
+dialog. Both fixed.
+
+**Screens.** Compared at 1920×1080 against `design/screens/`:
+
+- **`Main.jpg`** — palette, type and tiles match: ivory page, gold gradient
+  category boxes with `#fff6df` caps, white tiles with 42px Cinzel gold values,
+  parchment team cards, `#0028ff` on a negative score. Still missing, and all
+  M3's: the 150px header with "The Banquet" and its shimmer, the APPETIZERS
+  rule, contract scrolls, the curio box, the flip backs.
+- **`AfterMidnight.jpg`** — wine page, wine-gradient category boxes with cream
+  caps, wine tiles with the red inner glow and cream values, `#ff92a4` on the
+  negative score, wine header buttons. Same gaps as above.
+- **1366×768** — the same board, shrunk. Nothing clipped, nothing reflowed.
+- **The Reset dialog** — gold-bordered ivory card, Cinzel title, the castle-gate
+  tick box, *Download a backup* and Cancel as ghosts, *Reset everything* as the
+  one primary. This is the first screen that is close to finished.
+- **Deal with the Devil (signing)** — takes the hell look: near-black red with
+  an ember value. Fire, sigil and the team grid are M4.
+
+**Offline, properly.** `npm run build && npm run preview`, loaded in headless
+Chrome with `--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE localhost"`. The
+board renders complete, Cinzel and all. The only `http` strings left in the
+bundle are React's error-decoder message and Zod's `$schema` identifiers —
+neither is a request.
+
+**Tests** 337 passed, unchanged — M2 touched no engine. **Build** green; CSS
+34.21 → 55.66 kB, which is the seven looks and the two parts.
+
+**Deferred.** `skin.css` still carries most of the screens and will shrink
+milestone by milestone. `--surface-page-image` is `none` in every look: the
+velvet stripes, the felt grain and the gate wall arrive with their screens.

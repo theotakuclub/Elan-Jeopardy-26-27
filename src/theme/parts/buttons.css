@@ -1,0 +1,164 @@
+/* ==========================================================================
+   BUTTONS — three tiers, one place.
+
+   The design uses the same three buttons on every screen, so they are
+   described once here by ROLE and the screens only have to say which role a
+   button plays. Every colour comes from the look in force, so the same rule
+   draws a gold button on ivory before midnight and on wine after it.
+
+     primary    gold gradient, Cinzel. One per screen: the thing to do next.
+     secondary  outlined, Inter. The quiet controls around it.
+     ghost      barely there. Back, Cancel, Undo.
+
+   Adding a screen's button to a tier is adding its class to one of the
+   selector lists below — not writing it a rule of its own.
+   ========================================================================== */
+
+/* --- Shared shape --------------------------------------------------------
+   Written inside :where() so it has NO specificity at all. It is a base, not
+   an override: any rule that names a button by its own class — the board's
+   tiles, say, with their own 42px Cinzel — beats it without having to shout.
+   The tiers below are ordinary class selectors and come after skin.css, so
+   they do win over the look they replace. */
+:where(.app-root button) {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-button);
+  font-weight: var(--font-weight-bold);
+  min-height: var(--control-height);
+  padding: 0 calc(18 * var(--step));
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--easing),
+    background-color var(--duration-fast) var(--easing),
+    border-color var(--duration-fast) var(--easing),
+    box-shadow var(--duration-fast) var(--easing),
+    color var(--duration-fast) var(--easing);
+}
+
+.app-root button:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.app-root button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* --- Primary: the one thing to do next ----------------------------------
+   Gold gradient, Cinzel small caps, a glow under it. One per screen. */
+.final-button,
+.question-view__reveal-button,
+.final-view__reveal-button,
+.final-view__advance,
+.final-view__award-button,
+.dance-view__submit,
+.dance-view__next,
+.dance-view__end-back,
+.jester-hand__count,
+.scoring-panel__submit,
+.confirm-dialog__confirm,
+.offer__close,
+.signing__show {
+  font-family: var(--font-display);
+  font-size: var(--font-size-button-primary);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-caps);
+  color: var(--ink-on-gold);
+  background: var(--gold-fill);
+  border: var(--border-width) solid var(--border-gold);
+  box-shadow: var(--shadow-button);
+}
+
+.final-button:hover:not(:disabled),
+.question-view__reveal-button:hover:not(:disabled),
+.final-view__reveal-button:hover:not(:disabled),
+.final-view__advance:hover:not(:disabled),
+.final-view__award-button:hover:not(:disabled),
+.dance-view__submit:hover:not(:disabled),
+.dance-view__next:hover:not(:disabled),
+.dance-view__end-back:hover:not(:disabled),
+.jester-hand__count:hover:not(:disabled),
+.scoring-panel__submit:hover:not(:disabled),
+.confirm-dialog__confirm:hover:not(:disabled),
+.offer__close:hover:not(:disabled),
+.signing__show:hover:not(:disabled) {
+  transform: translateY(calc(-1 * var(--step)));
+  filter: brightness(1.06);
+}
+
+/* --- Secondary: the quiet controls --------------------------------------
+   Outlined in gold, on the panel colour. The board header's three, and the
+   per-row controls on the sheets. */
+.reset-button,
+.save-status__button,
+.team-card__curio-use,
+.team-card__curio-unuse,
+.auction__buy,
+.auction__nav,
+.scoring-panel__count-step,
+.adjust-dialog__quick {
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-bold);
+  color: var(--gold-text);
+  background: var(--surface-panel);
+  border: var(--border-width) solid var(--border-gold);
+  box-shadow: var(--shadow-button);
+}
+
+.reset-button:hover:not(:disabled),
+.save-status__button:hover:not(:disabled),
+.team-card__curio-use:hover:not(:disabled),
+.team-card__curio-unuse:hover:not(:disabled),
+.auction__buy:hover:not(:disabled),
+.auction__nav:hover:not(:disabled),
+.scoring-panel__count-step:hover:not(:disabled),
+.adjust-dialog__quick:hover:not(:disabled) {
+  background: var(--surface-raised);
+  border-color: var(--gold);
+}
+
+/* --- Ghost: barely there -------------------------------------------------
+   Back, Cancel, Home, Undo. Present, findable, never competing. */
+.question-view__close,
+.final-view__close,
+.question-view__done,
+.final-view__done,
+.confirm-dialog__cancel,
+.confirm-dialog__aside,
+.scoring-panel__cancel,
+.dance-view__undo,
+.final-view__undo,
+.final-view__step-button {
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink-muted);
+  background: color-mix(in srgb, var(--surface-panel) 86%, transparent);
+  border: var(--border-width) solid var(--border-soft);
+  box-shadow: none;
+}
+
+.question-view__close:hover:not(:disabled),
+.final-view__close:hover:not(:disabled),
+.question-view__done:hover:not(:disabled),
+.final-view__done:hover:not(:disabled),
+.confirm-dialog__cancel:hover:not(:disabled),
+.confirm-dialog__aside:hover:not(:disabled),
+.scoring-panel__cancel:hover:not(:disabled),
+.dance-view__undo:hover:not(:disabled),
+.final-view__undo:hover:not(:disabled),
+.final-view__step-button:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+/* The step a Dessert host is on: reads as the current place, not a control. */
+.final-view__step[data-state='now'] .final-view__step-button {
+  color: var(--ink-on-gold);
+  background: var(--gold-fill);
+  border-color: var(--border-gold);
+}
+.final-view__step[data-state='ahead'] .final-view__step-button {
+  opacity: 0.55;
+}

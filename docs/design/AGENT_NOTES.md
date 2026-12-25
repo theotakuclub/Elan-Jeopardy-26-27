@@ -48,3 +48,23 @@ Everything else is listed per milestone in `PLAN.md` §5.
 - **M1d** `downloadSave(text, filename)` is in `fileSync.ts` and
   `ConfirmDialog` takes an `aside` action. **M3**: the Reset and Open-save
   dialogs both want *Download a backup*; Reset already has it.
+
+## Orchestrator (M2)
+
+- **The look system is live.** Write colour as `var(--ink)`, `var(--gold)`,
+  `var(--surface-panel)` and the rest of the semantic set in `docs/THEMING.md`
+  — never a hex, and never a look name. Your screen already has a look: the
+  board follows the phase, overlays carry their own.
+- **Sizes are design pixels**: `calc(42 * var(--step))` is 42px at 1920. Do not
+  reach for `clamp()` or `vw` for anything the design draws at a fixed size.
+- **Buttons**: add your button's class to the primary, secondary or ghost list
+  in `parts/buttons.css` rather than writing it a rule. One primary per screen.
+- **Your screen's CSS file** (`screens/board.css`, `question.css`, …) does not
+  exist yet — create it, and add the import to `src/main.tsx` after `parts/`.
+  Tell me, since `main.tsx` is mine.
+- **As you redraw a screen, delete its rules from `skin.css`.** The legacy
+  alias block at the bottom of `tokens.css` goes when `skin.css` does, so leave
+  both alone until then.
+- `--surface-page-image` is `none` everywhere. If your look needs a background
+  picture (velvet stripes, felt grain, the gate wall), set it in the look block
+  in `tokens.css` — that file is mine, so send me the value.

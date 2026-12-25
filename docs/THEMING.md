@@ -6,34 +6,147 @@ re-skin the site without touching `src/engine/` or `src/components/`.
 
 ```
 src/theme/
-  tokens.css   every design decision: colours, fonts, type scale, spacing, radii, shadows, motion, layers
-  base.css     STRUCTURE only: grid, flex, positioning, overflow, what is shown for a given state
-  skin.css     SKIN: colour, type, borders, shadows, hover/focus states, transitions
+  tokens.css     every design decision: the palette, the six looks, the type
+                 scale, spacing, radii, shadows, motion, layers
+  fonts/         Cinzel, EB Garamond and Inter as .woff2, with their licences
+                 and the @font-face rules. Bundled, never fetched: the site
+                 runs with the network off on game night.
+  base.css       STRUCTURE only: grid, flex, positioning, overflow, and what
+                 is shown for a given state
+  parts/         the pieces every screen shares — buttons.css, dialogs.css
+  skin.css       the FIRST build's look, shrinking. Screens move off it one
+                 milestone at a time; it goes when the last one has.
 ```
 
-`base.css` and `skin.css` read `var(--…)` and nothing else. If you find a raw
-hex code or a pixel value outside `tokens.css`, that is a bug.
+`src/main.tsx` imports them in that order, with `parts/` **after** `skin.css`
+so a redrawn part wins over the rule it replaces.
 
-The original design is kept, unmodified apart from the deletions noted below, at
-`docs/reference/Jeopardy mockup.html`.
+Everything but `tokens.css` reads `var(--…)` and nothing else. A raw hex code
+or a pixel value outside `tokens.css` is a bug.
+
+---
+
+## The six looks
+
+The Gala changes colour as the night goes on, and some screens have a look of
+their own whatever the hour. Rather than every screen knowing about every
+phase, there is **one attribute**:
+
+```html
+<div class="app-root" data-look="night" data-phase="main"> … </div>
+```
+
+`tokens.css` declares the raw palette once, then **assigns the semantic tokens
+per look**. A look is inherited, so dressing an element dresses everything
+inside it, and a screen with a look of its own just says so on itself:
+
+| Look | Where | In a word |
+|---|---|---|
+| `day` | the Appetizers board and everything before midnight | gold on ivory |
+| `night` | the main course, after the auction | wine and gold |
+| `hell` | Deal with the Devil, in both phases | near-black red, embers |
+| `velvet` | the Midnight Auction, the curtains, the curio screens | deep red velvet |
+| `ballroom` | the Last Dance | velvet turned dark rose |
+| `felt` | Dessert, at the jester's card table | green felt, ivory cards |
+| `castle` | the opening gate | night stone |
+
+The app root maps the phase (`appetizers` → day, everything after → night).
+`QuestionView` carries `hell` while it is at the signing stage, `AuctionView`
+`velvet`, `DanceView` `ballroom`, `FinalView` `felt`.
+
+**Night is wine and gold, and its values are the boosted ones** — text
+`#f6ecd6`, muted `#e0ccb8`, gold text `#efcd74`, panel `#2c1518`. The first
+night designs were too dim on a projector. Do not darken them back.
+
+**Negative scores** are `#0028ff` on the day board and `#ff92a4` at night.
+Never plain red on the day board.
+
+### Writing a look
+
+A look block assigns these, and a screen only ever reads them:
+
+| Group | Tokens |
+|---|---|
+| Surfaces | `--surface-page`, `--surface-page-image`, `--surface-bar`, `--surface-panel`, `--surface-raised`, `--surface-sunken`, `--surface-input`, `--surface-media` |
+| Text | `--ink`, `--ink-muted`, `--ink-strong`, `--ink-on-gold`, `--ink-on-accent` |
+| Gold | `--gold`, `--gold-text`, `--gold-value`, `--gold-fill` (a gradient) |
+| Borders | `--border-soft`, `--border-gold`, `--border-tile`, `--border-dashed` |
+| Board | `--surface-category`, `--ink-category`, `--border-category`, `--surface-tile`, `--surface-tile-hover`, `--ink-tile`, `--surface-tile-back`, `--ink-tile-back`, `--tile-back-stripes`, `--surface-team`, `--ink-team` |
+| States | `--accent`, `--accent-hover`, `--negative`, `--positive`, `--negative-soft`, `--positive-soft`, `--backdrop`, `--focus`, `--focus-on-accent` |
+| Shadows | `--shadow-tile`, `--shadow-tile-hover`, `--shadow-tile-inset`, `--shadow-card`, `--shadow-button`, `--shadow-dialog`, `--shadow-sheet` |
+
+Miss one and that look falls back to whatever it inherits, which is usually
+day — so a new look is a copy of an existing block with the values changed,
+never a partial one.
+
+> **A trap worth knowing.** A `var()` inside a custom property is resolved
+> against the element the *declaration* lands on, then inherits as a finished
+> value. A token defined once on `:root` in terms of `--surface-tile` freezes
+> at `:root`'s look. That is why the legacy alias block at the bottom of
+> `tokens.css` is selected by `:root, [data-look]` — each look recomputes its
+> own copy.
+
+---
+
+## One scale, two screen sizes
+
+The designs are drawn at 1920×1080 and must stay usable at 1366×768. There is
+no second design: there is **one design pixel**.
+
+```css
+--step: min(1px, calc(100vw / 1920), calc(100vh / 1080));
+```
+
+A size from the design is written in design pixels —
+`font-size: calc(42 * var(--step))` for a tile value that is 42px at 1920 —
+and the whole design shrinks together. Both axes are capped, so an unusually
+short window shrinks rather than overflows, and `min` with `1px` means it
+never grows past the drawn size on a larger screen.
+
+It has to be a **length**. CSS cannot divide a length by a length to get a
+number, so a ratio like `min(1, 100vw / 1920)` is invalid and silently takes
+every size that uses it down with it.
+
+---
+
+## Buttons: three tiers
+
+`parts/buttons.css` describes the buttons once, by role, and the screens say
+which role a button plays by being listed in one of three selector lists:
+
+| Tier | Looks like | Used for |
+|---|---|---|
+| **primary** | gold gradient, Cinzel, lifts on hover | the one thing to do next, once per screen |
+| **secondary** | outlined in gold on the panel colour, Inter | the quiet controls around it |
+| **ghost** | translucent panel, soft border | Back, Cancel, Home, Undo |
+
+Adding a screen's button to a tier means adding its class to a list, not
+writing it a rule of its own. The shared shape (height, radius, transition) is
+inside `:where()` so it has **no specificity**: any rule naming a button by its
+own class — the board's tiles with their 42px Cinzel — beats it without having
+to shout. Focus rings and the disabled state are deliberately *not* in
+`:where()`: those should win.
+
+**No `backdrop-filter` anywhere.** The game-night laptop drives a projector and
+a blurred fullscreen layer is the one thing that reliably costs frames.
+Backdrops are a flat translucent colour.
 
 ---
 
 ## How to replace this theme
 
-1. Keep the three file names. `src/main.tsx` imports them in order:
-   `tokens.css`, then `base.css`, then `skin.css`.
-2. Define **every token in the table below** in your `:root`. The components do
-   not care what the values are, but structure breaks if a token is missing —
-   especially `--board-columns`, `--board-rows`, `--team-columns` and
-   `--scoring-columns`.
+1. Keep the file names and the import order in `src/main.tsx`.
+2. Define **every token below** and every token in the look table above. The
+   components do not care what the values are, but structure breaks if one is
+   missing — especially `--board-columns`, `--board-rows`, `--team-columns`,
+   `--scoring-columns` and `--step`.
 3. Style using the class names and `data-*` hooks listed below. The components
    emit exactly these and nothing else; they will not grow a class for you.
 4. Leave `src/engine/` and `src/components/` alone. A pure restyle should show
    up in `git diff` as changes under `src/theme/` only.
 
-A quick way to prove the wiring: change `--color-cell` in `tokens.css` and
-watch every board cell change at once.
+A quick way to prove the wiring: change `--surface-tile` in the `day` block and
+watch every board tile change at once.
 
 ---
 
@@ -46,6 +159,7 @@ the same BEM style.
 
 | Class | Element |
 | --- | --- |
+| `.app-root` **(added)** | The one element that carries `data-look`. Everything — the board and every overlay — is inside it, so one attribute dresses the lot. It holds the page colour. |
 | `.app` | The page shell: board, actions row, team bar. |
 | `.app__actions` **(added)** | Row holding the Dessert and Reset buttons. The mockup had the Final button alone; the reset control needed a home. |
 | `.final-button` | The big Dessert button. |
@@ -229,6 +343,7 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-revealed` | `.question-view__answer`, `.final-view__answer`, and **(added)** the `.question-view` / `.final-view` root | `"true"` / `"false"` | `false` shows only the reveal button; `true` shows the answer. It is on the root as well so the clue can step aside when the answer takes its place. |
 | `data-negative` | `.team-card__score`, `.scoring-panel__score` | `"true"` or absent | The score is below zero. |
 | `data-awarded` | `.question-view__award-button`, `.final-view__award-button` | `"true"` / `"false"` | Points have been submitted for this question. |
+| `data-look` **(added)** | `.app-root`, and any screen with a look of its own | `day`, `night`, `hell`, `velvet`, `ballroom`, `felt`, `castle` | Which palette is in force. The app root maps the phase to day or night; `QuestionView` carries `hell` at the signing stage, `AuctionView` `velvet`, `DanceView` `ballroom`, `FinalView` `felt`. **This is the one attribute the whole colour system hangs on** — drop it and everything falls back to day. |
 | `data-stage` **(added)** | `.question-view` | `signing`, `clue` | `signing` is the Deal with the Devil stage: the component renders the signing panel **instead of** the clue, so the question cannot leak even with no CSS. The attribute is there so the theme can dress the stage differently. |
 | `data-stage` **(added)** | `.dance-view` | `clue`, `over` | `over` is a dance that has finished, one way or the other: the component shows `.dance-view__end` and the theme hides the clue behind it. |
 | `data-stage` **(added)** | `.final-view` | `wager`, `offer`, `clue`, `jester`, `counts`, `results` | Which of the six steps is showing. `wager` and `offer` both hide the clue and answer; `wager` alone shows `.final-view__wager-notice`. Each of `offer`, `jester`, `counts` and `results` renders its own panel in place of the cards, and `clue` renders the three prompt cards and the pot. |
