@@ -8,3 +8,480 @@
 
    Sizes are design pixels: calc(42 * var(--step)) is 42px at 1920x1080.
    ========================================================================== */
+
+/* ==========================================================================
+   1. PRIMITIVES — the few raw colours the Deal needs that no other screen
+   does. Everything else reuses tokens.css's palette.
+   ========================================================================== */
+:root {
+  /* Fire, embers and the sigil. The Deal is the only screen that burns. */
+  --ember-100: #ffd27a;
+  --ember-300: #ffb04a;
+  --ember-700: #8e2414;
+  --sigil-red: #c0221a;
+  --hell-card: linear-gradient(160deg, #241010 0%, #140707 100%);
+  --hell-card-signed: linear-gradient(160deg, #6a140c 0%, #3a0806 60%, #220404 100%);
+  --hell-sign-fill: linear-gradient(160deg, #ffb04a 0%, #e0521a 55%, #a3170f 100%);
+  --hell-page: radial-gradient(
+    ellipse 70% 55% at 50% 108%,
+    #a3170f 0%, #5c0a08 35%, #240404 65%, #0c0202 100%
+  );
+  --hell-base-glow: radial-gradient(
+    ellipse 60% 100% at 50% 100%,
+    rgba(255, 190, 80, 0.55) 0%, rgba(255, 90, 20, 0.45) 35%,
+    rgba(170, 20, 10, 0.35) 60%, transparent 80%
+  );
+  --hell-sigil-glow: radial-gradient(
+    circle,
+    rgba(255, 90, 20, 0.35) 0%, rgba(160, 20, 10, 0.15) 55%, transparent 72%
+  );
+
+  /* The answer card, which lights up when the answer lands. */
+  --answer-fill-day: linear-gradient(160deg, #fff6dc 0%, #f7e7bd 100%);
+  --answer-fill-night: linear-gradient(160deg, #4a1820 0%, #2e1013 100%);
+
+  /* ==========================================================================
+     2. SIZES — one set, every look. All in design pixels.
+     ========================================================================== */
+
+  /* EB Garamond's semibold: the weight the clue is set in, between the
+     regular and the bold tokens.css already names. */
+  --font-weight-semibold: 600;
+
+
+  /* The gold halo under the Saturn pill, in every look that can show it. */
+  --glow-saturn-pill: 0 0 calc(18 * var(--step)) rgba(217, 180, 94, 0.3);
+
+  /* --- The overlay's three bands --------------------------------------- */
+  --question-header-height: calc(130 * var(--step));
+  --question-footer-height: calc(110 * var(--step));
+  --question-pad-inline: calc(56 * var(--step));
+  --question-pad-block: calc(28 * var(--step));
+  --question-gap: calc(24 * var(--step));
+  --question-control-height: calc(52 * var(--step));
+
+  /* --- The clue ---------------------------------------------------------- */
+  --clue-max-width: calc(1440 * var(--step));
+  --clue-pad-block: calc(48 * var(--step));
+  --clue-pad-inline: calc(64 * var(--step));
+  --clue-pad-block-revealed: calc(30 * var(--step));
+  --clue-pad-inline-revealed: calc(48 * var(--step));
+  --clue-radius: calc(20 * var(--step));
+  --clue-gap: calc(28 * var(--step));
+  --clue-gap-revealed: calc(18 * var(--step));
+  --clue-caption-max-width: calc(1500 * var(--step));
+
+  /* --- Two columns: a picture or a gramophone, and the words beside it --- */
+  --split-max-width: calc(1700 * var(--step));
+  --split-gap: calc(64 * var(--step));
+  --split-gap-audio: calc(72 * var(--step));
+  --split-text-gap: calc(26 * var(--step));
+  --beside-frame-height: calc(600 * var(--step));
+  --beside-frame-height-revealed: calc(440 * var(--step));
+
+  /* --- One big picture over its caption ---------------------------------- */
+  --clue-image-height: calc(680 * var(--step));
+  --clue-image-height-revealed: calc(520 * var(--step));
+  --clue-image-width: calc(1187 * var(--step));
+  --clue-image-width-revealed: calc(907 * var(--step));
+  --clue-image-radius: calc(18 * var(--step));
+  --clue-image-border: calc(3 * var(--step));
+
+  /* --- The gallery, numbered --------------------------------------------- */
+  --clue-gallery-height: calc(270 * var(--step));
+  --clue-gallery-height-dense: calc(220 * var(--step));
+  --clue-badge-size: calc(46 * var(--step));
+  --clue-badge-radius: calc(10 * var(--step));
+  --clue-badge-offset: calc(-6 * var(--step));
+
+  /* --- The gramophone ----------------------------------------------------- */
+  --gramophone-column: calc(600 * var(--step));
+  --gramophone-width: calc(560 * var(--step));
+  --gramophone-height: calc(584 * var(--step));
+  --gramophone-wave-height: calc(72 * var(--step));
+  --gramophone-bar-width: calc(8 * var(--step));
+  --gramophone-play-size: calc(72 * var(--step));
+  --gramophone-track-height: calc(8 * var(--step));
+  --gramophone-icon-size: calc(30 * var(--step));
+  --font-size-gramophone-time: calc(16 * var(--step));
+
+  /* --- The answer card ---------------------------------------------------- */
+  --answer-pad-block: calc(22 * var(--step));
+  --answer-pad-inline: calc(36 * var(--step));
+  --answer-radius: calc(18 * var(--step));
+
+  /* --- Matching: the options, then the pairs ------------------------------ */
+  --match-card-height: calc(76 * var(--step));
+  --match-two-columns-width: calc(1500 * var(--step));
+  --match-card-radius: calc(14 * var(--step));
+  --match-badge-size: calc(50 * var(--step));
+  --match-badge-small: calc(36 * var(--step));
+  --match-columns-gap: calc(50 * var(--step));
+  --match-rows-gap: calc(14 * var(--step));
+  --match-pill-height: calc(54 * var(--step));
+  --pairs-arrow-column: calc(56 * var(--step));
+  --pairs-text-max-width: calc(1300 * var(--step));
+  --pairs-images-max-width: calc(1760 * var(--step));
+  --pair-card-image-height: calc(220 * var(--step));
+  --pair-card-radius: calc(16 * var(--step));
+
+  /* --- The footer: contract chips and the Saturn pill --------------------- */
+  --chip-height: calc(44 * var(--step));
+  --chip-seal-size: calc(30 * var(--step));
+  --font-size-chip: calc(17 * var(--step));
+  --font-size-footer-label: calc(13 * var(--step));
+  --reveal-height: calc(66 * var(--step));
+  --font-size-reveal: calc(22 * var(--step));
+
+  /* --- The Deal with the Devil -------------------------------------------- */
+  --sigil-size: calc(260 * var(--step));
+  --sigil-scroll-width: calc(130 * var(--step));
+  --sigil-scroll-height: calc(118 * var(--step));
+  --font-size-hell-title: calc(76 * var(--step));
+  --signing-max-width: calc(1480 * var(--step));
+  --signing-gap: calc(22 * var(--step));
+  --signing-card-radius: calc(16 * var(--step));
+  --signing-card-pad-block: calc(18 * var(--step));
+  --signing-card-pad-inline: calc(22 * var(--step));
+  --signing-seal-size: calc(40 * var(--step));
+  --signing-seal-size-hot: calc(46 * var(--step));
+  --font-size-signing-name: calc(22 * var(--step));
+  --font-size-signing-score: calc(24 * var(--step));
+  --font-size-signing-state: calc(14 * var(--step));
+  --font-size-signing-sign: calc(18 * var(--step));
+  --font-size-signing-summary: calc(26 * var(--step));
+  --signing-show-height: calc(70 * var(--step));
+  --font-size-signing-show: calc(26 * var(--step));
+  --fire-height: calc(420 * var(--step));
+  --fire-glow-height: calc(200 * var(--step));
+  --duration-hell-shimmer: 5s;
+  --duration-hell-flicker: 2.6s;
+  --duration-hell-float: 4s;
+  --duration-hell-spin: 120s;
+  --duration-hell-spin-rev: 80s;
+  --duration-hell-burn: 1.6s;
+  --duration-gramophone-spin: 1.8s;
+  --duration-gramophone-bar: 0.9s;
+  --duration-gramophone-note: 4.2s;
+
+  /* --- The award sheet ----------------------------------------------------- */
+  --sheet-pad-block: calc(26 * var(--step));
+  --sheet-pad-bottom: calc(24 * var(--step));
+  --sheet-radius: calc(28 * var(--step));
+  --sheet-gap: calc(20 * var(--step));
+  --font-size-sheet-title: calc(40 * var(--step));
+  --font-size-sheet-context: calc(20 * var(--step));
+  --font-size-sheet-note: calc(15 * var(--step));
+  --font-size-sheet-summary: calc(18 * var(--step));
+  --award-row-radius: calc(16 * var(--step));
+  --award-row-pad-block: calc(18 * var(--step));
+  --award-row-pad-inline: calc(20 * var(--step));
+  --award-row-gap: calc(16 * var(--step));
+  --font-size-award-name: calc(22 * var(--step));
+  --font-size-award-score: calc(24 * var(--step));
+  --font-size-award-delta: calc(30 * var(--step));
+  --font-size-award-button: calc(18 * var(--step));
+  --font-size-award-effect: calc(13 * var(--step));
+  --award-button-height: calc(56 * var(--step));
+  --award-effect-height: calc(30 * var(--step));
+  --award-outcome-height: calc(34 * var(--step));
+  --award-pip-size: calc(12 * var(--step));
+  --award-submit-height: calc(62 * var(--step));
+  --font-size-award-submit: calc(21 * var(--step));
+  --count-got-size: calc(26 * var(--step));
+  --count-of-size: calc(16 * var(--step));
+  --count-value-box: calc(76 * var(--step));
+
+  /* --- Adjusting a score by hand -------------------------------------------- */
+  --adjust-max-width: calc(760 * var(--step));
+  --adjust-band-radius: calc(14 * var(--step));
+  --adjust-band-pad: calc(18 * var(--step));
+  --font-size-adjust-side-label: calc(13 * var(--step));
+  --font-size-adjust-score: calc(44 * var(--step));
+  --font-size-adjust-change: calc(20 * var(--step));
+  --adjust-chip-height: calc(50 * var(--step));
+  --font-size-adjust-chip: calc(20 * var(--step));
+  --adjust-input-height: calc(58 * var(--step));
+  --font-size-adjust-input: calc(26 * var(--step));
+}
+
+/* ==========================================================================
+   3. LOOKS — the question flow's own semantic colours, one block per look.
+   Miss one and the look falls back to day, so each block is complete.
+   ========================================================================== */
+
+/* --- Day: the Appetizers board's clue, gold on ivory --------------------- */
+:root,
+[data-look='day'] {
+  --border-clue: #d9be7a;
+  --shadow-clue: 0 8px 22px rgba(90, 64, 10, 0.16);
+  --ink-clue: #2e2414;
+
+  --surface-answer: var(--answer-fill-day);
+  --border-answer: #b78b21;
+  --ink-answer: #4a3206;
+  --ink-answer-aside: #4a3206;
+  --shadow-answer: 0 10px 26px rgba(138, 98, 16, 0.25);
+
+  --surface-chip: var(--ivory-300);
+  --border-chip: var(--ivory-650);
+  --ink-chip: var(--brown-700);
+
+  --surface-frame: var(--ivory-50);
+  --border-frame: var(--gold-600);
+
+  --ink-eyebrow: var(--gold-800);
+  --ink-value: #9c7419;
+  --ink-category-head: var(--gold-800);
+
+  --surface-award-row: #f7eedb;
+  --border-award-row: var(--ivory-800);
+  --shadow-award-row: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --ring-award-right: 0 0 0 calc(2 * var(--step)) #b78b21, 0 10px 24px rgba(138, 98, 16, 0.25);
+  --ring-award-wrong: 0 0 0 calc(2 * var(--step)) var(--negative);
+  --ink-award-delta: #7a5512;
+  --surface-verdict-wrong: var(--negative);
+  --ink-on-verdict-wrong: #ffffff;
+  --backdrop-sheet: rgba(44, 32, 12, 0.55);
+}
+
+/* --- Night: the main course. Wine, gold, and a lit answer ---------------- */
+[data-look='night'] {
+  --border-clue: #74303a;
+  --shadow-clue: 0 10px 26px rgba(0, 0, 0, 0.6);
+  --ink-clue: #f6ead2;
+
+  --surface-answer: var(--answer-fill-night);
+  --border-answer: var(--gold-500);
+  --ink-answer: #fff1d6;
+  --ink-answer-aside: var(--cream-500);
+  --shadow-answer: 0 0 0 calc(3 * var(--step)) rgba(217, 180, 94, 0.15), 0 0 34px rgba(200, 40, 50, 0.35);
+
+  --surface-chip: var(--wine-400);
+  --border-chip: var(--wine-125);
+  --ink-chip: #fcf3de;
+
+  --surface-frame: var(--wine-600);
+  --border-frame: #74303a;
+
+  --ink-eyebrow: var(--gold-400);
+  --ink-value: var(--gold-400);
+  --ink-category-head: #fcf3de;
+
+  --surface-award-row: #2a1317;
+  --border-award-row: #5e2228;
+  --shadow-award-row: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --ring-award-right: 0 0 0 calc(2 * var(--step)) var(--gold-500), 0 0 26px rgba(217, 180, 94, 0.3);
+  --ring-award-wrong: 0 0 0 calc(2 * var(--step)) var(--crimson-400);
+  --ink-award-delta: var(--gold-400);
+  --surface-verdict-wrong: var(--crimson-400);
+  --ink-on-verdict-wrong: #fff1d6;
+  --backdrop-sheet: rgba(6, 2, 3, 0.68);
+}
+
+/* --- Hell: the Deal. Near-black red, embers, one burning button ---------- */
+[data-look='hell'] {
+  --question-header-height: calc(140 * var(--step));
+  --question-footer-height: calc(124 * var(--step));
+
+  --border-clue: #4e1512;
+  --shadow-clue: 0 10px 24px rgba(0, 0, 0, 0.7);
+  --ink-clue: var(--cream-400);
+
+  --surface-answer: var(--hell-card-signed);
+  --border-answer: var(--ember-500);
+  --ink-answer: var(--cream-100);
+  --ink-answer-aside: var(--cream-400);
+  --shadow-answer: 0 0 24px rgba(255, 90, 20, 0.45);
+
+  --surface-chip: #2a0e10;
+  --border-chip: #6e1a14;
+  --ink-chip: var(--cream-400);
+
+  --surface-frame: var(--hell-700);
+  --border-frame: var(--ember-600);
+
+  --ink-eyebrow: #e08a5a;
+  --ink-value: #fff1d6;
+  --ink-category-head: #ffb35c;
+
+  --surface-award-row: #241010;
+  --border-award-row: #4e1512;
+  --shadow-award-row: 0 4px 12px rgba(0, 0, 0, 0.6);
+  --ring-award-right: 0 0 0 calc(2 * var(--step)) var(--ember-500);
+  --ring-award-wrong: 0 0 0 calc(2 * var(--step)) var(--crimson-400);
+  --ink-award-delta: var(--ember-100);
+  --surface-verdict-wrong: var(--crimson-400);
+  --ink-on-verdict-wrong: #fff1d6;
+  --backdrop-sheet: rgba(4, 1, 2, 0.8);
+
+  /* The Deal's own furniture, which no other look has. */
+  --surface-page-image: var(--hell-page);
+  --ink-score: var(--ember-100);
+  --ink-hint: #c4a894;
+
+  /* --- The Deal's own fire. Only the hell look burns, so only the hell
+         look names these; nothing else can reach them. ------------------ */
+  --glow-signing-category: 0 0 calc(18 * var(--step)) rgba(255, 100, 30, 0.45);
+  --glow-signing-value: 0 0 calc(16 * var(--step)) rgba(255, 120, 40, 0.6);
+  --glow-sigil: drop-shadow(0 0 calc(22 * var(--step)) rgba(255, 90, 20, 0.55));
+
+  --hell-title-fill: linear-gradient(
+    100deg,
+    #8a0f12 0%, #d42a14 25%, #ff7a1a 42%, #ffd27a 50%, #ff7a1a 58%, #d42a14 75%, #8a0f12 100%
+  );
+  --hell-title-glow:
+    drop-shadow(0 0 calc(18 * var(--step)) rgba(255, 80, 20, 0.45))
+    drop-shadow(0 0 calc(40 * var(--step)) rgba(180, 10, 10, 0.5));
+  --hell-title-glow-lit:
+    drop-shadow(0 0 calc(26 * var(--step)) rgba(255, 110, 30, 0.65))
+    drop-shadow(0 0 calc(56 * var(--step)) rgba(200, 20, 10, 0.65));
+  --hell-title-glow-dim:
+    drop-shadow(0 0 calc(14 * var(--step)) rgba(255, 70, 20, 0.4))
+    drop-shadow(0 0 calc(34 * var(--step)) rgba(160, 10, 10, 0.45));
+
+  --surface-saturn-banner: linear-gradient(160deg, rgba(90, 30, 10, 0.75) 0%, rgba(20, 4, 4, 0.9) 100%);
+  --glow-saturn-banner: 0 0 calc(26 * var(--step)) rgba(255, 150, 40, 0.25);
+
+  --border-signing-card: #4e1512;
+  --shadow-signing-card:
+    0 calc(10 * var(--step)) calc(24 * var(--step)) rgba(0, 0, 0, 0.7),
+    inset 0 var(--step) 0 rgba(255, 120, 60, 0.08);
+  --glow-signed:
+    0 0 0 calc(2 * var(--step)) #ff7a1a,
+    0 0 calc(24 * var(--step)) rgba(255, 90, 20, 0.45),
+    0 0 calc(60 * var(--step)) rgba(200, 20, 10, 0.35);
+  --glow-signed-lit:
+    0 0 0 calc(2 * var(--step)) #ffb04a,
+    0 0 calc(34 * var(--step)) rgba(255, 120, 30, 0.65),
+    0 0 calc(80 * var(--step)) rgba(220, 30, 10, 0.5);
+  --border-signing-locked: #3e2624;
+  --surface-signing-locked: #120a0a;
+  --ink-signing-locked: #b8a090;
+  --surface-feeds: rgba(217, 180, 94, 0.14);
+  --score-negative-signing: #8fb4ff;
+
+  --contract-burn: drop-shadow(0 0 calc(3 * var(--step)) rgba(255, 140, 60, 0.65)) brightness(1.35);
+  --glow-seal-hot:
+    drop-shadow(0 0 calc(6 * var(--step)) rgba(255, 150, 40, 0.9))
+    drop-shadow(0 0 calc(14 * var(--step)) rgba(255, 80, 20, 0.7));
+  --glow-seal-hot-lit:
+    drop-shadow(0 0 calc(10 * var(--step)) rgba(255, 190, 80, 1))
+    drop-shadow(0 0 calc(22 * var(--step)) rgba(255, 90, 20, 0.9));
+  --glow-seal-staked:
+    drop-shadow(0 0 calc(8 * var(--step)) rgba(255, 170, 60, 0.95))
+    drop-shadow(0 0 calc(18 * var(--step)) rgba(255, 80, 20, 0.8));
+
+  --surface-sign: #1a0505;
+  --surface-sign-hover: #3a0d0e;
+  --border-sign-signed: #ffcf6b;
+  --ink-on-sign-signed: #1a0303;
+
+  --surface-signing-footer: linear-gradient(0deg, rgba(14, 2, 2, 0.85) 0%, rgba(14, 2, 2, 0.4) 100%);
+  --border-signing-footer: #5a1410;
+}
+
+/* --- The Last Dance borrows the question overlay, so it needs the same
+       set. Rose rather than wine; the answer card keeps the night's lift. - */
+[data-look='ballroom'] {
+  --border-clue: #7a3340;
+  --shadow-clue: 0 10px 26px rgba(0, 0, 0, 0.6);
+  --ink-clue: #f8e6e4;
+
+  --surface-answer: var(--answer-fill-night);
+  --border-answer: var(--gold-500);
+  --ink-answer: #fff1d6;
+  --ink-answer-aside: var(--cream-500);
+  --shadow-answer: 0 0 0 calc(3 * var(--step)) rgba(217, 180, 94, 0.15), 0 0 34px rgba(200, 40, 50, 0.35);
+
+  --surface-chip: var(--wine-400);
+  --border-chip: var(--wine-125);
+  --ink-chip: #fcf3de;
+
+  --surface-frame: var(--wine-600);
+  --border-frame: #7a3340;
+
+  --ink-eyebrow: var(--gold-400);
+  --ink-value: var(--gold-400);
+  --ink-category-head: #fcf3de;
+
+  --surface-award-row: #2a1317;
+  --border-award-row: #5e2228;
+  --shadow-award-row: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --ring-award-right: 0 0 0 calc(2 * var(--step)) var(--gold-500);
+  --ring-award-wrong: 0 0 0 calc(2 * var(--step)) var(--crimson-400);
+  --ink-award-delta: var(--gold-400);
+  --surface-verdict-wrong: var(--crimson-400);
+  --ink-on-verdict-wrong: #fff1d6;
+  --backdrop-sheet: rgba(6, 2, 3, 0.68);
+}
+
+/* --- Felt: Dessert reuses the clue card and the answer card -------------- */
+[data-look='felt'] {
+  --border-clue: #2a7a5e;
+  --shadow-clue: 0 10px 26px rgba(0, 0, 0, 0.5);
+  --ink-clue: var(--card-ivory);
+
+  --surface-answer: var(--answer-fill-night);
+  --border-answer: var(--gold-500);
+  --ink-answer: #fff1d6;
+  --ink-answer-aside: var(--cream-500);
+  --shadow-answer: 0 0 0 calc(3 * var(--step)) rgba(217, 180, 94, 0.15), 0 10px 26px rgba(0, 0, 0, 0.5);
+
+  --surface-chip: var(--felt-600);
+  --border-chip: #2a7a5e;
+  --ink-chip: var(--card-ivory);
+
+  --surface-frame: var(--felt-600);
+  --border-frame: #2a7a5e;
+
+  --ink-eyebrow: var(--gold-400);
+  --ink-value: var(--gold-400);
+  --ink-category-head: var(--card-ivory);
+
+  --surface-award-row: var(--felt-600);
+  --border-award-row: #2a7a5e;
+  --shadow-award-row: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --ring-award-right: 0 0 0 calc(2 * var(--step)) var(--gold-500);
+  --ring-award-wrong: 0 0 0 calc(2 * var(--step)) var(--crimson-400);
+  --ink-award-delta: var(--gold-400);
+  --surface-verdict-wrong: var(--crimson-400);
+  --ink-on-verdict-wrong: #fff1d6;
+  --backdrop-sheet: rgba(2, 14, 10, 0.7);
+}
+
+/* --- Velvet and castle: no clue of their own, but a sheet can open over
+       them, so they get the award set rather than falling back to day. ---- */
+[data-look='velvet'],
+[data-look='castle'] {
+  --border-clue: var(--border-soft);
+  --shadow-clue: var(--shadow-card);
+  --ink-clue: var(--ink);
+
+  --surface-answer: var(--answer-fill-night);
+  --border-answer: var(--gold-500);
+  --ink-answer: #fff1d6;
+  --ink-answer-aside: var(--cream-500);
+  --shadow-answer: var(--shadow-card);
+
+  --surface-chip: var(--surface-raised);
+  --border-chip: var(--border-soft);
+  --ink-chip: var(--ink);
+
+  --surface-frame: var(--surface-panel);
+  --border-frame: var(--border-gold);
+
+  --ink-eyebrow: var(--gold-text);
+  --ink-value: var(--gold-value);
+  --ink-category-head: var(--ink-strong);
+
+  --surface-award-row: var(--surface-raised);
+  --border-award-row: var(--border-soft);
+  --shadow-award-row: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --ring-award-right: 0 0 0 calc(2 * var(--step)) var(--gold-500);
+  --ring-award-wrong: 0 0 0 calc(2 * var(--step)) var(--crimson-400);
+  --ink-award-delta: var(--gold-400);
+  --surface-verdict-wrong: var(--crimson-400);
+  --ink-on-verdict-wrong: #fff1d6;
+  --backdrop-sheet: rgba(6, 2, 3, 0.7);
+}

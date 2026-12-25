@@ -7,4 +7,1921 @@
 
    Pictures: design/screens/Deal.jpg, Deal-Saturn.jpg, Q-*.jpg, A-*.jpg,
    Award*.jpg, Adjust.jpg (+ every Midnight- twin).
+
+   Three things to know before changing anything here:
+
+   1. The overlay is a THREE-band grid — header, clue, footer. The footer is
+      where the design puts the contract chips, the Saturn pill and the one
+      gold "Show answer". A screen without a footer (the Last Dance) simply
+      has no third row.
+   2. The clue has THREE layouts, chosen by data-layout on the root. `stack`
+      is a caption over a picture or a card of text; `beside` stands one
+      picture to the left of its instruction; `audio` is the gramophone and
+      its transport. The component reports which; the placing is all here.
+   3. base.css and skin.css still carry the first build's question rules.
+      This file is imported last and overrides them rather than deleting
+      them, because M4 does not own those two files — see the M4 note in
+      BUILD_LOG.md.
    ========================================================================== */
+
+/* ==========================================================================
+   The overlay: header / clue / footer
+   ========================================================================== */
+.question-view {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.question-view__header {
+  position: relative;
+  height: var(--question-header-height);
+  flex-shrink: 0;
+  justify-content: space-between;
+  padding: 0 var(--question-pad-inline);
+  gap: var(--gap-panel);
+}
+
+/* The category and its value sit dead centre, whatever is beside them. */
+.question-view__heading {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: calc(6 * var(--step));
+  text-align: center;
+  pointer-events: none;
+}
+.question-view__category {
+  font-family: var(--font-display);
+  font-size: var(--font-size-question-category, calc(32 * var(--step)));
+  font-weight: var(--font-weight-black);
+  letter-spacing: calc(0.12em);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-category-head);
+}
+.question-view__value {
+  font-family: var(--font-display);
+  font-size: var(--font-size-question-value, calc(46 * var(--step)));
+  font-weight: var(--font-weight-black);
+  line-height: 1;
+  color: var(--ink-value);
+}
+/* The Deal is written a size larger, and glows. */
+.question-view[data-stage='signing'] {
+  --font-size-question-category: calc(36 * var(--step));
+  --font-size-question-value: calc(50 * var(--step));
+}
+.question-view[data-stage='signing'] .question-view__category {
+  text-shadow: var(--glow-signing-category);
+}
+.question-view[data-stage='signing'] .question-view__value {
+  text-shadow: var(--glow-signing-value);
+}
+
+.question-view__close,
+.question-view__done,
+.question-view__edit-signing,
+.question-view__award-button {
+  min-height: var(--question-control-height);
+  padding: 0 calc(22 * var(--step));
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-panel);
+}
+/* The header's buttons are UI, not titles: Inter, not Cinzel. */
+.question-view__award-button {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-button-primary);
+  letter-spacing: normal;
+}
+.question-view__award-button[data-awarded='true'] {
+  filter: saturate(0.7);
+}
+
+/* Line icons, drawn by the theme as masks so they take the look's ink. */
+.question-view__done::before,
+.question-view__edit-signing::before,
+.question-view__award-button::before,
+.question-view__reveal-button::before {
+  content: '';
+  flex-shrink: 0;
+  width: calc(20 * var(--step));
+  height: calc(20 * var(--step));
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.question-view__done { --icon: url('../media/home.svg'); }
+.question-view__edit-signing { --icon: url('../media/pencil.svg'); }
+.question-view__award-button { --icon: url('../media/star.svg'); }
+.question-view__reveal-button { --icon: url('../media/eye.svg'); }
+.question-view__reveal-button[data-revealed='true'] { --icon: url('../media/eye-off.svg'); }
+
+/* The Deal has no Award and no Edit signing: the clue has not been shown. */
+.question-view__edit-signing[hidden],
+.question-view__award-button[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   The clue area, and its three layouts
+   ========================================================================== */
+.question-view__body {
+  padding: var(--question-pad-block) var(--question-pad-inline);
+  gap: var(--question-gap);
+}
+
+/* --- stack: a caption over a picture, or a card of text ------------------ */
+.question-view[data-layout='stack'] .question-view__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+}
+/* The caption goes over the picture, not under it: the markup puts the media
+   first because every other layout wants it first, so the order is set here. */
+.question-view[data-layout='stack'] .question-view__media ~ .question-view__prompt {
+  order: -1;
+}
+/* A short answer under a picture is a plaque, not a banner — it takes the
+   width of its own words, up to the clue's measure. */
+.question-view[data-layout='stack'] .question-view__answer {
+  width: fit-content;
+}
+
+/* --- beside: one picture, the instruction standing next to it ------------ */
+.question-view[data-layout='beside'] .question-view__body,
+.question-view[data-layout='audio'] .question-view__body {
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  row-gap: var(--split-text-gap);
+}
+.question-view[data-layout='beside'] .question-view__body {
+  grid-template-columns: repeat(2, minmax(0, calc(var(--split-max-width) / 2)));
+  column-gap: var(--split-gap);
+}
+.question-view[data-layout='beside'] .question-view__media {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+.question-view[data-layout='beside'] .question-view__prompt {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+}
+.question-view[data-layout='beside'] .question-view__answer {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+}
+/* With no answer showing there is nothing to sit under, so the words take
+   the whole height of the picture and centre against it, as the design draws
+   them. Once the answer appears the pair splits back into the two rows. */
+.question-view[data-layout='beside'][data-revealed='false'] .question-view__prompt {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+/* --- audio: the horn on the left, the words and the transport right ------ */
+.question-view[data-layout='audio'] .question-view__body {
+  grid-template-columns: var(--gramophone-column) minmax(0, calc(var(--split-max-width) - var(--gramophone-column)));
+  /* A spacer row top and bottom so the words sit level with the horn,
+     whatever the clue is long enough to need. */
+  grid-template-rows: minmax(0, 1fr) auto auto auto auto minmax(0, 1fr);
+  column-gap: var(--split-gap-audio);
+}
+.question-view[data-layout='audio'] .question-view__media,
+.question-view[data-type='audio'] .question-view__audio,
+.question-view[data-type='image_audio'] .question-view__audio {
+  display: contents;
+}
+.question-view[data-layout='audio'] .gramophone {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  align-self: center;
+}
+.question-view[data-layout='audio'] .gramophone__label { grid-column: 2; grid-row: 2; align-self: end; }
+.question-view[data-layout='audio'] .question-view__prompt { grid-column: 2; grid-row: 3; }
+.question-view[data-layout='audio'] .gramophone__transport { grid-column: 2; grid-row: 4; }
+.question-view[data-layout='audio'] .question-view__answer { grid-column: 2; grid-row: 5; }
+
+/* A picture AND a clip: both stack under the caption, nothing side by side. */
+.question-view[data-type='image_audio'] .question-view__media {
+  flex-direction: column;
+  align-items: center;
+}
+.question-view[data-type='image_audio'] {
+  --gramophone-width: calc(300 * var(--step));
+  --gramophone-height: calc(314 * var(--step));
+}
+
+/* ==========================================================================
+   The clue itself
+   ========================================================================== */
+
+/* A card of text: the setup, then the question, heavier. */
+.question-view__prompt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--clue-gap);
+  width: 100%;
+  max-width: var(--clue-max-width);
+  margin: 0;
+  text-align: start;
+  white-space: normal;
+}
+.question-view__prompt-line {
+  margin: 0;
+  font-family: var(--font-clue);
+  font-size: calc(38 * var(--step));
+  font-weight: var(--font-weight-regular);
+  line-height: 1.45;
+  color: var(--ink-clue);
+  /* A clue may carry single \n to lay a list out; honour them. */
+  white-space: pre-line;
+}
+.question-view__prompt-line[data-role='ask'] {
+  font-size: calc(42 * var(--step));
+  font-weight: var(--font-weight-bold);
+  line-height: 1.35;
+}
+
+/* With no picture the card is the screen: give it its border and its room. */
+.question-view[data-layout='stack'][data-type='text'] .question-view__prompt {
+  padding: var(--clue-pad-block) var(--clue-pad-inline);
+  border: var(--border-width) solid var(--border-clue);
+  border-radius: var(--clue-radius);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-clue);
+}
+/* Once the answer is up, the card gives the answer room by setting smaller. */
+.question-view[data-revealed='true'][data-layout='stack'][data-type='text'] .question-view__prompt {
+  padding: var(--clue-pad-block-revealed) var(--clue-pad-inline-revealed);
+  gap: var(--clue-gap-revealed);
+}
+.question-view[data-revealed='true'] .question-view__prompt-line { font-size: calc(28 * var(--step)); }
+.question-view[data-revealed='true'] .question-view__prompt-line[data-role='ask'] {
+  font-size: calc(32 * var(--step));
+}
+
+/* A picture's caption: one centred line above it, no card. */
+.question-view[data-layout='stack']:not([data-type='text']) .question-view__prompt {
+  max-width: var(--clue-caption-max-width);
+  text-align: center;
+}
+.question-view[data-layout='stack']:not([data-type='text']) .question-view__prompt-line,
+.question-view[data-layout='stack']:not([data-type='text']) .question-view__prompt-line[data-role='ask'] {
+  font-size: calc(38 * var(--step));
+  font-weight: var(--font-weight-regular);
+  line-height: 1.3;
+}
+
+/* Beside a picture, the instruction is the biggest thing on the screen. */
+.question-view[data-layout='beside'] .question-view__prompt-line,
+.question-view[data-layout='beside'] .question-view__prompt-line[data-role='ask'] {
+  font-size: calc(50 * var(--step));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+}
+.question-view[data-layout='beside'][data-revealed='true'] .question-view__prompt-line,
+.question-view[data-layout='beside'][data-revealed='true'] .question-view__prompt-line[data-role='ask'] {
+  font-size: calc(40 * var(--step));
+}
+.question-view[data-layout='audio'] .question-view__prompt-line,
+.question-view[data-layout='audio'] .question-view__prompt-line[data-role='ask'] {
+  font-size: calc(54 * var(--step));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.25;
+}
+.question-view[data-layout='audio'][data-revealed='true'] .question-view__prompt-line,
+.question-view[data-layout='audio'][data-revealed='true'] .question-view__prompt-line[data-role='ask'] {
+  font-size: calc(42 * var(--step));
+}
+
+/* A match-the-following clue is a heading over its two lists. */
+.question-view__match ~ .question-view__prompt,
+.question-view[data-type='text']:has(.question-view__match) .question-view__prompt {
+  max-width: var(--clue-caption-max-width);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+}
+.question-view:has(.question-view__match) .question-view__prompt-line,
+.question-view:has(.question-view__match) .question-view__prompt-line[data-role='ask'] {
+  font-size: calc(34 * var(--step));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+}
+
+/* ==========================================================================
+   Pictures
+   ========================================================================== */
+.question-view__media {
+  justify-content: center;
+  align-items: center;
+}
+
+/* One picture, in the stack: big, gold-edged, cropped to the frame. */
+.question-view[data-layout='stack'] .question-view__image {
+  height: auto;
+  aspect-ratio: auto;
+}
+.question-view[data-layout='stack'] img.question-view__image-frame {
+  width: var(--clue-image-width);
+  height: var(--clue-image-height);
+  max-width: 100%;
+  object-fit: cover;
+  border: var(--clue-image-border) solid var(--border-frame);
+  border-radius: var(--clue-image-radius);
+  box-shadow: var(--shadow-clue);
+  background: none;
+}
+.question-view[data-revealed='true'][data-layout='stack'] img.question-view__image-frame {
+  width: var(--clue-image-width-revealed);
+  height: var(--clue-image-height-revealed);
+}
+
+/* One picture, beside the words: a lit frame the picture sits inside. */
+.question-view[data-layout='beside'] .question-view__image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--beside-frame-height);
+  aspect-ratio: auto;
+  border: var(--clue-image-border) solid var(--border-frame);
+  border-radius: var(--clue-radius);
+  background: var(--surface-frame);
+  box-shadow: var(--shadow-clue);
+}
+.question-view[data-layout='beside'][data-revealed='true'] .question-view__image {
+  height: var(--beside-frame-height-revealed);
+}
+.question-view[data-layout='beside'] img.question-view__image-frame {
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+  border: 0;
+  box-shadow: none;
+}
+
+/* The numbered gallery of a matching clue. */
+.question-view__media--gallery {
+  max-width: var(--pairs-images-max-width);
+}
+.question-view__media--gallery .question-view__image {
+  height: var(--clue-gallery-height);
+  aspect-ratio: auto;
+  flex: 0 1 calc((100% - 6 * var(--gap-gallery)) / 7);
+  min-width: calc(150 * var(--step));
+}
+.question-view__media--gallery img.question-view__image-frame {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: var(--border-width-strong) solid var(--border-answer);
+  border-radius: var(--pair-card-radius);
+  background: var(--surface-answer);
+  box-shadow: var(--shadow-clue);
+}
+.question-view__media--gallery .question-view__image-number {
+  top: var(--clue-badge-offset);
+  left: var(--clue-badge-offset);
+  width: var(--clue-badge-size);
+  height: var(--clue-badge-size);
+  border-radius: var(--clue-badge-radius);
+  background: var(--gold-fill);
+  color: var(--ink-on-gold);
+  font-family: var(--font-sans);
+  font-size: calc(24 * var(--step));
+  font-weight: var(--font-weight-black);
+  box-shadow: var(--shadow-button);
+}
+
+/* ==========================================================================
+   The options a matching question asks teams to pair up
+   ========================================================================== */
+.question-view__match {
+  width: 100%;
+  max-width: var(--match-max-width);
+  gap: var(--match-rows-gap) var(--match-columns-gap);
+}
+.question-view__match[data-groups='2'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: var(--match-two-columns-width);
+  gap: var(--match-columns-gap);
+}
+/* Two even columns of cards, each card as wide as its column: the design
+   lines the right-hand edges up, it does not let the text decide the width. */
+.question-view__match[data-groups='2'] .question-view__match-group {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--match-rows-gap);
+}
+.question-view__match[data-groups='1'] {
+  justify-content: center;
+}
+.question-view__match[data-groups='1'] .question-view__match-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--match-rows-gap);
+}
+
+.question-view__match-item {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--step));
+  min-height: var(--match-card-height);
+  padding: 0 calc(22 * var(--step)) 0 calc(10 * var(--step));
+  border: var(--border-width) solid var(--border-clue);
+  border-radius: var(--match-card-radius);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-clue);
+}
+.question-view__match[data-groups='1'] .question-view__match-item {
+  min-height: var(--match-pill-height);
+}
+.question-view__match-label {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--match-badge-size);
+  height: var(--match-badge-size);
+  border-radius: var(--clue-badge-radius);
+  background: var(--gold-fill);
+  color: var(--ink-on-gold);
+  font-family: var(--font-sans);
+  font-size: calc(24 * var(--step));
+  font-weight: var(--font-weight-black);
+}
+.question-view__match[data-groups='1'] .question-view__match-label {
+  width: var(--match-badge-small);
+  height: var(--match-badge-small);
+  font-size: calc(18 * var(--step));
+}
+.question-view__match-text {
+  font-family: var(--font-clue);
+  font-size: calc(30 * var(--step));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  color: var(--ink-clue);
+}
+.question-view__match[data-groups='1'] .question-view__match-text {
+  font-size: calc(24 * var(--step));
+}
+
+/* ==========================================================================
+   The answer
+   ========================================================================== */
+
+/* Nothing of the answer card exists until the host asks for it: the reveal
+   button lives in the footer now, so the box itself can simply go. */
+.question-view:not([data-dance='true'])[data-revealed='false'] .question-view__answer {
+  display: none;
+}
+
+/* The [data-revealed] is carried only to out-weigh skin.css's first-build
+   rule, which paints the revealed answer in the flat accent colour. */
+.question-view__answer,
+.question-view__answer[data-revealed] {
+  gap: var(--space-2);
+  max-width: var(--clue-max-width);
+  padding: var(--answer-pad-block) var(--answer-pad-inline);
+  border: var(--border-width-strong) solid var(--border-answer);
+  border-radius: var(--answer-radius);
+  background: var(--surface-answer);
+  box-shadow: var(--shadow-answer);
+  color: var(--ink-answer);
+  text-align: center;
+}
+.question-view__answer-label {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: calc(14 * var(--step));
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--ink-eyebrow);
+}
+/* The long-prompt selector matches skin.css's, which otherwise drops the
+   answer to list size on any clue over 120 characters. */
+.question-view__answer-text,
+.question-view[data-prompt-length='long'] .question-view__answer-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: calc(46 * var(--step));
+  font-weight: var(--font-weight-black);
+  line-height: 1.2;
+  color: var(--ink-answer);
+}
+.question-view[data-layout='beside'] .question-view__answer {
+  align-items: flex-start;
+  text-align: start;
+}
+/* Beside a picture or a horn the answer is a column of text, so it ranges
+   left under its label the way the design sets it, not centred. */
+.question-view[data-layout='beside'] .question-view__answer-text,
+.question-view[data-prompt-length='long'][data-layout='beside'] .question-view__answer-text {
+  font-size: calc(40 * var(--step));
+  text-align: start;
+}
+.question-view[data-layout='audio'] .question-view__answer-text,
+.question-view[data-prompt-length='long'][data-layout='audio'] .question-view__answer-text {
+  font-size: calc(40 * var(--step));
+}
+/* A parenthetical rides with the name it qualifies, a size down and in the
+   book face, so the name still carries the card. */
+.question-view__answer-aside {
+  margin-inline-start: 0.4em;
+  font-family: var(--font-clue);
+  font-size: 0.62em;
+  font-weight: var(--font-weight-regular);
+  color: var(--ink-answer-aside);
+  white-space: nowrap;
+}
+/* Whatever the data hangs after the middle dot: the explanation, set as
+   running words under the name rather than more display type. */
+.question-view__answer-detail {
+  margin: 0;
+  font-family: var(--font-clue);
+  font-size: calc(30 * var(--step));
+  font-weight: var(--font-weight-regular);
+  line-height: 1.45;
+  color: var(--ink-answer);
+}
+.question-view__answer-image {
+  border-radius: var(--clue-badge-radius);
+}
+
+/* A matching answer is the pairs themselves: the card steps out of the way. */
+.question-view[data-answer='pairs'] .question-view__answer {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  gap: var(--question-gap);
+}
+
+/* ==========================================================================
+   The pairs, revealed
+   ========================================================================== */
+.question-view__pairs {
+  justify-content: center;
+  gap: var(--gap-pairs);
+}
+.question-view__pairs[data-kind='text'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: var(--pairs-text-max-width);
+  gap: calc(12 * var(--step));
+}
+.question-view__pairs[data-kind='text'] .question-view__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--pairs-arrow-column) minmax(0, 1.3fr);
+  align-items: center;
+  gap: calc(12 * var(--step));
+}
+.question-view__pairs[data-kind='text'] .question-view__pair-side {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--step));
+  min-height: var(--match-card-height);
+  padding: 0 calc(22 * var(--step)) 0 calc(10 * var(--step));
+  border: var(--border-width) solid var(--border-clue);
+  border-radius: var(--match-card-radius);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-clue);
+}
+.question-view__pairs[data-kind='text'] .question-view__pair-label {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--match-badge-size);
+  height: var(--match-badge-size);
+  border-radius: var(--clue-badge-radius);
+  background: var(--gold-fill);
+  color: var(--ink-on-gold);
+  font-family: var(--font-sans);
+  font-size: calc(24 * var(--step));
+  font-weight: var(--font-weight-black);
+}
+.question-view__pairs[data-kind='text'] .question-view__pair-text {
+  font-family: var(--font-clue);
+  font-size: calc(30 * var(--step));
+  font-weight: var(--font-weight-semibold);
+  color: var(--ink-clue);
+}
+.question-view__pairs[data-kind='text'] .question-view__pair-arrow {
+  justify-self: center;
+  width: calc(40 * var(--step));
+  height: calc(40 * var(--step));
+  font-size: 0;
+  background: var(--gold-text);
+  -webkit-mask: url('../media/arrow-right.svg') center / contain no-repeat;
+  mask: url('../media/arrow-right.svg') center / contain no-repeat;
+}
+
+/* A picture against a phrase: one card each, the letter under the picture. */
+.question-view__pairs[data-kind='mixed'],
+.question-view__pairs[data-kind='images'] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(190 * var(--step)), 1fr));
+  width: 100%;
+  max-width: var(--pairs-images-max-width);
+  gap: calc(18 * var(--step));
+}
+.question-view__pairs[data-kind='mixed'] .question-view__pair,
+.question-view__pairs[data-kind='images'] .question-view__pair {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2);
+  border: var(--border-width-strong) solid var(--border-answer);
+  border-radius: var(--pair-card-radius);
+  background: var(--surface-answer);
+  box-shadow: var(--shadow-clue);
+}
+.question-view__pairs[data-kind='mixed'] .question-view__pair-side[data-kind='image'],
+.question-view__pairs[data-kind='images'] .question-view__pair-side[data-kind='image'] {
+  display: block;
+}
+.question-view__pairs[data-kind='mixed'] .question-view__pair-image,
+.question-view__pairs[data-kind='images'] .question-view__pair-image {
+  width: 100%;
+  height: var(--pair-card-image-height);
+  object-fit: cover;
+  border-radius: var(--clue-badge-radius);
+}
+.question-view__pairs[data-kind='mixed'] .question-view__pair-side[data-kind='image'] .question-view__pair-label,
+.question-view__pairs[data-kind='images'] .question-view__pair-side[data-kind='image'] .question-view__pair-label {
+  position: absolute;
+  top: var(--clue-badge-offset);
+  left: var(--clue-badge-offset);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--clue-badge-size);
+  height: var(--clue-badge-size);
+  border-radius: var(--clue-badge-radius);
+  background: var(--gold-fill);
+  color: var(--ink-on-gold);
+  font-family: var(--font-sans);
+  font-size: calc(24 * var(--step));
+  font-weight: var(--font-weight-black);
+}
+.question-view__pairs[data-kind='mixed'] .question-view__pair-side[data-kind='text'],
+.question-view__pairs[data-kind='images'] .question-view__pair-side[data-kind='text'] {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-panel);
+  padding: calc(12 * var(--step)) calc(6 * var(--step)) var(--space-1);
+}
+.question-view__pairs[data-kind='mixed'] .question-view__pair-side[data-kind='text'] .question-view__pair-label,
+.question-view__pairs[data-kind='images'] .question-view__pair-side[data-kind='text'] .question-view__pair-label {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--match-badge-small);
+  height: var(--match-badge-small);
+  border-radius: var(--clue-badge-radius);
+  background: var(--gold-fill);
+  color: var(--ink-on-gold);
+  font-family: var(--font-sans);
+  font-size: calc(18 * var(--step));
+  font-weight: var(--font-weight-black);
+}
+.question-view__pairs[data-kind='mixed'] .question-view__pair-text,
+.question-view__pairs[data-kind='images'] .question-view__pair-text {
+  font-family: var(--font-display);
+  font-size: calc(17 * var(--step));
+  font-weight: var(--font-weight-black);
+  line-height: 1.15;
+  color: var(--ink-answer);
+}
+/* Two pictures already say which goes with which: no arrow between them. */
+.question-view__pairs[data-kind='mixed'] .question-view__pair-arrow,
+.question-view__pairs[data-kind='images'] .question-view__pair-arrow {
+  display: none;
+}
+
+/* ==========================================================================
+   The footer: who signed, what Saturn is doing, and the one gold button
+   ========================================================================== */
+.question-view__footer {
+  height: var(--question-footer-height);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: 0 var(--question-pad-inline);
+  background: var(--surface-bar);
+  border-top: var(--border-width) solid var(--border-soft);
+}
+
+.question-view__contracts {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--step));
+  margin: 0;
+  min-width: 0;
+}
+.question-view__contracts-label {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-footer-label);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-eyebrow);
+  white-space: nowrap;
+}
+.question-view__contracts-none {
+  font-size: var(--font-size-chip);
+  color: var(--ink-muted);
+}
+.question-view__contract-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--chip-height);
+  padding: 0 calc(14 * var(--step)) 0 var(--space-2);
+  border: var(--border-width) solid var(--border-chip);
+  border-radius: var(--radius-pill);
+  background: var(--surface-chip);
+  color: var(--ink-chip);
+  font-size: var(--font-size-chip);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+.question-view__contract-chip::before {
+  content: '';
+  flex-shrink: 0;
+  width: var(--chip-seal-size);
+  height: var(--chip-seal-size);
+  background: url('../media/contract-scroll.png') center / contain no-repeat;
+}
+
+/* Saturn, bound to this question and waiting for somebody to be wrong. */
+.question-view__saturn-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 auto 0 0;
+  height: var(--chip-height);
+  padding: 0 calc(16 * var(--step));
+  border: var(--border-width) solid var(--gold);
+  border-radius: var(--radius-lg);
+  background: var(--surface-chip);
+  color: var(--ink-chip);
+  font-size: var(--font-size-chip);
+  font-weight: var(--font-weight-bold);
+  box-shadow: var(--glow-saturn-pill);
+  white-space: nowrap;
+}
+.question-view__saturn-pill::before {
+  content: '';
+  flex-shrink: 0;
+  width: calc(24 * var(--step));
+  height: calc(24 * var(--step));
+  background: var(--gold-text);
+  -webkit-mask: url('../media/saturn.svg') center / contain no-repeat;
+  mask: url('../media/saturn.svg') center / contain no-repeat;
+}
+
+.question-view__reveal-button {
+  flex-shrink: 0;
+  min-height: var(--reveal-height);
+  padding: 0 calc(40 * var(--step));
+  font-size: var(--font-size-reveal);
+  font-weight: var(--font-weight-black);
+  letter-spacing: 0.08em;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-panel);
+}
+/* Hiding the answer again is a quiet correction, not the thing to do next. */
+.question-view__reveal-button[data-revealed='true'] {
+  min-height: var(--question-control-height);
+  padding: 0 calc(22 * var(--step));
+  font-family: var(--font-sans);
+  font-size: var(--font-size-button-primary);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: normal;
+  color: var(--ink-muted);
+  background: var(--surface-panel);
+  border: var(--border-width) solid var(--border-gold);
+  box-shadow: var(--shadow-button);
+}
+
+/* ==========================================================================
+   DEAL WITH THE DEVIL — the signing stage, in the hell look
+   ========================================================================== */
+.question-view[data-stage='signing'] .question-view__body {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+
+.signing {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(30 * var(--step));
+  padding: calc(20 * var(--step)) var(--question-pad-inline) 0;
+}
+
+/* The fire along the bottom edge: a muted, looping video over a warm wash so
+   the two blend. It is decoration, never a clock — nothing on this screen
+   counts down, and it makes no sound. */
+.signing__fire {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--fire-height);
+  overflow: hidden;
+  pointer-events: none;
+}
+.signing__fire::before {
+  content: '';
+  position: absolute;
+  left: calc(-5%);
+  right: calc(-5%);
+  bottom: calc(-60 * var(--step));
+  height: var(--fire-glow-height);
+  background: var(--hell-base-glow);
+  filter: blur(calc(10 * var(--step)));
+  animation: hell-base 2.2s ease-in-out infinite alternate;
+}
+.signing__fire-video,
+.signing__fire-still {
+  position: absolute;
+  left: 0;
+  bottom: calc(-10 * var(--step));
+  width: 100%;
+  height: var(--fire-height);
+  object-fit: cover;
+  mix-blend-mode: screen;
+  opacity: 0.95;
+}
+/* One of the two is always showing: the video normally, the still when the
+   host has asked for less motion. */
+.signing__fire-still { display: none; }
+@keyframes hell-base {
+  0% { opacity: 0.85; }
+  100% { opacity: 1; }
+}
+
+/* The sigil: two rings turning against each other, with the contract
+   floating at the centre of them. Drawn entirely from the theme's own
+   pictures, so the markup is one empty span. */
+.signing__sigil {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--sigil-size);
+  height: var(--sigil-size);
+  background:
+    url('../media/contract-scroll.png') center / var(--sigil-scroll-width) auto no-repeat,
+    var(--hell-sigil-glow) center / 72% 72% no-repeat;
+  filter: var(--glow-sigil);
+  animation: hell-float var(--duration-hell-float) ease-in-out infinite;
+}
+.signing__sigil::before,
+.signing__sigil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: center / contain no-repeat;
+  opacity: 0.85;
+}
+.signing__sigil::before {
+  background-image: url('../media/sigil-ring.svg');
+  animation: hell-spin var(--duration-hell-spin) linear infinite;
+}
+.signing__sigil::after {
+  background-image: url('../media/sigil-star.svg');
+  animation: hell-spin-rev var(--duration-hell-spin-rev) linear infinite;
+}
+@keyframes hell-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes hell-spin-rev { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+@keyframes hell-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(calc(-8 * var(--step))); }
+}
+
+.signing__title {
+  position: relative;
+  margin: calc(-18 * var(--step)) 0 0;
+  padding: 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--font-size-hell-title);
+  font-weight: var(--font-weight-black);
+  line-height: 1.05;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  background-image: var(--hell-title-fill);
+  background-size: 300% 100%;
+  /* The resting state is where the shimmer ENDS, so a reload never flashes
+     a different colour than the one the screen settles on. */
+  background-position: 0% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: var(--hell-title-glow);
+  animation:
+    hell-shimmer var(--duration-hell-shimmer) ease-in-out infinite,
+    hell-flicker var(--duration-hell-flicker) ease-in-out infinite;
+}
+@keyframes hell-shimmer {
+  0% { background-position: 100% 0; }
+  55%, 100% { background-position: 0% 0; }
+}
+@keyframes hell-flicker {
+  0%, 100% { filter: var(--hell-title-glow); }
+  40% { filter: var(--hell-title-glow-lit); }
+  70% { filter: var(--hell-title-glow-dim); }
+}
+
+/* The rules of the Deal, read once and then out of the way. */
+/* Saturn, announced before anybody signs. */
+.signing__saturn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--step));
+  margin: 0;
+  padding: calc(14 * var(--step)) calc(26 * var(--step));
+  border: var(--border-width) solid var(--gold-500);
+  border-radius: var(--radius-lg);
+  background: var(--surface-saturn-banner);
+  box-shadow: var(--glow-saturn-banner);
+}
+.signing__saturn::before {
+  content: '';
+  flex-shrink: 0;
+  width: calc(44 * var(--step));
+  height: calc(44 * var(--step));
+  background: var(--gold-300);
+  -webkit-mask: url('../media/saturn.svg') center / contain no-repeat;
+  mask: url('../media/saturn.svg') center / contain no-repeat;
+}
+.signing__saturn-label {
+  display: block;
+  font-size: var(--font-size-footer-label);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+}
+.signing__saturn-text {
+  display: block;
+  font-family: var(--font-clue);
+  font-size: calc(26 * var(--step));
+  font-weight: var(--font-weight-bold);
+  color: var(--cream-100);
+}
+
+/* Eight cards, four across. */
+.signing__teams {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--signing-gap);
+  width: 100%;
+  max-width: var(--signing-max-width);
+}
+.signing__team {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--step));
+  padding: var(--signing-card-pad-block) var(--signing-card-pad-inline);
+  border: var(--border-width) solid var(--border-signing-card);
+  border-radius: var(--signing-card-radius);
+  background: var(--hell-card);
+  box-shadow: var(--shadow-signing-card);
+}
+.signing__team[data-signed='true'] {
+  border-color: var(--ember-500);
+  background: var(--hell-card-signed);
+  transform: translateY(calc(-4 * var(--step)));
+  animation: hell-burn var(--duration-hell-burn) ease-in-out infinite alternate;
+}
+@keyframes hell-burn {
+  0% { box-shadow: var(--glow-signed); }
+  100% { box-shadow: var(--glow-signed-lit); }
+}
+.signing__team[data-locked='true'] {
+  border-style: dashed;
+  border-color: var(--border-signing-locked);
+  background: var(--surface-signing-locked);
+  opacity: 0.75;
+  filter: grayscale(0.6);
+}
+
+.signing__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-panel);
+}
+.signing__name {
+  font-size: var(--font-size-signing-name);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink);
+}
+.signing__team[data-signed='true'] .signing__name { color: var(--cream-100); }
+.signing__feeds {
+  display: inline-flex;
+  align-items: center;
+  height: calc(26 * var(--step));
+  margin-inline-end: auto;
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--gold-500);
+  border-radius: var(--radius-sm);
+  background: var(--surface-feeds);
+  color: var(--gold-300);
+  font-size: calc(13 * var(--step));
+  font-weight: var(--font-weight-bold);
+}
+.signing__score {
+  font-family: var(--font-display);
+  font-size: var(--font-size-signing-score);
+  font-weight: var(--font-weight-black);
+  color: var(--ink-score);
+}
+.signing__score[data-negative='true'] { color: var(--score-negative-signing); }
+
+.signing__seals {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-1);
+}
+.signing__seal {
+  width: var(--signing-seal-size);
+  height: var(--signing-seal-size);
+  background: url('../media/contract-scroll.png') center / contain no-repeat;
+}
+.signing__seal[data-state='spent'] {
+  background-image: url('../media/contract-burned.png');
+  filter: var(--contract-burn);
+}
+.signing__seal[data-state='staked'] {
+  width: var(--signing-seal-size-hot);
+  height: var(--signing-seal-size-hot);
+  margin: calc(-3 * var(--step));
+  transform: rotate(-8deg) scale(1.08);
+  filter: var(--glow-seal-staked);
+  animation: hell-hot 1.2s ease-in-out infinite alternate;
+}
+@keyframes hell-hot {
+  0% { filter: var(--glow-seal-hot); }
+  100% { filter: var(--glow-seal-hot-lit); }
+}
+.signing__state {
+  margin-inline-start: auto;
+  font-size: var(--font-size-signing-state);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink-hint);
+}
+.signing__team[data-signed='true'] .signing__state { color: var(--ember-100); }
+
+.signing__sign {
+  min-height: var(--question-control-height);
+  font-family: var(--font-display);
+  font-size: var(--font-size-signing-sign);
+  font-weight: var(--font-weight-black);
+  letter-spacing: 0.06em;
+  color: var(--gold-300);
+  background: var(--surface-sign);
+  border: var(--border-width) solid var(--ember-700);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-panel);
+}
+.signing__sign:hover:not(:disabled) {
+  background: var(--surface-sign-hover);
+  border-color: var(--ember-500);
+}
+.signing__sign[data-signed='true'] {
+  background: var(--hell-sign-fill);
+  border-color: var(--border-sign-signed);
+  color: var(--ink-on-sign-signed);
+}
+.signing__sign[data-signed='true']::before {
+  content: '';
+  width: calc(20 * var(--step));
+  height: calc(20 * var(--step));
+  background: currentColor;
+  -webkit-mask: url('../media/check.svg') center / contain no-repeat;
+  mask: url('../media/check.svg') center / contain no-repeat;
+}
+.signing__sign:disabled {
+  background: var(--color-transparent);
+  border-color: var(--border-signing-locked);
+  color: var(--ink-signing-locked);
+}
+
+/* The Deal's own footer, inside the clue area: who is bound, and the way on. */
+.signing__footer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  width: 100%;
+  height: var(--question-footer-height);
+  flex-shrink: 0;
+  margin-top: auto;
+  padding: 0 var(--question-pad-inline);
+  margin-inline: calc(-1 * var(--question-pad-inline));
+  width: calc(100% + 2 * var(--question-pad-inline));
+  background: var(--surface-signing-footer);
+  border-top: var(--border-width) solid var(--border-signing-footer);
+}
+.signing__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.signing__summary-label {
+  font-size: var(--font-size-footer-label);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-eyebrow);
+}
+.signing__summary-text {
+  font-size: var(--font-size-signing-summary);
+  font-weight: var(--font-weight-bold);
+  color: var(--cream-100);
+}
+.signing__show {
+  margin-inline-start: auto;
+  min-height: var(--signing-show-height);
+  padding: 0 calc(46 * var(--step));
+  font-size: var(--font-size-signing-show);
+  font-weight: var(--font-weight-black);
+  letter-spacing: 0.08em;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(14 * var(--step));
+}
+.signing__show::after {
+  content: '';
+  width: calc(26 * var(--step));
+  height: calc(26 * var(--step));
+  background: currentColor;
+  -webkit-mask: url('../media/arrow-right.svg') center / contain no-repeat;
+  mask: url('../media/arrow-right.svg') center / contain no-repeat;
+}
+.signing__saturn-undo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  /* The design stands it beside Show question, at the other end of the
+     footer from the summary, not next to it. */
+  margin-inline-start: auto;
+  min-height: calc(70 * var(--step));
+  padding: 0 calc(26 * var(--step));
+  border-radius: var(--radius-lg);
+}
+.signing__saturn-undo-title {
+  font-family: var(--font-display);
+  font-size: calc(20 * var(--step));
+  font-weight: var(--font-weight-black);
+  letter-spacing: 0.04em;
+}
+.signing__saturn-undo-hint {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-hint);
+  font-weight: var(--font-weight-regular);
+  opacity: 0.8;
+}
+
+/* ==========================================================================
+   THE AWARD SHEET — binary, count and parts. Scoped so Dessert's own
+   wager and counts sheets (M6) are untouched.
+   ========================================================================== */
+.scoring-panel[data-mode='binary'],
+.scoring-panel[data-mode='count'],
+.scoring-panel[data-mode='parts'] {
+  background: var(--backdrop-sheet);
+}
+.scoring-panel[data-mode='binary'] .scoring-panel__sheet,
+.scoring-panel[data-mode='count'] .scoring-panel__sheet,
+.scoring-panel[data-mode='parts'] .scoring-panel__sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sheet-gap);
+  padding: var(--sheet-pad-block) var(--question-pad-inline) var(--sheet-pad-bottom);
+  border-top: calc(3 * var(--step)) solid var(--gold);
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+}
+
+.scoring-panel[data-mode='binary'] .scoring-panel__header,
+.scoring-panel[data-mode='count'] .scoring-panel__header,
+.scoring-panel[data-mode='parts'] .scoring-panel__header {
+  align-items: baseline;
+  gap: calc(22 * var(--step));
+  padding: 0;
+  border-bottom: 0;
+}
+.scoring-panel[data-mode='binary'] .scoring-panel__title,
+.scoring-panel[data-mode='count'] .scoring-panel__title,
+.scoring-panel[data-mode='parts'] .scoring-panel__title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-sheet-title);
+  font-weight: var(--font-weight-black);
+  color: var(--ink-value);
+}
+.scoring-panel[data-mode='binary'] .scoring-panel__context,
+.scoring-panel[data-mode='count'] .scoring-panel__context,
+.scoring-panel[data-mode='parts'] .scoring-panel__context {
+  font-size: var(--font-size-sheet-context);
+  font-weight: var(--font-weight-semibold);
+  color: var(--ink-muted);
+}
+
+/* "Matches left ●○○○○○ 1 of 6" — the shared pool, at a glance. */
+.scoring-panel__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+  height: calc(40 * var(--step));
+  padding: 0 calc(16 * var(--step));
+  border: var(--border-width) solid var(--border-chip);
+  border-radius: var(--radius-pill);
+  background: var(--surface-chip);
+}
+.scoring-panel__left-label {
+  font-size: var(--font-size-sheet-note);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink-chip);
+}
+.scoring-panel__pips { display: flex; gap: calc(6 * var(--step)); }
+.scoring-panel__pip {
+  width: var(--award-pip-size);
+  height: var(--award-pip-size);
+  border-radius: 50%;
+  border: var(--border-width) solid var(--gold);
+}
+.scoring-panel__pip[data-state='left'] { background: var(--gold-value); }
+.scoring-panel__pip[data-state='given'] { background: var(--color-transparent); opacity: 0.5; }
+.scoring-panel__left-count {
+  font-family: var(--font-display);
+  font-size: calc(18 * var(--step));
+  font-weight: var(--font-weight-black);
+  text-transform: uppercase;
+  color: var(--ink-value);
+}
+
+/* What the curios and the contracts are doing to this question. */
+.scoring-panel__notes {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline-start: auto;
+}
+.scoring-panel__left ~ .scoring-panel__notes { margin-inline-start: 0; }
+.scoring-panel__note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sheet-note);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink-eyebrow);
+  white-space: nowrap;
+}
+.scoring-panel__note::before {
+  content: '';
+  flex-shrink: 0;
+  width: calc(26 * var(--step));
+  height: calc(26 * var(--step));
+}
+.scoring-panel__note[data-effect='contract']::before {
+  background: url('../media/contract-scroll.png') center / contain no-repeat;
+}
+.scoring-panel__note[data-effect='chalice'],
+.scoring-panel__note[data-effect='saturn'] {
+  height: calc(34 * var(--step));
+  padding: 0 calc(14 * var(--step));
+  border: var(--border-width) solid var(--border-chip);
+  border-radius: var(--radius-pill);
+  background: var(--surface-chip);
+  color: var(--ink-chip);
+}
+.scoring-panel__note[data-effect='chalice']::before,
+.scoring-panel__note[data-effect='saturn']::before {
+  width: calc(20 * var(--step));
+  height: calc(20 * var(--step));
+  background: var(--gold-text);
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.scoring-panel__note[data-effect='chalice'] { --icon: url('../media/chalice.svg'); }
+.scoring-panel__note[data-effect='saturn'] { --icon: url('../media/saturn.svg'); }
+
+/* --- The rows ------------------------------------------------------------ */
+.scoring-panel[data-mode='binary'] .scoring-panel__rows,
+.scoring-panel[data-mode='count'] .scoring-panel__rows,
+.scoring-panel[data-mode='parts'] .scoring-panel__rows {
+  padding: 0;
+  gap: var(--space-4);
+}
+.scoring-panel[data-mode='binary'] .scoring-panel__row,
+.scoring-panel[data-mode='count'] .scoring-panel__row,
+.scoring-panel[data-mode='parts'] .scoring-panel__row {
+  gap: calc(14 * var(--step));
+  padding: var(--award-row-pad-block) var(--award-row-pad-inline);
+  border: var(--border-width) solid var(--border-award-row);
+  border-radius: var(--award-row-radius);
+  background: var(--surface-award-row);
+  box-shadow: var(--shadow-award-row);
+}
+/* The .scoring-panel prefix is load-bearing: without it these lose to the
+   three-part base rule above and the chosen row keeps the plain shadow. */
+.scoring-panel .scoring-panel__row[data-verdict='right'],
+.scoring-panel .scoring-panel__row[data-verdict='count'],
+.scoring-panel .scoring-panel__row[data-verdict='parts'] {
+  box-shadow: var(--ring-award-right);
+}
+.scoring-panel .scoring-panel__row[data-verdict='wrong'] {
+  box-shadow: var(--ring-award-wrong);
+}
+.scoring-panel__name {
+  font-size: var(--font-size-award-name);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink);
+}
+.scoring-panel[data-mode='binary'] .scoring-panel__score,
+.scoring-panel[data-mode='count'] .scoring-panel__score,
+.scoring-panel[data-mode='parts'] .scoring-panel__score {
+  font-family: var(--font-display);
+  font-size: var(--font-size-award-score);
+  font-weight: var(--font-weight-black);
+  color: var(--ink-value);
+}
+.scoring-panel__score[data-negative='true'] { color: var(--negative); }
+
+.scoring-panel[data-mode='binary'] .scoring-panel__verdict,
+.scoring-panel[data-mode='count'] .scoring-panel__verdict,
+.scoring-panel[data-mode='parts'] .scoring-panel__verdict {
+  flex-wrap: nowrap;
+  gap: var(--gap-panel);
+}
+.scoring-panel[data-mode='parts'] .scoring-panel__verdict { flex-wrap: wrap; }
+
+.scoring-panel__verdict-button,
+.scoring-panel__part {
+  flex: 1 1 0;
+  min-height: var(--award-button-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-award-button);
+  font-weight: var(--font-weight-black);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.scoring-panel__verdict-button::before {
+  content: '';
+  flex-shrink: 0;
+  width: calc(20 * var(--step));
+  height: calc(20 * var(--step));
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.scoring-panel__verdict-button[data-verdict='right'] { --icon: url('../media/check.svg'); }
+.scoring-panel__verdict-button[data-verdict='wrong'] { --icon: url('../media/cross.svg'); }
+
+.scoring-panel__verdict-button[data-verdict='right'][data-selected='true'],
+.scoring-panel__part[data-selected='true'] {
+  color: var(--ink-on-gold);
+  background: var(--gold-fill);
+  border-color: var(--border-gold);
+}
+.scoring-panel__verdict-button[data-verdict='wrong'][data-selected='true'] {
+  color: var(--ink-on-verdict-wrong);
+  background: var(--surface-verdict-wrong);
+  border-color: var(--surface-verdict-wrong);
+}
+.scoring-panel__part {
+  flex: 1 1 calc(130 * var(--step));
+  font-size: calc(16 * var(--step));
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+.scoring-panel__part[data-selected='true']::before {
+  content: '';
+  width: calc(18 * var(--step));
+  height: calc(18 * var(--step));
+  background: currentColor;
+  -webkit-mask: url('../media/check.svg') center / contain no-repeat;
+  mask: url('../media/check.svg') center / contain no-repeat;
+}
+.scoring-panel__part-points {
+  opacity: 0.65;
+  font-weight: var(--font-weight-bold);
+}
+.scoring-panel__part[data-selected='true'] .scoring-panel__part-points { opacity: 0.8; }
+
+/* How many of the matches this team got, out of the shared pool. */
+.scoring-panel__count-step {
+  flex-shrink: 0;
+  min-width: calc(44 * var(--step));
+  min-height: var(--award-button-height);
+  padding: 0;
+  font-size: calc(22 * var(--step));
+}
+.scoring-panel__count-value {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--count-value-box);
+  min-height: var(--award-button-height);
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--border-award-row);
+  border-radius: var(--radius-lg);
+  background: var(--surface-panel);
+}
+.scoring-panel__count-value[data-some='true'] {
+  background: var(--gold-fill);
+  border-color: var(--border-gold);
+  color: var(--ink-on-gold);
+}
+.scoring-panel__count-got {
+  font-family: var(--font-display);
+  font-size: var(--count-got-size);
+  font-weight: var(--font-weight-black);
+}
+.scoring-panel__count-of {
+  font-size: var(--count-of-size);
+  font-weight: var(--font-weight-bold);
+  opacity: 0.7;
+}
+
+/* What this team will gain or lose, and why. */
+.scoring-panel__outcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--award-outcome-height);
+}
+.scoring-panel__effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(6 * var(--step));
+}
+.scoring-panel__effect {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6 * var(--step));
+  height: var(--award-effect-height);
+  padding: 0 var(--gap-panel) 0 calc(6 * var(--step));
+  border: var(--step) solid var(--border-chip);
+  border-radius: var(--radius-pill);
+  background: var(--surface-chip);
+  color: var(--ink-chip);
+  font-size: var(--font-size-award-effect);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+.scoring-panel__effect::before {
+  content: '';
+  flex-shrink: 0;
+  width: calc(22 * var(--step));
+  height: calc(22 * var(--step));
+  background: var(--gold-text);
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.scoring-panel__effect[data-effect='contract']::before {
+  background: url('../media/contract-scroll.png') center / contain no-repeat;
+  -webkit-mask: none;
+  mask: none;
+}
+.scoring-panel__effect[data-effect='chalice'] { --icon: url('../media/chalice.svg'); }
+.scoring-panel__effect[data-effect='saturn'] { --icon: url('../media/saturn.svg'); }
+.scoring-panel__effect[data-effect='life-orb'] { --icon: url('../media/orb.svg'); }
+
+.scoring-panel[data-mode='binary'] .scoring-panel__delta,
+.scoring-panel[data-mode='count'] .scoring-panel__delta,
+.scoring-panel[data-mode='parts'] .scoring-panel__delta {
+  margin-inline-start: auto;
+  font-family: var(--font-display);
+  font-size: var(--font-size-award-delta);
+  font-weight: var(--font-weight-black);
+  color: var(--ink-award-delta);
+}
+/* Scoped like the rule above, or the mode selector out-weighs it and a loss
+   is written in the same gold as a win. */
+.scoring-panel[data-mode='binary'] .scoring-panel__delta[data-negative='true'],
+.scoring-panel[data-mode='count'] .scoring-panel__delta[data-negative='true'],
+.scoring-panel[data-mode='parts'] .scoring-panel__delta[data-negative='true'] {
+  color: var(--negative);
+}
+
+/* --- The footer ----------------------------------------------------------- */
+.scoring-panel[data-mode='binary'] .scoring-panel__footer,
+.scoring-panel[data-mode='count'] .scoring-panel__footer,
+.scoring-panel[data-mode='parts'] .scoring-panel__footer {
+  padding: var(--space-4) 0 0;
+  border-top: var(--border-width) solid var(--border-award-row);
+}
+.scoring-panel[data-mode='binary'] .scoring-panel__summary,
+.scoring-panel[data-mode='count'] .scoring-panel__summary,
+.scoring-panel[data-mode='parts'] .scoring-panel__summary {
+  font-size: var(--font-size-sheet-summary);
+  color: var(--ink);
+}
+.scoring-panel[data-mode='binary'] .scoring-panel__cancel,
+.scoring-panel[data-mode='count'] .scoring-panel__cancel,
+.scoring-panel[data-mode='parts'] .scoring-panel__cancel {
+  min-height: var(--question-control-height);
+}
+.scoring-panel[data-mode='binary'] .scoring-panel__submit,
+.scoring-panel[data-mode='count'] .scoring-panel__submit,
+.scoring-panel[data-mode='parts'] .scoring-panel__submit {
+  min-height: var(--award-submit-height);
+  padding: 0 calc(34 * var(--step));
+  font-size: var(--font-size-award-submit);
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-panel);
+}
+.scoring-panel[data-mode='binary'] .scoring-panel__submit::before,
+.scoring-panel[data-mode='count'] .scoring-panel__submit::before,
+.scoring-panel[data-mode='parts'] .scoring-panel__submit::before {
+  content: '';
+  width: calc(22 * var(--step));
+  height: calc(22 * var(--step));
+  background: currentColor;
+  -webkit-mask: url('../media/check.svg') center / contain no-repeat;
+  mask: url('../media/check.svg') center / contain no-repeat;
+}
+
+/* ==========================================================================
+   THE GRAMOPHONE — the audio clue, with its own transport
+   ========================================================================== */
+.gramophone {
+  position: relative;
+  width: var(--gramophone-width);
+  height: var(--gramophone-height);
+  background: url('../media/gramophone.svg') center / contain no-repeat;
+}
+/* The notes drift out of the horn only while something is playing. */
+.gramophone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../media/gramophone-notes.svg') center / contain no-repeat;
+  opacity: 0;
+}
+.gramophone[data-playing='true']::after {
+  animation: gramo-note var(--duration-gramophone-note) ease-in infinite;
+}
+@keyframes gramo-note {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(calc(-50 * var(--step)), calc(-85 * var(--step))) rotate(-18deg); opacity: 0; }
+}
+
+.gramophone__label {
+  font-family: var(--font-sans);
+  font-size: calc(15 * var(--step));
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--ink-eyebrow);
+}
+
+.gramophone__transport {
+  display: flex;
+  flex-direction: column;
+  gap: calc(18 * var(--step));
+  width: 100%;
+  padding: var(--space-5) calc(28 * var(--step));
+  border: var(--border-width) solid var(--border-clue);
+  border-radius: var(--clue-radius);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-clue);
+}
+.gramophone__wave {
+  height: var(--gramophone-wave-height);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(6 * var(--step));
+}
+.gramophone__bar {
+  flex-shrink: 0;
+  width: var(--gramophone-bar-width);
+  border-radius: var(--space-1);
+  background: var(--ink-value);
+  transform-origin: 50% 100%;
+}
+.gramophone__transport[data-playing='true'] .gramophone__bar {
+  animation: gramo-bar var(--duration-gramophone-bar) ease-in-out infinite alternate;
+}
+@keyframes gramo-bar {
+  0% { transform: scaleY(0.35); }
+  100% { transform: scaleY(1); }
+}
+/* The wave the design draws, bar by bar. */
+.gramophone__bar:nth-child(1)  { height: calc(18 * var(--step)); animation-delay: -0.00s; }
+.gramophone__bar:nth-child(2)  { height: calc(34 * var(--step)); animation-delay: -0.13s; }
+.gramophone__bar:nth-child(3)  { height: calc(52 * var(--step)); animation-delay: -0.26s; }
+.gramophone__bar:nth-child(4)  { height: calc(40 * var(--step)); animation-delay: -0.39s; }
+.gramophone__bar:nth-child(5)  { height: calc(64 * var(--step)); animation-delay: -0.52s; }
+.gramophone__bar:nth-child(6)  { height: calc(30 * var(--step)); animation-delay: -0.65s; }
+.gramophone__bar:nth-child(7)  { height: calc(46 * var(--step)); animation-delay: -0.78s; }
+.gramophone__bar:nth-child(8)  { height: calc(70 * var(--step)); animation-delay: -0.01s; }
+.gramophone__bar:nth-child(9)  { height: calc(38 * var(--step)); animation-delay: -0.14s; }
+.gramophone__bar:nth-child(10) { height: calc(56 * var(--step)); animation-delay: -0.27s; }
+.gramophone__bar:nth-child(11) { height: calc(24 * var(--step)); animation-delay: -0.40s; }
+.gramophone__bar:nth-child(12) { height: calc(48 * var(--step)); animation-delay: -0.53s; }
+.gramophone__bar:nth-child(13) { height: calc(66 * var(--step)); animation-delay: -0.66s; }
+.gramophone__bar:nth-child(14) { height: calc(36 * var(--step)); animation-delay: -0.79s; }
+.gramophone__bar:nth-child(15) { height: calc(54 * var(--step)); animation-delay: -0.02s; }
+.gramophone__bar:nth-child(16) { height: calc(28 * var(--step)); animation-delay: -0.15s; }
+.gramophone__bar:nth-child(17) { height: calc(44 * var(--step)); animation-delay: -0.28s; }
+.gramophone__bar:nth-child(18) { height: calc(62 * var(--step)); animation-delay: -0.41s; }
+.gramophone__bar:nth-child(19) { height: calc(32 * var(--step)); animation-delay: -0.54s; }
+.gramophone__bar:nth-child(20) { height: calc(50 * var(--step)); animation-delay: -0.67s; }
+.gramophone__bar:nth-child(21) { height: calc(20 * var(--step)); animation-delay: -0.80s; }
+.gramophone__bar:nth-child(22) { height: calc(42 * var(--step)); animation-delay: -0.03s; }
+.gramophone__bar:nth-child(23) { height: calc(58 * var(--step)); animation-delay: -0.16s; }
+.gramophone__bar:nth-child(24) { height: calc(26 * var(--step)); animation-delay: -0.29s; }
+
+.gramophone__controls {
+  display: flex;
+  align-items: center;
+  gap: calc(20 * var(--step));
+}
+.gramophone__play {
+  flex-shrink: 0;
+  width: var(--gramophone-play-size);
+  height: var(--gramophone-play-size);
+  min-height: var(--gramophone-play-size);
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: var(--gold-fill);
+  box-shadow: var(--shadow-button);
+}
+.gramophone__play::before {
+  content: '';
+  display: block;
+  width: var(--gramophone-icon-size);
+  height: var(--gramophone-icon-size);
+  margin: 0 auto;
+  background: var(--ink-on-gold);
+  -webkit-mask: url('../media/play.svg') center / contain no-repeat;
+  mask: url('../media/play.svg') center / contain no-repeat;
+}
+.gramophone__play[data-playing='true']::before {
+  -webkit-mask-image: url('../media/pause.svg');
+  mask-image: url('../media/pause.svg');
+}
+
+.gramophone__track {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.gramophone__progress {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: var(--gramophone-track-height);
+  border: var(--step) solid var(--border-chip);
+  border-radius: var(--space-1);
+  background: var(--surface-chip);
+  overflow: hidden;
+}
+.gramophone__progress::-webkit-progress-bar { background: var(--surface-chip); }
+.gramophone__progress::-webkit-progress-value { background: var(--gold-fill); }
+.gramophone__progress::-moz-progress-bar { background: var(--gold-fill); }
+.gramophone__times {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-gramophone-time);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+.gramophone__replay {
+  flex-shrink: 0;
+  min-height: var(--question-control-height);
+  padding: 0 calc(22 * var(--step));
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-panel);
+}
+.gramophone__replay::before {
+  content: '';
+  width: calc(20 * var(--step));
+  height: calc(20 * var(--step));
+  background: currentColor;
+  -webkit-mask: url('../media/replay.svg') center / contain no-repeat;
+  mask: url('../media/replay.svg') center / contain no-repeat;
+}
+/* The element itself is never seen: the transport above is its face. */
+.gramophone__audio { display: none; }
+
+/* ==========================================================================
+   ADJUSTING A SCORE BY HAND — Now → change → After
+   ========================================================================== */
+.confirm-dialog[data-dialog='adjust'] .confirm-dialog__sheet {
+  max-width: var(--adjust-max-width);
+  gap: var(--space-4);
+}
+.confirm-dialog[data-dialog='adjust'] .confirm-dialog__title {
+  font-size: var(--font-size-dialog-title);
+  color: var(--gold-value);
+}
+.confirm-dialog[data-dialog='adjust'] .confirm-dialog__text {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-dialog-text);
+  color: var(--ink);
+}
+
+.adjust__band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--adjust-band-pad) var(--space-6);
+  border-radius: var(--adjust-band-radius);
+  background: var(--surface-raised);
+}
+.adjust__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.adjust__side[data-side='after'] { align-items: flex-end; text-align: end; }
+.adjust__side-label {
+  font-size: var(--font-size-adjust-side-label);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.adjust__score {
+  font-family: var(--font-display);
+  font-size: var(--font-size-adjust-score);
+  font-weight: var(--font-weight-black);
+  color: var(--ink-value);
+}
+.adjust__score[data-negative='true'] { color: var(--negative); }
+.adjust__change {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-adjust-change);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink-value);
+}
+.adjust__change[data-negative='true'] { color: var(--negative); }
+.adjust__change::before {
+  content: '';
+  width: calc(28 * var(--step));
+  height: calc(28 * var(--step));
+  background: currentColor;
+  -webkit-mask: url('../media/arrow-right.svg') center / contain no-repeat;
+  mask: url('../media/arrow-right.svg') center / contain no-repeat;
+}
+
+.adjust__quick-button {
+  min-height: var(--adjust-chip-height);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-size: var(--font-size-adjust-chip);
+  font-weight: var(--font-weight-black);
+  background: var(--surface-raised);
+  border: var(--border-width) solid var(--border-gold);
+  color: var(--gold-value);
+}
+.adjust__quick-button[data-negative='true'] {
+  color: var(--negative);
+  border-color: var(--negative);
+  background: var(--negative-soft);
+}
+.adjust__quick-button[data-selected='true'] {
+  color: var(--ink-on-gold);
+  background: var(--gold-fill);
+  border-color: var(--border-gold);
+}
+.adjust__quick-button[data-negative='true'][data-selected='true'] {
+  color: var(--ink-on-danger);
+  background: var(--negative);
+  border-color: var(--negative);
+}
+
+.adjust__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.adjust__field-label {
+  font-size: var(--font-size-button);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink);
+}
+.adjust__input {
+  height: var(--adjust-input-height);
+  padding: 0 var(--space-4);
+  border: var(--border-width-strong) solid var(--border-gold);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-display);
+  font-size: var(--font-size-adjust-input);
+  font-weight: var(--font-weight-black);
+}
+/* The hint of what to type is a hint, not a number: plain sans, quiet, and
+   out of the display face whose small caps turn "or" into "OR". */
+.adjust__input::placeholder {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-hint);
+  font-weight: var(--font-weight-regular);
+  color: var(--ink-hint);
+}
+.adjust__input[data-invalid='true'] { border-color: var(--negative); color: var(--negative); }
+.adjust__hint,
+.adjust__error {
+  margin: 0;
+  font-size: var(--font-size-hint);
+  color: var(--ink-muted);
+}
+.adjust__error { color: var(--negative); font-weight: var(--font-weight-bold); }
+.confirm-dialog[data-dialog='adjust'] .confirm-dialog__confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-transform: none;
+}
+.confirm-dialog[data-dialog='adjust'] .confirm-dialog__confirm::before {
+  content: '';
+  width: calc(20 * var(--step));
+  height: calc(20 * var(--step));
+  background: currentColor;
+  -webkit-mask: url('../media/check.svg') center / contain no-repeat;
+  mask: url('../media/check.svg') center / contain no-repeat;
+}
+
+/* ==========================================================================
+   Reduced motion: the Gala stops moving, and the fire becomes a picture.
+   Every resting state above is already the finished one, so nothing jumps.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .signing__sigil,
+  .signing__sigil::before,
+  .signing__sigil::after,
+  .signing__title,
+  .signing__fire::before,
+  .signing__team[data-signed='true'],
+  .signing__seal[data-state='staked'],
+  .gramophone::after,
+  .gramophone__bar {
+    animation: none;
+  }
+  .gramophone::after { opacity: 0.8; }
+  .signing__fire-video { display: none; }
+  .signing__fire-still { display: block; }
+}

@@ -22,6 +22,7 @@ import {
   settleAwards,
   formatScore,
   gamePhase,
+  holderOf,
   isFinalUsed,
   openCellKey,
   danceComplete,
@@ -446,6 +447,18 @@ export function App() {
           question={openQuestion}
           stage={open.stage}
           saturnBound={saturnBoundTo(state, openKey)}
+          saturnTeam={
+            saturnBoundTo(state, openKey)
+              ? (state.teams.find((t) => t.id === holderOf(state, CURIO_SATURN)) ?? null)
+              : null
+          }
+          onUnbindSaturn={
+            // Only while nothing has been scored here: once the points are
+            // on the board, taking Saturn back would rewrite what happened.
+            saturnBoundTo(state, openKey) && openKey && !state.results[openKey]
+              ? () => dispatch({ type: 'UNUSE_CURIO', curioId: CURIO_SATURN })
+              : undefined
+          }
           revealed={open.revealed}
           awarded={open.awarded}
           teams={state.teams}
@@ -454,6 +467,7 @@ export function App() {
           onBack={() => dispatch({ type: 'CLOSE_VIEW' })}
           onDone={() => dispatch({ type: 'CLOSE_VIEW_AND_MARK_USED' })}
           onReveal={() => dispatch({ type: 'REVEAL_ANSWER' })}
+          onHide={() => dispatch({ type: 'HIDE_ANSWER' })}
           onAward={() => dispatch({ type: 'OPEN_SCORING' })}
           onToggleSignature={(teamId) => dispatch({ type: 'TOGGLE_SIGNATURE', teamId })}
           onShowClue={() => dispatch({ type: 'SHOW_CLUE' })}

@@ -521,3 +521,40 @@ the plan says so rather than the code quietly disagreeing with it.
   M5 to delete. It stays: the window is reached by *pressing the curio*, so
   the only place a one-press "I aimed that wrong" can live is the box itself,
   and the window's own Undo appears only after something has happened.
+
+## 13. What M4 changed about this plan
+
+1. **One engine action was added, after its tests.** `HIDE_ANSWER`. The plan
+   assumed the question flow needed no engine change; the design's footer
+   button reads "Hide answer" once the answer is up, and `REVEAL_ANSWER` only
+   ever set `revealed: true`. Two tests were written and watched fail first.
+   It moves no score, so `undoEntry()` leaves it alone.
+
+2. **The clue has three layouts, not one.** `data-layout` is `stack`,
+   `beside` or `audio`, chosen by the component from what the clue carries: a
+   caption of 64 characters or fewer over a picture is `stack`, a longer
+   instruction beside one picture is `beside`, a clip is `audio`. The plan
+   had the question overlay as a single column.
+
+3. **An answer is composed, not printed.** The design sets a trailing
+   parenthetical a size down and anything after a middle dot as running words
+   under the name. `answerParts()` splits the string the data already
+   carries. This is presentation: no schema field was added and no answer
+   text was edited. Where the design hand-composed an answer that cannot be
+   derived — breaking `A-Text.jpg` at the "&" and dropping it — ours wraps
+   the sentence instead.
+
+4. **"Pays ×2" is gone from the scoring sheet's header note**, by the host's
+   own instruction, even though the design pictures still carry it. The
+   effect itself is unchanged and still shown: the row's Contract ×2 chip and
+   the doubled delta.
+
+5. **Deferred to Tanish, not decided here**: the `Q-ImageText` kicker (needs
+   a schema field), the green ring on the poisoned team in
+   `Midnight-Award-Chalice.jpg`, and `Award-Match.jpg`'s "100 a match"
+   subtitle, which no real matching question can print.
+
+6. **Screenshots are taken at `--window-size=1938,1176 --hide-scrollbars`.**
+   Headless Chrome's window size is not its viewport: 1920 × 1080 gives
+   1902 × 984, which shrinks `--step` and the whole screen with it. The plan's
+   §6 figure of 1920 × 1080 means the **viewport**, and this is how to get it.

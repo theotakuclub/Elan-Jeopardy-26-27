@@ -2,13 +2,51 @@
  * The fullscreen question overlay. Media visibility is driven entirely by
  * data-type on the root element, exactly as in the mockup — this component
  * renders what exists and lets the theme decide what shows.
+ *
+ * Three layouts, named by data-layout, because the design draws three:
+ *   stack   a caption over a big picture, or a card of text on its own
+ *   beside  one picture on the left, the instruction (and the answer) right
+ *   audio   the gramophone on the left, the clue and its transport right
+ * The component only reports which one the clue calls for; the theme does
+ * the placing.
  */
 import { LONG_PROMPT_CHARS, numericLabel, resolvePairs } from '../engine';
 import type { Category, QuestionData, Team } from '../engine';
+import { Gramophone } from './Gramophone';
 import { MatchOptions } from './MatchOptions';
 import { SigningPanel } from './SigningPanel';
 import { MatchPairs } from './MatchPairs';
 import { mediaUrl } from './paths';
+
+/**
+ * Over this many characters, a one-picture clue reads as an instruction
+ * rather than a caption, and the design stands it beside the picture instead
+ * of over it. A layout fact about the clue, not a rule about the game.
+ */
+const BESIDE_PROMPT_CHARS = 64;
+
+/**
+ * A trailing parenthetical: "(Season 4)", "(Hōrai lotus pond)". The design
+ * sets one in smaller, lighter type beside the name it qualifies.
+ */
+const ANSWER_ASIDE = /^(.*\S)\s*(\([^()]*\))$/;
+
+/**
+ * How the design composes an answer: the name in display type, then whatever
+ * the data hangs off it in quieter words — a parenthetical, and anything
+ * after a middle dot ("Galarian Stunfisk · Mimicry: it changes its type…").
+ *
+ * This only SPLITS the string the data already carries; it never rewrites a
+ * word of it, and a plain answer comes back as a title and nothing else.
+ */
+function answerParts(text: string): { title: string; aside: string | null; detail: string | null } {
+  const cut = text.indexOf(' · ');
+  const head = cut === -1 ? text : text.slice(0, cut);
+  const detail = cut === -1 ? null : text.slice(cut + 3).trim() || null;
+  const match = ANSWER_ASIDE.exec(head.trim());
+  if (match) return { title: match[1], aside: match[2], detail };
+  return { title: head.trim(), aside: null, detail };
+}
 
 interface QuestionViewProps {
   category: Category;
@@ -17,6 +55,10 @@ interface QuestionViewProps {
   stage: 'signing' | 'clue';
   /** Is Saturn bound to this question? */
   saturnBound: boolean;
+  /** The team Saturn feeds, when it is bound here. Named on the Deal and in the footer. */
+  saturnTeam?: Team | null;
+  /** Take Saturn back off this question, while nothing has been scored. */
+  onUnbindSaturn?: (() => void) | undefined;
   revealed: boolean;
   awarded: boolean;
   /** Teams and contract counts, for the signing stage. */
@@ -26,6 +68,8 @@ interface QuestionViewProps {
   onBack: () => void;
   onDone: () => void;
   onReveal: () => void;
+  /** Put the answer away again. Without it the footer button cannot hide. */
+  onHide?: (() => void) | undefined;
   onAward: () => void;
   onToggleSignature: (teamId: string) => void;
   onShowClue: () => void;
@@ -37,6 +81,8 @@ export function QuestionView({
   question,
   stage,
   saturnBound,
+  saturnTeam,
+  onUnbindSaturn,
   revealed,
   awarded,
   teams,
@@ -45,24 +91,49 @@ export function QuestionView({
   onBack,
   onDone,
   onReveal,
+  onHide,
   onAward,
   onToggleSignature,
   onShowClue,
   onEditSigning,
 }: QuestionViewProps) {
   const images = question.media?.images ?? [];
+  const answer = question.answer.text ? answerParts(question.answer.text) : null;
   const pairs = resolvePairs(question);
   const audio = question.media?.audio;
   const isGallery = images.length > 1;
+  const promptLength = question.prompt?.length ?? 0;
+
+  const layout =
+    audio && images.length === 0
+      ? 'audio'
+      : images.length === 1 && !question.match && promptLength > BESIDE_PROMPT_CHARS
+        ? 'beside'
+        : 'stack';
+
+  // The clue is written as paragraphs separated by a blank line; the design
+  // sets the last one — the question itself — heavier than the setup.
+  const paragraphs = (question.prompt ?? '').split(/\n{2,}/).filter((p) => p.trim() !== '');
+
+  const signedTeams = teams.filter((team) => signed.includes(team.id));
 
   return (
     <section
+      /**
+       * A fresh element per stage. The Deal carries the hell look and the
+       * clue does not, and a browser that is asked to drop `data-look` from
+       * an element it has already painted can keep the old palette on the
+       * parts of the header that did not themselves change. Remounting is
+       * both the cure and the truth: the Deal and the clue are two screens.
+       */
+      key={stage}
       className="question-view"
       data-look={stage === 'signing' ? 'hell' : undefined}
       data-type={question.type}
       data-stage={stage}
+      data-layout={layout}
       data-saturn={saturnBound ? 'true' : undefined}
-      data-prompt-length={(question.prompt?.length ?? 0) > LONG_PROMPT_CHARS ? 'long' : 'short'}
+      data-prompt-length={promptLength > LONG_PROMPT_CHARS ? 'long' : 'short'}
       data-revealed={revealed ? 'true' : 'false'}
       data-answer={pairs.length > 0 ? 'pairs' : undefined}
       role="dialog"
@@ -114,6 +185,8 @@ export function QuestionView({
             signed={signed}
             left={contractsLeft}
             value={question.value}
+            saturnTeam={saturnBound ? (saturnTeam ?? null) : null}
+            onUnbindSaturn={onUnbindSaturn}
             onToggle={onToggleSignature}
             onShowClue={onShowClue}
           />
@@ -133,24 +206,39 @@ export function QuestionView({
           ))}
           {audio ? (
             <div className="question-view__audio">
-              <span className="question-view__audio-label">Audio clip</span>
-              {/* key: remount on a new clip so the player never keeps the old one */}
-              <audio key={audio.src} controls preload="none" autoPlay={audio.autoplay ?? false} src={mediaUrl(audio.src)} />
+              <Gramophone src={audio.src} autoplay={audio.autoplay} />
             </div>
           ) : null}
         </div>
 
-        {question.prompt ? <p className="question-view__prompt">{question.prompt}</p> : null}
+        {paragraphs.length > 0 ? (
+          <div className="question-view__prompt">
+            {paragraphs.map((text, i) => (
+              <p
+                className="question-view__prompt-line"
+                key={i}
+                data-role={i === paragraphs.length - 1 && paragraphs.length > 1 ? 'ask' : 'setup'}
+              >
+                {text}
+              </p>
+            ))}
+          </div>
+        ) : null}
 
         {question.match ? <MatchOptions match={question.match} block="question-view" /> : null}
 
         <div className="question-view__answer" data-revealed={revealed ? 'true' : 'false'} aria-live="polite">
-          <button type="button" className="question-view__reveal-button" onClick={onReveal}>
-            Show answer
-          </button>
-          <p className="question-view__answer-label">Answer</p>
+          <p className="question-view__answer-label">
+            {pairs.length > 0 ? 'Answer · one point per correct match' : 'Answer'}
+          </p>
           {pairs.length > 0 ? <MatchPairs pairs={pairs} block="question-view" /> : null}
-          {question.answer.text ? <p className="question-view__answer-text">{question.answer.text}</p> : null}
+          {answer ? (
+            <p className="question-view__answer-text">
+              {answer.title}
+              {answer.aside ? <span className="question-view__answer-aside">{answer.aside}</span> : null}
+            </p>
+          ) : null}
+          {answer?.detail ? <p className="question-view__answer-detail">{answer.detail}</p> : null}
           {question.answer.image ? (
             <img
               className="question-view__answer-image"
@@ -162,6 +250,40 @@ export function QuestionView({
         </>
         )}
       </div>
+
+      {stage === 'signing' ? null : (
+        <footer className="question-view__footer">
+          <p className="question-view__contracts" data-count={signedTeams.length}>
+            <span className="question-view__contracts-label">Contracts signed</span>
+            {signedTeams.length === 0 ? (
+              <span className="question-view__contracts-none">None on this question</span>
+            ) : (
+              signedTeams.map((team) => (
+                <span className="question-view__contract-chip" key={team.id}>
+                  {team.name}
+                </span>
+              ))
+            )}
+          </p>
+
+          {saturnBound ? (
+            <p className="question-view__saturn-pill">
+              {saturnTeam
+                ? `Saturn feeds ${saturnTeam.name} · wrong answers pay them`
+                : 'Saturn devours this question · wrong answers are fed away'}
+            </p>
+          ) : null}
+
+          <button
+            type="button"
+            className="question-view__reveal-button"
+            data-revealed={revealed ? 'true' : 'false'}
+            onClick={revealed ? (onHide ?? onReveal) : onReveal}
+          >
+            {revealed ? 'Hide answer' : 'Show answer'}
+          </button>
+        </footer>
+      )}
     </section>
   );
 }

@@ -487,3 +487,98 @@ React and Zod, which are identifiers, not addresses.
 - The gold buttons keep the theme's small-caps display face; the auction
   drawing sets a few of them in a bold sans. Left alone rather than making one
   screen's buttons differ from every other screen's.
+
+## 2026-12-25 — M4: the question flow
+
+**What changed.** Every screen between pressing a plate and handing out the
+points: the Deal with the Devil, the clue in its three layouts, the revealed
+answer, the scoring sheet and the hand correction.
+
+- `SigningPanel.tsx` is now the Deal: eight cards, two contract scrolls each
+  (held, staked, burned), the summoning sigil, hellfire along the foot, and
+  the "Saturn unleashed · Tap to take it back" button when Saturn is bound.
+- `QuestionView.tsx` reports which of three layouts the clue calls for —
+  `stack` (a caption over a picture, or a card of text), `beside` (a picture
+  with the instruction next to it) and `audio` — and the theme does the
+  placing. A multi-paragraph clue marks its last paragraph `data-role="ask"`.
+- `Gramophone.tsx` is new: the horn, the turntable, a drawn waveform and a
+  transport. No timer and no buzzer — it plays a clip the host starts.
+- `VerdictPanel.tsx` gained the match counter's pips, the effect chips and
+  the notes above the rows.
+- `AdjustDialog.tsx` is the NOW → AFTER band, six preset steps and a box.
+- 18 SVG masks in `src/theme/media/`, and `public/media/theme/` for the
+  hellfire (webm + mp4 + a still).
+
+**Engine (test first).** `REVEAL_ANSWER` was a one-way door, but the design's
+footer button reads "Hide answer" once the answer is up. Two tests were
+written first in `tests/usedCells.test.ts` and watched fail, then
+`HIDE_ANSWER` was added to `types.ts` and `state.ts`: it sets
+`revealed: false` on the open cell and moves no score, so `undoEntry()`
+returns null for it and no history entry is needed. **339 → 341 tests.**
+
+**Wiring in `App.tsx`.** `onHide`, plus `saturnTeam` and `onUnbindSaturn` —
+the last only while `state.results[openKey]` is empty, because taking Saturn
+back after the points are on the board would rewrite what happened.
+
+**What the screenshots changed.** Comparing against `design/screens/` found
+four real differences, all fixed before the commit:
+
+1. In `stack`, the caption sat **under** the picture; `A-Image.jpg` and
+   `Q-Image.jpg` put it over. Fixed with `order: -1` on the prompt rather
+   than by reordering the markup, which every other layout wants as it is.
+2. The answer card ruled the full measure under a picture where the design
+   draws a plaque the width of its own words. `width: fit-content` in
+   `stack`, still capped by `--clue-max-width`.
+3. The design composes an answer in two or three pieces: the name in display
+   type, a trailing parenthetical a size down ("(Season 4)"), and anything
+   after a middle dot as running words ("Galarian Stunfisk · Mimicry: …").
+   `answerParts()` in `QuestionView.tsx` splits the string the data already
+   carries — it never rewrites a word of it — into `__answer-text`,
+   `__answer-aside` and `__answer-detail`.
+4. The chosen row in the scoring sheet had no ring. The rule was there but
+   `.scoring-panel__row[data-verdict='right']` lost on specificity to
+   `.scoring-panel[data-mode='binary'] .scoring-panel__row`. Prefixed with
+   `.scoring-panel`; probed with `getComputedStyle` afterwards to be sure.
+
+**Also.** The header note read "Team 2 signed · pays ×2". The host's own list
+of changes says no "Pays ×2", so it now reads "signed in blood" — the row's
+Contract ×2 chip and the doubled delta already say what it does.
+
+**A screenshot-harness fix worth keeping.** `--window-size=1920,1080` gives
+headless Chrome a **1902 × 984** viewport, which shrinks `--step` to 0.911 and
+every screen with it, while still writing a 1920 × 1080 PNG. Every M4 shot is
+taken at `--window-size=1938,1176 --hide-scrollbars`, which is a true
+1920 × 1080 viewport. Earlier milestones' shots were a shade small; nothing
+they concluded changes, because the whole screen scales together.
+
+**Checked against the pictures** at a true 1920 × 1080: `Deal.jpg` ✓,
+`Deal-Saturn.jpg` ✓, `Q-Text.jpg` / `A-Text.jpg` ✓ (driven on Retro 600, the
+same clue the design used), `Q-Image.jpg` / `A-Image.jpg` ✓, `Q-ImageText.jpg`
+/ `A-ImageText.jpg` ✓ except the kicker (below), `Q-Audio.jpg` / `A-Audio.jpg`
+✓, `Q-Match.jpg` / `A-Match.jpg` ✓, `Q-MatchImages.jpg` / `A-MatchImages.jpg`
+✓, `Award.jpg` ✓, `Award-Match.jpg` ✓, `Award-Parts.jpg` ✓, `Adjust.jpg` ✓,
+and the night halves `Midnight-A-Image.jpg` ✓, `Midnight-Award.jpg` ✓,
+`Midnight-Award-Parts.jpg` ✓, `Midnight-Adjust.jpg` ✓.
+
+**Tests and build.** `npx vitest run` — **341 passed (17 files)**.
+`tsc -b --force` and `vite build` were run against the **staged tree**, not
+the working tree, because M6 and M7 are mid-flight in the same checkout.
+
+**Deferred, and for Tanish to rule on.**
+
+- `Q-ImageText.jpg` draws a kicker over the instruction — **GUESS THAT
+  POKÉMON!** — and no schema field carries one. Deriving it from the
+  punctuation would fit exactly one question in the data, so it is left out
+  until there is a field for it.
+- `Midnight-Award-Chalice.jpg` rings the poisoned team in green where M4 kept
+  the gold ring plus the chalice chip. The poison-green tokens exist in
+  `tokens/auction.css` if the ring is wanted.
+- `Award-Match.jpg`'s subtitle "100 a match" never prints, because no real
+  matching question divides evenly (200/6, 400/6, 600/7, 800/7, 1000/7).
+- A category name whose longest word is long — "Famous Firsts in Space
+  **Exploration**" — breaks mid-word on its board plate. It is a placeholder
+  category (the real sixth and seventh are still to come), and the plate is
+  M3's committed work, so it is logged rather than patched.
+- `A-Text.jpg` sets the answer on two lines and drops the "&" between them.
+  That is hand composition, not something derivable from the string, so ours
+  wraps the one sentence the data carries.

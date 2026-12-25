@@ -5,10 +5,16 @@
  * nothing but the category and the value. A signature doubles whatever that
  * team then wins or loses, and is spent the moment it is made.
  *
+ * A team is a card, not a button: the card carries the name, the score and
+ * the two contract scrolls, and the one button inside it is the signature.
+ * The scrolls are drawn by the theme from data-contracts-left and
+ * data-signed, so the component never names a picture.
+ *
  * Structure only: every visual decision belongs in src/theme/.
  */
 import { CONTRACTS_PER_TEAM, formatScore } from '../engine';
 import type { Team } from '../engine';
+import { mediaUrl } from './paths';
 
 interface SigningPanelProps {
   teams: Team[];
@@ -17,17 +23,63 @@ interface SigningPanelProps {
   /** Contracts each team has left, by team id. */
   left: Readonly<Record<string, number>>;
   value: number;
+  /** The team Saturn is feeding on this question, if it is bound here. */
+  saturnTeam?: Team | null;
+  /** Take Saturn back off this question. Absent when it cannot be taken back. */
+  onUnbindSaturn?: (() => void) | undefined;
   onToggle: (teamId: string) => void;
   onShowClue: () => void;
 }
 
-export function SigningPanel({ teams, signed, left, value, onToggle, onShowClue }: SigningPanelProps) {
+export function SigningPanel({
+  teams,
+  signed,
+  left,
+  value,
+  saturnTeam = null,
+  onUnbindSaturn,
+  onToggle,
+  onShowClue,
+}: SigningPanelProps) {
+  const names = teams.filter((team) => signed.includes(team.id)).map((team) => team.name);
+  const summary =
+    names.length === 0
+      ? 'No souls bound yet'
+      : names.length === 1
+        ? `${names[0]} has signed`
+        : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} have signed`;
+
   return (
-    <div className="signing">
-      <p className="signing__lead">
-        Deal with the Devil — sign before the question is shown. A contract doubles what you win
-        <em> or lose</em> on it, and is spent either way.
-      </p>
+    <div className="signing" data-saturn={saturnTeam ? 'true' : undefined}>
+      {/* The fire along the bottom edge. Muted, looping, decoration only —
+          it counts nothing and makes no sound. A still stands in for it
+          when the host has asked for less motion. */}
+      <div className="signing__fire" aria-hidden="true">
+        <video
+          className="signing__fire-video"
+          autoPlay
+          loop
+          muted
+          playsInline
+          poster={mediaUrl('media/theme/fire-still.png')}
+        >
+          <source src={mediaUrl('media/theme/fire.webm')} type="video/webm" />
+          <source src={mediaUrl('media/theme/fire.mp4')} type="video/mp4" />
+        </video>
+        <img className="signing__fire-still" src={mediaUrl('media/theme/fire-still.png')} alt="" />
+      </div>
+
+      <div className="signing__sigil" aria-hidden="true" />
+      <h3 className="signing__title">A Deal with the Devil</h3>
+
+      {saturnTeam ? (
+        <p className="signing__saturn">
+          <span className="signing__saturn-label">Saturn devours this question · {saturnTeam.name}</span>
+          <span className="signing__saturn-text">
+            Every point lost on a wrong answer is fed to {saturnTeam.name}.
+          </span>
+        </p>
+      ) : null}
 
       <div className="signing__teams">
         {teams.map((team) => {
@@ -36,34 +88,79 @@ export function SigningPanel({ teams, signed, left, value, onToggle, onShowClue 
           // Out of contracts, and not already signed here: nothing left to sign with.
           const blocked = !isSigned && remaining === 0;
           return (
-            <button
-              type="button"
+            <div
               className="signing__team"
               key={team.id}
               data-signed={isSigned ? 'true' : undefined}
+              data-locked={blocked ? 'true' : undefined}
               data-contracts-left={remaining}
-              disabled={blocked}
-              aria-pressed={isSigned}
-              onClick={() => onToggle(team.id)}
+              data-saturn-feeds={saturnTeam?.id === team.id ? 'true' : undefined}
             >
-              <span className="signing__name">{team.name}</span>
-              <span className="signing__score" data-negative={team.score < 0 ? 'true' : undefined}>
-                {formatScore(team.score)}
+              <span className="signing__top">
+                <span className="signing__name">{team.name}</span>
+                {saturnTeam?.id === team.id ? <span className="signing__feeds">Feeds</span> : null}
+                <span className="signing__score" data-negative={team.score < 0 ? 'true' : undefined}>
+                  {formatScore(team.score)}
+                </span>
               </span>
-              <span className="signing__state">
-                {isSigned ? `signed · ±${value * 2}` : blocked ? 'no contracts left' : `${remaining} of ${CONTRACTS_PER_TEAM} left`}
+
+              <span className="signing__seals">
+                {/* A signature is spent the moment it is made, so `remaining`
+                    already counts this one. The scrolls show what the team
+                    walked in with: the one being staked is still whole, and
+                    burning. */}
+                {Array.from({ length: CONTRACTS_PER_TEAM }, (_, k) => (
+                  <span
+                    className="signing__seal"
+                    key={k}
+                    aria-hidden="true"
+                    data-state={
+                      k >= (isSigned ? remaining + 1 : remaining)
+                        ? 'spent'
+                        : isSigned && k === remaining
+                          ? 'staked'
+                          : 'left'
+                    }
+                  />
+                ))}
+                <span className="signing__state">
+                  {isSigned
+                    ? 'Contract staked'
+                    : blocked
+                      ? 'Both burned'
+                      : remaining === 1
+                        ? '1 contract left'
+                        : `${remaining} contracts left`}
+                </span>
               </span>
-            </button>
+
+              <button
+                type="button"
+                className="signing__sign"
+                data-signed={isSigned ? 'true' : undefined}
+                disabled={blocked}
+                aria-pressed={isSigned}
+                aria-label={`${team.name}: ${isSigned ? 'signed in blood' : 'sign the contract'} · ${remaining} of ${CONTRACTS_PER_TEAM} contracts left · doubles to ±${value * 2}`}
+                onClick={() => onToggle(team.id)}
+              >
+                {isSigned ? 'Signed in blood' : blocked ? 'Nothing left to sell' : 'Sign the contract'}
+              </button>
+            </div>
           );
         })}
       </div>
 
       <footer className="signing__footer">
         <span className="signing__summary">
-          {signed.length === 0
-            ? 'Nobody has signed.'
-            : `${signed.length} ${signed.length === 1 ? 'team has' : 'teams have'} signed.`}
+          <span className="signing__summary-label">Souls bound to this question</span>
+          <span className="signing__summary-text">{summary}</span>
         </span>
+        {saturnTeam && onUnbindSaturn ? (
+          <button type="button" className="signing__saturn-undo" onClick={onUnbindSaturn}>
+            <span className="signing__saturn-undo-title">Saturn unleashed</span>
+            <span className="signing__saturn-undo-hint">Tap to take it back</span>
+          </button>
+        ) : null}
         <button type="button" className="signing__show" onClick={onShowClue}>
           Show question
         </button>

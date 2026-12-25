@@ -190,6 +190,9 @@ export type Action =
   | { type: 'OPEN_QUESTION'; categoryId: string; questionId: string }
   | { type: 'OPEN_FINAL' }
   | { type: 'REVEAL_ANSWER' }
+  /** Put the answer away again. The host showed it too early, or wants the
+   *  room looking at the clue while they talk. Nothing is scored either way. */
+  | { type: 'HIDE_ANSWER' }
   | { type: 'OPEN_SCORING' }
   | { type: 'CLOSE_SCORING' }
   | { type: 'AWARD_POINTS'; awards: Award[]; verdicts?: Record<string, Verdict> }

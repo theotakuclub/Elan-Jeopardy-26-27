@@ -17,6 +17,26 @@ describe('used cells', () => {
     expect(isUsed(state, 'world-capitals', 'wc-1')).toBe(true);
   });
 
+  it('puts the answer away again, and the cell is still not used', () => {
+    let state = createInitialState();
+    state = reducer(state, { type: 'OPEN_QUESTION', categoryId: 'world-capitals', questionId: 'wc-1' });
+    state = reducer(state, { type: 'REVEAL_ANSWER' });
+    expect(state.open?.revealed).toBe(true);
+
+    state = reducer(state, { type: 'HIDE_ANSWER' });
+    expect(state.open?.revealed).toBe(false);
+    expect(isUsed(state, 'world-capitals', 'wc-1')).toBe(false);
+
+    // And it can be shown again: this is a toggle, not a one-way door.
+    state = reducer(state, { type: 'REVEAL_ANSWER' });
+    expect(state.open?.revealed).toBe(true);
+  });
+
+  it('ignores HIDE_ANSWER when nothing is open', () => {
+    const state = createInitialState();
+    expect(reducer(state, { type: 'HIDE_ANSWER' })).toBe(state);
+  });
+
   it('leaves the cell alone when the overlay is just closed (Back / Escape)', () => {
     let state = createInitialState();
     state = reducer(state, { type: 'OPEN_QUESTION', categoryId: 'world-capitals', questionId: 'wc-1' });

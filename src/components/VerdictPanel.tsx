@@ -8,7 +8,9 @@
  *   parts  — which named parts each team got, plus Wrong
  *
  * NOTHING is applied until the host presses Submit. It reuses the scoring
- * sheet's markup, so it looks like the rest of the game.
+ * sheet's markup, so it looks like the rest of the game. Everything specific
+ * to a board question is under data-mode binary / count / parts, which leaves
+ * Dessert's own wager and counts sheets alone.
  */
 import { useState } from 'react';
 import { awardsFor, formatScore, remainingCount } from '../engine';
@@ -35,14 +37,14 @@ interface VerdictPanelProps {
 
 /** What each effect is called on the sheet. */
 const EFFECT_LABELS: Record<string, string> = {
-  contract: 'contract ×2',
+  contract: 'Contract ×2',
   'life-orb': 'Life Orb',
-  chalice: 'chalice ÷2',
+  chalice: 'Chalice ½',
   saturn: 'Saturn',
 };
 
 function withSign(amount: number): string {
-  return amount > 0 ? `+${amount}` : String(amount);
+  return amount > 0 ? `+${formatScore(amount)}` : formatScore(amount);
 }
 
 export function VerdictPanel({
@@ -124,17 +126,45 @@ export function VerdictPanel({
   const awards = awardsFor(plan, value, verdicts);
   const settlement = settle(awards, verdicts);
   const preview = new Map(settlement.awards.map((a) => [a.teamId, a.amount]));
-  const scored = settlement.awards.length;
   const left = remainingCount(plan, verdicts);
-  const scoredLine =
-    scored === 0
-      ? 'Nobody is scored yet.'
-      : `${scored} ${scored === 1 ? 'team' : 'teams'} will change.`;
-  const contractLine = signed.length > 0 ? ' Signed teams score double.' : '';
-  const summary =
+  const nameOf = (id: string | null) => teams.find((t) => t.id === id)?.name ?? null;
+
+  // The design reads the sheet out as a sentence: who moves, by how much, and
+  // what is still owed. A list of teams beats a count of them.
+  const moved = teams
+    .filter((team) => (preview.get(team.id) ?? 0) !== 0)
+    .map((team) => `${team.name} ${withSign(preview.get(team.id) ?? 0)}`);
+  const scoredLine = moved.length === 0 ? 'Nobody is scored yet.' : `${moved.join(' · ')}.`;
+  const matchesLine =
     plan.kind === 'count'
-      ? `${left} of ${plan.parts} ${left === 1 ? 'match' : 'matches'} left to hand out. ${scoredLine}${contractLine} Nothing changes until you press Submit.`
-      : `${scoredLine}${contractLine} Nothing changes until you press Submit.`;
+      ? ` ${left} ${left === 1 ? 'match' : 'matches'} left to hand out.`
+      : '';
+  const summary = `${scoredLine}${matchesLine} Nothing changes until you press Submit.`;
+
+  const signedNames = teams.filter((t) => signed.includes(t.id)).map((t) => t.name);
+  const chaliceName = nameOf(settlement.context.chaliceTargetId);
+  const saturnName = nameOf(settlement.context.saturnTeamId);
+
+  // A question that does not simply pay its value says so beside its name,
+  // the way the design writes it: "Pokémon · 1,000 · four parts, 250 each"
+  // and "Match the Following · 600 · 100 a match". The "each" is only the
+  // truth when the parts are worth the same, so it is only said then.
+  const partsNote = (() => {
+    // Only when it divides: the engine rounds the whole award, so a third of
+    // 400 is not "67 a match" three times over and must not be written so.
+    if (plan.kind === 'count') {
+      return plan.parts > 0 && value % plan.parts === 0
+        ? ` · ${formatScore(value / plan.parts)} a match`
+        : '';
+    }
+    if (plan.kind !== 'parts') return '';
+    const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+    const n = plan.parts.length;
+    const count = `${words[n] ?? n} ${n === 1 ? 'part' : 'parts'}`;
+    const first = plan.parts[0]?.points;
+    const same = first !== undefined && plan.parts.every((p) => p.points === first);
+    return same ? ` · ${count}, ${formatScore(first)} each` : ` · ${count}`;
+  })();
 
   return (
     <section
@@ -149,7 +179,44 @@ export function VerdictPanel({
           <h2 className="scoring-panel__title" id="scoring-heading">
             Who got it right?
           </h2>
-          <span className="scoring-panel__context">{context}</span>
+          <span className="scoring-panel__context">
+            {context}
+            {partsNote}
+          </span>
+
+          {plan.kind === 'count' ? (
+            <span className="scoring-panel__left" data-left={left}>
+              <span className="scoring-panel__left-label">Matches left</span>
+              <span className="scoring-panel__pips" aria-hidden="true">
+                {Array.from({ length: plan.parts }, (_, i) => (
+                  <span className="scoring-panel__pip" key={i} data-state={i < left ? 'left' : 'given'} />
+                ))}
+              </span>
+              <span className="scoring-panel__left-count">
+                {left} of {plan.parts}
+              </span>
+            </span>
+          ) : null}
+
+          <span className="scoring-panel__notes">
+            {signedNames.length > 0 ? (
+              <span className="scoring-panel__note" data-effect="contract">
+                {/* "pays ×2" is out by the host's own instruction; the row's
+                    Contract chip and the doubled delta already say it. */}
+                {signedNames.join(' and ')} signed in blood
+              </span>
+            ) : null}
+            {chaliceName ? (
+              <span className="scoring-panel__note" data-effect="chalice">
+                {chaliceName} is poisoned
+              </span>
+            ) : null}
+            {saturnName ? (
+              <span className="scoring-panel__note" data-effect="saturn">
+                Saturn feeds {saturnName}
+              </span>
+            ) : null}
+          </span>
         </header>
 
         <div className="scoring-panel__rows">
@@ -164,20 +231,12 @@ export function VerdictPanel({
                 className="scoring-panel__row"
                 key={team.id}
                 data-selected={verdict ? 'true' : undefined}
+                data-verdict={verdict?.kind}
                 data-signed={isSigned ? 'true' : undefined}
                 data-effects={applied.length > 0 ? applied.join(' ') : undefined}
               >
                 <span className="scoring-panel__team">
                   <span className="scoring-panel__name">{team.name}</span>
-                  {applied.length > 0 ? (
-                    <span className="scoring-panel__effects">
-                      {applied.map((name) => (
-                        <span className="scoring-panel__effect" key={name} data-effect={name}>
-                          {EFFECT_LABELS[name]}
-                        </span>
-                      ))}
-                    </span>
-                  ) : null}
                   <span className="scoring-panel__score" data-negative={team.score < 0 ? 'true' : undefined}>
                     {formatScore(team.score)}
                   </span>
@@ -208,8 +267,12 @@ export function VerdictPanel({
                       >
                         −
                       </button>
-                      <span className="scoring-panel__count-value">
-                        {countOf(team.id)} / {plan.parts}
+                      <span
+                        className="scoring-panel__count-value"
+                        data-some={countOf(team.id) > 0 ? 'true' : undefined}
+                      >
+                        <span className="scoring-panel__count-got">{countOf(team.id)}</span>
+                        <span className="scoring-panel__count-of">/ {plan.parts}</span>
                       </span>
                       <button
                         type="button"
@@ -249,7 +312,20 @@ export function VerdictPanel({
                   >
                     Wrong
                   </button>
+                </span>
 
+                <span className="scoring-panel__outcome">
+                  {applied.length > 0 ? (
+                    <span className="scoring-panel__effects">
+                      {applied.map((name) => (
+                        <span className="scoring-panel__effect" key={name} data-effect={name}>
+                          {name === 'chalice'
+                            ? `${EFFECT_LABELS[name]} · ${formatScore(delta * 2)} → ${formatScore(delta)}`
+                            : EFFECT_LABELS[name]}
+                        </span>
+                      ))}
+                    </span>
+                  ) : null}
                   <span className="scoring-panel__delta" data-negative={delta < 0 ? 'true' : undefined}>
                     {delta === 0 ? '—' : withSign(delta)}
                   </span>

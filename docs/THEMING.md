@@ -235,6 +235,47 @@ There is no Dessert button on the board. Dessert is reached from the
 | `.question-view__pair-image` **(added)** | That side's picture. |
 | `.question-view__pair-text` **(added)** | That side's phrase. |
 | `.question-view__pair-arrow` **(added)** | The arrow between the two sides. |
+| `.question-view__prompt-line` **(M4)** | One paragraph of the clue. Carries `data-role` — `setup` for the lead paragraphs, `ask` for the last one, which the design sets heavier. |
+| `.question-view__answer-aside` **(M4)** | A trailing parenthetical lifted out of `answer.text` — "(Season 4)", "(Hōrai lotus pond)" — set a size down beside the name. Presentation only: the string in the data is split, never rewritten. |
+| `.question-view__answer-detail` **(M4)** | Whatever `answer.text` carries after a middle dot (`Galarian Stunfisk · Mimicry: …`), set as running words under the name. |
+| `.question-view__contracts` **(M4)** | Footer strip naming who signed. Carries `data-count`. |
+| `.question-view__contracts-label` / `.question-view__contracts-none` **(M4)** | "Contracts signed", and the "None on this question" stand-in. |
+| `.question-view__contract-chip` **(M4)** | One signatory's name, with its scroll. |
+| `.question-view__saturn-pill` **(M4)** | Footer pill naming the team Saturn feeds on this question. |
+| `.question-view__edit-signing` **(M4)** | "Edit signing" — goes back to the Deal without losing the clue. |
+
+### The Deal with the Devil (signing stage) — **M4**
+
+| Class | Element |
+| --- | --- |
+| `.signing` | The whole stage. Carries `data-saturn` when Saturn is bound here. |
+| `.signing__fire` / `__fire-video` / `__fire-still` | The hellfire at the foot of the screen. The `<video>` plays muted and looping; the still is what shows when video cannot play, and under reduced motion. |
+| `.signing__sigil` | The summoning circle behind the title. |
+| `.signing__title` | "A Deal with the Devil". |
+| `.signing__saturn` / `__saturn-label` / `__saturn-text` | The banner that names Saturn's holder and what it does. |
+| `.signing__teams` | The grid of eight cards. |
+| `.signing__team` | One team's card. Carries `data-signed`, `data-locked` (out of contracts), `data-saturn-feeds` and `data-contracts-left`. |
+| `.signing__top` / `__name` / `__score` | The card's head. `__score` carries `data-negative`. |
+| `.signing__feeds` | The small "Feeds" tag on Saturn's holder. |
+| `.signing__seals` / `.signing__seal` | The two contract scrolls. Each seal carries `data-state` — `left`, `staked` or `burned`. |
+| `.signing__state` | "2 contracts left" / "Contract staked" / "Both burned". |
+| `.signing__sign` | "Sign the contract" / "Signed in blood" / "Nothing left to sell". |
+| `.signing__footer` / `__summary` / `__summary-label` / `__summary-text` | "Souls bound to this question" and the sentence under it. |
+| `.signing__saturn-undo` / `__saturn-undo-title` / `__saturn-undo-hint` | "Saturn unleashed · Tap to take it back". Shown only while nothing has been scored on the cell. |
+| `.signing__show` | "Show question" — the gold button that ends the stage. |
+
+### The gramophone (audio clues) — **M4**
+
+| Class | Element |
+| --- | --- |
+| `.gramophone` | The horn, the turntable and the transport together. Carries `data-playing`. |
+| `.gramophone__audio` | The `<audio>` element itself, never shown. |
+| `.gramophone__label` | "Now playing". |
+| `.gramophone__transport` | The card holding the waveform and the controls. |
+| `.gramophone__wave` / `.gramophone__bar` | The drawn waveform. Bars are decorative and carry no data. |
+| `.gramophone__controls` / `__play` / `__replay` | Play-pause and Replay. |
+| `.gramophone__progress` / `__track` | The bar that fills as the clip runs. |
+| `.gramophone__times` / `__time` | Elapsed and total, each `data-side="start"` or `"end"`. |
 
 ### Dessert overlay
 
@@ -320,6 +361,28 @@ Shown inside the Dessert overlay on `data-stage="results"`, after Apply.
 | `.scoring-panel__part-points` **(added)** | What that part is worth, inside its button. |
 | `.scoring-panel__delta` **(added)** | What this team will gain or lose. Carries `data-negative`. |
 | `.scoring-panel__footer` / `__summary` / `__cancel` / `__submit` | Footer. `__summary` carries `data-invalid`. |
+| `.scoring-panel__limit` **(M4)** | Under a Dessert bet box: what this team may stake, worded as `betProblem()` would refuse it. |
+| `.scoring-panel__left` / `__left-label` / `__left-count` **(M4)** | On a matching question: how many matches are still to be handed out. Carries `data-left`. |
+| `.scoring-panel__pips` / `.scoring-panel__pip` **(M4)** | That count, drawn. Each pip carries `data-state` — `left` or `given`. |
+| `.scoring-panel__notes` / `.scoring-panel__note` **(M4)** | What is in force on this question, above the rows. Each note carries `data-effect` — `contract`, `chalice` or `saturn`. |
+| `.scoring-panel__count-got` / `__count-of` **(M4)** | The two halves of the running "5 / 7". `__count-value` carries `data-some` once the count is above zero. |
+| `.scoring-panel__outcome` **(M4)** | The right-hand end of a row: the chips, then the delta. |
+| `.scoring-panel__effects` / `.scoring-panel__effect` **(M4)** | What actually fired for this team, chip by chip, each carrying `data-effect`. |
+| The row itself **(M4)** | Carries `data-selected`, `data-verdict` (`right` / `wrong` / `count` / `parts`), `data-signed` and `data-effects`. |
+
+### Adjust a score by hand — **M4**
+
+| Class | Element |
+| --- | --- |
+| `.adjust__band` | The "NOW → AFTER" band. Carries `data-adjust` once an amount is picked. |
+| `.adjust__side` / `__side-label` / `__score` | One end of the band, carrying `data-side="now"` or `"after"`. |
+| `.adjust__change` | The signed amount in the middle of the arrow. Carries `data-negative`. |
+| `.adjust__quick` / `__quick-button` | The six preset steps. Each button carries `data-negative` and `data-selected`. |
+| `.adjust__field` / `__field-label` / `__input` / `__hint` | "Or type any amount", its box and the line under it. `__input` carries `data-invalid`. |
+| `.adjust__error` | Why the typed amount will not stand. |
+
+The dialog reuses `.confirm-dialog` for its shell, so it inherits the sheet,
+the eyebrow and the two footer buttons from `parts/dialogs.css`.
 
 ### Teams
 
@@ -434,6 +497,24 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-tone` **(added)** | `.curio-moment__tag` | `poison` | A badge with a meaning of its own. Today only the Poisoned Chalice has one. |
 | `data-hour`, `data-long`, `data-hand`, `data-cloud`, `data-rim`, `data-ring`, `data-layer` **(added)** | the `.midnight` parts | numbers / `"true"` | Where each numeral, tick, hand, cloud and ring sits. They are indices, so the theme can stagger them; nothing reads them as state. |
 | `data-invalid` **(added)** | `.scoring-panel__custom-input`, `.scoring-panel__summary` | `"true"` or absent | The typed amount could not be read. Nothing is submitted while this is set. |
+| `data-layout` **(M4)** | `.question-view` | `stack`, `beside`, `audio` | Which of the three shapes the design draws a clue in: a caption over a picture (or a card of text), one picture with the instruction standing next to it, or the gramophone with the words to its right. The component reports which the clue calls for — one short caption and one picture is `stack`, a longer instruction with one picture is `beside` (over `BESIDE_PROMPT_CHARS`, 64), a clip is `audio`. **The theme does the placing.** |
+| `data-role` **(M4)** | `.question-view__prompt-line` | `setup`, `ask` | Which paragraph of a multi-paragraph clue this is: the last one is the question itself, and the design sets it heavier. |
+| `data-image-count` **(M4)** | `.question-view` | a number | How many pictures the clue carries. A matching question with seven of them is laid out differently from one with a single picture. |
+| `data-answer` **(M4)** | `.question-view` | `text`, `pairs`, `image`, or absent | What shape the revealed answer takes. |
+| `data-saturn` **(M4)** | `.signing` | `"true"` or absent | Saturn is bound to this question, so the banner and the "Saturn unleashed" button are in play. |
+| `data-saturn-feeds` **(M4)** | `.signing__team` | `"true"` or absent | This is the team Saturn feeds. |
+| `data-locked` **(M4)** | `.signing__team` | `"true"` or absent | Out of contracts: nothing left to sell. |
+| `data-state` **(M4)** | `.signing__seal` | `left`, `staked`, `burned` | One contract scroll: still held, staked on this question, or spent on an earlier one. |
+| `data-playing` **(M4)** | `.gramophone` | `"true"` or absent | The clip is running. The record turns and the notes rise on this, and on nothing else. |
+| `data-side` **(M4)** | `.gramophone__time`, `.adjust__side` | `start` / `end`, `now` / `after` | Which end of the pair. |
+| `data-selected` **(M4)** | `.scoring-panel__row`, `__verdict-button`, `__part`, `.adjust__quick-button` | `"true"` or absent | The host has picked this. **Nothing is applied until Submit** — this is a choice on screen, not a score. |
+| `data-verdict` **(M4)** | `.scoring-panel__row`, `__verdict-button` | `right`, `wrong`, `count`, `parts` | How this team is being scored. On the row it is what has been chosen; on a button it is what that button chooses. |
+| `data-some` **(M4)** | `.scoring-panel__count-value` | `"true"` or absent | The count is above zero. |
+| `data-left` **(M4)** | `.scoring-panel__left` | a number | Matches still to hand out on a matching question. |
+| `data-state` **(M4)** | `.scoring-panel__pip` | `left`, `given` | One match, still going or already given. |
+| `data-adjust` **(M4)** | `.adjust__band` | `positive`, `negative`, or absent | Which way the hand correction goes, before it is applied. |
+| `data-count` **(M4)** | `.question-view__contracts` | a number | How many teams signed this question. |
+| `data-awarded` **(M4)** | `.question-view__award-button` | `"true"` or absent | Points have already been given on this cell. The button stays live — re-opening the sheet corrects a score rather than doubling it — but the design dims it. |
 
 ---
 

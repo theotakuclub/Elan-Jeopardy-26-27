@@ -187,6 +187,13 @@ function applyAction(state: GameState, action: Action): GameState {
       if (!state.open) return state;
       return { ...state, open: { ...state.open, revealed: true } };
 
+    // Showing the answer is not a one-way door: the design's footer button
+    // reads "Hide answer" once it is up. Nothing is scored either way, so
+    // this moves no points and is not worth an Undo entry.
+    case 'HIDE_ANSWER':
+      if (!state.open) return state;
+      return { ...state, open: { ...state.open, revealed: false } };
+
     case 'OPEN_SCORING':
       if (!state.open) return state;
       return { ...state, open: { ...state.open, scoringOpen: true } };
