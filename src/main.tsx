@@ -16,6 +16,8 @@ import './theme/skin.css';
 import './theme/parts/buttons.css';
 import './theme/parts/dialogs.css';
 import './theme/screens/board.css';
+import './theme/screens/question.css';
+import './theme/screens/auction.css';
 
 import { App } from './components/App';
 

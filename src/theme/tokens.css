@@ -1,4 +1,9 @@
 @import './fonts/fonts.css';
+/* Two milestones are drawn at once, so their tokens live in their own files
+   and are pulled in here. They are part of this file in every other sense:
+   same primitives, same semantic names, same per-look blocks. */
+@import './tokens/question.css';
+@import './tokens/auction.css';
 
 /* ==========================================================================
    DESIGN TOKENS — Gala of the Grotesque.

@@ -1,0 +1,10 @@
+/* ==========================================================================
+   TOKENS — midnight, the auction, the curios and the dance (M5).
+
+   Owned by those screens. Same rules as tokens.css: primitives first if you
+   need one, then the semantic names assigned per look. Written here rather
+   than in tokens.css only so two milestones can be drawn at once; it is
+   imported from tokens.css and behaves as part of it.
+
+   Sizes are design pixels: calc(42 * var(--step)) is 42px at 1920x1080.
+   ========================================================================== */
