@@ -5,7 +5,9 @@ import {
   CategorySchema,
   QUESTIONS_PER_CATEGORY,
   alphaLabel,
+  galleryGroups,
   labelFor,
+  labelledCells,
   labelGroups,
   matchGroupCount,
   numericLabel,
@@ -538,5 +540,91 @@ describe('answer parts', () => {
       const total = q.answer.parts!.reduce((s, p) => s + p.points, 0);
       expect(total, `${q.id} parts total`).toBe(q.value);
     }
+  });
+});
+
+describe('imageLayout', () => {
+  it('defaults to "box" when the question does not say', () => {
+    const parsed = CategorySchema.parse(validCategory());
+    expect(parsed.questions[0].imageLayout).toBe('box');
+  });
+
+  it('accepts "box" and "tall"', () => {
+    for (const layout of ['box', 'tall'] as const) {
+      const parsed = CategorySchema.parse(
+        validCategory(
+          Array.from({ length: QUESTIONS_PER_CATEGORY }, (_, i) =>
+            validQuestion({ id: `q-${i + 1}`, value: (i + 1) * 100, imageLayout: layout }),
+          ),
+        ),
+      );
+      expect(parsed.questions[0].imageLayout).toBe(layout);
+    }
+  });
+
+  it('rejects any other value', () => {
+    for (const layout of ['wide', 'BOX', 'grid', '', 2, null]) {
+      const result = CategorySchema.safeParse(
+        validCategory(
+          Array.from({ length: QUESTIONS_PER_CATEGORY }, (_, i) =>
+            validQuestion({ id: `q-${i + 1}`, value: (i + 1) * 100, imageLayout: layout }),
+          ),
+        ),
+      );
+      expect(result.success, `imageLayout ${JSON.stringify(layout)} should be rejected`).toBe(false);
+    }
+  });
+
+  it('is carried through by the real board data: the JoJo 600 is tall, the rest are boxes', () => {
+    const file = JSON.parse(
+      readFileSync(join(DATA, 'categories', 'match-the-following.json'), 'utf8'),
+    );
+    const parsed = CategorySchema.parse(file);
+    const byId = Object.fromEntries(parsed.questions.map((q) => [q.id, q.imageLayout]));
+    expect(byId['mtf-3']).toBe('tall');
+    for (const id of ['mtf-1', 'mtf-2', 'mtf-4', 'mtf-5']) {
+      expect(byId[id], `${id} should be a box`).toBe('box');
+    }
+  });
+});
+
+describe('galleryGroups', () => {
+  const img = (src: string, label?: string) => ({ src, alt: src, ...(label ? { label } : {}) });
+
+  it('puts one kind of badge in one group', () => {
+    const groups = galleryGroups([img('a.png'), img('b.png'), img('c.png')]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].labels).toBe('numeric');
+    expect(groups[0].images.map((i) => i.label)).toEqual(['1', '2', '3']);
+  });
+
+  it('splits numbers from letters, numbers first', () => {
+    const groups = galleryGroups([
+      img('a.png'),
+      img('b.png'),
+      img('x.png', 'A'),
+      img('y.png', 'B'),
+    ]);
+    expect(groups.map((g) => g.labels)).toEqual(['numeric', 'alpha']);
+    expect(groups[0].images.map((i) => i.label)).toEqual(['1', '2']);
+    expect(groups[1].images.map((i) => i.label)).toEqual(['A', 'B']);
+  });
+
+  it('numbers by position in the WHOLE array, as the badges and pairs always did', () => {
+    // The lettered half comes second, so the unlabelled ones keep 1 and 2 —
+    // changing that would silently repoint every `answer.pairs` entry.
+    const groups = galleryGroups([img('a.png'), img('b.png'), img('x.png', 'A')]);
+    expect(groups[0].images.map((i) => i.label)).toEqual(['1', '2']);
+  });
+
+  it('agrees with labelledCells about what each picture is called', () => {
+    const images = [img('a.png'), img('b.png'), img('x.png', 'A'), img('y.png', 'B')];
+    const cells = labelledCells({ media: { images }, answer: {} });
+    const fromGroups = galleryGroups(images).flatMap((g) => g.images.map((i) => i.label));
+    expect(fromGroups.sort()).toEqual([...cells.keys()].sort());
+  });
+
+  it('has nothing to group when there are no pictures', () => {
+    expect(galleryGroups([])).toEqual([]);
   });
 });

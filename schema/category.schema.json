@@ -186,6 +186,14 @@
         },
         "match": {
           "$ref": "#/$defs/match"
+        },
+        "imageLayout": {
+          "enum": [
+            "box",
+            "tall"
+          ],
+          "default": "box",
+          "description": "How a gallery of pictures is arranged. \"box\" (the default) gives every picture the same landscape box and shows it whole; \"tall\" stands portrait cards in one row and lets the picture fill them."
         }
       },
       "allOf": [

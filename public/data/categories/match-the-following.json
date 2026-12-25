@@ -160,6 +160,7 @@
       "id": "mtf-3",
       "value": 600,
       "type": "image",
+      "imageLayout": "tall",
       "prompt": "JoJo's Bizarre Adventure: match each numbered picture to its lettered part.",
       "media": {
         "images": [

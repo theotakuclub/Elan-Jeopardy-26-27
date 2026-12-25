@@ -953,3 +953,88 @@ clicking in a headless run — nothing in the UI re-opens a closed auction
 (`.auction__reopen` only walks the stage back to the lot), and the save picker
 needs the File System Access API. The edge itself is verified by the three
 cases that are reachable: the live trigger plays, and neither reload replays.
+
+## 2026-12-25 — Picture matches: a box layout, the JoJo 600 left alone, and no scrolling
+
+**What was wrong.** Measured at a true 1920×1080, `.question-view__body` is
+840px tall and every picture match overflowed it: the 200 at 1503/840, the
+600, 800 and 1000 at 955/840 each. The prompt was pushed up under the header
+and the lettered row fell off the bottom. Three causes, not one:
+
+1. `.question-view[data-layout='stack'] .question-view__image { height: auto }`
+   (0,3,1) outranked the gallery's own
+   `.question-view__media--gallery .question-view__image { height: … }` (0,2,0).
+   One picture and seven pictures share `data-layout="stack"`, so every card
+   stretched to the flex row and `object-fit: cover` cropped whatever did not
+   fit — Re:Zero's subtitles, a wide screenshot squeezed into a tall strip.
+2. The body is a centred flex column that simply overflowed.
+3. The 200's numbered and lettered pictures shared one wrapping row, so A sat
+   beside 6; and on its answer screen both `__pair-label`s were absolutely
+   positioned at the same corner of the same card, so the letter covered the
+   number.
+
+**Two layouts, chosen in the data.** New optional `imageLayout`, `"box"` or
+`"tall"`, defaulting to `"box"`. Zod, `schema/category.schema.json`,
+`docs/SCHEMA.md`, the board data and the README together, as the house rule
+asks. Only the JoJo 600 (`mtf-3`) is `"tall"`. It reaches the question itself
+rather than the `match` block, because the 200 has no `match` block at all.
+
+- **box** — every picture in its own cream panel (the night panel after
+  midnight), 8px of padding, a 16px radius, a gold border and a soft shadow,
+  the badge over the top-left corner. All boxes the same size, landscape 4:3,
+  the picture `contain`ed whole on a plain mat — white by day, dark by night.
+  Never cropped, never stretched.
+- **tall** — what the 600 has always looked like: portrait cards in one row,
+  the picture filling the card, chips underneath. Only its height is new.
+
+**How a box is sized.** `galleryGroups()` splits the gallery into its numbered
+and lettered sets (labelling itself is untouched: a picture still wears its
+own `label` or its index in the WHOLE array, so no `answer.pairs` entry moves).
+Each set is a wrapping flex line — a grid leaves an incomplete last row hard
+against the left, and seven pictures are drawn as four over a *centred* three.
+A small table in `base.css` turns `data-count` into a column and row count: up
+to six in one row, seven and up over two, thirteen and up over three.
+
+The box itself is the largest 4:3 rectangle that fits **both** ways:
+
+```
+width: min(column share, (height budget) * 4 / 3, --gallery-box-max)
+```
+
+The second term is the point. Clamping the width alone leaves the height
+untouched, and the 200's boxes stood on end at 282×342. Turning the height
+budget back into a width through the ratio is the only form that survives the
+clamp. The budget comes from `100cqh` of the media row, which is a size
+container — so the row, not the group, carries `container-type: size`: a group
+sized by its contents cannot also be what its contents are measured against.
+
+**The answer screen** is the same boxes with the answers written in. It uses
+the same column table, the same size-container maths and the same 4:3 picture.
+Where the lettered half is text (800, 1000) the matched letter chip and name
+sit under the picture; where it is pictures (200) the matched box sits under a
+↓, smaller, with a gold glow. `data-role="clue"|"match"` is what lets the two
+badges stop sharing a corner.
+
+Three things had to be undone for it to fit: `width: fit-content` from the
+"short answer under a picture is a plaque" rule, which shrink-wrapped the whole
+grid to a quarter of the screen; `margin: auto` on the card, which switches a
+grid item off stretch in *both* axes and collapsed the picture inside it to
+nothing; and `.question-view__pair-image`'s fixed `--pair-image-width`, which
+held every answer picture at a third of its card.
+
+**Shared markup.** The gallery lived in two hand-synchronised copies, in
+`QuestionView` and in `DanceView`. It is one `Gallery` component now.
+
+**Checked.** Question and answer, day and night, at 1920×1080 and 1366×768,
+for the 200, 600, 800 and 1000 — sixteen measurements, every one with
+`scrollHeight === clientHeight`. No scrollbar, the prompt fully visible under
+the header, every box the same size (the 200's at 282×211, the 800's and
+1000's at 367×275, both 4:3 to a third of a percent), nothing cropped, 1 above
+A on the 200, and the 600 unchanged at 239×270 apart from the height cap. A
+single-picture clue is untouched at 1187×680. 350 tests, `tsc -b --force` and
+`vite build` green; no inline styles or hex in components, no raw colours in
+the theme's structural files.
+
+**Deferred.** The sports-trivia 1000 also carries seven pictures and now draws
+as boxes by default. The host has said that category is temporary, so it was
+left alone rather than tuned.

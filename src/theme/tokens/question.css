@@ -126,6 +126,27 @@
   --pairs-arrow-column: calc(56 * var(--step));
   --pairs-text-max-width: calc(1300 * var(--step));
   --pairs-images-max-width: calc(1760 * var(--step));
+  /* The gap between the numbered set and the lettered set below it: wide
+     enough that nobody reads them as one grid. */
+  --gap-gallery-groups: calc(26 * var(--step));
+  /* A box never grows past this, however much room a wide screen offers:
+     eight boxes the size of a poster is not a matching question. */
+  --gallery-box-max: calc(430 * var(--step));
+  --gallery-box-padding: calc(8 * var(--step));
+  /* The matched picture under a clue picture: smaller, so the pair reads
+     as "this one, and it goes with that one". */
+  --pair-match-height: calc(96 * var(--step));
+  /* How tall an answer card grows before it stops. A grid row can be half
+     the screen when there are few pairs, and a card stretched to fill it is
+     a narrow column with a small picture adrift in the middle of it. */
+  --gap-pairs-grid: calc(18 * var(--step));
+  /* Everything on an answer card that is not the clue picture: the padding,
+     the border, and the matched thing underneath. Subtracted from the row
+     so the picture above it still comes out 4:3. */
+  --pair-match-room: calc(84 * var(--step));
+  --pair-match-room-images: calc(134 * var(--step));
+  /* The gold ring that says "and this is the one it went with". */
+  --glow-match: 0 0 calc(14 * var(--step)) rgba(217, 180, 94, 0.55);
   --pair-card-image-height: calc(220 * var(--step));
   --pair-card-radius: calc(16 * var(--step));
 
@@ -220,6 +241,8 @@
 
   --surface-answer: var(--answer-fill-day);
   --border-answer: #b78b21;
+  /* What a picture shown whole sits on, when it does not fill its box. */
+  --gallery-mat: #ffffff;
   --ink-answer: #4a3206;
   --ink-answer-aside: #4a3206;
   --shadow-answer: 0 10px 26px rgba(138, 98, 16, 0.25);
@@ -254,6 +277,7 @@
 
   --surface-answer: var(--answer-fill-night);
   --border-answer: var(--gold-500);
+  --gallery-mat: var(--wine-700);
   --ink-answer: #fff1d6;
   --ink-answer-aside: var(--cream-500);
   --shadow-answer: 0 0 0 calc(3 * var(--step)) rgba(217, 180, 94, 0.15), 0 0 34px rgba(200, 40, 50, 0.35);
@@ -291,6 +315,8 @@
 
   --surface-answer: var(--hell-card-signed);
   --border-answer: var(--ember-500);
+  --gallery-mat: var(--hell-700);
+  --glow-match: 0 0 calc(14 * var(--step)) rgba(214, 90, 42, 0.55);
   --ink-answer: var(--cream-100);
   --ink-answer-aside: var(--cream-400);
   --shadow-answer: 0 0 24px rgba(255, 90, 20, 0.45);
@@ -391,6 +417,7 @@
 
   --surface-answer: var(--answer-fill-night);
   --border-answer: var(--gold-500);
+  --gallery-mat: var(--wine-700);
   --ink-answer: #fff1d6;
   --ink-answer-aside: var(--cream-500);
   --shadow-answer: 0 0 0 calc(3 * var(--step)) rgba(217, 180, 94, 0.15), 0 0 34px rgba(200, 40, 50, 0.35);
@@ -425,6 +452,7 @@
 
   --surface-answer: var(--answer-fill-night);
   --border-answer: var(--gold-500);
+  --gallery-mat: var(--wine-700);
   --ink-answer: #fff1d6;
   --ink-answer-aside: var(--cream-500);
   --shadow-answer: 0 0 0 calc(3 * var(--step)) rgba(217, 180, 94, 0.15), 0 10px 26px rgba(0, 0, 0, 0.5);
@@ -461,6 +489,7 @@
 
   --surface-answer: var(--answer-fill-night);
   --border-answer: var(--gold-500);
+  --gallery-mat: var(--wine-700);
   --ink-answer: #fff1d6;
   --ink-answer-aside: var(--cream-500);
   --shadow-answer: var(--shadow-card);

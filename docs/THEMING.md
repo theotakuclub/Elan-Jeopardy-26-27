@@ -233,6 +233,7 @@ There is no Dessert button on the board. Dessert is reached from the
 | `.question-view__image` | One `<figure>`. |
 | `.question-view__image-frame` | The picture itself. In the mockup this was a placeholder `<div>`, which keeps the dashed edge, rounded corners and tinted panel; a real `<img>` carries the same class but drops all three, so a picture that does not fill its box has no stray border around it. |
 | `.question-view__image-number` | The badge on a picture — its position, or the image's own `label` (`A`, `B`, `C`…) when it has one. Shown only in gallery mode. |
+| `.question-view__gallery-group` **(added)** | One set of pictures that share a kind of badge, inside `.question-view__media--gallery`. Numbers get their own row or rows and letters theirs, with a clear gap between, so 1 sits above A instead of A landing beside 6. A gallery of one kind — the usual case — is a single group. Carries `data-labels` and `data-count`. |
 | `.question-view__match` **(added)** | The options teams must pair up. Carries `data-groups`. |
 | `.question-view__match-group` **(added)** | One labelled group. Carries `data-labels`. |
 | `.question-view__match-item` **(added)** | One option: its label and its text. |
@@ -244,9 +245,9 @@ There is no Dessert button on the board. Dessert is reached from the
 | `.question-view__reveal-button` | "Show answer". |
 | `.question-view__answer-label` / `.question-view__answer-text` | "Answer" label and the answer. |
 | `.question-view__answer-image` **(added)** | Optional picture beside a revealed answer (`answer.image` in the schema). |
-| `.question-view__pairs` **(added)** | A matching question's revealed answer, as the pairs themselves. Carries `data-kind`. |
+| `.question-view__pairs` **(added)** | A matching question's revealed answer, as the pairs themselves. Carries `data-kind`, `data-image-layout` and `data-count`. |
 | `.question-view__pair` **(added)** | One pair: left side, arrow, right side. |
-| `.question-view__pair-side` **(added)** | One side of a pair. Carries `data-kind`. |
+| `.question-view__pair-side` **(added)** | One side of a pair. Carries `data-kind` and `data-role`. |
 | `.question-view__pair-label` **(added)** | That side's `1` / `D`. |
 | `.question-view__pair-image` **(added)** | That side's picture. |
 | `.question-view__pair-text` **(added)** | That side's phrase. |
@@ -448,11 +449,16 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-folded` **(added)** | `.offer__team` | `"true"` or absent | This team took the Offer. |
 | `data-revealed` **(added)** | `.dessert-results` | a number, or `all` | How many teams have been turned over. `0` is every row still hidden; `all` means the settlement is on screen. Each `.dessert-results__row` carries its own `true` / `false`. |
 | `data-winner` **(added)** | `.dessert-results__row` | `"true"` or absent | This team won the Gala. Ties mark more than one row. |
-| `data-image-count` **(added)** | `.question-view__media` | the number of pictures | Eight or more switch the gallery to denser columns and shorter pictures, so two rows still fit one screen. |
+| `data-image-count` **(added)** | `.question-view__media` | the number of pictures | How many pictures the clue carries. |
+| `data-image-layout` **(added)** | `.question-view__media--gallery`, `.question-view__pairs` | `box`, `tall` | Which of the two gallery shapes this question asked for, straight from its `imageLayout` field (`box` by default). `box` gives every picture the same landscape 4:3 panel and shows it whole on a mat; `tall` stands portrait cards in one row and lets the picture fill them. The answer grid carries the same value so it takes the same shape. Set only in gallery mode. |
+| `data-groups` **(added)** | `.question-view__media--gallery` | `1`, `2` | How many sets of badges the gallery holds. The theme divides the height budget by it. |
+| `data-labels` **(added)** | `.question-view__gallery-group` | `numeric`, `alpha` | Which kind of badge this set wears. |
+| `data-count` **(added)** | `.question-view__gallery-group`, `.question-view__pairs` | 1–16 | How many boxes. The theme keeps a small table from this to a column and row count — up to six stand in one row, seven and up wrap into two, thirteen and up into three. Both groups of a question use the same count, so the boxes come out the same size and the numbers line up over the letters. |
 | `data-groups` **(added)** | `.question-view__match`, `.final-view__match` | `1`, `2` | How many labelled groups of options. **`2` lays them out as two columns** (both halves are text); **`1` lays the group out as a wrapping row** under the numbered picture gallery. |
 | `data-answer` **(added)** | `.question-view`, `.final-view` | `pairs` or absent | This question answers by lining up pairs. Together with `data-revealed="true"` it hides the clue gallery and the option list, which hold the same pictures. |
 | `data-kind` **(added)** | `.question-view__pairs`, `.final-view__pairs` | `images`, `mixed`, `text` | What the pairs are made of. Each wants a different column width: two pictures, a picture against a phrase, or two phrases. |
 | `data-kind` **(added)** | `.question-view__pair-side`, `.final-view__pair-side` | `image`, `text` | What this side of the pair shows. |
+| `data-role` **(added)** | `.question-view__pair-side`, `.final-view__pair-side` | `clue`, `match` | Which half this is: the picture the room was looking at, or what it turned out to go with. The two render identically otherwise, and both badges used to be pinned to the same corner of the same card, so the letter sat on top of the number. |
 | `data-labels` **(added)** | `.question-view__match-group`, `.final-view__match-group` | `numeric`, `alpha` | How that group is labelled. No styling is attached by default; it is there as a hook. |
 | `data-prompt-length` **(added)** | `.question-view`, `.final-view` | `short`, `long` | Whether the clue is longer than `LONG_PROMPT_CHARS` (120). A match-the-following clue carries a list of options and a list for an answer; `long` sets both smaller so the answer box still fits one screen. The component reports the fact; the theme decides the size. |
 | `data-signed` **(added)** | `.scoring-panel__row`, `.signing__team` | `"true"` or absent | This team signed a contract on this question, so its award doubles. |
@@ -528,6 +534,14 @@ both the day and night blocks. `tokens/dessert.css` carries the
 last table: the felt and its frame, the card stock and its pips, the hidden
 bet and count slots, the chips and the pot, the crown and the plinth, the
 payout colours, the drifting suits, the curtain, and a seat-to-suit table.
+`tokens/question.css` carries the clue overlay, and with it the gallery: the
+mat a picture shown whole sits on (`--gallery-mat`, white by day and the
+night panel after midnight), the cap on how big a box may grow
+(`--gallery-box-max`), its padding, the gap between a numbered set and the
+lettered set below it (`--gap-gallery-groups`), and on the answer side the
+room an answer card keeps for what it matched (`--pair-match-room`,
+`--pair-match-room-images`), the height of a matched picture
+(`--pair-match-height`) and the grid's own gap (`--gap-pairs-grid`).
 `tokens/opening.css` carries the castle: the
 stone and the wood, the torchlight, the gold behind the doors, the sizes of
 the gate and the names panel, and the one timeline the whole ceremony runs

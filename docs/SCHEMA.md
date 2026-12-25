@@ -68,6 +68,7 @@ ascend — whatever you write is what the cell shows.
 | `media` | object | no* | `{ images?, audio? }`. Required by every type except `text`. |
 | `media.images` | MediaImage[] | no | 1–16 images. **One** renders full size; **two or more** switch on numbered gallery mode; **eight or more** are laid out denser so two rows still fit. |
 | `match` | object | no | The options teams must pair up — see below. |
+| `imageLayout` | `"box"` \| `"tall"` | no | How a gallery is arranged. Defaults to `"box"`. See below. |
 | `media.audio` | MediaAudio | no | `{ src, autoplay? }`. |
 | `answer` | object | yes | `{ text?, image?, pairs? }` — needs `text`, `pairs`, or both. |
 | `answer.text` | string | no* | Revealed by "Show answer". Required unless `answer.pairs` is given. |
@@ -158,6 +159,36 @@ silently dropping your answer.
   "notes": "One point per correct match."
 }
 ```
+
+### How a gallery is arranged (`imageLayout`)
+
+Two or more pictures switch on gallery mode, and there are two ways to stand
+them up. Pictures come in two shapes and neither layout flatters both, so the
+question says which one it wants.
+
+| Value | What it draws | Use it when |
+| --- | --- | --- |
+| `"box"` (default) | Every picture in its own cream panel, all the same size, landscape 4:3, the picture shown **whole** (`contain`) on a plain mat. Balanced rows. | The pictures are different shapes, or wide — screenshots, posters, panels. |
+| `"tall"` | Portrait cards in one row, the picture **filling** the card (`cover`), cropped to fit. | The pictures are already portrait and crop well — character art, covers. |
+
+Omit it and you get `"box"`. It is read only when there are two or more
+images; one picture is drawn full size either way.
+
+```json
+{
+  "id": "mtf-3",
+  "value": 600,
+  "type": "image",
+  "imageLayout": "tall",
+  "prompt": "Match each Stand to its user.",
+  "media": { "images": [] },
+  "answer": { "pairs": [] }
+}
+```
+
+If the lettered half is pictures too, `"box"` puts the numbered pictures in
+their own row or rows and the lettered ones underneath, same size and same
+number of columns, so 1 sits above A. Numbers and letters never share a grid.
 
 ### `audio`
 

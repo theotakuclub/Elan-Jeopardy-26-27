@@ -548,9 +548,26 @@ missing.
 laid out in a grid and numbered 1, 2, 3… so teams can match them. From eight
 pictures up they are laid out denser so two rows still fit one screen.
 
+A gallery is drawn one of two ways, and the question picks with
+`"imageLayout"`:
+
+- **`"box"`** — the default. Every picture gets its own panel, all the same
+  size and landscape, and the picture is shown **whole** inside it, never
+  cropped and never stretched. Use it when the pictures are different shapes,
+  or wide: a screenshot squeezed into a tall card loses its subtitles.
+- **`"tall"`** — portrait cards standing in one row, the picture filling the
+  card and cropped to fit. Use it when the pictures are already portrait and
+  crop well.
+
+```json
+"imageLayout": "tall"
+```
+
 To show **two sets of pictures** to match against each other, give the second
 set a `label` — `"A"`, `"B"`, `"C"`… — and its badges letter instead of
-numbering, so the answer can read `1 D · 2 F · 3 B`.
+numbering, so the answer can read `1 D · 2 F · 3 B`. Under `"box"` the
+numbered pictures take their own row or rows and the lettered ones sit
+underneath, same size and same number of columns, so 1 lines up above A.
 
 For a **matching question**, use `match` instead of cramming the options into
 the prompt. It is built from labelled groups, and one shape covers every case.

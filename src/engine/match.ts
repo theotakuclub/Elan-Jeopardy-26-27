@@ -127,3 +127,52 @@ export function pairsKind(pairs: readonly MatchPair[]): PairsKind {
   if (sides.every((k) => k === 'image')) return 'images';
   return 'mixed';
 }
+
+/* ------------------------------------------------------------------------ *
+ * Splitting a gallery into the sets it is really made of.
+ *
+ * A gallery may hold one set of pictures to be matched against words, or two
+ * sets to be matched against each other — the second set carrying its own
+ * "A", "B", "C" labels. Drawn as one grid the two sets run together and A
+ * lands beside 6; drawn as two, 1 sits above A and the question reads itself.
+ * ------------------------------------------------------------------------ */
+
+/** One picture of a gallery, with the badge it wears. */
+export interface GalleryImage {
+  label: string;
+  image: MediaImageData;
+}
+
+/** A run of pictures that share a kind of label. */
+export interface GalleryGroup {
+  /** "numeric" for 1, 2, 3…; "alpha" for A, B, C…. Drives the theme. */
+  labels: LabelStyle;
+  images: GalleryImage[];
+}
+
+/** Does this badge read as a letter rather than a number? */
+function isAlphaLabel(label: string): boolean {
+  return /^[A-Z]+$/.test(label);
+}
+
+/**
+ * The gallery split into its numbered and lettered sets, numbers first.
+ *
+ * Labelling is unchanged: a picture wears its own `label` if it has one, and
+ * otherwise its position in the WHOLE array, so the badges a host sees and
+ * the labels `answer.pairs` names stay exactly what they were. All one kind
+ * — the usual case — comes back as a single group, and the theme lays it out
+ * as one grid.
+ */
+export function galleryGroups(images: readonly MediaImageData[]): GalleryGroup[] {
+  const numeric: GalleryImage[] = [];
+  const alpha: GalleryImage[] = [];
+  images.forEach((image, i) => {
+    const label = image.label ?? numericLabel(i);
+    (isAlphaLabel(label) ? alpha : numeric).push({ label, image });
+  });
+  const groups: GalleryGroup[] = [];
+  if (numeric.length) groups.push({ labels: 'numeric', images: numeric });
+  if (alpha.length) groups.push({ labels: 'alpha', images: alpha });
+  return groups;
+}

@@ -14,10 +14,11 @@
  * Structure only: every visual decision belongs in src/theme/.
  */
 import { useEffect, useState } from 'react';
-import { LAST_DANCE_VALUE, LONG_PROMPT_CHARS, formatScore, numericLabel, resolvePairs } from '../engine';
+import { LAST_DANCE_VALUE, LONG_PROMPT_CHARS, formatScore, resolvePairs } from '../engine';
 import type { CurioData, DanceVerdict, QuestionData, Team } from '../engine';
 import { MatchOptions } from './MatchOptions';
 import { MatchPairs } from './MatchPairs';
+import { Gallery } from './Gallery';
 import { mediaUrl } from './paths';
 import { numberWord, numberWordCapitalised } from './words';
 
@@ -128,7 +129,6 @@ export function DanceView({
   const images = question.media?.images ?? [];
   const pairs = resolvePairs(question);
   const audio = question.media?.audio;
-  const isGallery = images.length > 1;
   const last = step + 1 >= steps;
 
   // The sheet has no place once the music has stopped: what is left to do is
@@ -310,20 +310,7 @@ export function DanceView({
               <div className="dance-view__clue">
                 {track('large')}
 
-                <div
-                  className={
-                    isGallery ? 'question-view__media question-view__media--gallery' : 'question-view__media'
-                  }
-                  data-image-count={images.length || undefined}
-                >
-                  {images.map((image, i) => (
-                    <figure className="question-view__image" key={`${image.src}-${i}`}>
-                      <img className="question-view__image-frame" src={mediaUrl(image.src)} alt={image.alt} />
-                      <span className="question-view__image-number" aria-hidden="true">
-                        {image.label ?? numericLabel(i)}
-                      </span>
-                    </figure>
-                  ))}
+                <Gallery images={images} layout={question.imageLayout}>
                   {audio ? (
                     <div className="question-view__audio">
                       <span className="question-view__audio-label">Audio clip</span>
@@ -336,7 +323,7 @@ export function DanceView({
                       />
                     </div>
                   ) : null}
-                </div>
+                </Gallery>
 
                 {question.prompt ? <p className="question-view__prompt">{question.prompt}</p> : null}
 
@@ -348,7 +335,7 @@ export function DanceView({
                   aria-live="polite"
                 >
                   <p className="question-view__answer-label">Answer</p>
-                  {pairs.length > 0 ? <MatchPairs pairs={pairs} block="question-view" /> : null}
+                  {pairs.length > 0 ? <MatchPairs pairs={pairs} block="question-view" layout={question.imageLayout} /> : null}
                   {question.answer.text ? (
                     <p className="question-view__answer-text">{question.answer.text}</p>
                   ) : null}

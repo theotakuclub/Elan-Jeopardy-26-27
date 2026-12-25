@@ -272,10 +272,6 @@
   --image-height: clamp(10rem, 46vh, 40rem);
   --image-aspect: 16 / 9;
   --gallery-columns: 4;
-  --gallery-columns-dense: 6;
-  --gallery-image-height: clamp(5rem, 24vh, 24rem);
-  --gallery-image-height-dense: clamp(4rem, 21vh, 18rem);
-  --gallery-aspect: 4 / 3;
   --image-number-size: calc(38 * var(--step));
   --audio-max-width: calc(640 * var(--step));
   --prompt-max-width: 48ch;
@@ -302,7 +298,6 @@
   --count-value-width: 3.5em;
   --delta-width: 4em;
   --pair-chrome-width: calc(144 * var(--step));
-  --pair-image-height: clamp(3rem, 16vh, 11rem);
   --pair-image-width: clamp(5rem, 11vw, 14rem);
   --pair-min-width-mixed: calc(var(--pair-image-width) + var(--pair-chrome-width) + 7rem);
   --pair-min-width-images: calc(2 * var(--pair-image-width) + var(--pair-chrome-width));

@@ -329,12 +329,16 @@
   align-items: center;
 }
 
-/* One picture, in the stack: big, gold-edged, cropped to the frame. */
-.question-view[data-layout='stack'] .question-view__image {
+/* One picture, in the stack: big, gold-edged, cropped to the frame.
+   Scoped away from the gallery: a clue with one picture and a clue with
+   seven share data-layout="stack", and this rule outranked the gallery's
+   own sizing, so every card stretched to the row and cropped what it
+   could not fit. */
+.question-view[data-layout='stack'] .question-view__media:not(.question-view__media--gallery) .question-view__image {
   height: auto;
   aspect-ratio: auto;
 }
-.question-view[data-layout='stack'] img.question-view__image-frame {
+.question-view[data-layout='stack'] .question-view__media:not(.question-view__media--gallery) img.question-view__image-frame {
   width: var(--clue-image-width);
   height: var(--clue-image-height);
   max-width: 100%;
@@ -344,7 +348,9 @@
   box-shadow: var(--shadow-clue);
   background: none;
 }
-.question-view[data-revealed='true'][data-layout='stack'] img.question-view__image-frame {
+.question-view[data-revealed='true'][data-layout='stack']
+  .question-view__media:not(.question-view__media--gallery)
+  img.question-view__image-frame {
   width: var(--clue-image-width-revealed);
   height: var(--clue-image-height-revealed);
 }
@@ -377,16 +383,26 @@
 .question-view__media--gallery {
   max-width: var(--pairs-images-max-width);
 }
-.question-view__media--gallery .question-view__image {
-  height: var(--clue-gallery-height);
-  aspect-ratio: auto;
-  flex: 0 1 calc((100% - 6 * var(--gap-gallery)) / 7);
-  min-width: calc(150 * var(--step));
+
+/* "box": a cream panel per picture, the picture whole on a plain mat. */
+.question-view__media--gallery[data-image-layout='box'] .question-view__image {
+  padding: var(--gallery-box-padding);
+  border: var(--border-width-strong) solid var(--border-answer);
+  border-radius: var(--pair-card-radius);
+  background: var(--surface-answer);
+  box-shadow: var(--shadow-clue);
 }
-.question-view__media--gallery img.question-view__image-frame {
+.question-view__media--gallery[data-image-layout='box'] img.question-view__image-frame {
+  /* The mat: what a picture that does not fill its box sits on, rather
+     than the panel's own cream showing through in two bands. */
+  background: var(--gallery-mat);
+  border-radius: calc(var(--pair-card-radius) - var(--gallery-box-padding));
+}
+
+/* "tall": the card IS the picture, gold-edged and filled. */
+.question-view__media--gallery[data-image-layout='tall'] img.question-view__image-frame {
   width: 100%;
   height: 100%;
-  object-fit: cover;
   border: var(--border-width-strong) solid var(--border-answer);
   border-radius: var(--pair-card-radius);
   background: var(--surface-answer);
@@ -570,6 +586,10 @@
 
 /* A matching answer is the pairs themselves: the card steps out of the way. */
 .question-view[data-answer='pairs'] .question-view__answer {
+  /* Not the plaque a short answer under a picture gets: these ARE the
+     pictures, and fit-content left them shrink-wrapped to a quarter of the
+     screen with the boxes inside shrunk to match. */
+  width: 100%;
   max-width: none;
   padding: 0;
   border: 0;
@@ -639,37 +659,109 @@
   mask: url('../media/arrow-right.svg') center / contain no-repeat;
 }
 
-/* A picture against a phrase: one card each, the letter under the picture. */
+/* A picture against a phrase, or against another picture: one card each,
+   what it matched underneath. Same shape and same number of columns as the
+   question's gallery, so the answer reads as the same screen with the
+   answers filled in. */
 .question-view__pairs[data-kind='mixed'],
 .question-view__pairs[data-kind='images'] {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(190 * var(--step)), 1fr));
+  flex: 1 1 0;
+  min-height: 0;
+  /* The same wrapping line, the same column counts and the same size
+     container as the question's gallery, so the answer reads as that very
+     screen with the answers written in. */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  container-type: size;
   width: 100%;
   max-width: var(--pairs-images-max-width);
-  gap: calc(18 * var(--step));
+  gap: var(--gap-pairs-grid);
 }
+.question-view__pairs[data-count='1'] { --gallery-columns: 1; --gallery-rows: 1; }
+.question-view__pairs[data-count='2'] { --gallery-columns: 2; --gallery-rows: 1; }
+.question-view__pairs[data-count='3'] { --gallery-columns: 3; --gallery-rows: 1; }
+.question-view__pairs[data-count='4'] { --gallery-columns: 4; --gallery-rows: 1; }
+.question-view__pairs[data-count='5'] { --gallery-columns: 5; --gallery-rows: 1; }
+.question-view__pairs[data-count='6'] { --gallery-columns: 6; --gallery-rows: 1; }
+.question-view__pairs[data-count='7'] { --gallery-columns: 4; --gallery-rows: 2; }
+.question-view__pairs[data-count='8'] { --gallery-columns: 4; --gallery-rows: 2; }
+.question-view__pairs[data-count='9'] { --gallery-columns: 5; --gallery-rows: 2; }
+.question-view__pairs[data-count='10'] { --gallery-columns: 5; --gallery-rows: 2; }
+.question-view__pairs[data-count='11'] { --gallery-columns: 6; --gallery-rows: 2; }
+.question-view__pairs[data-count='12'] { --gallery-columns: 6; --gallery-rows: 2; }
+.question-view__pairs[data-count='13'] { --gallery-columns: 5; --gallery-rows: 3; }
+.question-view__pairs[data-count='14'] { --gallery-columns: 5; --gallery-rows: 3; }
+.question-view__pairs[data-count='15'] { --gallery-columns: 5; --gallery-rows: 3; }
+.question-view__pairs[data-count='16'] { --gallery-columns: 6; --gallery-rows: 3; }
+
 .question-view__pairs[data-kind='mixed'] .question-view__pair,
 .question-view__pairs[data-kind='images'] .question-view__pair {
   position: relative;
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  /* justify-self, not `margin: auto`: auto margins switch a grid item off
+     stretch in BOTH axes, and the card then shrank to the width of its
+     caption with the picture inside it collapsed to nothing. */
+  flex: 0 0 auto;
+  width: min(
+    calc((100% - (var(--gallery-columns) - 1) * var(--gap-pairs-grid)) / var(--gallery-columns)),
+    calc(
+      (
+          (100cqh - (var(--gallery-rows) - 1) * var(--gap-pairs-grid)) / var(--gallery-rows) -
+            var(--pair-match-room)
+        ) * 4 / 3
+    ),
+    var(--gallery-box-max)
+  );
   padding: var(--space-2);
   border: var(--border-width-strong) solid var(--border-answer);
   border-radius: var(--pair-card-radius);
   background: var(--surface-answer);
   box-shadow: var(--shadow-clue);
 }
+
+/* The clue picture takes whatever the matched row leaves. */
 .question-view__pairs[data-kind='mixed'] .question-view__pair-side[data-kind='image'],
 .question-view__pairs[data-kind='images'] .question-view__pair-side[data-kind='image'] {
-  display: block;
+  position: relative;
+  display: flex;
+  min-height: 0;
+}
+.question-view__pairs[data-kind='mixed'] .question-view__pair-side[data-role='clue'],
+.question-view__pairs[data-kind='images'] .question-view__pair-side[data-role='clue'] {
+  flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 4 / 3;
 }
 .question-view__pairs[data-kind='mixed'] .question-view__pair-image,
 .question-view__pairs[data-kind='images'] .question-view__pair-image {
   width: 100%;
-  height: var(--pair-card-image-height);
-  object-fit: cover;
+  height: 100%;
+  min-height: 0;
   border-radius: var(--clue-badge-radius);
 }
+
+/* "box": whole pictures on a mat, exactly as the question showed them. */
+.question-view__pairs[data-image-layout='box'] .question-view__pair-image {
+  object-fit: contain;
+  background: var(--gallery-mat);
+}
+/* "tall": the portrait cards the 600 has always had. */
+.question-view__pairs[data-image-layout='tall'] .question-view__pair-side[data-role='clue'] {
+  aspect-ratio: auto;
+  height: var(--pair-card-image-height);
+}
+.question-view__pairs[data-image-layout='tall'] .question-view__pair-image {
+  object-fit: cover;
+}
+
+/* The badge over a picture's top-left corner. Both halves of a pair carry
+   one, and they used to be pinned to the same corner of the same card, so
+   the letter sat on top of the number and hid it. Each is now pinned to its
+   own half. */
 .question-view__pairs[data-kind='mixed'] .question-view__pair-side[data-kind='image'] .question-view__pair-label,
 .question-view__pairs[data-kind='images'] .question-view__pair-side[data-kind='image'] .question-view__pair-label {
   position: absolute;
@@ -687,9 +779,34 @@
   font-size: calc(24 * var(--step));
   font-weight: var(--font-weight-black);
 }
+/* Two pictures to a card need the room for both. */
+.question-view__pairs[data-kind='images'] {
+  --pair-match-room: var(--pair-match-room-images);
+}
+
+/* The matched picture is the smaller, quieter one of the two. */
+.question-view__pairs[data-kind='images'] .question-view__pair-side[data-role='match'] {
+  flex: 0 0 auto;
+  height: var(--pair-match-height);
+  margin-top: var(--space-1);
+}
+.question-view__pairs[data-kind='images'] .question-view__pair-side[data-role='match'] .question-view__pair-image {
+  border: var(--border-width) solid var(--border-answer);
+  box-shadow: var(--glow-match);
+}
+.question-view__pairs[data-kind='images']
+  .question-view__pair-side[data-role='match']
+  .question-view__pair-label {
+  width: var(--match-badge-small);
+  height: var(--match-badge-small);
+  font-size: calc(18 * var(--step));
+}
+
+/* A matched phrase: the letter chip and the name, under the picture. */
 .question-view__pairs[data-kind='mixed'] .question-view__pair-side[data-kind='text'],
 .question-view__pairs[data-kind='images'] .question-view__pair-side[data-kind='text'] {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: var(--gap-panel);
   padding: calc(12 * var(--step)) calc(6 * var(--step)) var(--space-1);
@@ -717,10 +834,16 @@
   line-height: 1.15;
   color: var(--ink-answer);
 }
-/* Two pictures already say which goes with which: no arrow between them. */
-.question-view__pairs[data-kind='mixed'] .question-view__pair-arrow,
-.question-view__pairs[data-kind='images'] .question-view__pair-arrow {
+/* A phrase names itself; two pictures need the arrow to say which way. */
+.question-view__pairs[data-kind='mixed'] .question-view__pair-arrow {
   display: none;
+}
+.question-view__pairs[data-kind='images'] .question-view__pair-arrow {
+  align-self: center;
+  margin-top: calc(2 * var(--step));
+  font-size: calc(20 * var(--step));
+  line-height: 1;
+  color: var(--gold-text);
 }
 
 /* ==========================================================================

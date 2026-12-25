@@ -98,27 +98,136 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 .question-view__image-number { display: none; position: absolute; top: var(--space-2); left: var(--space-2); width: var(--image-number-size); height: var(--image-number-size); align-items: center; justify-content: center; }
 
 /* Gallery modifier: several images, numbered so teams can match them.
-   Each image is as wide as fits N per row AND short enough for two rows. */
-.question-view__media--gallery .question-view__image {
-  height: auto;
-  aspect-ratio: var(--gallery-aspect);
-  flex: 0 1 min(calc((100% - (var(--gallery-columns) - 1) * var(--gap-gallery)) / var(--gallery-columns)), calc(var(--gallery-image-height) * (var(--gallery-aspect))));
+
+   The media row takes what the words leave and no more. It used to size
+   itself from the pictures, which is how a seven-picture clue pushed its own
+   prompt under the header and its lettered options off the bottom. */
+.question-view__media--gallery {
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-gallery-groups);
+  /* The size container. Its own height is settled by the flex line above,
+     so a box inside can be measured against the room the words left —
+     which is the whole point, and the reason this is not on the group:
+     a group sized by its contents cannot also be what its contents are
+     measured against. */
+  container-type: size;
 }
 .question-view__media--gallery .question-view__image-number { display: flex; }
 
-/* ADDED: a dense gallery (8+ pictures, e.g. two sets to match against each
-   other) uses more, shorter columns so it still fits two rows on one screen. */
-.question-view__media[data-image-count="8"],
-.question-view__media[data-image-count="9"],
-.question-view__media[data-image-count="10"],
-.question-view__media[data-image-count="11"],
-.question-view__media[data-image-count="12"],
-.question-view__media[data-image-count="13"],
-.question-view__media[data-image-count="14"],
-.question-view__media[data-image-count="15"],
-.question-view__media[data-image-count="16"] {
-  --gallery-columns: var(--gallery-columns-dense);
-  --gallery-image-height: var(--gallery-image-height-dense);
+/* One set of pictures that share a kind of badge. Numbers take their own
+   row or rows and letters theirs, with a clear gap between the two, so 1
+   sits above A rather than A landing beside 6. A gallery of one kind — the
+   usual case — is a single group and reads as one grid. */
+.question-view__gallery-group {
+  /* Only as tall as its boxes need: the leftover goes outside the groups,
+     not into the gap between them. */
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 100%;
+  /* A wrapping line rather than a grid: a grid leaves an incomplete last
+     row hard against the left, and seven pictures are drawn as four over a
+     CENTRED three. */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: var(--gap-gallery);
+}
+
+/* How many across. Up to six stand in one row; from seven they wrap into
+   two rows and from thirteen into three, because the biggest box is the one
+   with the fewest columns that still fits, and a row of twelve is a row of
+   postage stamps. Every group of a question gets the same count, so the
+   boxes come out the same size and the numbers line up over the letters. */
+.question-view__media--gallery[data-groups="1"] { --gallery-groups: 1; }
+.question-view__media--gallery[data-groups="2"] { --gallery-groups: 2; }
+
+.question-view__gallery-group[data-count="1"] { --gallery-columns: 1; --gallery-rows: 1; }
+.question-view__gallery-group[data-count="2"] { --gallery-columns: 2; --gallery-rows: 1; }
+.question-view__gallery-group[data-count="3"] { --gallery-columns: 3; --gallery-rows: 1; }
+.question-view__gallery-group[data-count="4"] { --gallery-columns: 4; --gallery-rows: 1; }
+.question-view__gallery-group[data-count="5"] { --gallery-columns: 5; --gallery-rows: 1; }
+.question-view__gallery-group[data-count="6"] { --gallery-columns: 6; --gallery-rows: 1; }
+.question-view__gallery-group[data-count="7"] { --gallery-columns: 4; --gallery-rows: 2; }
+.question-view__gallery-group[data-count="8"] { --gallery-columns: 4; --gallery-rows: 2; }
+.question-view__gallery-group[data-count="9"] { --gallery-columns: 5; --gallery-rows: 2; }
+.question-view__gallery-group[data-count="10"] { --gallery-columns: 5; --gallery-rows: 2; }
+.question-view__gallery-group[data-count="11"] { --gallery-columns: 6; --gallery-rows: 2; }
+.question-view__gallery-group[data-count="12"] { --gallery-columns: 6; --gallery-rows: 2; }
+.question-view__gallery-group[data-count="13"] { --gallery-columns: 5; --gallery-rows: 3; }
+.question-view__gallery-group[data-count="14"] { --gallery-columns: 5; --gallery-rows: 3; }
+.question-view__gallery-group[data-count="15"] { --gallery-columns: 5; --gallery-rows: 3; }
+.question-view__gallery-group[data-count="16"] { --gallery-columns: 6; --gallery-rows: 3; }
+
+/* Both layouts put the badge over the top-left corner of the box. */
+.question-view__media--gallery .question-view__image {
+  display: block;
+  height: auto;
+  aspect-ratio: auto;
+  max-width: none;
+}
+
+/* "box": the picture shown WHOLE in a landscape panel, every panel the same
+   size — the largest 4:3 rectangle its share of the grid allows. Pictures
+   come in every shape and a wide screenshot cropped into a tall card loses
+   whatever was written along its bottom. */
+.question-view__media--gallery[data-image-layout="box"] .question-view__image {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* The largest 4:3 rectangle that fits BOTH ways: one column wide, and one
+     row tall. Width drives the box and the ratio gives the height, so the
+     height budget has to come back as a width — which is what the 4/3 is
+     doing in the second term. Clamping the width alone left the 200's boxes
+     standing on end: the column bound first and the height never followed. */
+  flex: 0 0 auto;
+  aspect-ratio: 4 / 3;
+  /* The largest 4:3 box that fits BOTH ways: one column wide, and one row
+     tall once the groups have taken their share of the height. The second
+     term turns a height budget back into a width, which is the only way
+     the ratio survives the clamp — pin the width alone and the 200's boxes
+     stand on end. A definite width is what makes the line wrap where the
+     column count says it should. */
+  width: min(
+    calc(
+      (100% - (var(--gallery-columns) - 1) * var(--gap-gallery)) / var(--gallery-columns)
+    ),
+    calc(
+      (
+          (100cqh - (var(--gallery-groups) - 1) * var(--gap-gallery-groups)) /
+            var(--gallery-groups) - (var(--gallery-rows) - 1) * var(--gap-gallery)
+        ) / var(--gallery-rows) * 4 / 3
+    ),
+    var(--gallery-box-max)
+  );
+}
+.question-view__media--gallery[data-image-layout="box"] img.question-view__image-frame {
+  object-fit: contain;
+}
+
+/* "tall": portrait cards in one row, the picture filling the card. Kept for
+   the clues whose pictures are portrait already and crop well. One row
+   however many there are, and short enough that the row still fits. */
+.question-view__media--gallery[data-image-layout="tall"] .question-view__gallery-group {
+  flex-wrap: nowrap;
+}
+.question-view__media--gallery[data-image-layout="tall"] .question-view__image {
+  flex: 1 1 0;
+  /* The height the 600 has always had, unless the words have left less
+     room than that — which is the whole of the fix here. The group is
+     sized by its contents now, so a plain `max-height: 100%` would have
+     nothing to resolve against; 100cqh is the media row, which does. */
+  height: min(var(--clue-gallery-height), 100cqh);
+  min-width: 0;
+}
+.question-view__media--gallery[data-image-layout="tall"] img.question-view__image-frame {
+  object-fit: cover;
 }
 
 .question-view__audio { display: none; flex-direction: column; gap: var(--space-2); width: 100%; max-width: var(--audio-max-width); padding: var(--space-3) var(--space-4); }
@@ -199,6 +308,13 @@ img.question-view__image-frame { display: block; object-fit: contain; }
    the clue gallery and the option list step out of the way. */
 .question-view[data-answer="pairs"][data-revealed="true"] .question-view__media,
 .question-view[data-answer="pairs"][data-revealed="true"] .question-view__match { display: none; }
+/* …and the pairs take the room the gallery just gave up. Without this the
+   answer block sized itself from its own contents, the grid was left about
+   forty pixels tall, and every card spilled out the bottom of it. */
+.question-view[data-answer="pairs"][data-revealed="true"] .question-view__answer {
+  flex: 1 1 0;
+  min-height: 0;
+}
 
 /* Once the pairs are showing they lay out as a grid, so the answer box is
    allowed to be wider than a line of answer text would be. Before that it is
@@ -206,6 +322,12 @@ img.question-view__image-frame { display: block; object-fit: contain; }
    standard width — widening it there would draw a dashed box across the whole
    screen. */
 .question-view[data-answer="pairs"][data-revealed="true"] .question-view__answer { max-width: var(--answer-max-width-pairs); }
+/* Picture pairs get the gallery's full width: the answer is the same set of
+   boxes, and narrowing it shrank every picture for no reason. */
+.question-view[data-answer="pairs"][data-revealed="true"] .question-view__answer:has(.question-view__pairs[data-kind="mixed"]),
+.question-view[data-answer="pairs"][data-revealed="true"] .question-view__answer:has(.question-view__pairs[data-kind="images"]) {
+  max-width: var(--pairs-images-max-width);
+}
 
 .question-view__pairs {
   display: grid;
@@ -227,7 +349,10 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 .question-view__pair-text { min-width: 0; overflow-wrap: break-word; }
 /* Sized by the token, but allowed to give way rather than spill out of its
    column if the content is ever wider than the track. */
-.question-view__pair-image { flex: 0 1 var(--pair-image-width); height: var(--pair-image-height); width: var(--pair-image-width); min-width: 0; max-width: 100%; object-fit: contain; }
+/* The picture on an answer card fills the frame it is given; the frame is
+   what carries the shape. The old fixed width held every answer picture at
+   a third of its card. */
+.question-view__pair-image { flex: 1 1 auto; width: 100%; height: 100%; min-width: 0; object-fit: contain; }
 .question-view__pair-label { flex-shrink: 0; }
 .question-view__pair-arrow { flex-shrink: 0; }
 

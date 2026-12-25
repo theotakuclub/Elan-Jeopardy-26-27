@@ -10,8 +10,9 @@
  * The component only reports which one the clue calls for; the theme does
  * the placing.
  */
-import { LONG_PROMPT_CHARS, numericLabel, resolvePairs } from '../engine';
+import { LONG_PROMPT_CHARS, resolvePairs } from '../engine';
 import type { Category, QuestionData, Team } from '../engine';
+import { Gallery } from './Gallery';
 import { Gramophone } from './Gramophone';
 import { MatchOptions } from './MatchOptions';
 import { SigningPanel } from './SigningPanel';
@@ -101,7 +102,6 @@ export function QuestionView({
   const answer = question.answer.text ? answerParts(question.answer.text) : null;
   const pairs = resolvePairs(question);
   const audio = question.media?.audio;
-  const isGallery = images.length > 1;
   const promptLength = question.prompt?.length ?? 0;
 
   const layout =
@@ -192,24 +192,13 @@ export function QuestionView({
           />
         ) : (
         <>
-        <div
-          className={isGallery ? 'question-view__media question-view__media--gallery' : 'question-view__media'}
-          data-image-count={images.length || undefined}
-        >
-          {images.map((image, i) => (
-            <figure className="question-view__image" key={`${image.src}-${i}`}>
-              <img className="question-view__image-frame" src={mediaUrl(image.src)} alt={image.alt} />
-              <span className="question-view__image-number" aria-hidden="true">
-                {image.label ?? numericLabel(i)}
-              </span>
-            </figure>
-          ))}
+        <Gallery images={images} layout={question.imageLayout}>
           {audio ? (
             <div className="question-view__audio">
               <Gramophone src={audio.src} autoplay={audio.autoplay} />
             </div>
           ) : null}
-        </div>
+        </Gallery>
 
         {paragraphs.length > 0 ? (
           <div className="question-view__prompt">
@@ -231,7 +220,7 @@ export function QuestionView({
           <p className="question-view__answer-label">
             {pairs.length > 0 ? 'Answer · one point per correct match' : 'Answer'}
           </p>
-          {pairs.length > 0 ? <MatchPairs pairs={pairs} block="question-view" /> : null}
+          {pairs.length > 0 ? <MatchPairs pairs={pairs} block="question-view" layout={question.imageLayout} /> : null}
           {answer ? (
             <p className="question-view__answer-text">
               {answer.title}

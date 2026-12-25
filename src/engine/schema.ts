@@ -171,6 +171,13 @@ export const MatchSchema = z
     }
   });
 
+/**
+ * How a question's pictures are laid out. Two shapes, because the pictures
+ * themselves come in two shapes, and neither one flatters the other.
+ */
+export const ImageLayoutSchema = z.enum(['box', 'tall']);
+export type ImageLayout = z.infer<typeof ImageLayoutSchema>;
+
 const QuestionObject = z
   .object({
     id: slug,
@@ -180,6 +187,14 @@ const QuestionObject = z
     media: MediaSchema.optional(),
     /** Optional two-column list of options to match. */
     match: MatchSchema.optional(),
+    /**
+     * How a gallery of pictures is arranged. "box" gives every picture the
+     * same landscape box and shows it whole; "tall" stands portrait cards in
+     * one row and lets the picture fill them. Pictures differ — a wide
+     * screenshot squeezed into a tall card loses its subtitles — so this is
+     * written per question rather than guessed from the files.
+     */
+    imageLayout: ImageLayoutSchema.default('box'),
     answer: AnswerSchema,
     notes: z.string().optional(),
     /** Supported by the schema but not acted on yet. */
