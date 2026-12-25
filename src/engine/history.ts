@@ -42,6 +42,18 @@ function curioName(state: GameState, curioId: string): string {
   return state.holdings[curioId]?.name ?? curioId.split('-').join(' ');
 }
 
+/**
+ * The curio's name with its article, never doubled. "The Last Dance" already
+ * carries its "the"; the Jester's Mask does not.
+ */
+function withArticle(name: string): string {
+  return /^the\s/i.test(name) ? name : `the ${name}`;
+}
+
+function theCurio(state: GameState, curioId: string): string {
+  return withArticle(curioName(state, curioId));
+}
+
 /** Which teams the action actually moved, and by how much. */
 function moved(prev: GameState, next: GameState): Array<{ teamId: string; amount: number }> {
   const before = new Map(prev.teams.map((t) => [t.id, t.score]));
@@ -80,8 +92,13 @@ export function undoEntry(
     case 'AWARD_POINTS':
       return { label: changes.length ? `Scored ${paid}` : 'Cleared that question’s score' };
 
-    case 'AWARD_DANCE':
-      return { label: changes.length ? `The Last Dance: ${paid}` : 'The Last Dance: no answer' };
+    case 'AWARD_DANCE_STEP': {
+      // Which step it was, counted the way the host sees it: 1 of 4.
+      const step = (prev.dance?.step ?? 0) + 1;
+      const total = prev.dance?.questionIds.length ?? 0;
+      const where = total > 0 ? `question ${step} of ${total}` : 'a question';
+      return { label: changes.length ? `The Last Dance, ${where}: ${paid}` : `The Last Dance, ${where}` };
+    }
 
     case 'TOGGLE_SIGNATURE': {
       const name = nameOf(prev, action.teamId);
@@ -99,21 +116,21 @@ export function undoEntry(
 
     case 'SELL_CURIO':
       return {
-        label: `Sold the ${action.curio.name} to ${nameOf(prev, action.teamId)} for ${action.price}`,
+        label: `Sold ${withArticle(action.curio.name)} to ${nameOf(prev, action.teamId)} for ${action.price}`,
       };
 
     case 'UNSELL_CURIO':
-      return { label: `Took back the sale of the ${curioName(prev, action.curioId)}` };
+      return { label: `Took back the sale of ${theCurio(prev, action.curioId)}` };
 
     case 'USE_CURIO': {
       const holder = prev.holdings[action.curioId]?.teamId;
       const on = action.targetTeamId ? ` on ${nameOf(prev, action.targetTeamId)}` : '';
       const who = holder ? nameOf(prev, holder) : 'A team';
-      return { label: `${who} used the ${curioName(prev, action.curioId)}${on}` };
+      return { label: `${who} used ${theCurio(prev, action.curioId)}${on}` };
     }
 
     case 'UNUSE_CURIO':
-      return { label: `Took back the ${curioName(prev, action.curioId)}` };
+      return { label: `Took back ${theCurio(prev, action.curioId)}` };
 
     // Not collapsed: the adjuster is a dialog the host opens and submits, so
     // two adjusts in a row are two decisions, not one typed in stages.

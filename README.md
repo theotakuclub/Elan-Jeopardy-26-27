@@ -224,20 +224,28 @@ with the manual score adjuster (click a team's score). The save file records
 what the chain moved, so you can see exactly what to put back.
 
 **The Last Dance** — **Use** is only offered when no question is open. Pick a
-partner and a question opens from `public/data/last-dance.json`, played by
-those two teams alone:
+partner, and the pair dances through all **four** questions in
+`public/data/last-dance.json`, played by those two teams alone:
 
 - No signing stage, no contracts, and **no curio effects at all** — the dance
   is off the board, so the Life Orb, Chalice and Saturn do not reach it.
-- Scored as a pair: **Both right** (+500 each), **Both wrong** (−500 each), or
-  **No answer** (nothing). Pick one and the sheet shows what each team will
-  gain or lose; **nothing moves until you press Submit**, as everywhere else.
-  Once submitted it says so, with both teams' new scores. Submitting a
-  different verdict replaces the result rather than paying twice.
-- It does **not** count towards the 25-tile midnight threshold, and Final
-  Jeopardy is unaffected.
-- **Undo use** cancels a dance that has not been scored yet and puts the
-  question back in the pile.
+- Scored a step at a time, as a pair: **Right** pays both +500 and they dance
+  on to the next question; **Wrong** costs both 500 and **the music stops**
+  there, with the remaining questions never asked. There is no third outcome —
+  a pair that says nothing is a wrong answer or a dance you back out of, and
+  the host decides which.
+- A step indicator across the top says where they are: danced steps show what
+  they paid, the one on the floor says *Now*, and the rest wait their turn.
+- **Nothing moves until you press Award the step**, as everywhere else. Awarding
+  the same step again replaces its result rather than paying twice, and **Undo**
+  (top right) takes the last step back whole.
+- All four right is **2,000 each**. The dance then rests on *The final bow*; a
+  misstep rests on *The music stops*. Both show each partner's score before and
+  after, and what the dance paid in total.
+- It does **not** count towards the 25-tile midnight threshold however far the
+  pair gets, and Dessert is unaffected.
+- **Undo use** cancels a dance before its first step is scored. Once a step has
+  paid, the way back is Undo, not calling the music box back.
 
 **Jester's Mask** has no engine rule — the host applies it; **Use** just
 records that it has been spent.

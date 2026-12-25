@@ -4,17 +4,33 @@
       "id": "dance-1",
       "value": 500,
       "type": "text",
-      "prompt": "PLACEHOLDER — replace before the event.\n\nName the two anime that share a director and were released in the same year.",
+      "prompt": "PLACEHOLDER — replace before the event.\n\nDance question 1 of 4. The four real ones go here, in the order they are danced.",
       "answer": { "text": "Placeholder answer" },
-      "notes": "Placeholder. Two teams answer together: both gain 500 or both lose 500."
+      "notes": "Placeholder. Both partners gain 500 for a right answer and dance on."
     },
     {
       "id": "dance-2",
       "value": 500,
       "type": "text",
-      "prompt": "PLACEHOLDER — replace before the event.\n\nWhich two characters share a voice actor across these two series?",
+      "prompt": "PLACEHOLDER — replace before the event.\n\nDance question 2 of 4.",
       "answer": { "text": "Placeholder answer" },
-      "notes": "Placeholder. Two teams answer together: both gain 500 or both lose 500."
+      "notes": "Placeholder. Both partners gain 500 for a right answer and dance on."
+    },
+    {
+      "id": "dance-3",
+      "value": 500,
+      "type": "text",
+      "prompt": "PLACEHOLDER — replace before the event.\n\nDance question 3 of 4.",
+      "answer": { "text": "Placeholder answer" },
+      "notes": "Placeholder. Both partners gain 500 for a right answer and dance on."
+    },
+    {
+      "id": "dance-4",
+      "value": 500,
+      "type": "text",
+      "prompt": "PLACEHOLDER — replace before the event.\n\nDance question 4 of 4. The last step: all four right is 2,000 each.",
+      "answer": { "text": "Placeholder answer" },
+      "notes": "Placeholder. A wrong answer at any step costs both 500 and the music stops."
     }
   ]
 }

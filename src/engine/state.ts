@@ -8,12 +8,21 @@ import { FINAL_CELL_KEY, cellKey } from './cellKey';
 import { saleProblem } from './auction';
 import {
   CURIO_LAST_DANCE,
+  DANCE_QUESTIONS,
   CURIO_LIFE_ORB,
   CURIO_POISONED_CHALICE,
   CURIO_SATURN,
   CURIO_SOUL_CHAIN,
 } from './constants';
-import { curiosLocked, danceAwards, danceKey, soulChainAwards } from './curios';
+import {
+  curiosLocked,
+  danceCurrentQuestionId,
+  danceKey,
+  danceOver,
+  danceStepAwards,
+  danceStepScored,
+  soulChainAwards,
+} from './curios';
 import { settleAwards } from './effects';
 import { canSign, signaturesFor } from './contracts';
 import { betProblems, dessertAwards, dessertReady, offerEligible, revealOrder } from './dessert';
@@ -49,7 +58,6 @@ export function createInitialState(teamCount: number = TEAM_COUNT): GameState {
     chalice: null,
     saturnCell: null,
     dance: null,
-    dancesPlayed: [],
     auctionClosed: false,
     resetConfirmOpen: false,
     history: [],
@@ -424,7 +432,6 @@ function applyAction(state: GameState, action: Action): GameState {
       let teams = state.teams;
       let awards = holding.awards;
       let dance = state.dance;
-      let dancesPlayed = state.dancesPlayed;
       let open = state.open;
 
       if (action.curioId === CURIO_POISONED_CHALICE) {
@@ -460,14 +467,16 @@ function applyAction(state: GameState, action: Action): GameState {
         if (!state.teams.some((t) => t.id === partner)) return state;
         // The floor has to be clear: a dance is not played over a tile.
         if (state.open) return state;
-        const question = action.danceQuestionId;
-        if (!question || state.dancesPlayed.includes(question)) return state;
+        // The curio promises four questions, so four is what it takes — and
+        // no question twice, or a step would overwrite the one before it.
+        const questions = action.danceQuestionIds ?? [];
+        if (questions.length !== DANCE_QUESTIONS) return state;
+        if (new Set(questions).size !== questions.length) return state;
 
-        dance = { partnerTeamId: partner, questionId: question, verdict: null };
-        dancesPlayed = [...state.dancesPlayed, question];
+        dance = { partnerTeamId: partner, questionIds: [...questions], step: 0, results: [] };
         open = {
           kind: 'dance',
-          questionId: question,
+          questionId: questions[0],
           partnerTeamId: partner,
           revealed: false,
           scoringOpen: false,
@@ -481,7 +490,6 @@ function applyAction(state: GameState, action: Action): GameState {
         chalice,
         saturnCell,
         dance,
-        dancesPlayed,
         open,
         holdings: { ...state.holdings, [action.curioId]: { ...holding, used: true, awards } },
       };
@@ -497,7 +505,6 @@ function applyAction(state: GameState, action: Action): GameState {
       let chalice = state.chalice;
       let saturnCell = state.saturnCell;
       let dance = state.dance;
-      let dancesPlayed = state.dancesPlayed;
       let open = state.open;
 
       // The Soul Chain is spent the instant it is used: it levels two scores
@@ -514,12 +521,10 @@ function applyAction(state: GameState, action: Action): GameState {
         saturnCell = null;
       }
       if (action.curioId === CURIO_LAST_DANCE) {
-        // Only before the pair has been scored: afterwards the way back is to
-        // score the dance again.
-        // "Scored" includes a submitted "no answer", which pays nothing and
-        // so leaves no result behind to look for.
-        if (state.dance?.verdict !== null && state.dance !== null) return state;
-        if (state.dance) dancesPlayed = state.dancesPlayed.filter((id) => id !== state.dance?.questionId);
+        // Only before a single step has been scored. Once the pair has taken
+        // points off a question, the way back is Undo, not calling the whole
+        // music box back as though it had never been opened.
+        if (state.dance && state.dance.results.length > 0) return state;
         dance = null;
         if (state.open?.kind === 'dance') open = null;
       }
@@ -538,7 +543,6 @@ function applyAction(state: GameState, action: Action): GameState {
         chalice,
         saturnCell,
         dance,
-        dancesPlayed,
         open,
         holdings: {
           ...state.holdings,
@@ -552,31 +556,55 @@ function applyAction(state: GameState, action: Action): GameState {
       };
     }
 
-    case 'AWARD_DANCE': {
+    case 'AWARD_DANCE_STEP': {
       // A dance is off the board: flat 500 each way, through no pipeline. No
       // contract, Life Orb, Chalice or Saturn touches it.
-      if (state.open?.kind !== 'dance') return state;
+      if (state.open?.kind !== 'dance' || !state.dance) return state;
       const holderId = state.holdings[CURIO_LAST_DANCE]?.teamId;
       if (!holderId) return state;
 
-      const key = danceKey(state.open.questionId);
+      const dance = state.dance;
+      // The step on the floor, which is the only one that can be scored. Once
+      // the music has stopped the last step is still it, so a misheard "wrong"
+      // can be corrected to "right" and the waltz carries on.
+      const questionId = dance.questionIds[dance.step];
+      if (questionId === undefined) return state;
+
+      const key = danceKey(questionId);
       const previous = state.results[key]?.awards;
-      const awards = danceAwards(holderId, state.open.partnerTeamId, action.verdict);
+      const awards = danceStepAwards(holderId, dance.partnerTeamId, action.verdict);
 
       let teams = state.teams;
       if (previous?.length) teams = applyAwards(teams, invertAwards(previous));
       teams = applyAwards(teams, awards);
 
-      const results = { ...state.results };
-      if (awards.length > 0) results[key] = { awards, verdicts: {} };
-      else delete results[key];
+      // Scoring the step again replaces its verdict rather than adding one.
+      const verdicts = [...dance.results];
+      verdicts[dance.step] = action.verdict;
 
       return {
         ...state,
         teams,
-        results,
-        dance: state.dance ? { ...state.dance, verdict: action.verdict } : state.dance,
-        open: { ...state.open, scoringOpen: false, awarded: awards.length > 0 },
+        results: { ...state.results, [key]: { awards, verdicts: {} } },
+        dance: { ...dance, results: verdicts },
+        open: { ...state.open, scoringOpen: false, awarded: true },
+      };
+    }
+
+    case 'NEXT_DANCE_STEP': {
+      // Only forwards, only once the step on the floor has been scored, and
+      // never past a wrong answer — that is where the music stopped.
+      if (state.open?.kind !== 'dance' || !state.dance) return state;
+      if (!danceStepScored(state.dance) || danceOver(state.dance)) return state;
+
+      const dance = { ...state.dance, step: state.dance.step + 1 };
+      const questionId = danceCurrentQuestionId(dance);
+      if (questionId === null) return state;
+
+      return {
+        ...state,
+        dance,
+        open: { ...state.open, questionId, revealed: false, scoringOpen: false, awarded: false },
       };
     }
 

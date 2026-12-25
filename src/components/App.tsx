@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import {
   CURIO_LAST_DANCE,
+  DANCE_QUESTIONS,
   CURIO_LIFE_ORB,
   CURIO_POISONED_CHALICE,
   CURIO_SATURN,
@@ -12,7 +13,6 @@ import {
   contractsLeft,
   curioHeldBy,
   curiosLocked,
-  nextDanceQuestion,
   dessertWinners,
   offerEligible,
   revealOrder,
@@ -21,9 +21,14 @@ import {
   gamePhase,
   isFinalUsed,
   openCellKey,
+  danceComplete,
+  danceEnded,
+  danceOver,
+  danceTotal,
   openVerdicts,
   scoringPlan,
   signaturesFor,
+  undoableLabel,
 } from '../engine';
 import type { Category, QuestionData } from '../engine';
 import { AuctionView } from './AuctionView';
@@ -108,7 +113,9 @@ export function App() {
   const winners = dessertWinners(state);
   const standing = state.teams.filter((t) => !state.folded.includes(t.id));
   const canApply = standing.length > 0 && standing.every((t) => Number.isInteger(state.counts[t.id]));
-  const nextDance = nextDanceQuestion(danceQuestions, state);
+  // The four steps of a dance, in the order last-dance.json lists them.
+  const danceIds = danceQuestions.map((q) => q.id);
+  const danceReady = danceIds.length === DANCE_QUESTIONS;
 
   // What each team bought at the auction, and what it may do with it now.
   const heldCurios = Object.fromEntries(
@@ -203,7 +210,8 @@ export function App() {
       }
 
       if (curio.id === CURIO_LAST_DANCE) {
-        const danced = state.dance?.verdict != null;
+        const steps = state.dance?.results.length ?? 0;
+        const danced = steps > 0;
         return [
           team.id,
           {
@@ -211,17 +219,21 @@ export function App() {
             name: curio.name,
             used,
             usable: true,
-            // Not over a tile, and only while there is a question left to dance.
-            canUse: !locked && !open && nextDance !== null,
+            // Not over a tile, and only with the four questions to dance.
+            canUse: !locked && !open && danceReady,
             reversible: true,
             canUnuse: !danced && !locked,
             lost,
             note: used
-              ? danced
-                ? 'danced'
-                : 'on the floor'
-              : nextDance === null
-                ? 'no dance questions left'
+              ? danceOver(state.dance)
+                ? danceEnded(state.dance)
+                  ? 'the music stopped'
+                  : 'danced all four'
+                : danced
+                  ? `${steps} of ${DANCE_QUESTIONS} danced`
+                  : 'on the floor'
+              : !danceReady
+                ? 'no dance questions to dance'
                 : open
                   ? 'close the question first'
                   : 'pick a partner',
@@ -370,10 +382,18 @@ export function App() {
           partner={dancePartner}
           revealed={open.revealed}
           awarded={open.awarded}
-          current={state.dance?.verdict ?? null}
+          step={state.dance?.step ?? 0}
+          steps={state.dance?.questionIds.length ?? DANCE_QUESTIONS}
+          results={state.dance?.results ?? []}
+          ended={danceEnded(state.dance)}
+          complete={danceComplete(state.dance)}
+          total={danceTotal(state.dance)}
+          undoLabel={undoableLabel(state)}
           onBack={() => dispatch({ type: 'CLOSE_VIEW' })}
           onReveal={() => dispatch({ type: 'REVEAL_ANSWER' })}
-          onScore={(verdict) => dispatch({ type: 'AWARD_DANCE', verdict })}
+          onScore={(verdict) => dispatch({ type: 'AWARD_DANCE_STEP', verdict })}
+          onNextStep={() => dispatch({ type: 'NEXT_DANCE_STEP' })}
+          onUndo={() => dispatch({ type: 'UNDO' })}
         />
       ) : null}
 
@@ -478,7 +498,7 @@ export function App() {
                 type: 'USE_CURIO',
                 curioId: aiming,
                 targetTeamId: aimTarget,
-                danceQuestionId: aiming === CURIO_LAST_DANCE ? (nextDance?.id ?? undefined) : undefined,
+                danceQuestionIds: aiming === CURIO_LAST_DANCE ? danceIds : undefined,
               });
             }
             setAiming(null);

@@ -92,9 +92,12 @@ export const LAST_DANCE_VALUE = 500;
  * mistaken for a tile — by the midnight count or by anything else.
  */
 export const DANCE_KEY_PREFIX = 'dance:';
-/** How many dance questions last-dance.json may hold. */
-export const MIN_DANCE_QUESTIONS = 2;
-export const MAX_DANCE_QUESTIONS = 3;
+/**
+ * How many questions one Last Dance runs through. The curio promises four
+ * 500-point questions, so last-dance.json holds exactly four and a dance is
+ * started with exactly four.
+ */
+export const DANCE_QUESTIONS = 4;
 
 /* ------------------------------------------------------------------------ *
  * Dessert — the Gala's Final Jeopardy.

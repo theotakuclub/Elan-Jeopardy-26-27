@@ -13,6 +13,33 @@ export interface Team {
   score: number;
 }
 
+/** Right or wrong — the dance has no third outcome, as the design draws it. */
+export type DanceVerdict = 'right' | 'wrong';
+
+/**
+ * The Last Dance in progress: two teams waltzing through four 500-point
+ * questions off the board. Each right answer pays both +500 and they dance on;
+ * a wrong one costs both 500 and the music stops.
+ *
+ * Only what the host decided is stored. Whether the step on the floor has been
+ * scored, whether the music has stopped and what the pair is up by are all
+ * worked out from `results` — see curios.ts.
+ */
+export interface Dance {
+  /** The team the holder dragged onto the floor with it. */
+  partnerTeamId: string;
+  /** The four questions, in the order they are danced. */
+  questionIds: string[];
+  /** Which one is on the floor, as an index into questionIds. */
+  step: number;
+  /**
+   * The verdict on each step so far, oldest first. One longer than `step`
+   * once the step on the floor has been scored; scoring it again replaces
+   * that last entry rather than adding another.
+   */
+  results: DanceVerdict[];
+}
+
 /** The validated content of the game, loaded once from /public/data. */
 export interface GameContent {
   categories: Category[];
@@ -42,8 +69,9 @@ export type OpenView =
       awarded: boolean;
     }
   | {
-      /** The Last Dance: two teams, one question, off the board. */
+      /** The Last Dance: two teams, four questions, off the board. */
       kind: 'dance';
+      /** The question on the floor. Follows state.dance.step. */
       questionId: string;
       /** The team the holder dragged onto the floor with it. */
       partnerTeamId: string;
@@ -128,22 +156,10 @@ export interface GameState {
   /** The cell Saturn is bound to, set before that question is revealed. */
   saturnCell: string | null;
   /**
-   * The Last Dance, once it has been cashed in: who was dragged onto the
-   * floor, and which question they are dancing. Kept after the view closes,
-   * so the pair and the result stay on the record.
+   * The Last Dance, once it has been cashed in. Kept after the view closes,
+   * so the pair and every step stay on the record.
    */
-  dance: {
-    partnerTeamId: string;
-    questionId: string;
-    /**
-     * What the host settled on, or null while it is still unscored. Recorded
-     * even when it is "none", because "they said nothing" is a decision the
-     * host made and a blank result cannot express it.
-     */
-    verdict: 'right' | 'wrong' | 'none' | null;
-  } | null;
-  /** Dance questions already danced, so the next one is never a repeat. */
-  dancesPlayed: string[];
+  dance: Dance | null;
   auctionClosed: boolean;
   /** Is the "Reset game" confirmation showing? */
   resetConfirmOpen: boolean;
@@ -196,9 +212,12 @@ export type Action =
   | { type: 'NO_SALE' }
   | { type: 'NEXT_CURIO' }
   | { type: 'PREV_CURIO' }
-  | { type: 'USE_CURIO'; curioId: string; targetTeamId?: string; danceQuestionId?: string }
+  | { type: 'USE_CURIO'; curioId: string; targetTeamId?: string; danceQuestionIds?: string[] }
   | { type: 'UNUSE_CURIO'; curioId: string }
-  | { type: 'AWARD_DANCE'; verdict: 'right' | 'wrong' | 'none' }
+  /** Score the dance step on the floor. Scoring it again replaces the result. */
+  | { type: 'AWARD_DANCE_STEP'; verdict: DanceVerdict }
+  /** On to the next step, once this one is scored and the music plays on. */
+  | { type: 'NEXT_DANCE_STEP' }
   | { type: 'CLOSE_AUCTION' }
   | { type: 'LOAD_SAVE'; state: GameState }
   | { type: 'OPEN_RESET_CONFIRM' }

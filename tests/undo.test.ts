@@ -3,6 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  CURIO_LAST_DANCE,
   CURIO_POISONED_CHALICE,
   HISTORY_LIMIT,
   cellKey,
@@ -19,6 +20,13 @@ const CHALICE: CurioData = {
   name: 'Poisoned Chalice',
   startingBid: 300,
   effect: 'Pick a team; its next correct answer pays half.',
+};
+
+const DANCE: CurioData = {
+  id: CURIO_LAST_DANCE,
+  name: 'The Last Dance',
+  startingBid: 300,
+  effect: 'You and a partner team dance through four 500-point questions off the board.',
 };
 
 const scoreOf = (s: GameState, id: string) => s.teams.find((t) => t.id === id)!.score;
@@ -73,6 +81,19 @@ describe('what is recorded', () => {
 
     state = reducer(state, { type: 'USE_CURIO', curioId: CHALICE.id, targetTeamId: 'team-1' });
     expect(undoableLabel(state)).toBe('Team 3 used the Poisoned Chalice on Team 1');
+  });
+
+  it('does not double the article on a curio whose name carries one', () => {
+    let state = withScores({ 'team-1': 1000, 'team-2': 1000 });
+    state = reducer(state, { type: 'SELL_CURIO', curio: DANCE, teamId: 'team-1', price: 300 });
+    expect(undoableLabel(state)).toBe('Sold The Last Dance to Team 1 for 300');
+    state = reducer(state, {
+      type: 'USE_CURIO',
+      curioId: CURIO_LAST_DANCE,
+      targetTeamId: 'team-2',
+      danceQuestionIds: ['dance-1', 'dance-2', 'dance-3', 'dance-4'],
+    });
+    expect(undoableLabel(state)).toBe('Team 1 used The Last Dance on Team 2');
 
     state = reducer(state, { type: 'ADJUST_SCORE', teamId: 'team-1', amount: -200 });
     expect(undoableLabel(state)).toBe('Adjusted Team 1 by -200');

@@ -10,10 +10,9 @@
  */
 import { z } from 'zod';
 import {
+  DANCE_QUESTIONS,
   LAST_DANCE_VALUE,
   MAX_ANSWER_PARTS,
-  MAX_DANCE_QUESTIONS,
-  MIN_DANCE_QUESTIONS,
   MAX_IMAGES_PER_QUESTION,
   MAX_MATCH_ROWS,
   QUESTIONS_PER_CATEGORY,
@@ -303,10 +302,14 @@ export const FinalQuestionSchema = QuestionObject.extend({
  * when the Last Dance is cashed in. The same shape as a board question, but
  * every one must be worth LAST_DANCE_VALUE — the curio promises that figure,
  * and a question worth anything else would quietly break the promise.
+ *
+ * Exactly DANCE_QUESTIONS of them, in the order they are danced: the curio
+ * promises four steps, and a file with three would run a dance that cannot
+ * finish.
  */
 export const LastDanceFileSchema = z
   .object({
-    questions: z.array(QuestionSchema).min(MIN_DANCE_QUESTIONS).max(MAX_DANCE_QUESTIONS),
+    questions: z.array(QuestionSchema).length(DANCE_QUESTIONS),
   })
   .strict()
   .superRefine((file, ctx) => {

@@ -9,10 +9,15 @@ import {
   completedCount,
   createInitialState,
   curiosLocked,
+  DANCE_QUESTIONS,
+  danceComplete,
+  danceCurrentQuestionId,
+  danceEnded,
   danceKey,
+  danceStepScored,
+  danceTotal,
   deserializeSave,
   gamePhase,
-  nextDanceQuestion,
   reducer,
   serializeSave,
   settleAwards,
@@ -37,7 +42,10 @@ function give(state: GameState, curioId: string, teamId: string): GameState {
 const DANCES: QuestionData[] = [
   { id: 'dance-1', value: 500, type: 'text', prompt: 'One?', answer: { text: 'A' } },
   { id: 'dance-2', value: 500, type: 'text', prompt: 'Two?', answer: { text: 'B' } },
+  { id: 'dance-3', value: 500, type: 'text', prompt: 'Three?', answer: { text: 'C' } },
+  { id: 'dance-4', value: 500, type: 'text', prompt: 'Four?', answer: { text: 'D' } },
 ];
+const DANCE_IDS = DANCES.map((q) => q.id);
 
 /** Put the game in the dessert phase by opening Final Jeopardy. */
 function intoDessert(state: GameState): GameState {
@@ -107,60 +115,116 @@ describe('the Soul Chain', () => {
   });
 });
 
-describe('the Last Dance', () => {
-  function startDance(questionId = 'dance-1'): GameState {
+describe('the Last Dance: four questions, one misstep', () => {
+  function startDance(): GameState {
     const state = give(withScores({ 'team-1': 1000, 'team-2': 1000 }), CURIO_LAST_DANCE, 'team-1');
     return reducer(state, {
       type: 'USE_CURIO',
       curioId: CURIO_LAST_DANCE,
       targetTeamId: 'team-2',
-      danceQuestionId: questionId,
+      danceQuestionIds: DANCE_IDS,
     });
   }
 
-  it('opens the dance view with the pair on the floor', () => {
+  /** Score the step that is up, then step on if the waltz carries on. */
+  function step(state: GameState, verdict: 'right' | 'wrong'): GameState {
+    const scored = reducer(state, { type: 'AWARD_DANCE_STEP', verdict });
+    return reducer(scored, { type: 'NEXT_DANCE_STEP' });
+  }
+
+  it('takes the floor on the first of four', () => {
     const state = startDance();
     expect(state.open).toMatchObject({ kind: 'dance', questionId: 'dance-1', partnerTeamId: 'team-2' });
-    expect(state.dance).toEqual({ partnerTeamId: 'team-2', questionId: 'dance-1', verdict: null });
-    expect(state.dancesPlayed).toEqual(['dance-1']);
+    expect(state.dance).toEqual({ partnerTeamId: 'team-2', questionIds: DANCE_IDS, step: 0, results: [] });
+    expect(danceCurrentQuestionId(state.dance)).toBe('dance-1');
+    expect(DANCE_QUESTIONS).toBe(4);
   });
 
-  it('pays both teams 500 when they are right', () => {
-    let state = reducer(startDance(), { type: 'AWARD_DANCE', verdict: 'right' });
+  it('refuses a dance that is not the promised four questions', () => {
+    const held = give(withScores({ 'team-1': 1000 }), CURIO_LAST_DANCE, 'team-1');
+    for (const ids of [[], ['dance-1'], ['dance-1', 'dance-2', 'dance-3'], ['dance-1', 'dance-1', 'dance-2', 'dance-3']]) {
+      expect(
+        reducer(held, {
+          type: 'USE_CURIO',
+          curioId: CURIO_LAST_DANCE,
+          targetTeamId: 'team-2',
+          danceQuestionIds: ids,
+        }),
+      ).toBe(held);
+    }
+  });
+
+  it('pays both teams 500 a step, and 2,000 each for all four', () => {
+    let state = startDance();
+    for (let i = 0; i < 4; i += 1) {
+      expect(danceCurrentQuestionId(state.dance)).toBe(DANCE_IDS[i]);
+      state = step(state, 'right');
+      expect(scoreOf(state, 'team-1')).toBe(1000 + 500 * (i + 1));
+      expect(scoreOf(state, 'team-2')).toBe(1000 + 500 * (i + 1));
+    }
+    expect(scoreOf(state, 'team-1')).toBe(3000);
+    expect(scoreOf(state, 'team-2')).toBe(3000);
+    expect(state.dance?.results).toEqual(['right', 'right', 'right', 'right']);
+    expect(danceComplete(state.dance)).toBe(true);
+    expect(danceEnded(state.dance)).toBe(false);
+    expect(danceTotal(state.dance)).toBe(2000);
+    expect(danceCurrentQuestionId(state.dance)).toBeNull();
+  });
+
+  it('a wrong answer costs 500 and ends the waltz where it stands', () => {
+    let state = startDance();
+    state = step(state, 'right');
+    state = step(state, 'right');
+    state = reducer(state, { type: 'AWARD_DANCE_STEP', verdict: 'wrong' });
+
     expect(scoreOf(state, 'team-1')).toBe(1500);
     expect(scoreOf(state, 'team-2')).toBe(1500);
-    expect(state.open).toMatchObject({ awarded: true });
+    expect(danceEnded(state.dance)).toBe(true);
+    expect(danceComplete(state.dance)).toBe(false);
+    expect(danceTotal(state.dance)).toBe(500);
+    expect(state.dance?.results).toEqual(['right', 'right', 'wrong']);
+
+    // The music has stopped: there is no stepping on, and no scoring on.
+    expect(reducer(state, { type: 'NEXT_DANCE_STEP' })).toBe(state);
+    const after = reducer(state, { type: 'AWARD_DANCE_STEP', verdict: 'right' });
+    expect(after.dance?.results).toEqual(['right', 'right', 'right']);
+    expect(scoreOf(after, 'team-1')).toBe(2500);
   });
 
-  it('costs both teams 500 when they are wrong', () => {
-    const state = reducer(startDance(), { type: 'AWARD_DANCE', verdict: 'wrong' });
-    expect(scoreOf(state, 'team-1')).toBe(500);
-    expect(scoreOf(state, 'team-2')).toBe(500);
+  it('will not step on until the step in front of it is scored', () => {
+    const state = startDance();
+    expect(danceStepScored(state.dance)).toBe(false);
+    expect(reducer(state, { type: 'NEXT_DANCE_STEP' })).toBe(state);
+
+    const scored = reducer(state, { type: 'AWARD_DANCE_STEP', verdict: 'right' });
+    expect(danceStepScored(scored.dance)).toBe(true);
+    expect(scored.dance?.step).toBe(0);
+    expect(reducer(scored, { type: 'NEXT_DANCE_STEP' }).dance?.step).toBe(1);
   });
 
-  it('leaves both alone on no answer, but records that it was decided', () => {
-    const state = reducer(startDance(), { type: 'AWARD_DANCE', verdict: 'none' });
-    expect(scoreOf(state, 'team-1')).toBe(1000);
-    expect(scoreOf(state, 'team-2')).toBe(1000);
-    expect(state.results[danceKey('dance-1')]).toBeUndefined();
-    // Nothing was paid, so there is no result to find — but the host did
-    // decide, and the sheet has to be able to say so.
-    expect(state.dance?.verdict).toBe('none');
-  });
-
-  it('refuses to cancel a dance already settled as "no answer"', () => {
-    const state = reducer(startDance(), { type: 'AWARD_DANCE', verdict: 'none' });
-    expect(reducer(state, { type: 'UNUSE_CURIO', curioId: CURIO_LAST_DANCE })).toBe(state);
-  });
-
-  it('re-scoring replaces the result instead of paying twice', () => {
-    let state = reducer(startDance(), { type: 'AWARD_DANCE', verdict: 'right' });
+  it('re-scoring the step that is up replaces it instead of paying twice', () => {
+    let state = startDance();
+    state = reducer(state, { type: 'AWARD_DANCE_STEP', verdict: 'right' });
     expect(scoreOf(state, 'team-1')).toBe(1500);
-    state = reducer(state, { type: 'AWARD_DANCE', verdict: 'wrong' });
+    state = reducer(state, { type: 'AWARD_DANCE_STEP', verdict: 'wrong' });
     expect(scoreOf(state, 'team-1')).toBe(500);
     expect(scoreOf(state, 'team-2')).toBe(500);
-    state = reducer(state, { type: 'AWARD_DANCE', verdict: 'none' });
-    expect(scoreOf(state, 'team-1')).toBe(1000);
+    expect(state.dance?.results).toEqual(['wrong']);
+    expect(state.results[danceKey('dance-1')]?.awards).toHaveLength(2);
+  });
+
+  it('keeps every step under its own key, so each is exact', () => {
+    let state = startDance();
+    state = step(state, 'right');
+    state = reducer(state, { type: 'AWARD_DANCE_STEP', verdict: 'wrong' });
+    expect(state.results[danceKey('dance-1')]?.awards).toEqual([
+      { teamId: 'team-1', amount: 500 },
+      { teamId: 'team-2', amount: 500 },
+    ]);
+    expect(state.results[danceKey('dance-2')]?.awards).toEqual([
+      { teamId: 'team-1', amount: -500 },
+      { teamId: 'team-2', amount: -500 },
+    ]);
   });
 
   it('is untouched by the Life Orb, the Chalice and Saturn', () => {
@@ -172,9 +236,9 @@ describe('the Last Dance', () => {
       type: 'USE_CURIO',
       curioId: CURIO_LAST_DANCE,
       targetTeamId: 'team-2',
-      danceQuestionId: 'dance-1',
+      danceQuestionIds: DANCE_IDS,
     });
-    state = reducer(state, { type: 'AWARD_DANCE', verdict: 'right' });
+    state = reducer(state, { type: 'AWARD_DANCE_STEP', verdict: 'right' });
 
     // A plain 500 each: no 1.5x, no recoil, no halving.
     expect(scoreOf(state, 'team-1')).toBe(1500);
@@ -183,10 +247,12 @@ describe('the Last Dance', () => {
     expect(state.chalice?.firedOn).toBeNull();
   });
 
-  it('does not count as a played tile', () => {
-    let state = reducer(startDance(), { type: 'AWARD_DANCE', verdict: 'right' });
+  it('counts as no tile at all, however many steps it runs', () => {
+    let state = startDance();
+    state = step(state, 'right');
+    state = step(state, 'right');
     expect(completedCount(state)).toBe(0);
-    // Even if the key somehow reached `used`, it is filtered out.
+    // Even if a dance key somehow reached `used`, it is filtered out.
     state = { ...state, used: { ...state.used, [danceKey('dance-1')]: true } };
     expect(completedCount(state)).toBe(0);
     expect(gamePhase(state)).toBe('appetizers');
@@ -199,34 +265,31 @@ describe('the Last Dance', () => {
       type: 'USE_CURIO',
       curioId: CURIO_LAST_DANCE,
       targetTeamId: 'team-2',
-      danceQuestionId: 'dance-1',
+      danceQuestionIds: DANCE_IDS,
     });
     expect(after).toBe(state);
   });
 
-  it('offers the next undanced question', () => {
-    const fresh = createInitialState();
-    expect(nextDanceQuestion(DANCES, fresh)?.id).toBe('dance-1');
-    expect(nextDanceQuestion(DANCES, { ...fresh, dancesPlayed: ['dance-1'] })?.id).toBe('dance-2');
-    expect(nextDanceQuestion(DANCES, { ...fresh, dancesPlayed: ['dance-1', 'dance-2'] })).toBeNull();
-  });
-
-  it('UNUSE cancels a dance that has not been scored, and refuses one that has', () => {
+  it('UNUSE cancels a dance before the first step is scored, and refuses one after', () => {
     let state = startDance();
     const cancelled = reducer(state, { type: 'UNUSE_CURIO', curioId: CURIO_LAST_DANCE });
     expect(cancelled.dance).toBeNull();
-    expect(cancelled.dancesPlayed).toEqual([]);
     expect(cancelled.open).toBeNull();
     expect(cancelled.holdings[CURIO_LAST_DANCE].used).toBe(false);
 
-    state = reducer(state, { type: 'AWARD_DANCE', verdict: 'right' });
-    expect(state.dance?.verdict).toBe('right');
+    state = reducer(state, { type: 'AWARD_DANCE_STEP', verdict: 'right' });
     expect(reducer(state, { type: 'UNUSE_CURIO', curioId: CURIO_LAST_DANCE })).toBe(state);
   });
 
+  it('is spent: the music box is used up by the first step', () => {
+    const state = startDance();
+    expect(state.holdings[CURIO_LAST_DANCE].used).toBe(true);
+  });
+
   it('leaves Dessert alone', () => {
-    let state = reducer(startDance(), { type: 'AWARD_DANCE', verdict: 'right' });
-    // The dance has paid both partners: 1500 each.
+    let state = startDance();
+    state = step(state, 'right');
+    // The first step has paid both partners: 1500 each.
     state = reducer(state, { type: 'CLOSE_VIEW' });
     state = reducer(state, { type: 'OPEN_FINAL' });
     state = reducer(state, { type: 'SET_WAGERS', wagers: { 'team-1': 100, 'team-2': 200 } });
@@ -260,7 +323,7 @@ describe('dessert locks every curio', () => {
       type: 'USE_CURIO',
       curioId: CURIO_LAST_DANCE,
       targetTeamId: 'team-2',
-      danceQuestionId: 'dance-1',
+      danceQuestionIds: DANCE_IDS,
     });
     expect(after).toBe(state);
   });
@@ -294,7 +357,7 @@ describe('dessert locks every curio', () => {
 });
 
 describe('the new state survives saving', () => {
-  it('round-trips the dance, the chain deltas and what has been danced', () => {
+  it('round-trips the dance mid-waltz, and the chain deltas', () => {
     let state = give(withScores({ 'team-1': 1000, 'team-2': 2000 }), CURIO_SOUL_CHAIN, 'team-1');
     state = reducer(state, { type: 'USE_CURIO', curioId: CURIO_SOUL_CHAIN, targetTeamId: 'team-2' });
     state = give(state, CURIO_LAST_DANCE, 'team-3');
@@ -303,14 +366,20 @@ describe('the new state survives saving', () => {
       type: 'USE_CURIO',
       curioId: CURIO_LAST_DANCE,
       targetTeamId: 'team-4',
-      danceQuestionId: 'dance-1',
+      danceQuestionIds: DANCE_IDS,
     });
+    state = reducer(state, { type: 'AWARD_DANCE_STEP', verdict: 'right' });
+    state = reducer(state, { type: 'NEXT_DANCE_STEP' });
 
     const file = deserializeSave(serializeSave(state));
     expect(file.ok).toBe(true);
     if (file.ok) {
-      expect(file.state.dance).toEqual({ partnerTeamId: 'team-4', questionId: 'dance-1', verdict: null });
-      expect(file.state.dancesPlayed).toEqual(['dance-1']);
+      expect(file.state.dance).toEqual({
+        partnerTeamId: 'team-4',
+        questionIds: DANCE_IDS,
+        step: 1,
+        results: ['right'],
+      });
       expect(file.state.holdings[CURIO_SOUL_CHAIN].awards).toEqual([
         { teamId: 'team-1', amount: 500 },
         { teamId: 'team-2', amount: -500 },
@@ -321,12 +390,19 @@ describe('the new state survives saving', () => {
   it('reads a save written before any of this as empty', () => {
     const old = { ...toPersisted(createInitialState()) } as unknown as Record<string, unknown>;
     delete old.dance;
-    delete old.dancesPlayed;
     const result = deserializeSave(JSON.stringify(old));
     expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.state.dance).toBeNull();
-      expect(result.state.dancesPlayed).toEqual([]);
-    }
+    if (result.ok) expect(result.state.dance).toBeNull();
+  });
+
+  it('drops a dance written in the old one-question shape', () => {
+    // Before the rule change a dance was { partnerTeamId, questionId, verdict }.
+    // It cannot be stepped through, and a half-understood dance on screen would
+    // be worse than none: the curio is simply not in play when such a save loads.
+    const old = { ...toPersisted(createInitialState()) } as unknown as Record<string, unknown>;
+    old.dance = { partnerTeamId: 'team-2', questionId: 'dance-1', verdict: 'right' };
+    const result = deserializeSave(JSON.stringify(old));
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.state.dance).toBeNull();
   });
 });

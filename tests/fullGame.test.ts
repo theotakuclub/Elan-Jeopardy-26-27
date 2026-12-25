@@ -34,6 +34,10 @@ import {
   contractsLeft,
   createInitialState,
   curiosLocked,
+  danceComplete,
+  danceCurrentQuestionId,
+  danceEnded,
+  danceTotal,
   deserializeSave,
   dessertWinners,
   gamePhase,
@@ -339,22 +343,72 @@ describe('a whole Gala of the Grotesque', () => {
     books.set('team-1', levelled);
     expect(scoresOf(state)).toEqual(books.all());
 
-    // The Last Dance: off the board, flat 500 each way, no curio touches it.
+    // The Last Dance: four questions off the board, flat 500 each way a step,
+    // and no curio touches any of them. Team 2 holds it and drags Team 6 on.
+    const beforeDance = state;
+    const beforeDanceScores = scoresOf(state);
+    const danceIds = dances.map((q) => q.id);
+
     state = reducer(state, {
       type: 'USE_CURIO',
       curioId: CURIO_LAST_DANCE,
       targetTeamId: 'team-6',
-      danceQuestionId: dances[0].id,
+      danceQuestionIds: danceIds,
     });
-    expect(state.open).toMatchObject({ kind: 'dance', questionId: dances[0].id });
-    state = reducer(state, { type: 'REVEAL_ANSWER' });
-    state = reducer(state, { type: 'AWARD_DANCE', verdict: 'right' });
+    expect(state.open).toMatchObject({ kind: 'dance', questionId: danceIds[0] });
+    expect(state.dance).toMatchObject({ partnerTeamId: 'team-6', step: 0, results: [] });
+
+    // Two steps right, then a misstep: the music stops on question 3 of 4.
+    for (const verdict of ['right', 'right', 'wrong'] as const) {
+      expect(danceCurrentQuestionId(state.dance)).toBe(danceIds[state.dance!.step]);
+      state = reducer(state, { type: 'REVEAL_ANSWER' });
+      state = reducer(state, { type: 'AWARD_DANCE_STEP', verdict });
+      books.pay('team-2', verdict === 'right' ? 500 : -500);
+      books.pay('team-6', verdict === 'right' ? 500 : -500);
+      expect(scoresOf(state)).toEqual(books.all());
+      state = reducer(state, { type: 'NEXT_DANCE_STEP' });
+    }
+
+    expect(danceEnded(state.dance)).toBe(true);
+    expect(danceComplete(state.dance)).toBe(false);
+    expect(danceTotal(state.dance)).toBe(500);
+    expect(state.dance?.results).toEqual(['right', 'right', 'wrong']);
+    // The fourth question was never danced, so it paid nothing.
+    expect(state.results[DANCE_KEY_PREFIX + danceIds[3]]).toBeUndefined();
+
     state = reducer(state, { type: 'CLOSE_VIEW' });
-    books.pay('team-2', 500);
-    books.pay('team-6', 500);
-    // A dance is not a tile: it must not drag the board towards Dessert.
+    // A dance is not a tile, however many steps it ran: it must not drag the
+    // board towards Dessert.
     expect(completedCount(state)).toBe(31);
     expect(scoresOf(state)).toEqual(books.all());
+
+    // The other way it can end, danced from the same point in the same game:
+    // all four right is 2,000 each, and the fourth step is the last one.
+    {
+      let perfect = reducer(beforeDance, {
+        type: 'USE_CURIO',
+        curioId: CURIO_LAST_DANCE,
+        targetTeamId: 'team-6',
+        danceQuestionIds: danceIds,
+      });
+      for (let i = 0; i < 4; i += 1) {
+        expect(danceCurrentQuestionId(perfect.dance)).toBe(danceIds[i]);
+        perfect = reducer(perfect, { type: 'AWARD_DANCE_STEP', verdict: 'right' });
+        perfect = reducer(perfect, { type: 'NEXT_DANCE_STEP' });
+      }
+      expect(danceComplete(perfect.dance)).toBe(true);
+      expect(danceEnded(perfect.dance)).toBe(false);
+      expect(danceTotal(perfect.dance)).toBe(2000);
+      expect(danceCurrentQuestionId(perfect.dance)).toBeNull();
+      expect(scoresOf(perfect)).toEqual({
+        ...beforeDanceScores,
+        'team-2': beforeDanceScores['team-2'] + 2000,
+        'team-6': beforeDanceScores['team-6'] + 2000,
+      });
+      // Still no tile, and the music box is spent either way.
+      expect(completedCount(perfect)).toBe(31);
+      expect(perfect.holdings[CURIO_LAST_DANCE].used).toBe(true);
+    }
 
     // The Jester's Mask swaps a place in the buzz order, which happens in the
     // room. All the app records is that Team 8 has spent it.

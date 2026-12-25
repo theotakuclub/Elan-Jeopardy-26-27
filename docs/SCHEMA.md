@@ -390,9 +390,11 @@ what one raise is worth.
 ## `last-dance.json`
 
 The questions played off the board by two teams at once, when the **Last
-Dance** curio is cashed in. The same shape as a board question, with one extra
-rule: **every one is worth exactly 500**, because that is what the curio
-promises. A question worth anything else is rejected at load.
+Dance** curio is cashed in. The same shape as a board question, with two extra
+rules: **every one is worth exactly 500**, because that is what the curio
+promises, and there are **exactly four of them**, because the curio dances
+through all four in the order they are listed. A question worth anything else,
+or a file with three or five, is rejected at load.
 
 ```json
 {
@@ -403,13 +405,18 @@ promises. A question worth anything else is rejected at load.
       "type": "text",
       "prompt": "Name the two anime that share a director.",
       "answer": { "text": "…" },
-      "notes": "Two teams answer together: both gain 500 or both lose 500."
+      "notes": "Step 1 of 4. Both gain 500 and dance on, or both lose 500 and it ends."
     }
   ]
 }
 ```
 
-Two or three questions, so a cancelled dance can be re-danced on a fresh one.
+Exactly four questions, in the order they are danced: the pair answers the
+first, and a right answer sends them on to the second. A wrong answer at any
+step costs both teams 500 and the dance ends there, so the later questions may
+never be seen — they are still required, because the host cannot know in
+advance how far the pair will get.
+
 Ids must be unique within the file. These questions never appear on the board,
 never count towards the 25-tile midnight threshold, and are not affected by
 contracts or curios.

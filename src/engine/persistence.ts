@@ -31,7 +31,6 @@ interface PersistedState {
   chalice: GameState['chalice'];
   saturnCell: string | null;
   dance: GameState['dance'];
-  dancesPlayed: string[];
   auctionClosed: boolean;
 }
 
@@ -60,9 +59,24 @@ export function toPersisted(state: GameState): PersistedState {
     chalice: state.chalice,
     saturnCell: state.saturnCell,
     dance: state.dance,
-    dancesPlayed: state.dancesPlayed,
     auctionClosed: state.auctionClosed,
   };
+}
+
+/**
+ * A dance read back from a file. Before the Last Dance became four questions
+ * it was stored as { partnerTeamId, questionId, verdict }; that cannot be
+ * stepped through, and half a dance on screen would be worse than none, so
+ * such a save loads with the floor empty and the curio simply not in play.
+ */
+function readDance(dance: unknown): GameState['dance'] {
+  if (typeof dance !== 'object' || dance === null) return null;
+  const d = dance as Partial<NonNullable<GameState['dance']>>;
+  if (typeof d.partnerTeamId !== 'string') return null;
+  if (!Array.isArray(d.questionIds) || !d.questionIds.every((id) => typeof id === 'string')) return null;
+  if (typeof d.step !== 'number' || d.step < 0 || d.step >= d.questionIds.length) return null;
+  if (!Array.isArray(d.results) || !d.results.every((r) => r === 'right' || r === 'wrong')) return null;
+  return { partnerTeamId: d.partnerTeamId, questionIds: [...d.questionIds], step: d.step, results: [...d.results] };
 }
 
 function isPersisted(value: unknown): value is PersistedState {
@@ -109,8 +123,7 @@ export function loadState(storage: StorageLike, fallback: GameState = createInit
       auctionIndex: parsed.auctionIndex ?? 0,
       chalice: parsed.chalice ?? null,
       saturnCell: parsed.saturnCell ?? null,
-      dance: parsed.dance ?? null,
-      dancesPlayed: [...(parsed.dancesPlayed ?? [])],
+      dance: readDance(parsed.dance),
       // Saves written before the Gala phases carry no flag; they predate the
       // auction, so it has not happened.
       auctionClosed: parsed.auctionClosed ?? false,
@@ -224,8 +237,7 @@ export function deserializeSave(
       auctionIndex: parsed.auctionIndex ?? 0,
       chalice: parsed.chalice ?? null,
       saturnCell: parsed.saturnCell ?? null,
-      dance: parsed.dance ?? null,
-      dancesPlayed: [...(parsed.dancesPlayed ?? [])],
+      dance: readDance(parsed.dance),
       auctionClosed: parsed.auctionClosed ?? false,
       open: null,
       resetConfirmOpen: false,

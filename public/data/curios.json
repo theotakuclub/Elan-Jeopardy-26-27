@@ -10,7 +10,7 @@
       "id": "the-last-dance",
       "name": "The Last Dance",
       "startingBid": 300,
-      "effect": "You and a partner team play a 500-point question off the board, alone. Right: both +500. Wrong: both −500.",
+      "effect": "You and a partner team dance through four 500-point questions off the board. Each right answer: both +500 and on. A wrong answer: both −500 and the dance ends.",
       "flavour": "The music slows. One by one, the dancers leave the floor, until only two remain beneath the chandeliers, and every eye in the hall is on them. One last turn decides it all: they rise together into glory, or fall together into ruin."
     },
     {

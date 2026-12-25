@@ -71,3 +71,70 @@ unchanged at `index-Dvg6WB6j.css 34.21 kB`.
 **Deferred.** Nothing reads `opened` yet, so a fresh game still opens on the
 board rather than the gate — `OpeningGate.tsx` is M7. The flag, the action and
 the reset choice are all in place and tested underneath it.
+
+---
+
+## 2026-12-25 — M1c: the Last Dance becomes four questions
+
+**The rule change** (guide §6.2, PLAN.md §3.2). One dance now runs all four
+questions in `last-dance.json`, in order. Right pays both partners +500 and
+they dance on; wrong costs both 500 and the music stops there, with the
+remaining questions never asked. All four right is 2,000 each. No third
+outcome — Tanish chose Right and Wrong only.
+
+**Data and schema, in one change.** `DANCE_QUESTIONS = 4` replaces
+`MIN/MAX_DANCE_QUESTIONS`; the Zod schema takes `.length(4)`;
+`schema/last-dance.schema.json` takes `minItems`/`maxItems` 4;
+`public/data/last-dance.json` holds four placeholders shaped like the real
+ones; `docs/SCHEMA.md` and README say why four. `public/data/curios.json`
+carries the new effect text, so the gallery, the lot and the curio box all
+read the new rule from the data.
+
+**Engine.** `state.dance` is now
+`{ partnerTeamId, questionIds, step, results }`. `AWARD_DANCE` is gone;
+`AWARD_DANCE_STEP { verdict }` scores the step on the floor, filing it under
+its own `danceKey(questionId)` so each step is exact and re-scoring the step
+replaces it, and `NEXT_DANCE_STEP` moves on — only once the step is scored,
+and never past a wrong answer.
+
+**Deviation from the plan, deliberate.** PLAN.md §3.2 listed a stored
+`ended: boolean`. It is derived instead (`danceEnded`, `danceComplete`,
+`danceOver`, `danceStepScored`, `danceCurrentQuestionId`, `danceTotal` in
+`curios.ts`). A stored flag would be a second version of the truth, and
+re-scoring a step from wrong to right has to be able to start the music again
+— with a flag that is a thing to remember to reset, and with a derivation it
+is free.
+
+`dancesPlayed` is gone: one dance plays every question, so there is nothing
+left for it to remember. A save holding a dance in the old one-question shape
+loads with the floor empty rather than half a dance nobody can finish —
+`readDance()` in `persistence.ts`, with a test.
+
+**Components.** `DanceView` rebuilt for the four steps: the "Question 2 of 4"
+line, the step indicator (`data-state` per pip: right / wrong / now / ahead /
+skipped), Right and Wrong with their "on to question 3" / "the dance ends"
+notes, *Award the step*, *On to question N*, and the two endings — *The music
+stops* and *The final bow* — each showing both partners' score before and
+after. It carries the **Undo button**, the first screen to do so.
+
+**Browser check.** Driven through the real app in headless Chrome, seeded with
+the curio in Team 1's hand: used it on Team 2, right, right, wrong. Pips read
+`+500 +500 −500 —`, the end panel said "A misstep on question 3 · The music
+stops", both teams 1,000 → 1,500 with "Dance total +500" — the same figures the
+design draws in `Curio-Dance-Ended.jpg`. Undo put the misstep back and the
+waltz carried on. Harness deleted, dev server stopped.
+
+**Fixed on the way.** The Undo label read "used the **The** Last Dance". Labels
+now add the article only when the name does not already carry one, at the sale
+and at the use, with a test.
+
+**Tests** 325 passed (+1). `fullGame.test.ts` plays the dance both ways as the
+brief asks: the game itself dances right-right-wrong, and the same point in the
+same game is danced again, all four right, for 2,000 each. **Build** green, CSS
+unchanged.
+
+**Screens** `Curio-Dance.jpg` and `Curio-Dance-Ended.jpg` read for the state
+they imply, not yet matched visually — the ballroom look is M5.
+
+**Deferred.** All of the dance's new classes are UNSKINNED, logged in
+`docs/THEMING.md`. The four real questions are still to be written.

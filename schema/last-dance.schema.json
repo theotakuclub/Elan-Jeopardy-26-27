@@ -2,18 +2,22 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://elan-jeopardy.local/schema/last-dance.schema.json",
   "title": "The Last Dance questions",
-  "description": "Questions played off the board by two teams at once, when the Last Dance curio is cashed in. The question shape from category.schema.json, but every one is worth exactly 500.",
+  "description": "Questions played off the board by two teams at once, when the Last Dance curio is cashed in. The question shape from category.schema.json, but every one is worth exactly 500, and there are exactly four \u2014 the curio dances through all of them in order, one right answer at a time.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["questions"],
+  "required": [
+    "questions"
+  ],
   "properties": {
     "questions": {
       "type": "array",
-      "minItems": 2,
-      "maxItems": 3,
+      "minItems": 4,
+      "maxItems": 4,
       "items": {
         "allOf": [
-          { "$ref": "https://elan-jeopardy.local/schema/category.schema.json#/$defs/question" },
+          {
+            "$ref": "https://elan-jeopardy.local/schema/category.schema.json#/$defs/question"
+          },
           {
             "type": "object",
             "properties": {
@@ -24,7 +28,8 @@
             }
           }
         ]
-      }
+      },
+      "description": "The four steps of the dance, in the order they are danced."
     }
   }
 }

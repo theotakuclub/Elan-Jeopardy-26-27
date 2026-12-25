@@ -29,3 +29,13 @@ Everything else is listed per milestone in `PLAN.md` §5.
 - **M1b** `ConfirmDialog` takes an optional `choice` prop (one tick box) and the
   Reset confirmation uses it. **M3**: keep the prop when you restyle the dialog;
   the Reset design draws the tick box, and `App.tsx` already feeds it.
+- **M1c** The dance engine is final: `AWARD_DANCE_STEP { verdict }` and
+  `NEXT_DANCE_STEP`, with `danceEnded` / `danceComplete` / `danceOver` /
+  `danceStepScored` / `danceCurrentQuestionId` / `danceTotal` to read it. **M5**:
+  `DanceView.tsx` already renders every state the four screens need —
+  `data-dance-end` on the root tells `Curio-Dance-Ended` from
+  `Curio-Dance-Complete`, `data-state` on `.dance-view__pip` draws the indicator.
+  It is structure only; all of it is yours to skin.
+- **M1c** The Undo button is drawn for the first time, as `.dance-view__undo`
+  with `data-undo="true"`. **M5/M6**: reuse that class and attribute on the curio
+  windows and Dessert steps so one rule skins them all.
