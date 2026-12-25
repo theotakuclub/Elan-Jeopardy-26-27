@@ -602,3 +602,32 @@ the plan says so rather than the code quietly disagreeing with it.
 4. **Two pictures were overruled on the brief's own rules**: the password
    field that leaks a digit count, and the team names on face-down reveal
    cards. Both were raised before being built.
+
+## 16. What M8 changed about this plan
+
+1. **A design pass leaves litter, and the litter lies.** Seven classes, three
+   button names and 27 tokens outlived the code that used them, and
+   `docs/THEMING.md` still described the Dessert screens M6 had replaced. None
+   of it broke anything; all of it would have sent the next person the wrong
+   way. A review pass at the end is not optional — and the cheapest part of it
+   is mechanical: every `var(--x)` matched against every `--x:`, every
+   documented class matched against the markup.
+
+2. **Verify the verifier.** Two of this pass's own checks were wrong before
+   they were right: the token sweep missed the `var(--x, fallback)` form and
+   Prettier's line-wrapped `var(\n --x\n )`, and the screenshot harness had
+   been writing `used: 1` where `isUsed()` tests `=== true`, so `?used=all`
+   had silently done nothing. Both were caught by looking at what the check
+   claimed rather than trusting the number it printed.
+
+3. **Reduced motion is a correctness bug, not a nicety.** A one-shot that
+   finishes on `animationend` never finishes when animations are off, and the
+   overlay it leaves behind eats every click for the rest of the night. Any
+   future one-shot uses `useFinishWithoutMotion()`; there is now one place to
+   get it right.
+
+4. **Fix the layout, not the schema, when the data is allowed to vary.** The
+   auction was drawn for six lots and the schema permits any number. Making
+   the grids give was three lines of CSS; narrowing the schema would have
+   pulled in Zod, the JSON schema, SCHEMA.md, the dummy data and the README.
+   Reach for the schema only when the extra cases are genuinely nonsense.

@@ -1048,6 +1048,11 @@
   gap: var(--gap-panel);
 }
 .signing__name {
+  /* A host-typed name, up to 24 characters: clipped, never spilling. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--font-size-signing-name);
   font-weight: var(--font-weight-bold);
   color: var(--ink);
@@ -1384,6 +1389,11 @@
   box-shadow: var(--ring-award-poison);
 }
 .scoring-panel__name {
+  /* A host-typed name, up to 24 characters: clipped, never spilling. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--font-size-award-name);
   font-weight: var(--font-weight-bold);
   color: var(--ink);

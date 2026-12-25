@@ -19,6 +19,7 @@ import { useEffect, useState } from 'react';
 import { BID_STEP, curioHeldBy, formatScore, holdingOf, parseAmount, saleProblem } from '../engine';
 import type { CurioData, GameState, Team } from '../engine';
 import { mediaUrl } from './paths';
+import { numberWord, numberWordCapitalised } from './words';
 
 type AuctionStage = 'gallery' | 'lot' | 'closing';
 
@@ -68,7 +69,7 @@ export function AuctionView({
     setPriceText('');
   }, [curio.id]);
 
-  // Six lots done is the end of the auction, whatever the host was looking at.
+  // Every lot done is the end of the auction, whatever the host was looking at.
   useEffect(() => {
     if (state.auctionIndex >= curios.length) setStage('closing');
   }, [state.auctionIndex, curios.length]);
@@ -127,10 +128,10 @@ export function AuctionView({
           <span className="auction__eyebrow">Between the courses</span>
           <span className="auction__position">
             {stage === 'gallery'
-              ? `${curios.length === 6 ? 'Six' : curios.length} curios`
+              ? `${numberWordCapitalised(curios.length)} curios`
               : stage === 'closing'
-                ? `All ${curios.length} lots`
-                : `Lot ${index + 1} of ${curios.length}`}
+                ? `All ${numberWord(curios.length)} lots`
+                : `Lot ${numberWord(index + 1)} of ${numberWord(curios.length)}`}
           </span>
         </div>
 
@@ -183,7 +184,7 @@ export function AuctionView({
             <p className="auction__closing-lead">
               {soldCount === 0
                 ? 'Not one curio found an owner. They all leave the game.'
-                : `${soldCount} of ${curios.length} curios found new owners. The points they paid have vanished into the dark.`}
+                : `${numberWordCapitalised(soldCount)} of ${numberWord(curios.length)} curios found new owners. The points they paid have vanished into the dark.`}
             </p>
           </div>
 

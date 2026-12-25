@@ -65,9 +65,7 @@
   --stamp-glow: rgba(255, 60, 80, 0.5);
   --stamp-fleck: #e0414e;
   --gavel-head: #a0602c;
-  --gavel-head-dark: #4a2410;
   --gavel-band: #d9b45e;
-  --gavel-band-light: #fff0b8;
 
   /* --- The ballroom floor: petals ---------------------------------------- */
   --petal-rose: linear-gradient(135deg, #ff5a78, #a3101c);
@@ -94,7 +92,6 @@
   --auction-header-height: calc(120 * var(--step));
   --auction-panel-width: calc(640 * var(--step));
   --auction-lot-art: calc(380 * var(--step));
-  --auction-strip-columns: 6;
   --curio-window-width: calc(1180 * var(--step));
   --curio-window-art: calc(260 * var(--step));
   --curio-target-columns: 4;

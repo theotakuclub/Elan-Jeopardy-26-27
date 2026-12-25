@@ -780,3 +780,119 @@ Three things M4 deliberately left undecided, now ruled on by Tanish.
 **Checked.** 341 tests pass, `tsc -b` and `vite build` green, 0 raw colours
 in `screens/question.css`. The green ring photographed on a poisoned team at
 a true 1920 × 1080.
+
+---
+
+## 2026-12-25 — M8: the review pass, and the numbers nit
+
+The design pass's own review, run over everything M2–M7 left behind. Five
+findings were confirmed and fixed, one was examined and **rejected**, and the
+rest of the pass was dead weight: selectors, tokens and documentation that no
+longer described the code.
+
+**Bugs fixed.**
+
+1. **The Dessert scoring rule drew as a gold slab.** Pressing *Scoring rule*
+   on the felt turned the quiet footer chip into a solid `#d9b45e` block with
+   its own eyebrow unreadable on top of it: `skin.css`'s
+   `.question-view__answer[data-revealed="true"]` block still named
+   `.final-view__answer` and won on specificity. Dessert is out of those three
+   lists now — `screens/dessert.css` draws that chip from scratch. Probed
+   before (`background-color: rgb(217, 180, 94)`) and after
+   (`rgba(0, 0, 0, 0)`, `border-style: none`), and re-shot.
+2. **Two one-shots never finished under reduced motion.** `MidnightStrikes`
+   and `CurtainTransition` ended only on `animationend`, which never fires
+   when `base.css` sets `animation: none !important` — so an invisible overlay
+   and an invisible Skip button swallowed every click for the rest of the
+   night. The probe `OpeningGate` already carried is now the shared
+   `useFinishWithoutMotion()` in `src/components/oneShot.ts`, and all three
+   use it. Verified with Chrome's `--force-prefers-reduced-motion`: midnight
+   completes at once and lands on the auction. `ThanksCurtain` needed no fix —
+   it never auto-dismisses and its way out is always on screen.
+3. **A long team name could spill its row.** Names are host-typed, up to 24
+   characters; `.auction__team-name`, `.auction__score-name`, `.signing__name`
+   and `.scoring-panel__name` now clip with an ellipsis rather than pushing
+   the score off the card.
+4. **The auction was hard-wired to six lots** while `CuriosFileSchema` is
+   `.min(1)` with no maximum. Fixed in the CSS rather than the schema: the
+   gallery is `repeat(auto-fit, minmax(440 * step, 1fr))` — four columns would
+   need 1,832 design px against 1,808 of wall, so six still land as the drawn
+   3 × 2 and a seventh adds a row; the results row is the same trick at 270;
+   the lot ribbon is `grid-auto-flow: column`, one equal column per lot.
+   `--auction-strip-columns` is gone.
+5. **The harness marked cells used with `1`.** `isUsed()` tests `=== true`, so
+   `?used=all` had quietly stopped working. `__o4.html` writes `true` now, and
+   gained `?index=` for the auction.
+
+**Rejected.** The review called `.final-view__header`'s `skin.css` background
+"in none of the Dessert pictures". It is in all of them —
+`Dessert-Bets.jpg`, `Dessert-Counts.jpg` and the rest all draw a dark header
+band, and the probe returns the felt's own `rgb(7, 32, 25)` with a
+`--felt-row-edge` underline. No change made.
+
+**Dead weight removed.** `.final-view__match*`, `__pair*`, `__pairs`,
+`__prompt`, `__category`, `__wager-button` and `__award-button` out of
+`base.css` and `skin.css` (a Dessert clue is a list question — it has no
+matching table and no pairs); `.target`/`.target__sheet` out of
+`parts/dialogs.css` (`TargetDialog` became `CurioWindow` in M5);
+`.auction__buy`, `.auction__nav`, `.adjust-dialog__quick` out of
+`parts/buttons.css` (the real names are `__sell`, `__next`,
+`.adjust__quick-button`); and **27 custom properties** that nothing read,
+including the whole `--color-cell*` / `--color-category` / `--shadow-board`
+bridge block the board stopped using when it moved to `screens/board.css`, and
+`--chip-gold-disc` / `--chip-copper-disc` / `--chip-rim-silver` /
+`--chip-silver`, left over from the engraved-coin attempt this log defers.
+Every token was checked for the `var(--x, fallback)` form before deleting —
+two (`--font-size-question-category`, `--font-size-question-value`) are used
+only that way and were put straight back.
+
+**The numbers nit.** Small numbers are spelled out in prose, in digits
+everywhere the design draws a figure. New `src/components/words.ts`
+(`numberWord`, `numberWordCapitalised`, nought to twelve, anything else
+returns the digits). Wired into `DanceView` ("Question two of four", "Three
+steps right, then a wrong answer"), `AuctionView` ("Six curios", "Lot one of
+six", "All six lots"), `OfferPanel` ("eight teams in the pot"),
+`VerdictPanel` ("Three matches left to hand out") and `ErrorScreen`. Counters
+the design draws as figures — *3 of 8 entered*, *2 contracts left*, *ALL 50
+PLATES ARE CLEARED* — are untouched.
+
+**Two dead hooks dropped.** `data-scoring` on `.dance-view` and `data-petal`
+on each petal: no CSS read either, and the petals are placed and timed by
+`:nth-child`. An attribute nothing reads is a hook that looks live and is not.
+
+**`docs/THEMING.md` brought back in line.** The four stale Dessert sections
+(written before M6 rebuilt the felt) replaced with a pointer to the rebuilt
+rows and a note on what a Dessert clue is *not*; every remaining **UNSKINNED**
+label removed — the signing stage, the Last Dance, the confirmation tick box,
+the aside and the effects row are all dressed; the Last Dance's 31 undocumented
+classes written up in three rows; `data-phase`, `data-dialog`, `data-size`,
+`data-over`, `data-skipped`, `data-drop` and `data-link` added to the attribute
+table; the jester's cards corrected from `data-card` to `data-seat`; the
+`--step` override's **file** named (`tokens/opening.css`, not
+`screens/opening.css`); the claim that screens' rules are always *deleted*
+from `base.css`/`skin.css` softened to what is true; the claim that the type
+scale is fluid `clamp()` replaced with the `--step` scale that actually
+governs it; and the token table pruned of the deleted rows, with
+`--preview-columns` added.
+
+**Checked.** `tsc -b --force` clean, `npx vitest run` 341 passed,
+`vite build` green. 0 inline styles and 0 hex in `src/components/`; 0 raw
+colours in `parts/`, `screens/`, `base.css`, `skin.css`; the only bare `px`
+left are two `max-width: 1100px` media queries and one comment. After the
+deletions, **no custom property is defined and never read, and none is read
+and never defined** (bar the six set inline on an element: `--icon`,
+`--curio-glow`, `--drop-x/y`, `--fleck-x/y`). Screens re-shot at a true
+1920 × 1080 and compared: the curio wall (3 × 2 intact, "SIX CURIOS"), a lot
+on the block (six-column ribbon, "LOT ONE OF SIX"), the closing summary
+("ALL SIX LOTS"), a revealed matching question (pairs grid unharmed by the
+`skin.css` cuts), the jester's Offer ("eight teams in the pot"), the Dessert
+clue with its scoring rule showing (a quiet gold eyebrow, not a slab), the
+counts sheet (eight identical hidden faces), and both Last Dance endings —
+*The music stops* ("A misstep on question one") and *The final bow* ("All
+four questions right · Four answers, four steps, not one misstep").
+
+**Deferred.** `FinalQuestionSchema` still inherits `match` and `answer.pairs`
+from the board question and neither renders. Narrowing it is a schema change
+— Zod, JSON schema, SCHEMA.md, dummy data and README together — and the
+content pass has not happened yet, so it is written down in THEMING.md
+instead: do not put them in `final.json`.

@@ -9,7 +9,11 @@
  *
  * Structure only: every visual decision belongs in src/theme/.
  */
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { useFinishWithoutMotion } from './oneShot';
+
+/** The animation on the root. The end of THIS is the end of the curtain. */
+const CURTAIN_ANIMATION = 'curtain-stage';
 
 interface CurtainTransitionProps {
   /** The small line above the title. */
@@ -23,21 +27,36 @@ interface CurtainTransitionProps {
 }
 
 export function CurtainTransition({ eyebrow, title, lead, onDone }: CurtainTransitionProps) {
+  const root = useRef<HTMLDivElement | null>(null);
+  const fired = useRef(false);
+
+  /** Hand back, once, however the curtain ended. */
+  const finish = useCallback(() => {
+    if (fired.current) return;
+    fired.current = true;
+    onDone();
+  }, [onDone]);
+
   useEffect(() => {
-    const skip = () => onDone();
+    const skip = () => finish();
     window.addEventListener('keydown', skip);
     return () => window.removeEventListener('keydown', skip);
-  }, [onDone]);
+  }, [finish]);
+
+  // Motion switched off means the animation never runs, so animationend
+  // never comes and this screen would sit over the board all night.
+  useFinishWithoutMotion(root, CURTAIN_ANIMATION, finish);
 
   return (
     <div
+      ref={root}
       className="curtain"
       data-look="velvet"
       role="presentation"
-      onClick={onDone}
+      onClick={finish}
       onAnimationEnd={(event) => {
-        if (event.target === event.currentTarget && event.animationName === 'curtain-stage') {
-          onDone();
+        if (event.target === event.currentTarget && event.animationName === CURTAIN_ANIMATION) {
+          finish();
         }
       }}
     >
@@ -53,7 +72,7 @@ export function CurtainTransition({ eyebrow, title, lead, onDone }: CurtainTrans
         <span className="curtain__lead">{lead}</span>
       </div>
 
-      <button type="button" className="curtain__skip" onClick={onDone}>
+      <button type="button" className="curtain__skip" onClick={finish}>
         Skip →
       </button>
     </div>

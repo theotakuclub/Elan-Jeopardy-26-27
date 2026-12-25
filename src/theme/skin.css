@@ -69,8 +69,7 @@ input::placeholder { color: var(--color-placeholder); }
   border-bottom: var(--border-width) solid var(--color-border);
   box-shadow: var(--shadow-overlay-bar);
 }
-.question-view__category,
-.final-view__category {
+.question-view__category {
   font-family: var(--font-display);
   font-size: var(--font-size-header);
   font-weight: var(--font-weight-black);
@@ -100,10 +99,8 @@ input::placeholder { color: var(--color-placeholder); }
 .question-view__close:hover,
 .final-view__close:hover { background: var(--color-secondary-hover); color: var(--color-text); }
 
-/* Secondary buttons: Award points, Enter wagers, Cancel */
+/* Secondary buttons: Award points, Cancel */
 .question-view__award-button,
-.final-view__award-button,
-.final-view__wager-button,
 .scoring-panel__cancel,
 .confirm-dialog__cancel {
   border-color: var(--color-accent);
@@ -111,12 +108,9 @@ input::placeholder { color: var(--color-placeholder); }
   color: var(--color-accent);
 }
 .question-view__award-button:hover,
-.final-view__award-button:hover,
-.final-view__wager-button:hover,
 .scoring-panel__cancel:hover,
 .confirm-dialog__cancel:hover { background: var(--color-secondary-hover); }
-.question-view__award-button[data-awarded="true"],
-.final-view__award-button[data-awarded="true"] { border-color: var(--color-positive); color: var(--color-positive); }
+.question-view__award-button[data-awarded="true"] { border-color: var(--color-positive); color: var(--color-positive); }
 
 /* Primary buttons: Home, Show answer, Submit */
 .question-view__done,
@@ -180,8 +174,7 @@ img.question-view__image-frame {
 .question-view__audio-label { color: var(--color-text-muted); }
 
 /* Prompt */
-.question-view__prompt,
-.final-view__prompt {
+.question-view__prompt {
   font-family: var(--font-clue);
   font-size: var(--font-size-prompt);
   font-weight: var(--font-weight-regular);
@@ -194,27 +187,23 @@ img.question-view__image-frame {
 /* ADDED: a clue carrying a list of options to match needs to be set smaller
    than a one-line clue, or it pushes the answer box off the screen. Such a
    clue always has a list for an answer too, so that shrinks with it. */
-.question-view[data-prompt-length="long"] .question-view__prompt,
-.final-view[data-prompt-length="long"] .final-view__prompt { font-size: var(--font-size-prompt-long); }
+.question-view[data-prompt-length="long"] .question-view__prompt { font-size: var(--font-size-prompt-long); }
 
 /* ADDED: the matching options. The label is the thing teams call out, so it
    carries the accent colour; the option itself reads as clue text. */
-.question-view__match,
-.final-view__match {
+.question-view__match {
   font-family: var(--font-clue);
   font-size: var(--font-size-match);
   line-height: var(--line-height-base);
 }
-.question-view__match-label,
-.final-view__match-label {
+.question-view__match-label {
   color: var(--color-accent);
   font-family: var(--font-display);
   font-weight: var(--font-weight-black);
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
-.question-view__match-text,
-.final-view__match-text { color: var(--color-text); }
+.question-view__match-text { color: var(--color-text); }
 
 /* ADDED: the "collect the bets first" message on Dessert. */
 .final-view__wager-notice {
@@ -224,22 +213,23 @@ img.question-view__image-frame {
   text-wrap: balance;
 }
 
-/* Answer: dashed placeholder while hidden, solid blue once revealed */
-.question-view__answer,
-.final-view__answer {
+/* Answer: dashed placeholder while hidden, solid blue once revealed.
+   Dessert is NOT in these lists. On the felt the answer area is the scoring
+   rule, one quiet chip in the footer row, and screens/dessert.css draws it
+   from scratch; left in, this block won on specificity and turned that chip
+   into a solid gold slab with its own eyebrow unreadable on top of it. */
+.question-view__answer {
   border: var(--border-width-strong) dashed var(--color-border-strong);
   border-radius: var(--radius-lg);
   transition: background-color var(--duration-base) var(--easing);
 }
-.question-view__answer[data-revealed="true"],
-.final-view__answer[data-revealed="true"] {
+.question-view__answer[data-revealed="true"] {
   border-style: solid;
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
-.question-view__answer-text,
-.final-view__answer-text {
+.question-view__answer-text {
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--font-size-answer);
@@ -249,8 +239,7 @@ img.question-view__image-frame {
   text-wrap: balance;
 }
 .question-view__media--gallery ~ .question-view__answer .question-view__answer-text { font-size: var(--font-size-answer-list); line-height: var(--line-height-base); }
-.question-view[data-prompt-length="long"] .question-view__answer-text,
-.final-view[data-prompt-length="long"] .final-view__answer-text { font-size: var(--font-size-answer-list); line-height: var(--line-height-base); }
+.question-view[data-prompt-length="long"] .question-view__answer-text { font-size: var(--font-size-answer-list); line-height: var(--line-height-base); }
 .question-view__answer-label,
 .final-view__answer-label { margin: 0; }
 /* ADDED */
@@ -258,10 +247,8 @@ img.question-view__image-frame {
 
 /* ADDED: the revealed pairs. They sit inside the solid accent answer box, so
    everything here reads on the accent colour. */
-.question-view__pairs,
-.final-view__pairs { font-size: var(--font-size-pair); }
-.question-view__pair-label,
-.final-view__pair-label {
+.question-view__pairs { font-size: var(--font-size-pair); }
+.question-view__pair-label {
   font-family: var(--font-display);
   font-size: var(--font-size-pair);
   font-weight: var(--font-weight-black);
@@ -269,16 +256,13 @@ img.question-view__image-frame {
   min-width: var(--match-label-width);
   text-align: end;
 }
-.question-view__pair-text,
-.final-view__pair-text {
+.question-view__pair-text {
   font-family: var(--font-display);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
 }
-.question-view__pair-arrow,
-.final-view__pair-arrow { font-size: var(--font-size-pair-arrow); opacity: var(--opacity-disabled); }
-.question-view__pair-image,
-.final-view__pair-image {
+.question-view__pair-arrow { font-size: var(--font-size-pair-arrow); opacity: var(--opacity-disabled); }
+.question-view__pair-image {
   border: var(--border-width) solid var(--color-on-accent);
   border-radius: var(--radius-sm);
   background: var(--color-surface);

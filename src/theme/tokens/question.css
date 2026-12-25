@@ -23,9 +23,7 @@
 
   /* Fire, embers and the sigil. The Deal is the only screen that burns. */
   --ember-100: #ffd27a;
-  --ember-300: #ffb04a;
   --ember-700: #8e2414;
-  --sigil-red: #c0221a;
   --hell-card: linear-gradient(160deg, #241010 0%, #140707 100%);
   --hell-card-signed: linear-gradient(160deg, #6a140c 0%, #3a0806 60%, #220404 100%);
   --hell-sign-fill: linear-gradient(160deg, #ffb04a 0%, #e0521a 55%, #a3170f 100%);
@@ -96,7 +94,6 @@
 
   /* --- The gallery, numbered --------------------------------------------- */
   --clue-gallery-height: calc(270 * var(--step));
-  --clue-gallery-height-dense: calc(220 * var(--step));
   --clue-badge-size: calc(46 * var(--step));
   --clue-badge-radius: calc(10 * var(--step));
   --clue-badge-offset: calc(-6 * var(--step));
@@ -143,7 +140,6 @@
   /* --- The Deal with the Devil -------------------------------------------- */
   --sigil-size: calc(260 * var(--step));
   --sigil-scroll-width: calc(130 * var(--step));
-  --sigil-scroll-height: calc(118 * var(--step));
   --font-size-hell-title: calc(76 * var(--step));
   --signing-max-width: calc(1480 * var(--step));
   --signing-gap: calc(22 * var(--step));
@@ -167,7 +163,6 @@
   --duration-hell-spin: 120s;
   --duration-hell-spin-rev: 80s;
   --duration-hell-burn: 1.6s;
-  --duration-gramophone-spin: 1.8s;
   --duration-gramophone-bar: 0.9s;
   --duration-gramophone-note: 4.2s;
 
@@ -183,7 +178,6 @@
   --award-row-radius: calc(16 * var(--step));
   --award-row-pad-block: calc(18 * var(--step));
   --award-row-pad-inline: calc(20 * var(--step));
-  --award-row-gap: calc(16 * var(--step));
   --font-size-award-name: calc(22 * var(--step));
   --font-size-award-score: calc(24 * var(--step));
   --font-size-award-delta: calc(30 * var(--step));

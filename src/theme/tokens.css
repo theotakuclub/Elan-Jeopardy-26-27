@@ -47,7 +47,6 @@
   --gold-900: #5c4410;
   --gold-gradient-day: linear-gradient(160deg, #c39a36 0%, #a77c1c 45%, #8a6210 100%);
   --gold-gradient-night: linear-gradient(160deg, #e3c06a 0%, #d9b45e 45%, #a77c22 100%);
-  --gold-gradient-button: linear-gradient(170deg, #f0cf74 0%, #d9b45e 46%, #b08a2c 100%);
   --gold-shimmer: linear-gradient(
     100deg,
     #8f6614 0%, #b8892a 30%, #d4a943 44%, #f0cf74 50%, #d4a943 56%, #b8892a 70%, #8f6614 100%
@@ -77,7 +76,6 @@
   --wine-600: #2c1518;
   --wine-500: #33121a;
   --wine-400: #3a1c20;
-  --wine-300: #3b1316;
   --wine-250: #4a2228;
   --wine-200: #5e1d24;
   --wine-150: #561c21;
@@ -242,7 +240,6 @@
   --space-page: calc(12 * var(--step));
   --space-frame-block: calc(18 * var(--step));
   --space-frame-inline: calc(56 * var(--step));
-  --space-board-frame: 0px;
   --gap-board: calc(14 * var(--step));
   --gap-panel: calc(10 * var(--step));
   --gap-question: calc(16 * var(--step));
@@ -402,7 +399,6 @@
 
   --backdrop: rgba(28, 20, 8, 0.66);
   --focus: var(--brown-900);
-  --focus-on-accent: var(--gold-100);
 
   --shadow-tile: 0 3px 10px rgba(138, 106, 28, 0.16);
   --shadow-tile-hover: 0 10px 22px rgba(138, 106, 28, 0.28);
@@ -411,7 +407,6 @@
   --shadow-button: 0 2px 6px rgba(138, 106, 28, 0.12);
   --shadow-dialog: 0 24px 64px rgba(60, 42, 8, 0.35);
   --shadow-sheet: 0 -8px 32px rgba(90, 64, 10, 0.25);
-  --shadow-text-cell: none;
 
   /* The board's own furniture: header, team cards, curios, save chip. */
   --border-team: var(--ivory-650);
@@ -495,7 +490,6 @@
 
   --backdrop: rgba(6, 2, 3, 0.72);
   --focus: var(--gold-400);
-  --focus-on-accent: var(--wine-900);
 
   --shadow-tile: inset 0 0 18px rgba(150, 30, 40, 0.35), 0 3px 10px rgba(0, 0, 0, 0.5);
   --shadow-tile-hover: inset 0 0 22px rgba(190, 40, 52, 0.45), 0 10px 24px rgba(0, 0, 0, 0.6);
@@ -504,7 +498,6 @@
   --shadow-button: 0 2px 8px rgba(0, 0, 0, 0.45);
   --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.7);
   --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.6);
-  --shadow-text-cell: none;
 
   --border-team: var(--wine-125);
   --surface-curio: radial-gradient(circle, #3a1418 0%, #1f0c0e 100%);
@@ -582,7 +575,6 @@
 
   --backdrop: rgba(4, 1, 2, 0.8);
   --focus: var(--ember-500);
-  --focus-on-accent: var(--hell-900);
 
   --shadow-tile: 0 3px 10px rgba(0, 0, 0, 0.6);
   --shadow-tile-hover: 0 10px 24px rgba(226, 86, 28, 0.35);
@@ -591,7 +583,6 @@
   --shadow-button: 0 2px 10px rgba(226, 86, 28, 0.3);
   --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.8);
   --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.7);
-  --shadow-text-cell: none;
 }
 
 /* --- Velvet: the Midnight Auction, the curtains, the curio screens. ------ */
@@ -642,7 +633,6 @@
 
   --backdrop: rgba(8, 2, 4, 0.78);
   --focus: var(--gold-400);
-  --focus-on-accent: var(--wine-950);
 
   --shadow-tile: 0 3px 10px rgba(0, 0, 0, 0.55);
   --shadow-tile-hover: 0 10px 24px rgba(0, 0, 0, 0.65);
@@ -651,7 +641,6 @@
   --shadow-button: 0 2px 8px rgba(0, 0, 0, 0.5);
   --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.75);
   --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.65);
-  --shadow-text-cell: none;
 }
 
 /* --- Ballroom: the Last Dance. Velvet, turned towards dark rose. --------- */
@@ -702,7 +691,6 @@
 
   --backdrop: rgba(14, 3, 8, 0.78);
   --focus: var(--gold-400);
-  --focus-on-accent: #1a0610;
 
   --shadow-tile: 0 3px 10px rgba(0, 0, 0, 0.55);
   --shadow-tile-hover: 0 10px 24px rgba(0, 0, 0, 0.65);
@@ -711,7 +699,6 @@
   --shadow-button: 0 2px 8px rgba(0, 0, 0, 0.5);
   --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.75);
   --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.65);
-  --shadow-text-cell: none;
 }
 
 /* --- Felt: Dessert, at the jester's card table. -------------------------- */
@@ -762,7 +749,6 @@
 
   --backdrop: rgba(3, 14, 11, 0.78);
   --focus: var(--gold-400);
-  --focus-on-accent: var(--felt-900);
 
   --shadow-tile: 0 8px 20px rgba(0, 0, 0, 0.45);
   --shadow-tile-hover: 0 14px 28px rgba(0, 0, 0, 0.5);
@@ -771,7 +757,6 @@
   --shadow-button: 0 2px 8px rgba(0, 0, 0, 0.4);
   --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.6);
   --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.55);
-  --shadow-text-cell: none;
 }
 
 /* --- Castle: the opening gate. ------------------------------------------- */
@@ -822,7 +807,6 @@
 
   --backdrop: rgba(2, 3, 4, 0.8);
   --focus: var(--gold-400);
-  --focus-on-accent: var(--stone-900);
 
   --shadow-tile: 0 3px 10px rgba(0, 0, 0, 0.6);
   --shadow-tile-hover: 0 10px 24px rgba(0, 0, 0, 0.7);
@@ -831,7 +815,6 @@
   --shadow-button: 0 2px 8px rgba(0, 0, 0, 0.5);
   --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.8);
   --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.7);
-  --shadow-text-cell: none;
 }
 
 /* ==========================================================================
@@ -856,17 +839,10 @@
 
   --color-surface: var(--surface-panel);
   --color-surface-raised: var(--surface-raised);
-  --color-board-frame: transparent;
   --color-border: var(--border-soft);
   --color-border-strong: var(--border-gold);
   --color-backdrop: var(--backdrop);
 
-  --color-category: var(--surface-category);
-  --color-cell: var(--surface-tile);
-  --color-cell-hover: var(--surface-tile-hover);
-  --color-cell-text: var(--ink-tile);
-  --color-cell-used: var(--surface-tile-back);
-  --color-cell-used-text: var(--ink-tile-back);
 
   --color-text: var(--ink);
   --color-text-muted: var(--ink-muted);
@@ -881,12 +857,9 @@
 
   --color-secondary-hover: var(--surface-raised);
   --color-focus: var(--focus);
-  --color-focus-on-accent: var(--focus-on-accent);
   --color-input-bg: var(--surface-input);
   --color-media-bg: var(--surface-media);
 
-  --shadow-board: none;
-  --shadow-cell: var(--shadow-tile-inset);
   --shadow-overlay-bar: var(--shadow-button);
 }
 

@@ -29,6 +29,7 @@ import type { KeyboardEvent } from 'react';
 import type { Team } from '../engine';
 import { createTeams } from '../engine';
 import { mediaUrl } from './paths';
+import { useFinishWithoutMotion } from './oneShot';
 
 /** Where the host is standing. Not game state, and never saved. */
 type Stage = 'gate' | 'names' | 'opening';
@@ -46,11 +47,6 @@ const NAME_MAX = 24;
  * them, and how a browser running no animation at all is recognised.
  */
 const GATES_ANIMATION = 'opening-stage';
-
-/** The keyframes name of a running animation, if it has one. */
-function animationNameOf(animation: Animation): string | undefined {
-  return (animation as { animationName?: string }).animationName;
-}
 
 export interface OpeningGateProps {
   /** The eight tables as the engine has them now. */
@@ -108,24 +104,11 @@ export function OpeningGate({ teams, onRename, onOpen }: OpeningGateProps) {
     return () => window.removeEventListener('keydown', skip);
   }, [stage, finish]);
 
-  // The gates ending is an `animationend` on the root, handled below. But a
+  // The gates ending is an `animationend` on the root, handled below — but a
   // browser with motion switched off never starts the animation and so never
-  // ends it: the theme has already rested every piece on its finished look,
-  // the gates are open, and waiting for an event that cannot come would hang
-  // the evening at a blank screen. So: no animation on the root means there
-  // is nothing to watch, and the gates are open on the spot.
-  //
-  // getAnimations() flushes pending style changes first, so this sees the
-  // animation the stage has just asked for. It is asked for BY NAME: the
-  // same query also returns CSS transitions, and reduced motion leaves those
-  // running at 1ms, so counting what comes back would never reach zero.
-  useEffect(() => {
-    if (stage !== 'opening') return;
-    const el = root.current;
-    if (!el || typeof el.getAnimations !== 'function') return;
-    const gates = el.getAnimations().some((a) => animationNameOf(a) === GATES_ANIMATION);
-    if (!gates) finish();
-  }, [stage, finish]);
+  // ends it. Midnight and the velvet have the same problem and the same
+  // answer; it lives in oneShot.ts now.
+  useFinishWithoutMotion(root, GATES_ANIMATION, finish, stage === 'opening');
 
   const onFieldKeyDown = (event: KeyboardEvent<HTMLInputElement>, index: number) => {
     if (event.key === 'Enter') {

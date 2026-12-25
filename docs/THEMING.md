@@ -32,8 +32,14 @@ src/theme/
 redrawn part wins over the rule it replaces, and `screens/` last, because a
 screen's own file is the final word on the screen it draws.
 
-A screen that has moved to `screens/` has had its rules **deleted** from
-`base.css` and `skin.css`, not overridden. Look there first.
+A screen that has moved to `screens/` takes its rules **out** of `base.css` and
+`skin.css` wherever they were that screen's alone — the Dessert felt and the
+question flow both had theirs cut rather than overridden, which is why
+`.final-view__answer` is no longer in `skin.css`'s answer block. What stays
+behind is the shared scaffolding those two files still give every screen
+(layout for `.final-view__header`, `__body`, `__answer`; the question overlay's
+own skin). So: **read the screen's file first, then check `base.css` and
+`skin.css` for anything it did not redraw.**
 
 Everything but `tokens.css` and `tokens/` reads `var(--…)` and nothing else. A
 raw hex code or a pixel value anywhere else is a bug — including in
@@ -123,12 +129,15 @@ It has to be a **length**. CSS cannot divide a length by a length to get a
 number, so a ratio like `min(1, 100vw / 1920)` is invalid and silently takes
 every size that uses it down with it.
 
-**One place redefines `--step`: `.opening__scene`.** The castle gate is a
+**One place redefines `--step`: `.opening__scene`, in
+`src/theme/tokens/opening.css`.** The castle gate is a
 drawn picture rather than a laid-out screen — the arch, the doors, the sconces
 and the flames are one assembly, and it has to stay the same assembly at
 1366 × 768 as at 1920 × 1080. So the scene sets its own `--step` from its own
-box and every piece inside is written against that. Nothing else in the theme
-may do this: if you find a second override, one of them is a bug.
+box and every piece inside is written against that. The scene's own geometry
+tokens are declared in that same block rather than on `:root`, because a token
+written on `:root` in terms of `--step` freezes at `:root`'s step. Nothing else
+in the theme may do this: if you find a second override, one of them is a bug.
 
 ---
 
@@ -287,66 +296,24 @@ There is no Dessert button on the board. Dessert is reached from the
 ### Dessert overlay
 
 Six steps at the jester's table, one `data-stage` each: `wager`, `offer`,
-`clue`, `jester`, `counts`, `results`. Mirrors the question overlay for
-`.final-view`, `.final-view__header`, `__close`, `__heading`, `__label`,
-`__category`, `__actions`, `__award-button`, `__done`, `__body`, `__answer`,
-`__reveal-button`, `__answer-label`, `__answer-text`.
+`clue`, `jester`, `counts`, `results`. **M6 rebuilt all of it**, so the class
+lists live with the other rebuilt screens, under *Added screens*:
+`.final-view__*`, `.offer__*`, `.jester-hand__*`, `.dessert-results__*`,
+`.dessert-winner__*`, `.thanks__*` and the `.scoring-panel__*` additions.
 
-| Class | Element |
-| --- | --- |
-| `.final-view__steps`, `__step`, `__step-button` **(added, UNSKINNED)** | The step bar across the top. `__step` carries `data-state`; `__steps` carries `data-step` with the step the host is on. A step ahead is a `disabled` button, because the bar only walks backwards. |
-| `.final-view__undo` **(added, UNSKINNED)** | Undo, top right of every step. Carries `data-undo`. |
-| `.final-view__footer` **(added, UNSKINNED)** | The row of actions along the bottom: Edit bets, the step's own forward button, Settle, Home. |
-| `.final-view__advance` **(added, UNSKINNED)** | The forward button, which says where it goes: "Time is up · the jester's hand" on the clue, "Count the anime" on the jester's hand. Only one is ever on screen. |
-| `.final-view__prompts`, `__prompt-card`, `__prompt-letter`, `__prompt-label`, `__prompt-text` **(added, UNSKINNED)** | The three cards the jester deals, shown on `clue` alone. `__prompts` carries `data-count` and each card `data-card` (`A`, `B`, `C`), so the suits can differ. |
-| `.final-view__pot`, `__pot-label`, `__pot-amount` **(added, UNSKINNED)** | Every standing team's bet added up, beside the cards. |
-| `.final-view__rules`, `__rule` **(added, UNSKINNED)** | The three reminders along the bottom of the clue: romaji or English, sequels count once, the jester's list costs 1. |
-| `.final-view__wager-button` **(added)** | "Enter bets" / "Edit bets". |
-| `.final-view__wager-notice` **(added)** | The message shown while the bets are still being collected, in place of the clue. Shown on the bet stage alone. |
-| `.final-view__match`, `__match-group`, `__match-item`, `__match-label`, `__match-text` **(added)** | As the question overlay's, for a Dessert matching clue. Hidden during the bet and Offer stages along with the clue. |
-| `.final-view__pairs`, `__pair`, `__pair-side`, `__pair-label`, `__pair-image`, `__pair-text`, `__pair-arrow` **(added)** | As the question overlay's. |
-| `.final-view__award-button` | Reused for "Settle the table" / "Settled". Dessert is settled from the counts, so the button runs the settlement rather than opening a sheet. Shown on the counts and reveal steps, and disabled until every standing team has a count. |
+Two things worth knowing before you read those rows:
 
-### The jester's hand
-
-Shown inside the Dessert overlay on `data-stage="jester"`: the sealed list,
-opened. Its content is `final.json`'s `obviousList`, never hard-coded.
-
-| Class | Element |
-| --- | --- |
-| `.jester-hand`, `__title`, `__lead` **(added, UNSKINNED)** | The step and its two lines of copy. |
-| `.jester-hand__cards`, `__card`, `__number`, `__name`, `__cost` **(added, UNSKINNED)** | One card per title, numbered, each showing the −1 it costs. `__cards` carries `data-count`, so a list of six and a list of twenty can be laid out differently. |
-| `.jester-hand__rule`, `__rule-label` **(added, UNSKINNED)** | The line along the bottom restating what the list does. |
-| `.jester-hand__count` **(added, UNSKINNED)** | **Count the anime →**, on to the counts. |
-
-### The jester's Offer
-
-Shown inside the Dessert overlay on `data-stage="offer"`. One row per team; the
-bottom three (ties included) are the ones that may fold.
-
-| Class | Element |
-| --- | --- |
-| `.offer` **(added)** | The Offer block. |
-| `.offer__lead` **(added)** | The line explaining who is being offered a way out. |
-| `.offer__teams` / `__team` **(added)** | The list, and one team in it. The row carries `data-offer-eligible` and `data-folded`. |
-| `.offer__name` / `__score` / `__bet` **(added)** | The team's name, its score (carrying `data-negative`) and what it bet. |
-| `.offer__state` **(added)** | The fold toggle for an eligible team, or the word standing in for it. |
-| `.offer__footer` / `__summary` / `__close` **(added)** | How many have folded, and **Close the Offer**. |
-
-### Dessert results
-
-Shown inside the Dessert overlay on `data-stage="results"`, after Apply.
-
-| Class | Element |
-| --- | --- |
-| `.dessert-results` **(added)** | The results block. Carries `data-revealed`: the number face up, or `all`. |
-| `.dessert-results__lead` **(added)** | The line above the list. |
-| `.dessert-results__list` / `__row` **(added)** | The standing teams, lowest count first. A row carries `data-revealed` (`true` / `false`) and, once it is face up and has won, `data-winner`. A row that is not face up shows `—` and `? titles` in place of its name and count. |
-| `.dessert-results__name` / `__count` / `__bet` / `__score` **(added)** | The team, its count, its bet and the score it ends on. |
-| `.dessert-results__delta` **(added)** | What the settlement moved for that team. Carries `data-negative`. Only shown once every team is face up. |
-| `.dessert-results__verdict` **(added)** | The closing line, once every team is out: who takes it, or who shares it. |
-| `.dessert-results__folded` **(added)** | The folded teams, listed apart: they took the Offer and are untouched. |
-| `.dessert-results__next` **(added)** | **Reveal next**: turns one more team over. |
+- The felt shares only `.final-view`, `__header`, `__close`, `__heading`,
+  `__label`, `__done`, `__body`, `__answer`, `__answer-label`,
+  `__answer-text` and `__reveal-button` with the question overlay. Everything
+  else on the felt is its own.
+- A Dessert clue is a **list** question — name as many anime as fit the
+  prompt. It has no matching table and no pairs, so the `.final-view__match*`,
+  `.final-view__pair*`, `.final-view__prompt`, `.final-view__category`,
+  `.final-view__wager-button` and `.final-view__award-button` rules that older
+  copies of this file listed have all been deleted. `FinalQuestionSchema` still
+  *accepts* `match` and `answer.pairs` because it extends the board question;
+  **neither renders**, so do not put them in `final.json`.
 
 ### Scoring sheet
 
@@ -414,20 +381,19 @@ None of these exist in the mockup; they are built from the same tokens.
 | Class | Element |
 | --- | --- |
 | `.confirm-dialog`, `__sheet`, `__title`, `__text`, `__actions`, `__cancel`, `__confirm` | The "Reset the game?" confirmation, the adjust-a-score box and the "that save could not be loaded" message. `__confirm` carries `data-adjust` on the adjust box, where the action is not destructive and so reads as the accent rather than the warning colour. |
-| `.confirm-dialog__choice`, `__choice-input`, `__choice-label` **(added, UNSKINNED)** | One tick box inside a confirmation, for a choice made with it. Only the Reset confirmation has one today: *Start again from the castle gate*. The `<label>` wraps both, so the whole row is clickable. |
+| `.confirm-dialog__choice`, `__choice-input`, `__choice-label` **(added)** | One tick box inside a confirmation, for a choice made with it. Only the Reset confirmation has one today: *Start again from the castle gate*. The `<label>` wraps both, so the whole row is clickable. |
 | `.confirm-dialog__head`, `__eyebrow`, `__warning`, `__warning-icon`, `__warning-text` **(added)** | What a full-size confirmation says before it asks: the small line naming it, and the one thing that cannot be taken back, in its own red box. A confirmation that carries an eyebrow is styled as the full-size kind (820px, 44px Cinzel title) via `:has()`; one without keeps the small, quiet head. The root carries `data-tone="danger"`, which paints the confirming button red. |
 | `.save-dialog`, `__sheet`, `__head`, `__eyebrow`, `__title`, `__text`, `__file`, `__file-head`, `__file-icon`, `__file-names`, `__file-name`, `__file-when`, `__badge`, `__teams`, `__team`, `__team-name`, `__team-score`, `__actions`, `__cancel`, `__other`, `__confirm` **(added)** | What is in a save file, shown before it is used — on **Open save…**, and on the offer to reconnect after a refresh. The root carries `data-mode="open"` or `"resume"`, which is the only difference between the two. `__team-score` carries `data-negative`. |
 | `.dessert-ready`, `__card`, `__cloche`, `__eyebrow`, `__title`, `__lead`, `__serve`, `__pip` **(added)** | The card that replaces the board once all 50 plates are cleared: a silver cloche on green felt, and the one button into Dessert. |
-| `.confirm-dialog__aside` **(added, UNSKINNED)** | One more thing the host can do in a confirmation instead of confirming, which does not close it. Today that is **Download a backup**, offered before a reset. It sits in `__actions` beside Cancel, and should read as the quietest thing there. |
+| `.confirm-dialog__aside` **(added)** | One more thing the host can do in a confirmation instead of confirming, which does not close it. Today that is **Download a backup**, offered before a reset. It sits in `__actions` beside Cancel, and should read as the quietest thing there. |
 | `.adjust__quick`, `__quick-button`, `__input`, `__error`, `__score` **(added)** | Correcting one team's score by hand. `__quick-button` and `__score` carry `data-negative`; `__input` carries `data-invalid`. |
 | `.error-screen`, `__inner`, `__title`, `__intro`, `__list`, `__item`, `__file`, `__field`, `__problem`, `__hint` | Shown instead of the board when a JSON file is missing or malformed. |
 | `.loading-screen` | Shown while the data is being fetched. |
-| `.signing`, `__lead`, `__teams`, `__team`, `__name`, `__score`, `__state`, `__footer`, `__summary`, `__show` **(added, UNSKINNED)** | The Deal with the Devil signing stage, shown in place of the clue. `__team` carries `data-signed` and `data-contracts-left`, `__score` carries `data-negative`. **No skin has been written for these yet** — they are structure awaiting a design pass. |
+| `.signing__*` **(M4 — dressed)** | The Deal with the Devil signing stage, shown in place of the clue. The full class list is in *The Deal with the Devil* above; there is no `.signing__lead`. |
 | `.auction`, `__header`, `__where`, `__eyebrow`, `__position`, `__title`, `__start`, `__review`, `__reopen`, `__gallery`, `__gallery-card`, `__gallery-lot`, `__gallery-art`, `__gallery-image`, `__gallery-text`, `__gallery-name`, `__gallery-effect`, `__block`, `__art`, `__image`, `__told`, `__lot-line`, `__name`, `__effect`, `__flavour`, `__bid`, `__bid-pill`, `__record`, `__record-title`, `__buyers`, `__field-label`, `__teams`, `__team`, `__team-head`, `__team-name`, `__team-score`, `__team-note`, `__price`, `__price-input`, `__problem`, `__actions`, `__sell`, `__no-sale`, `__next`, `__undo`, `__icon`, `__stamp`, `__stamp-word`, `__stamp-line`, `__gavel`, `__gavel-svg`, `__gavel-group`, `__gavel-head`, `__gavel-band`, `__gavel-cap`, `__gavel-shaft`, `__flash`, `__ring`, `__flecks`, `__fleck`, `__closing`, `__closing-head`, `__closing-title`, `__closing-lead`, `__results`, `__result`, `__result-art`, `__result-image`, `__result-name`, `__result-rule`, `__result-buyer`, `__result-price`, `__scores`, `__scores-label`, `__score-strip`, `__score`, `__score-name`, `__score-value`, `__score-spent`, `__close`, `__strip`, `__prev`, `__strip-lots`, `__strip-lot`, `__strip-art`, `__strip-image`, `__strip-text`, `__strip-name`, `__strip-line` **(added)** | The Midnight Auction, in three views the host moves through rather than game state: the **gallery** of six lots before the hammer is lifted, the **lot** on the block with the sheet that records the sale, and the **closing** summary — the last chance to undo a sale before the auction is shut. The root carries `data-look="velvet"`, `data-stage` and `data-sold`. `__team` carries `data-selected`, `data-curio`, `data-negative` and `data-note`-style wording in `__team-note` (`data-buyer` marks the one that bought it). `__price-input` and `__problem` carry `data-invalid`; `__strip-lot` carries `data-state`; `__score-spent` carries `data-spent`; `__icon` carries `data-icon`. The SOLD stamp and its gavel **rest on screen** — they are the recorded sale, not a flourish that disappears. |
-| `.dance-view`, `__pair`, `__step-count`, `__undo`, `__steps`, `__pip`, `__pip-mark`, `__pip-label`, `__scoring`, `__lead`, `__verdicts`, `__verdict`, `__verdict-note`, `__preview`, `__delta`, `__submit`, `__next`, `__applied` **(added, UNSKINNED)** | The Last Dance, four questions deep. It reuses `.question-view`'s markup and classes, so it inherits that skin; these add the pair of names, the "Question 2 of 4" line, the Undo button, the four-step indicator, the two-way verdict with its "on to question 3" note, the preview of what awarding would do, the line saying what it did, and the button on to the next step. `__verdict` carries `data-verdict` and `data-selected`, `__scoring` carries `data-awarded` and `data-picked`, `__delta` carries `data-negative`, `__pip` carries `data-state`. |
-| `.dance-view__end`, `__end-where`, `__end-title`, `__end-text`, `__end-teams`, `__end-team`, `__end-name`, `__end-score`, `__end-total`, `__end-note`, `__end-back` **(added, UNSKINNED)** | How a dance finishes: *The music stops* after a wrong answer, *The final bow* after all four. Shows each partner's score before and after and what the dance paid. The root carries `data-dance-end`, so the two endings can look as different as they read. |
-| `.team-card__curio-unuse` is absent entirely for a curio that can never be called back (the Soul Chain), and present-but-disabled for one that is merely too late to undo. | |
-| `.team-card__curio-lost` **(added, UNSKINNED)** | "Lost at Dessert", on a curio that was never used. |
+| `.dance-view` **(added)**: `__petals`, `__petal`, `__scrim`, `__floor`, `__floor-label`, `__floor-foot`, `__meta`, `__lead`, `__chip`, `__chip-score`, `__step-count`, `__steps`, `__pip`, `__pip-mark`, `__pip-label`, `__undo`, `__undo-mark`, `__clue`, `__box`, `__box-image`, `__box-line`, `__rule`, `__award` | The Last Dance, four questions deep, in the `ballroom` look. It reuses `.question-view`'s markup for the clue itself, so it inherits that skin; these add the ballroom around it — the drifting petals and the floor, the pair of partners and their scores, the "Question two of four" line, the four-step indicator, Undo, and the gold **Award the step** button. `__pip` carries `data-state`; `__chip`/`__chip-score` carry `data-negative`. The petals are placed and timed by `:nth-child` and carry no index of their own. Their skin lives in `screens/auction.css` — ballroom and velvet are read together. |
+| `.dance-view__scoring` **(added)**: `__scoring-head`, `__scoring-title`, `__scoring-foot`, `__verdicts`, `__verdict`, `__verdict-label`, `__verdict-note`, `__preview`, `__delta`, `__delta-name`, `__delta-move`, `__delta-arrow`, `__delta-was`, `__delta-now`, `__delta-scores`, `__submit`, `__cancel`, `__next`, `__applied` | The step's scoring sheet: Right or Wrong, what it would move for each partner, and the way on. `__verdict` carries `data-verdict` and `data-selected`; `__scoring` carries `data-awarded` and `data-picked`; `__delta` carries `data-negative`. |
+| `.dance-view__end` **(added)**: `__end-where`, `__over-where`, `__end-title`, `__end-text`, `__end-art`, `__end-image`, `__end-arrow`, `__end-teams`, `__end-team`, `__end-name`, `__end-score`, `__end-was`, `__end-now`, `__end-total`, `__end-foot`, `__end-note`, `__end-back` | How a dance finishes: *The music stops* after a wrong answer, *The final bow* after all four. Shows each partner's score before and after and what the dance paid. The root carries `data-dance-end` (`stopped`, `complete`), so the two endings can look as different as they read. |
 | `.team-card__curio`, `__curio-use`, `__curio-image`, `__curio-name`, `__curio-unuse` **(added)** | The curio a team bought. `__curio-use` **is** the box: pressing the picture uses the curio, and it is disabled when the curio cannot be used now. `__curio-unuse` is the small ↺ on its corner, present only while a mis-aimed curio can still be called back — it is absent entirely for one that can never be (the Soul Chain). `__curio-name` stands in when the data names no picture. The card's `data-curio` picks that curio's glow; `data-curio-used` and `data-curio-lost` put the light out. |
 | `.curio-window`, `__sheet`, `__head`, `__eyebrow`, `__head-actions`, `__undo`, `__close`, `__body`, `__figure`, `__art`, `__image`, `__name`, `__status`, `__told`, `__effect`, `__flavour`, `__picker`, `__pick-label`, `__targets`, `__target`, `__target-name`, `__target-score`, `__levelling`, `__level`, `__level-name`, `__level-score`, `__level-arrow`, `__level-after`, `__level-link`, `__note`, `__note-mark`, `__actions`, `__cancel`, `__use` **(added)** | Using a curio: **one window for all six**, replacing the old `TargetDialog`. The picture, what the curio does, who it is aimed at when it needs a target, and the one button that spends it. `__status` carries `data-kind` (`ready`, `passive`, `blocked`); `__target` carries `data-selected`; `__level` carries `data-side`; `__target-score` and `__level-score` carry `data-negative`. `__levelling` is drawn for the Soul Chain alone — the one curio whose result can be shown before it is used. `__undo` is rendered only when there is something to take back. |
 | `.curio-moment`, `__header`, `__eyebrow`, `__undo`, `__stage`, `__art`, `__image`, `__drop`, `__teams`, `__team`, `__team-name`, `__team-score`, `__team-note`, `__tag`, `__counter`, `__reel-window`, `__reel`, `__reel-frame`, `__reel-value`, `__chain`, `__link`, `__says`, `__over`, `__title`, `__lead`, `__footer`, `__note`, `__done` **(added)** | A curio being used, played out big enough for a room to see: the mask worn, the cup poured, two souls chained. The root carries `data-variant` (`mask`, `chalice`, `chain`) and `data-look="velvet"`; `__team` carries `data-role`; `__tag` carries `data-tone`; `__drop` and `__link` carry their index. The moment is **not** game state — the reducer has already done the work — so it rests on its finished look. The Soul Chain's `__counter` is a 33-frame reel scrolled behind a one-line window; under reduced motion the reel is hidden and `__reel-value` shows the figure itself. |
@@ -436,12 +402,12 @@ None of these exist in the mockup; they are built from the same tokens.
 | `.opening`, `__scene`, `__behind`, `__door`, `__seam`, `__wall`, `__sill`, `__warm`, `__torch`, `__flame`, `__flame-video`, `__flame-still`, `__flame-core`, `__sconce`, `__sconce-wood`, `__sconce-cup`, `__sconce-arm`, `__sconce-plate`, `__night`, `__rays`, `__flash`, `__dim`, `__brand`, `__eyebrow`, `__title`, `__gate-actions`, `__start`, `__names`, `__names-head`, `__names-title`, `__names-lead`, `__fields`, `__field`, `__field-numeral`, `__field-input`, `__names-footer`, `__back`, `__open`, `__skip` **(added)** | The opening: a shut castle gate in torchlight, the naming of the eight tables, and the gates swinging open on the board. The root carries `data-look="castle"` and `data-stage` (`gate`, `names`, `opening`); `__door`, `__warm` and `__torch` carry `data-side` (`start`, `end`). The board stays mounted behind it — the last stage pushes the gate through the camera, and what the doors open onto is the real board. Like Midnight and the Curtain it runs once, a click or any key skips it, there is a visible way out (`__skip`), and `OPEN_GATES` fires exactly once however it ends. `.opening__scene` sets its own `--step`; see *One scale, two screen sizes*. |
 | `.final-view` **(M6 — rebuilt)**: `__edge`, `__header`, `__exits`, `__close`, `__done`, `__steps`, `__step`, `__step-button`, `__actions`, `__undo`, `__heading`, `__label`, `__title`, `__lead`, `__body`, `__table`, `__prompts`, `__prompt-card`, `__prompt-letter`, `__prompt-pip`, `__prompt-label`, `__prompt-text`, `__pot`, `__pot-chips`, `__pot-label`, `__pot-amount`, `__footer`, `__note`, `__rules`, `__rule`, `__advance`, `__wager-notice` | Dessert's table: the gold frame, the six-step bar the host walks, the heading, whichever panel is showing, and the clue's three prompt cards with the pot beside them. Root carries `data-look="felt"`, `data-stage` and `data-revealed`. The step bar is the way BACK — `__step` carries `data-state` (`done`, `now`, `ahead`). |
 | `.offer__*` **(M6)**: `__head`, `__eyebrow`, `__title`, `__lead`, `__teams`, `__team`, `__line`, `__name`, `__score`, `__choice`, `__fold`, `__stay`, `__state`, `__footer`, `__note`, `__summary`, `__close` | The jester's Offer. Offered teams are dealt FIRST, in the order `offerEligible()` names them (lowest score first); everyone else follows in board order and each card keeps its own `data-seat`. `__team` carries `data-offer-eligible`, `data-folded` and `data-seat`; `__fold`/`__stay` carry `data-selected`. |
-| `.jester-hand__*` **(M6)**: `__head`, `__eyebrow`, `__title`, `__lead`, `__cards`, `__card`, `__number`, `__pip`, `__name`, `__cost`, `__footer`, `__note`, `__rule-label`, `__rule`, `__count` | The sealed list, ten cards dealt off the deck. `__card` carries `data-card`. The ten names are data, so `__name` breaks rather than spilling off its card. |
+| `.jester-hand__*` **(M6)**: `__head`, `__eyebrow`, `__title`, `__lead`, `__cards`, `__card`, `__number`, `__pip`, `__name`, `__cost`, `__footer`, `__note`, `__rule-label`, `__rule`, `__count` | The sealed list, ten cards dealt off the deck. `__card` carries `data-seat` (1–10), which picks its suit. The ten names are data, so `__name` breaks rather than spilling off its card. |
 | `.scoring-panel__*` **(M6 additions)**: `__eyebrow`, `__lead`, `__state`, `__secret`, `__limit`, `__note`, `__settle` | New members of the shared scoring-panel family, styled only under `[data-mode='wager']` (the bets) and `[data-mode='counts']` (the counts). **Neither sheet ever reveals how many digits were typed**: the input is `type="text"`, the value lives in component state, and the face it draws is a FIXED row of pips whatever is behind it. Never `type="password"`. |
 | `.dessert-results__*` **(M6)**: `__head`, `__eyebrow`, `__title`, `__lead`, `__pot`, `__pot-chips`, `__pot-label`, `__pot-amount`, `__list`, `__row`, `__turn`, `__face`, `__queue`, `__name`, `__count`, `__count-value`, `__count-unit`, `__bet`, `__folded`, `__footer`, `__note`, `__summary`, `__verdict`, `__next`, `__payout`, `__pip-mark` | The reveal, lowest count first. `__face` carries `data-face` (`back`, `front`), `__row` carries `data-revealed`, `data-winner` and `data-seat`, `__queue` carries `data-queue` (`next`, `last`). **A face-down card shows NEXT or LAST and no team name**: the order is by count ascending, so printing the names would hand the room the ranking before the first card turns. The row of cards shrinks to fit — the design draws six and the game seats eight. |
 | `.dessert-winner__*` **(M6)**: `__fall`, `__fleck`, `__head`, `__eyebrow`, `__title`, `__lead`, `__body`, `__pedestal`, `__champions`, `__champion`, `__crown`, `__card`, `__takes`, `__name`, `__line`, `__delta`, `__nobody`, `__plinth`, `__tie`, `__standings`, `__standings-label`, `__list`, `__row`, `__rank`, `__who`, `__row-name`, `__row-note`, `__row-delta`, `__row-score`, `__footer`, `__note`, `__verdict`, `__back`, `__end`, `__pip-mark` | The payout: the champion on a plinth, the final standings beside, suits drifting over the top. Root carries `data-shared` when the pot is split. The design draws one champion or two; **three or more fall back to a compact card and the row wraps**, because every standing team can land on the same count. `__fleck` carries `data-fleck` (1–12); the confetti RESTS fallen and invisible, so reduced motion simply gets none. |
 | `.thanks__*` **(M6)**: `__panel`, `__spot`, `__mote`, `__card`, `__eyebrow`, `__title`, `__rule`, `__lead`, `__suits`, `__exit` | The last curtain. `__panel` carries `data-side`, `__mote` its own index. Root carries `data-look="velvet"`. Like Midnight and the Curtain it runs once, a click or any key skips it, and `__exit` is the visible way out. |
-| `.scoring-panel__effects`, `__effect` **(added, UNSKINNED)** | Which curios touched a team's award on this question. `__effect` carries `data-effect`. Replaces the earlier `__contract` marker. |
+| `.scoring-panel__effects`, `__effect` **(added)** | Which curios touched a team's award on this question. `__effect` carries `data-effect`. Replaces the earlier `__contract` marker. |
 
 ---
 
@@ -468,6 +434,12 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-editing` **(added)** | `.team-card` | `"true"` or absent | This team's name is being typed. The card shows the input and the keyboard hint instead of the name. |
 | `data-spent` **(added)** | `.team-card__contract` | `"true"` or absent | This contract has been signed away: the scroll becomes the burned one, and at night it keeps an ember glow. |
 | `data-side` **(added)** | `.board-header__rule` | `start`, `end` | Which side of the course name this rule is on, so its gem sits on the outside and its line fades towards the words. |
+| `data-phase` **(added)** | `.app-root`, `.app` | `appetizers`, `midnight`, `main`, `dessert` | Where the evening is. `data-look` is derived from it; nothing in the theme reads `data-phase` itself today, but it is the hook to reach for if a phase ever needs its own dressing. |
+| `data-dialog` **(added)** | `.confirm-dialog` | `adjust` | Marks the adjust-a-score box, which is a confirmation in shape only: the sheet is narrower, the title quieter and the confirming button reads as the accent rather than the warning colour. |
+| `data-size` **(added)** | `.dance-view__steps` | `large`, `small` | The four-step track is drawn twice — big on the floor, small in the header — from the same markup. |
+| `data-over` **(added)** | the Last Dance's `.question-view__header` | `"true"` / `"false"` | The music has stopped. The header empties out behind the ending card. |
+| `data-skipped` **(added)** | `.thanks` | `"true"` or absent | The last curtain was skipped rather than watched: every moving part is cut to its finished look at once. |
+| `data-drop`, `data-link` **(added)** | `.curio-moment__drop`, `.curio-moment__link` | index | Which drop of the poured cup, which link of the chain. Used to stagger them. |
 | `data-tone` **(added)** | `.confirm-dialog` | `default`, `danger` | `danger` paints the confirming button red. Only Reset uses it. |
 | `data-mode` **(added)** | `.save-dialog` | `open`, `resume` | Which moment this is: a file the host picked, or the file the browser remembers from before a refresh. |
 | `data-verdict` **(added)** | `.scoring-panel__verdict-button` | `right`, `wrong` | Which way the button scores. Picked, `right` takes the positive colour and `wrong` the negative one. |
@@ -543,7 +515,11 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 
 ## Token table
 
-Everything in `tokens.css`, grouped as the mockup grouped it. The per-screen
+Everything in `tokens.css`, grouped as the mockup grouped it. The mockup's
+flat board colours (`--color-cell`, `--color-category` and the rest) are
+**gone**: the board is drawn from the look's own `--surface-tile*` /
+`--ink-tile*` palette in `screens/board.css`, and the bridge aliases that
+stood between them were deleted once nothing read them. The per-screen
 files under `tokens/` are not listed here: they are read beside the screen
 that uses them, and each is headed with what it is for. `tokens/auction.css`
 carries the velvet, the starfield and moon, the blood moon, the SOLD stamp and
@@ -560,22 +536,22 @@ on (`--duration-gates`).
 | Group | Tokens |
 | --- | --- |
 | Page background | `--page-background-image`, `--page-background-gradient`, `--page-background-color` |
-| Surfaces | `--color-surface`, `--color-surface-raised`, `--color-board-frame`, `--color-border`, `--color-border-strong`, `--color-backdrop` |
-| Board colour | `--color-category`, `--color-cell`, `--color-cell-hover`, `--color-cell-text`, `--color-cell-used`, `--color-cell-used-text` |
+| Surfaces | `--color-surface`, `--color-surface-raised`, `--color-border`, `--color-border-strong`, `--color-backdrop` |
 | Text colour | `--color-text`, `--color-text-muted`, `--color-on-accent`, `--color-accent`, `--color-accent-hover`, `--color-negative`, `--color-positive`, `--color-placeholder` |
-| States | `--color-secondary-hover`, `--color-focus`, `--color-focus-on-accent`, `--color-input-bg`, `--color-media-bg`, `--color-transparent`, `--opacity-disabled` |
+| States | `--color-secondary-hover`, `--color-focus`, `--color-input-bg`, `--color-media-bg`, `--color-transparent`, `--opacity-disabled` |
 | Font families | `--font-sans`, `--font-display`, `--font-clue`, `--font-mono` **(added)** |
 | Weight / leading | `--font-weight-regular`, `--font-weight-bold`, `--font-weight-black`, `--line-height-tight`, `--line-height-base`, `--letter-spacing-caps` |
-| Type scale | `--font-size-prompt-long` **(added)**, `--font-size-category`, `--font-size-cell`, `--font-size-final-button`, `--font-size-team-name`, `--font-size-team-score`, `--font-size-header`, `--font-size-header-value`, `--font-size-prompt`, `--font-size-prompt-media`, `--font-size-prompt-gallery`, `--font-size-answer`, `--font-size-answer-list`, `--font-size-image-number`, `--font-size-label`, `--font-size-button`, `--font-size-scoring-name`, `--font-size-scoring-score`, `--font-size-input`, `--font-size-screen-title` **(added)**, `--font-size-code` **(added)** |
-| Spacing | `--space-1` … `--space-6`, `--space-page`, `--space-frame-block`, `--space-frame-inline`, `--space-board-frame`, `--gap-board`, `--gap-panel`, `--gap-question`, `--gap-gallery` |
+| Type scale | `--font-size-prompt-long` **(added)**, `--font-size-category`, `--font-size-cell`, `--font-size-team-name`, `--font-size-team-score`, `--font-size-header`, `--font-size-header-value`, `--font-size-prompt`, `--font-size-prompt-media`, `--font-size-prompt-gallery`, `--font-size-answer`, `--font-size-answer-list`, `--font-size-image-number`, `--font-size-label`, `--font-size-button`, `--font-size-scoring-name`, `--font-size-scoring-score`, `--font-size-input`, `--font-size-screen-title` **(added)**, `--font-size-code` **(added)** |
+| Spacing | `--space-1` … `--space-6`, `--space-page`, `--space-frame-block`, `--space-frame-inline`, `--gap-board`, `--gap-panel`, `--gap-question`, `--gap-gallery` |
 | Adjusting a score | `--quick-adjust-columns`, `--gap-adjust` — both **added** |
-| Controls | `--radio-size`, and for scoring a question `--verdict-min-width`, `--scoring-columns-parts`, `--count-value-width`, `--delta-width`, `--gap-verdict`, `--font-size-verdict`, `--color-positive-soft`, `--color-negative-soft` — all **added** |
+| Save preview | `--preview-columns` **(added)** — how many team chips a save file's preview lays across, in `.save-dialog__teams`. |
+| Controls | For scoring a question: `--verdict-min-width`, `--scoring-columns-parts`, `--count-value-width`, `--delta-width`, `--gap-verdict`, `--font-size-verdict`, `--color-positive-soft`, `--color-negative-soft` — all **added** |
 | Revealed pairs | `--answer-max-width-pairs` (`none`: once revealed, the pairs run the full width of the clue area; before that the box keeps the standard `--answer-max-width`), `--pair-chrome-width`, `--pair-min-width-mixed`, `--pair-min-width-images`, `--pair-min-width-text`, `--pair-image-height`, `--pair-image-width`, `--gap-pairs`, `--gap-pair`, `--font-size-pair`, `--font-size-pair-arrow` — all **added** |
 | Matching options | `--match-max-width`, `--match-label-width`, `--gap-match-row`, `--gap-match-column`, `--gap-match-label`, `--font-size-match` — all **added** |
 | Dense gallery | `--gallery-columns-dense`, `--gallery-image-height-dense` — both **added** |
-| Sizing & layout | `--board-columns`, `--board-rows`, `--board-category-min-height`, `--team-columns`, `--scoring-columns`, `--control-height`, `--control-height-small`, `--final-button-height`, `--image-height`, `--image-aspect`, `--gallery-columns`, `--gallery-image-height`, `--gallery-aspect`, `--image-number-size`, `--audio-max-width`, `--prompt-max-width`, `--answer-max-width`, `--answer-min-height`, `--custom-input-min-width`, `--sheet-max-height`, `--answer-image-height` **(added)**, `--screen-max-width` **(added)**, `--confirm-max-width` **(added)** |
+| Sizing & layout | `--board-columns`, `--board-rows`, `--board-category-min-height`, `--team-columns`, `--scoring-columns`, `--control-height`, `--control-height-small`, `--image-height`, `--image-aspect`, `--gallery-columns`, `--gallery-image-height`, `--gallery-aspect`, `--image-number-size`, `--audio-max-width`, `--prompt-max-width`, `--answer-max-width`, `--answer-min-height`, `--custom-input-min-width`, `--sheet-max-height`, `--answer-image-height` **(added)**, `--screen-max-width` **(added)**, `--confirm-max-width` **(added)** |
 | Borders & radius | `--border-width`, `--border-width-strong`, `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-xl`, `--radius-pill`, `--focus-ring-width`, `--focus-ring-offset` |
-| Shadows | `--shadow-board`, `--shadow-cell`, `--shadow-text-cell`, `--shadow-card`, `--shadow-overlay-bar`, `--shadow-sheet` |
+| Shadows | `--shadow-card`, `--shadow-overlay-bar`, `--shadow-sheet` |
 | Motion | `--duration-fast`, `--duration-base`, `--easing` |
 | Layers | `--z-overlay`, `--z-sheet` |
 
@@ -599,8 +575,11 @@ keyframes.** Do not reach the resting style with `fill-mode: forwards`.
   columns. Above that — including the 1366 × 768 and 1920 × 1080 targets — the
   full 8-across layout is used.
 
-The type scale is fluid (`clamp()` against both `vw` and `vh`), so the board
-fills the screen without scrolling at either target resolution.
+The type scale is **not** fluid any more: every size is written in design
+pixels against `--step` (see *One scale, two screen sizes*), so the whole
+design shrinks as one piece and fills the screen without scrolling at either
+target resolution. Seven image-height tokens still use `clamp()`; they are the
+exception, not the rule.
 
 ---
 

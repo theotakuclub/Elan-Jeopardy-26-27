@@ -51,7 +51,6 @@
 .question-view__reveal-button,
 .final-view__reveal-button,
 .final-view__advance,
-.final-view__award-button,
 .dance-view__submit,
 .dance-view__next,
 .dance-view__end-back,
@@ -73,7 +72,6 @@
 .question-view__reveal-button:hover:not(:disabled),
 .final-view__reveal-button:hover:not(:disabled),
 .final-view__advance:hover:not(:disabled),
-.final-view__award-button:hover:not(:disabled),
 .dance-view__submit:hover:not(:disabled),
 .dance-view__next:hover:not(:disabled),
 .dance-view__end-back:hover:not(:disabled),
@@ -93,10 +91,7 @@
 .save-status__button,
 .team-card__curio-use,
 .team-card__curio-unuse,
-.auction__buy,
-.auction__nav,
-.scoring-panel__count-step,
-.adjust-dialog__quick {
+.scoring-panel__count-step {
   font-family: var(--font-sans);
   font-weight: var(--font-weight-bold);
   color: var(--gold-text);
@@ -109,10 +104,7 @@
 .save-status__button:hover:not(:disabled),
 .team-card__curio-use:hover:not(:disabled),
 .team-card__curio-unuse:hover:not(:disabled),
-.auction__buy:hover:not(:disabled),
-.auction__nav:hover:not(:disabled),
-.scoring-panel__count-step:hover:not(:disabled),
-.adjust-dialog__quick:hover:not(:disabled) {
+.scoring-panel__count-step:hover:not(:disabled) {
   background: var(--surface-raised);
   border-color: var(--gold);
 }

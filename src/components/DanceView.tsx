@@ -19,6 +19,7 @@ import type { CurioData, DanceVerdict, QuestionData, Team } from '../engine';
 import { MatchOptions } from './MatchOptions';
 import { MatchPairs } from './MatchPairs';
 import { mediaUrl } from './paths';
+import { numberWord, numberWordCapitalised } from './words';
 
 interface DanceViewProps {
   question: QuestionData;
@@ -60,7 +61,7 @@ interface DanceViewProps {
 function endedLine(results: readonly DanceVerdict[]): string {
   const right = results.filter((r) => r === 'right').length;
   if (right === 0) return 'A wrong answer on the first step. The dance is over.';
-  const steps = right === 1 ? '1 step' : `${right} steps`;
+  const steps = `${numberWordCapitalised(right)} ${right === 1 ? 'step' : 'steps'}`;
   return `${steps} right, then a wrong answer. The dance is over.`;
 }
 
@@ -177,14 +178,16 @@ export function DanceView({
       data-prompt-length={(question.prompt?.length ?? 0) > LONG_PROMPT_CHARS ? 'long' : 'short'}
       data-revealed={revealed ? 'true' : 'false'}
       data-answer={pairs.length > 0 ? 'pairs' : undefined}
-      data-scoring={scoring ? 'open' : undefined}
       role="dialog"
       aria-modal="true"
       aria-labelledby="dance-heading"
     >
       <div className="dance-view__petals" aria-hidden="true">
         {Array.from({ length: PETALS }, (_, i) => (
-          <span className="dance-view__petal" key={i} data-petal={i} />
+          // The petals are placed and timed by :nth-child, so they carry no
+          // index of their own: an attribute nothing reads is a hook that
+          // looks live and is not.
+          <span className="dance-view__petal" key={i} />
         ))}
       </div>
 
@@ -258,11 +261,15 @@ export function DanceView({
             </div>
             {track('large')}
             <p className="dance-view__end-where">
-              {ended ? `A misstep on question ${step + 1}` : `All ${steps} questions right`}
+              {ended
+                ? `A misstep on question ${numberWord(step + 1)}`
+                : `All ${numberWord(steps)} questions right`}
             </p>
             <h3 className="dance-view__end-title">{ended ? 'The music stops' : 'The final bow'}</h3>
             <p className="dance-view__end-text">
-              {ended ? endedLine(results) : `${steps} answers, ${steps} steps, not one misstep.`}
+              {ended
+                ? endedLine(results)
+                : `${numberWordCapitalised(steps)} answers, ${numberWord(steps)} steps, not one misstep.`}
             </p>
             <div className="dance-view__end-teams">
               {[holder, partner].map((team) => (
@@ -392,7 +399,8 @@ export function DanceView({
             <div className="dance-view__scoring-head">
               <h3 className="dance-view__scoring-title">How did they dance?</h3>
               <p className="dance-view__lead">
-                Question {step + 1} of {steps} · {holder.name} &amp; {partner.name} share one result
+                Question {numberWord(step + 1)} of {numberWord(steps)} · {holder.name} &amp;{' '}
+                {partner.name} share one result
               </p>
               {track('small')}
             </div>
@@ -416,7 +424,7 @@ export function DanceView({
                     {verdict.kind === 'right'
                       ? last
                         ? 'the final step'
-                        : `on to question ${step + 2}`
+                        : `on to question ${numberWord(step + 2)}`
                       : 'the dance ends'}
                   </span>
                 </button>
@@ -488,7 +496,7 @@ export function DanceView({
                     ? '✓ Confirm · the dance ends'
                     : last
                       ? '✓ Confirm · the final step'
-                      : `✓ Confirm · on to question ${step + 2}`
+                      : `✓ Confirm · on to question ${numberWord(step + 2)}`
                   : 'Change the step'}
               </button>
             </div>

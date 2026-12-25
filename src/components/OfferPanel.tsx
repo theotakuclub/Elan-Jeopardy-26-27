@@ -13,6 +13,7 @@
  */
 import { formatScore } from '../engine';
 import type { Team } from '../engine';
+import { numberWord } from './words';
 
 interface OfferPanelProps {
   teams: Team[];
@@ -120,8 +121,8 @@ export function OfferPanel({ teams, bets, eligible, folded, onToggle, onClose }:
           <span className="offer__eyebrow">After the Offer</span>
           <span className="offer__summary">
             {foldedNames.length === 0
-              ? `Nobody has folded · ${standing} ${standing === 1 ? 'team' : 'teams'} in the pot`
-              : `${nameList(foldedNames)} ${foldedNames.length === 1 ? 'folds' : 'fold'} · ${standing} ${
+              ? `Nobody has folded · ${numberWord(standing)} ${standing === 1 ? 'team' : 'teams'} in the pot`
+              : `${nameList(foldedNames)} ${foldedNames.length === 1 ? 'folds' : 'fold'} · ${numberWord(standing)} ${
                   standing === 1 ? 'team' : 'teams'
                 } in the pot`}
           </span>

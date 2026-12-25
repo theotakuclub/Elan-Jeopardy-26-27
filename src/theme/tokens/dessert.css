@@ -96,15 +96,7 @@
 
   /* --- The pot: a stack of chips --------------------------------------- */
   --chip-gold: radial-gradient(circle at 34% 30%, #fff6c8 0%, #e6c25e 46%, #8a6210 100%);
-  --chip-silver: radial-gradient(circle at 34% 30%, #ffffff 0%, #cdd2da 46%, #6b717a 100%);
   --chip-copper: radial-gradient(circle at 34% 30%, #ffe4d8 0%, #e2a389 46%, #8a4a3a 100%);
-  --chip-gold-disc: radial-gradient(
-    circle closest-side at 50% 50%,
-    #fff6c8 0%,
-    #e6c25e 46%,
-    #8a6210 99%,
-    transparent 100%
-  );
   --chip-silver-disc: radial-gradient(
     circle closest-side at 50% 50%,
     #ffffff 0%,
@@ -112,15 +104,7 @@
     #6b717a 99%,
     transparent 100%
   );
-  --chip-copper-disc: radial-gradient(
-    circle closest-side at 50% 50%,
-    #ffe4d8 0%,
-    #e2a389 46%,
-    #8a4a3a 99%,
-    transparent 100%
-  );
   --chip-rim-gold: #8a6210;
-  --chip-rim-silver: #3c4048;
   --chip-rim-copper: #5a2a1e;
   --chip-shadow: 0 calc(4 * var(--step)) calc(5 * var(--step)) rgba(0, 0, 0, 0.55);
   --pot-glow-low: drop-shadow(0 0 calc(14 * var(--step)) rgba(227, 192, 106, 0.35));

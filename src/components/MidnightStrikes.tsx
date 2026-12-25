@@ -13,7 +13,11 @@
  *
  * Structure only: every visual decision belongs in src/theme/.
  */
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { useFinishWithoutMotion } from './oneShot';
+
+/** The animation on the root. The end of THIS is the end of the clock. */
+const MIDNIGHT_ANIMATION = 'midnight-stage';
 
 interface MidnightStrikesProps {
   /** Called when the transition finishes, or the host skips it. */
@@ -53,23 +57,38 @@ function tickAt(i: number): { x1: number; y1: number; x2: number; y2: number; lo
 }
 
 export function MidnightStrikes({ onDone }: MidnightStrikesProps) {
+  const root = useRef<HTMLDivElement | null>(null);
+  const fired = useRef(false);
+
+  /** Hand back, once, however the clock ended. */
+  const finish = useCallback(() => {
+    if (fired.current) return;
+    fired.current = true;
+    onDone();
+  }, [onDone]);
+
   // Any key skips it. A transition nobody can get out of is a trap, and the
   // host is standing in front of a room.
   useEffect(() => {
-    const skip = () => onDone();
+    const skip = () => finish();
     window.addEventListener('keydown', skip);
     return () => window.removeEventListener('keydown', skip);
-  }, [onDone]);
+  }, [finish]);
+
+  // Motion switched off means the animation never runs, so animationend
+  // never comes and this screen would sit over the board all night.
+  useFinishWithoutMotion(root, MIDNIGHT_ANIMATION, finish);
 
   return (
     <div
+      ref={root}
       className="midnight"
       data-look="velvet"
       role="presentation"
-      onClick={onDone}
+      onClick={finish}
       onAnimationEnd={(event) => {
-        if (event.target === event.currentTarget && event.animationName === 'midnight-stage') {
-          onDone();
+        if (event.target === event.currentTarget && event.animationName === MIDNIGHT_ANIMATION) {
+          finish();
         }
       }}
     >
@@ -176,7 +195,7 @@ export function MidnightStrikes({ onDone }: MidnightStrikesProps) {
         </div>
       </div>
 
-      <button type="button" className="midnight__skip" onClick={onDone}>
+      <button type="button" className="midnight__skip" onClick={finish}>
         Skip →
       </button>
     </div>

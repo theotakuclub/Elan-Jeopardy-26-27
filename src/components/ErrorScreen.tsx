@@ -3,6 +3,7 @@
  * Names the file, the field and the problem, so the host can go and fix it.
  */
 import type { LoadIssue } from '../engine';
+import { numberWordCapitalised } from './words';
 
 export function ErrorScreen({ issues }: { issues: LoadIssue[] }) {
   return (
@@ -12,7 +13,7 @@ export function ErrorScreen({ issues }: { issues: LoadIssue[] }) {
         <p className="error-screen__intro">
           {issues.length === 1
             ? 'One problem was found. Fix it and reload this page.'
-            : `${issues.length} problems were found. Fix them and reload this page.`}
+            : `${numberWordCapitalised(issues.length)} problems were found. Fix them and reload this page.`}
         </p>
         <ul className="error-screen__list">
           {issues.map((issue, i) => (

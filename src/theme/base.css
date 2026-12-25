@@ -126,8 +126,7 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 .question-view[data-type="image_audio"] .question-view__audio { display: flex; }
 .question-view__audio audio { width: 100%; }
 
-.question-view__prompt,
-.final-view__prompt {
+.question-view__prompt {
   max-width: var(--prompt-max-width);
   margin: 0;
   text-align: center;
@@ -153,7 +152,6 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 .question-view__answer[data-revealed="false"] .question-view__answer-text,
 .question-view__answer[data-revealed="false"] .question-view__answer-image,
 .question-view__answer[data-revealed="false"] .question-view__pairs,
-.final-view__answer[data-revealed="false"] .final-view__pairs,
 .final-view__answer[data-revealed="false"] .final-view__answer-label,
 .final-view__answer[data-revealed="false"] .final-view__answer-text,
 .question-view__answer[data-revealed="true"] .question-view__reveal-button,
@@ -162,8 +160,7 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 /* ADDED: the options a matching question asks teams to pair up. One group is
    a wrapping row, to sit under the numbered picture gallery; two groups stand
    side by side as columns. Same markup either way. */
-.question-view__match,
-.final-view__match {
+.question-view__match {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -171,8 +168,7 @@ img.question-view__image-frame { display: block; object-fit: contain; }
   width: 100%;
   max-width: var(--match-max-width);
 }
-.question-view__match-group,
-.final-view__match-group {
+.question-view__match-group {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -180,48 +176,38 @@ img.question-view__image-frame { display: block; object-fit: contain; }
   row-gap: var(--gap-match-row);
   min-width: 0;
 }
-.question-view__match-item,
-.final-view__match-item { display: flex; align-items: baseline; gap: var(--gap-match-label); min-width: 0; }
+.question-view__match-item { display: flex; align-items: baseline; gap: var(--gap-match-label); min-width: 0; }
 
 /* Two groups: columns, side by side. */
-.question-view__match[data-groups="2"],
-.final-view__match[data-groups="2"] {
+.question-view__match[data-groups="2"] {
   flex-direction: row;
   align-items: flex-start;
   justify-content: center;
   column-gap: var(--gap-match-column);
 }
-.question-view__match[data-groups="2"] .question-view__match-group,
-.final-view__match[data-groups="2"] .final-view__match-group {
+.question-view__match[data-groups="2"] .question-view__match-group {
   flex-direction: column;
   flex-wrap: nowrap;
   align-items: flex-start;
 }
 /* The label column stays a fixed width so the options line up under each other. */
-.question-view__match[data-groups="2"] .question-view__match-label,
-.final-view__match[data-groups="2"] .final-view__match-label { min-width: var(--match-label-width); }
+.question-view__match[data-groups="2"] .question-view__match-label { min-width: var(--match-label-width); }
 
-/* Dessert keeps its table hidden until the bets are in, like the clue. */
-.final-view[data-stage="wager"] .final-view__match,
-.final-view[data-stage="offer"] .final-view__match { display: none; }
 
 /* ADDED: the revealed answer of a matching question, shown as the pairs
    themselves. Once they are up they carry the same pictures as the clue, so
    the clue gallery and the option list step out of the way. */
 .question-view[data-answer="pairs"][data-revealed="true"] .question-view__media,
-.question-view[data-answer="pairs"][data-revealed="true"] .question-view__match,
-.final-view[data-answer="pairs"][data-revealed="true"] .final-view__match { display: none; }
+.question-view[data-answer="pairs"][data-revealed="true"] .question-view__match { display: none; }
 
 /* Once the pairs are showing they lay out as a grid, so the answer box is
    allowed to be wider than a line of answer text would be. Before that it is
    just the dashed placeholder around the reveal button, and it keeps the
    standard width — widening it there would draw a dashed box across the whole
    screen. */
-.question-view[data-answer="pairs"][data-revealed="true"] .question-view__answer,
-.final-view[data-answer="pairs"][data-revealed="true"] .final-view__answer { max-width: var(--answer-max-width-pairs); }
+.question-view[data-answer="pairs"][data-revealed="true"] .question-view__answer { max-width: var(--answer-max-width-pairs); }
 
-.question-view__pairs,
-.final-view__pairs {
+.question-view__pairs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(var(--pair-min-width-mixed), 1fr));
   justify-content: center;
@@ -229,30 +215,21 @@ img.question-view__image-frame { display: block; object-fit: contain; }
   width: 100%;
 }
 /* Both sides a picture, or both sides a phrase: each needs its own width. */
-.question-view__pairs[data-kind="images"],
-.final-view__pairs[data-kind="images"] {
+.question-view__pairs[data-kind="images"] {
   grid-template-columns: repeat(auto-fit, minmax(var(--pair-min-width-images), 1fr));
 }
-.question-view__pairs[data-kind="text"],
-.final-view__pairs[data-kind="text"] {
+.question-view__pairs[data-kind="text"] {
   grid-template-columns: repeat(auto-fit, minmax(var(--pair-min-width-text), 1fr));
 }
-.question-view__pair,
-.final-view__pair { display: flex; align-items: center; justify-content: center; gap: var(--gap-pair); min-width: 0; }
-.question-view__pair-side,
-.final-view__pair-side { display: flex; align-items: center; gap: var(--gap-pair); min-width: 0; }
-.question-view__pair-side[data-kind="text"],
-.final-view__pair-side[data-kind="text"] { flex: 1 1 0; }
-.question-view__pair-text,
-.final-view__pair-text { min-width: 0; overflow-wrap: break-word; }
+.question-view__pair { display: flex; align-items: center; justify-content: center; gap: var(--gap-pair); min-width: 0; }
+.question-view__pair-side { display: flex; align-items: center; gap: var(--gap-pair); min-width: 0; }
+.question-view__pair-side[data-kind="text"] { flex: 1 1 0; }
+.question-view__pair-text { min-width: 0; overflow-wrap: break-word; }
 /* Sized by the token, but allowed to give way rather than spill out of its
    column if the content is ever wider than the track. */
-.question-view__pair-image,
-.final-view__pair-image { flex: 0 1 var(--pair-image-width); height: var(--pair-image-height); width: var(--pair-image-width); min-width: 0; max-width: 100%; object-fit: contain; }
-.question-view__pair-label,
-.final-view__pair-label { flex-shrink: 0; }
-.question-view__pair-arrow,
-.final-view__pair-arrow { flex-shrink: 0; }
+.question-view__pair-image { flex: 0 1 var(--pair-image-width); height: var(--pair-image-height); width: var(--pair-image-width); min-width: 0; max-width: 100%; object-fit: contain; }
+.question-view__pair-label { flex-shrink: 0; }
+.question-view__pair-arrow { flex-shrink: 0; }
 
 /* ADDED: optional picture alongside the revealed answer. A text-only clue has
    the screen to itself, so there its picture is given the larger size. */
@@ -262,8 +239,6 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 /* ADDED: Dessert collects bets and runs the jester's Offer before the clue is
    shown. Those two stages keep the clue and answer out of sight; the notice
    that stands in for the clue shows on the bet stage alone. */
-.final-view[data-stage="wager"] .final-view__prompt,
-.final-view[data-stage="offer"] .final-view__prompt,
 .final-view[data-stage="wager"] .final-view__answer,
 .final-view[data-stage="offer"] .final-view__answer,
 .final-view:not([data-stage="wager"]) .final-view__wager-notice { display: none; }

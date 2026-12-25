@@ -47,13 +47,11 @@
 }
 
 /* --- Centred dialogs ------------------------------------------------------ */
-.confirm-dialog,
-.target {
+.confirm-dialog {
   background: var(--backdrop);
 }
 
-.confirm-dialog__sheet,
-.target__sheet {
+.confirm-dialog__sheet {
   background: var(--surface-panel);
   color: var(--ink);
   border: var(--border-width-strong) solid var(--border-gold);

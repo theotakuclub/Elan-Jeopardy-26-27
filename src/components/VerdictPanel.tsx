@@ -15,6 +15,7 @@
 import { useState } from 'react';
 import { awardsFor, formatScore, remainingCount } from '../engine';
 import type { Award, ScoringPlan, Settlement, Team, Verdict } from '../engine';
+import { numberWordCapitalised } from './words';
 
 interface VerdictPanelProps {
   plan: ScoringPlan;
@@ -137,7 +138,7 @@ export function VerdictPanel({
   const scoredLine = moved.length === 0 ? 'Nobody is scored yet.' : `${moved.join(' · ')}.`;
   const matchesLine =
     plan.kind === 'count'
-      ? ` ${left} ${left === 1 ? 'match' : 'matches'} left to hand out.`
+      ? ` ${numberWordCapitalised(left)} ${left === 1 ? 'match' : 'matches'} left to hand out.`
       : '';
   const summary = `${scoredLine}${matchesLine} Nothing changes until you press Submit.`;
 
