@@ -14,12 +14,21 @@ src/theme/
   base.css       STRUCTURE only: grid, flex, positioning, overflow, and what
                  is shown for a given state
   parts/         the pieces every screen shares — buttons.css, dialogs.css
+  screens/       one file per screen, structure and skin together, because
+                 they are read together. board.css is the first.
+  media/         pictures and line icons the theme itself draws with: the
+                 contract scrolls, the silver cloche, four mask icons. Bundled
+                 like the fonts, never fetched.
   skin.css       the FIRST build's look, shrinking. Screens move off it one
                  milestone at a time; it goes when the last one has.
 ```
 
-`src/main.tsx` imports them in that order, with `parts/` **after** `skin.css`
-so a redrawn part wins over the rule it replaces.
+`src/main.tsx` imports them in that order: `parts/` **after** `skin.css` so a
+redrawn part wins over the rule it replaces, and `screens/` last, because a
+screen's own file is the final word on the screen it draws.
+
+A screen that has moved to `screens/` has had its rules **deleted** from
+`base.css` and `skin.css`, not overridden. Look there first.
 
 Everything but `tokens.css` reads `var(--…)` and nothing else. A raw hex code
 or a pixel value outside `tokens.css` is a bug.
@@ -160,11 +169,15 @@ the same BEM style.
 | Class | Element |
 | --- | --- |
 | `.app-root` **(added)** | The one element that carries `data-look`. Everything — the board and every overlay — is inside it, so one attribute dresses the lot. It holds the page colour. |
-| `.app` | The page shell: board, actions row, team bar. |
-| `.app__actions` **(added)** | Row holding the Dessert and Reset buttons. The mockup had the Final button alone; the reset control needed a home. |
-| `.final-button` | The big Dessert button. |
-| `.reset-button` **(added)** | The board's quiet controls: the autosave buttons and "Reset game". Styled so they never compete with Dessert. |
-| `.save-status` **(added)** | Which file the game is autosaving to. Carries `data-state`. |
+| `.app` | The page shell below the header: the board (or the Dessert card) and the team bar. |
+| `.board-header` **(added)** | The 150px band across the top. |
+| `.board-header__brand`, `__title`, `__course`, `__course-name`, `__rule` **(added)** | "The Banquet" in shimmering gold, and the course beneath it between two gold rules. `__rule` carries `data-side="start"` or `"end"`; its gem and its fading line are drawn as `::before`/`::after`, so the markup stays two empty spans. |
+| `.board-header__actions` **(added)** | The three quiet controls at the right-hand end. |
+| `.reset-button`, `.save-status__button` **(added)** | Those quiet controls: "Autosave to file…", "Open save…", "Reset game". |
+| `.save-chip`, `__dot` **(added)** | The autosave status, once a file is chosen. It is a `<button>`: pressing it stops autosaving. Carries `data-state` — `saved`, `writing`, `error`, `paused`, `unsupported`. |
+
+There is no Dessert button on the board. Dessert is reached from the
+`.dessert-ready` card, which replaces the board once every plate is cleared.
 
 ### Board
 
@@ -172,8 +185,12 @@ the same BEM style.
 | --- | --- |
 | `.board` | The 10 × 5 grid. Markup is grouped per category (header, then its five cells) because the grid flows by column. |
 | `.board__category` | A category header. |
-| `.board__cell` | One clickable point value. |
+| `.board__cell` | One clickable point value. The perspective box for the turn below. |
 | `.board__cell--used` | Modifier on a used cell, alongside `data-used="true"`. |
+| `.board__cell-turn` **(added)** | The card that turns over. `data-used="true"` on the cell rotates it 180°. |
+| `.board__cell-face` **(added)** | One side of that card. Two of them, back to back. |
+| `.board__cell-back` **(added)** | The second face: the struck-through plate left behind. |
+| `.board__cell-hint` **(added)** | "↺ Restore", faded in while the host is on a played plate. |
 
 ### Question overlay
 
@@ -303,8 +320,15 @@ Shown inside the Dessert overlay on `data-stage="results"`, after Apply.
 | --- | --- |
 | `.team-bar` | The bottom bar. |
 | `.team-card` | One team. |
-| `.team-card__name` | Editable name input. |
+| `.team-card__top` **(added)** | The name and the contracts, on one line. |
+| `.team-card__name` | The name as plain text — a `<button>`, because one click starts renaming. |
+| `.team-card__name-input` **(added)** | The same name while it is being typed. Enter saves, Esc puts the old one back. The card carries `data-editing` meanwhile. |
+| `.team-card__name-hint` **(added)** | "Enter to save · Esc to cancel", floating above the card being renamed. |
+| `.team-card__contracts` | The two Deal with the Devil contracts, drawn as scroll pictures. |
+| `.team-card__contract` **(added)** | One of them. `data-spent` swaps the scroll for the burned one. |
+| `.team-card__row` **(added)** | The score and the curio box, on one line. |
 | `.team-card__score` | The score, and the way in to adjusting it by hand. A `<button>` rather than the mockup's `<span>`, styled to read as the same plain text. Carries `data-negative`. |
+| `.team-card__curio-image` **(added)** | The curio's own picture, lit by the glow its `data-curio` picks. |
 
 ### Added screens
 
@@ -314,18 +338,20 @@ None of these exist in the mockup; they are built from the same tokens.
 | --- | --- |
 | `.confirm-dialog`, `__sheet`, `__title`, `__text`, `__actions`, `__cancel`, `__confirm` | The "Reset the game?" confirmation, the adjust-a-score box and the "that save could not be loaded" message. `__confirm` carries `data-adjust` on the adjust box, where the action is not destructive and so reads as the accent rather than the warning colour. |
 | `.confirm-dialog__choice`, `__choice-input`, `__choice-label` **(added, UNSKINNED)** | One tick box inside a confirmation, for a choice made with it. Only the Reset confirmation has one today: *Start again from the castle gate*. The `<label>` wraps both, so the whole row is clickable. |
+| `.confirm-dialog__head`, `__eyebrow`, `__warning`, `__warning-icon`, `__warning-text` **(added)** | What a full-size confirmation says before it asks: the small line naming it, and the one thing that cannot be taken back, in its own red box. A confirmation that carries an eyebrow is styled as the full-size kind (820px, 44px Cinzel title) via `:has()`; one without keeps the small, quiet head. The root carries `data-tone="danger"`, which paints the confirming button red. |
+| `.save-dialog`, `__sheet`, `__head`, `__eyebrow`, `__title`, `__text`, `__file`, `__file-head`, `__file-icon`, `__file-names`, `__file-name`, `__file-when`, `__badge`, `__teams`, `__team`, `__team-name`, `__team-score`, `__actions`, `__cancel`, `__other`, `__confirm` **(added)** | What is in a save file, shown before it is used — on **Open save…**, and on the offer to reconnect after a refresh. The root carries `data-mode="open"` or `"resume"`, which is the only difference between the two. `__team-score` carries `data-negative`. |
+| `.dessert-ready`, `__card`, `__cloche`, `__eyebrow`, `__title`, `__lead`, `__serve`, `__pip` **(added)** | The card that replaces the board once all 50 plates are cleared: a silver cloche on green felt, and the one button into Dessert. |
 | `.confirm-dialog__aside` **(added, UNSKINNED)** | One more thing the host can do in a confirmation instead of confirming, which does not close it. Today that is **Download a backup**, offered before a reset. It sits in `__actions` beside Cancel, and should read as the quietest thing there. |
 | `.adjust__quick`, `__quick-button`, `__input`, `__error`, `__score` **(added)** | Correcting one team's score by hand. `__quick-button` and `__score` carry `data-negative`; `__input` carries `data-invalid`. |
 | `.error-screen`, `__inner`, `__title`, `__intro`, `__list`, `__item`, `__file`, `__field`, `__problem`, `__hint` | Shown instead of the board when a JSON file is missing or malformed. |
 | `.loading-screen` | Shown while the data is being fetched. |
 | `.signing`, `__lead`, `__teams`, `__team`, `__name`, `__score`, `__state`, `__footer`, `__summary`, `__show` **(added, UNSKINNED)** | The Deal with the Devil signing stage, shown in place of the clue. `__team` carries `data-signed` and `data-contracts-left`, `__score` carries `data-negative`. **No skin has been written for these yet** — they are structure awaiting a design pass. |
-| `.team-card__contracts` **(added, UNSKINNED)** | How many contracts the team has left, in words. |
 | `.auction`, `__sheet`, `__header`, `__title`, `__position`, `__lot`, `__image`, `__name`, `__effect`, `__flavour`, `__bid`, `__bid-value`, `__sold`, `__sold-line`, `__undo`, `__record`, `__lead`, `__teams`, `__team`, `__team-name`, `__team-score`, `__team-note`, `__price`, `__price-label`, `__price-input`, `__problem`, `__actions`, `__no-sale`, `__sell`, `__footer`, `__prev`, `__next`, `__close` **(added, UNSKINNED)** | The Midnight Auction. The root carries `data-sold`; `__team` carries `data-selected` and `data-curio`; `__price-input` and `__problem` carry `data-invalid`. **No skin yet.** |
 | `.dance-view`, `__pair`, `__step-count`, `__undo`, `__steps`, `__pip`, `__pip-mark`, `__pip-label`, `__scoring`, `__lead`, `__verdicts`, `__verdict`, `__verdict-note`, `__preview`, `__delta`, `__submit`, `__next`, `__applied` **(added, UNSKINNED)** | The Last Dance, four questions deep. It reuses `.question-view`'s markup and classes, so it inherits that skin; these add the pair of names, the "Question 2 of 4" line, the Undo button, the four-step indicator, the two-way verdict with its "on to question 3" note, the preview of what awarding would do, the line saying what it did, and the button on to the next step. `__verdict` carries `data-verdict` and `data-selected`, `__scoring` carries `data-awarded` and `data-picked`, `__delta` carries `data-negative`, `__pip` carries `data-state`. |
 | `.dance-view__end`, `__end-where`, `__end-title`, `__end-text`, `__end-teams`, `__end-team`, `__end-name`, `__end-score`, `__end-total`, `__end-note`, `__end-back` **(added, UNSKINNED)** | How a dance finishes: *The music stops* after a wrong answer, *The final bow* after all four. Shows each partner's score before and after and what the dance paid. The root carries `data-dance-end`, so the two endings can look as different as they read. |
 | `.team-card__curio-unuse` is absent entirely for a curio that can never be called back (the Soul Chain), and present-but-disabled for one that is merely too late to undo. | |
 | `.team-card__curio-lost` **(added, UNSKINNED)** | "Lost at Dessert", on a curio that was never used. |
-| `.team-card__curio`, `__curio-name`, `__curio-use`, `__curio-unuse`, `__curio-note` **(added, UNSKINNED)** | The curio a team bought, the buttons that aim it and call it back, and a line saying what it is doing. The Life Orb shows no buttons: it is always on. |
+| `.team-card__curio`, `__curio-use`, `__curio-image`, `__curio-name`, `__curio-unuse` **(added)** | The curio a team bought. `__curio-use` **is** the box: pressing the picture uses the curio, and it is disabled when the curio cannot be used now. `__curio-unuse` is the small ↺ on its corner, present only while a mis-aimed curio can still be called back — it is absent entirely for one that can never be (the Soul Chain). `__curio-name` stands in when the data names no picture. The card's `data-curio` picks that curio's glow; `data-curio-used` and `data-curio-lost` put the light out. |
 | `.target__teams`, `__team`, `__name`, `__score` **(added, UNSKINNED)** | Choosing who the Poisoned Chalice is aimed at. Sits inside `.confirm-dialog__sheet`, so it inherits that skin. `__team` carries `data-selected`. |
 | `.scoring-panel__effects`, `__effect` **(added, UNSKINNED)** | Which curios touched a team's award on this question. `__effect` carries `data-effect`. Replaces the earlier `__contract` marker. |
 
@@ -339,7 +365,7 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | Attribute | On | Values | Meaning |
 | --- | --- | --- | --- |
 | `data-type` | `.question-view` | `text`, `image`, `audio`, `image_audio` | Decides which media blocks are displayed. The components always render whatever media exists; **this attribute is what hides the rest.** |
-| `data-used` | `.board__cell` | `"true"` or absent | The question has been played. Also on `.final-button`. |
+| `data-used` | `.board__cell` | `"true"` or absent | The question has been played. **This is what turns the plate over** — `.board__cell-turn` is rotated 180° by it, nothing else. |
 | `data-revealed` | `.question-view__answer`, `.final-view__answer`, and **(added)** the `.question-view` / `.final-view` root | `"true"` / `"false"` | `false` shows only the reveal button; `true` shows the answer. It is on the root as well so the clue can step aside when the answer takes its place. |
 | `data-negative` | `.team-card__score`, `.scoring-panel__score` | `"true"` or absent | The score is below zero. |
 | `data-awarded` | `.question-view__award-button`, `.final-view__award-button` | `"true"` / `"false"` | Points have been submitted for this question. |
@@ -350,7 +376,12 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-mode` **(added)** | `.scoring-panel` | `binary`, `count`, `parts`, `wager`, `counts` | Which job the sheet is doing. The first three are how a board question is scored (all-or-nothing, how-many-correct, tick-the-parts); `parts` widens the rows to `--scoring-columns-parts`. `wager` is Dessert's bet sheet and `counts` its how-many-titles sheet, which accepts negative numbers. |
 | `data-checked` **(added)** | `.confirm-dialog__choice` | `"true"` or absent | The tick box is ticked. On the `<label>`, so the whole row can show it rather than only the box. |
 | `data-undo` **(added)** | `.dance-view__undo` | `"true"` | The Undo button. It is `disabled` when there is nothing to undo, and its label grows to "Undo: &lt;what&gt;" when there is — so it wants a width that can take a sentence, or an ellipsis. Undo is drawn on the curio screens and the Dessert steps, never in the board header. |
-| `data-state` **(added)** | `.save-status` | `saved`, `writing`, `error`, `paused`, `unsupported` | How the autosave is doing. `saved` is the positive colour and `error` the negative one; the rest read as muted text, so the host only notices it when something is wrong. |
+| `data-state` **(added)** | `.save-chip` | `saved`, `writing`, `error`, `paused`, `unsupported` | How the autosave is doing. `saved` is the green chip and `error` the red one; the rest read as muted, so the host only notices it when something is wrong. |
+| `data-editing` **(added)** | `.team-card` | `"true"` or absent | This team's name is being typed. The card shows the input and the keyboard hint instead of the name. |
+| `data-spent` **(added)** | `.team-card__contract` | `"true"` or absent | This contract has been signed away: the scroll becomes the burned one, and at night it keeps an ember glow. |
+| `data-side` **(added)** | `.board-header__rule` | `start`, `end` | Which side of the course name this rule is on, so its gem sits on the outside and its line fades towards the words. |
+| `data-tone` **(added)** | `.confirm-dialog` | `default`, `danger` | `danger` paints the confirming button red. Only Reset uses it. |
+| `data-mode` **(added)** | `.save-dialog` | `open`, `resume` | Which moment this is: a file the host picked, or the file the browser remembers from before a refresh. |
 | `data-verdict` **(added)** | `.scoring-panel__verdict-button` | `right`, `wrong` | Which way the button scores. Picked, `right` takes the positive colour and `wrong` the negative one. |
 | `data-selected` **(added)** | `.scoring-panel__row` | `"true"` or absent | A team the host has decided something about. Also on `__verdict-button` and `__part` for the picked ones. |
 | `data-offer-eligible` **(added)** | `.offer__team` | `"true"` or absent | This team is low enough to be offered a way out. |

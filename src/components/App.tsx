@@ -10,6 +10,7 @@ import {
   CURIO_POISONED_CHALICE,
   CURIO_SATURN,
   CURIO_SOUL_CHAIN,
+  completedCount,
   contractsLeft,
   curioHeldBy,
   curiosLocked,
@@ -18,6 +19,7 @@ import {
   revealOrder,
   saturnBoundTo,
   settleAwards,
+  formatScore,
   gamePhase,
   isFinalUsed,
   openCellKey,
@@ -35,6 +37,10 @@ import {
 import type { Category, QuestionData } from '../engine';
 import { AuctionView } from './AuctionView';
 import { Board } from './Board';
+import { BoardHeader } from './BoardHeader';
+import { DessertReady } from './DessertReady';
+import { SaveFileDialog } from './SaveFileDialog';
+import type { SavePreview } from './SaveFileDialog';
 import { AdjustDialog } from './AdjustDialog';
 import { ConfirmDialog } from './ConfirmDialog';
 import { DanceView } from './DanceView';
@@ -53,6 +59,7 @@ import { TargetDialog } from './TargetDialog';
 import { VerdictPanel } from './VerdictPanel';
 import { TeamBar } from './TeamBar';
 import { useFileAutoSave } from './useFileAutoSave';
+import type { PickedSave } from './useFileAutoSave';
 import { useGame } from './useGame';
 
 export function App() {
@@ -66,6 +73,10 @@ export function App() {
   // Where a reset lands: ticked returns to the castle gate, unticked clears
   // onto a fresh board. Forgotten again whichever way the dialog closes.
   const [resetToGate, setResetToGate] = useState(false);
+  // A save the host has picked and is about to load, held until they say yes.
+  const [picked, setPicked] = useState<PickedSave | null>(null);
+  // The offer to reconnect a remembered file is made once per page.
+  const [resumeDone, setResumeDone] = useState(false);
 
   const sync = useFileAutoSave(state, (loaded) => dispatch({ type: 'LOAD_SAVE', state: loaded }));
 
@@ -76,6 +87,8 @@ export function App() {
       if (event.key !== 'Escape') return;
       if (loadProblem) {
         setLoadProblem(null);
+      } else if (picked) {
+        setPicked(null);
       } else if (aiming) {
         setAiming(null);
       } else if (adjusting) {
@@ -90,7 +103,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [dispatch, open, state.resetConfirmOpen, adjusting, loadProblem, aiming]);
+  }, [dispatch, open, state.resetConfirmOpen, adjusting, loadProblem, aiming, picked]);
 
   if (content.kind === 'loading') return <LoadingScreen />;
   if (content.kind === 'error') return <ErrorScreen issues={content.issues} />;
@@ -119,6 +132,10 @@ export function App() {
   const canApply = standing.length > 0 && standing.every((t) => Number.isInteger(state.counts[t.id]));
   // What is on the table: every standing team's bet added up.
   const pot = standing.reduce((sum, t) => sum + (state.wagers[t.id] ?? 0), 0);
+  // Every plate on the board, and how many have been cleared: once the last
+  // one goes the board steps aside for Dessert.
+  const plates = categories.reduce((n, c) => n + c.questions.length, 0);
+  const cleared = plates > 0 && completedCount(state) >= plates;
   // The four steps of a dance, in the order last-dance.json lists them.
   const danceIds = danceQuestions.map((q) => q.id);
   const danceReady = danceIds.length === DANCE_QUESTIONS;
@@ -141,6 +158,7 @@ export function App() {
           {
             id: curio.id,
             name: curio.name,
+            image: curio.image,
             used,
             usable: false,
             canUse: false,
@@ -160,6 +178,7 @@ export function App() {
           {
             id: curio.id,
             name: curio.name,
+            image: curio.image,
             used,
             usable: true,
             canUse: signingOpen && !locked,
@@ -185,6 +204,7 @@ export function App() {
           {
             id: curio.id,
             name: curio.name,
+            image: curio.image,
             used,
             usable: true,
             canUse: !locked,
@@ -202,6 +222,7 @@ export function App() {
           {
             id: curio.id,
             name: curio.name,
+            image: curio.image,
             used,
             usable: true,
             canUse: !locked,
@@ -223,6 +244,7 @@ export function App() {
           {
             id: curio.id,
             name: curio.name,
+            image: curio.image,
             used,
             usable: true,
             // Not over a tile, and only with the four questions to dance.
@@ -252,6 +274,7 @@ export function App() {
         {
           id: curio.id,
           name: curio.name,
+          image: curio.image,
           used,
           usable: true,
           canUse: !locked,
@@ -294,6 +317,32 @@ export function App() {
 
   const adjustingTeam = adjusting ? (state.teams.find((t) => t.id === adjusting) ?? null) : null;
 
+  const courseName = phase === 'appetizers' ? 'Appetizers' : 'Main course';
+
+  /** What a save holds, in the words the dialog shows. */
+  const previewOf = (from: typeof state, fileName: string, savedAt: string | null): SavePreview => ({
+    fileName,
+    savedAt,
+    course: gamePhase(from) === 'appetizers' ? 'Appetizers' : 'Main course',
+    plates: `${completedCount(from)} of ${plates} plates`,
+    teams: from.teams.map((t) => ({
+      id: t.id,
+      name: t.name,
+      score: formatScore(t.score),
+      negative: t.score < 0,
+    })),
+  });
+
+  /** Pick a save file and hold it until the host has seen what is in it. */
+  const pickSave = () => {
+    void sync
+      .pickSave()
+      .then((next) => {
+        if (next) setPicked(next);
+      })
+      .catch((err: unknown) => setLoadProblem((err as Error).message));
+  };
+
   const scoringContext =
     open?.kind === 'final'
       ? `Dessert · ${final.category}`
@@ -303,28 +352,28 @@ export function App() {
 
   return (
     <div className="app-root" data-look={phase === 'appetizers' ? 'day' : 'night'} data-phase={phase}>
-      <main className="app" data-phase={phase} data-chalice-target={state.chalice?.targetTeamId}>
-        <Board
-          categories={categories}
-          state={state}
-          onOpen={(categoryId, questionId) => dispatch({ type: 'OPEN_QUESTION', categoryId, questionId })}
-          onRestore={(categoryId, questionId) => dispatch({ type: 'UNMARK_USED', categoryId, questionId })}
-        />
+      <BoardHeader course={courseName}>
+        <SaveStatus sync={sync} onProblem={setLoadProblem} onOpenSave={pickSave} />
+        <button type="button" className="reset-button" onClick={() => dispatch({ type: 'OPEN_RESET_CONFIRM' })}>
+          Reset game
+        </button>
+      </BoardHeader>
 
-        <div className="app__actions">
-          <button
-            type="button"
-            className="final-button"
-            data-used={isFinalUsed(state) ? 'true' : undefined}
-            onClick={() => dispatch({ type: 'OPEN_FINAL' })}
-          >
-            Dessert
-          </button>
-          <SaveStatus sync={sync} onProblem={setLoadProblem} />
-          <button type="button" className="reset-button" onClick={() => dispatch({ type: 'OPEN_RESET_CONFIRM' })}>
-            Reset game
-          </button>
-        </div>
+      <main className="app" data-phase={phase} data-chalice-target={state.chalice?.targetTeamId}>
+        {cleared ? (
+          <DessertReady
+            plates={plates}
+            played={isFinalUsed(state)}
+            onServe={() => dispatch({ type: 'OPEN_FINAL' })}
+          />
+        ) : (
+          <Board
+            categories={categories}
+            state={state}
+            onOpen={(categoryId, questionId) => dispatch({ type: 'OPEN_QUESTION', categoryId, questionId })}
+            onRestore={(categoryId, questionId) => dispatch({ type: 'UNMARK_USED', categoryId, questionId })}
+          />
+        )}
 
         <TeamBar
           teams={state.teams}
@@ -532,10 +581,42 @@ export function App() {
         />
       ) : null}
 
+      {picked ? (
+        <SaveFileDialog
+          mode="open"
+          preview={previewOf(picked.state, picked.name, picked.savedAt)}
+          onCancel={() => setPicked(null)}
+          onPickAnother={() => {
+            setPicked(null);
+            pickSave();
+          }}
+          onConfirm={() => {
+            const chosen = picked;
+            setPicked(null);
+            void sync.adoptSave(chosen).catch((err: unknown) => setLoadProblem((err as Error).message));
+          }}
+        />
+      ) : null}
+
+      {!picked && !resumeDone && sync.status.kind === 'paused' ? (
+        <SaveFileDialog
+          mode="resume"
+          preview={previewOf(state, sync.status.name, null)}
+          onCancel={() => setResumeDone(true)}
+          onConfirm={() => {
+            setResumeDone(true);
+            void sync.resume().catch((err: unknown) => setLoadProblem((err as Error).message));
+          }}
+        />
+      ) : null}
+
       {state.resetConfirmOpen ? (
         <ConfirmDialog
-          title="Reset the game?"
-          text="Every score goes back to 0, every used cell is cleared and the Dessert bets, folds and counts are forgotten. Team names are reset too. This cannot be undone."
+          eyebrow="Reset game"
+          title="Start the banquet over?"
+          text="Everything goes back to the first plate: every score, every played tile, the contracts, the curios and the auction, and Dessert. Team names are reset too."
+          warning="Undo can’t bring it back. If you might need this game again, download a backup first."
+          tone="danger"
           confirmLabel="Reset everything"
           choice={{
             label: 'Start again from the castle gate',

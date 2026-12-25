@@ -1,0 +1,794 @@
+/* ==========================================================================
+   THE BOARD SCREEN — Main, AfterMidnight, and everything drawn on them.
+
+   One file for the whole screen: the header band, the ten columns of tiles,
+   the eight team cards, the autosave chip, the two save dialogs and the card
+   that announces Dessert. Structure and skin together, because they are read
+   together; colours come only from the look in force, so the same rules draw
+   the ivory board before midnight and the wine one after it.
+
+   Pictures: design/screens/Main.jpg, AfterMidnight.jpg, TeamName.jpg,
+   Reset.jpg, OpenSave.jpg, Resume.jpg, Dessert-Ready.jpg (+ Midnight twins).
+   ========================================================================== */
+
+/* ==========================================================================
+   The shell: header, board, team bar — 150 / rest / 168.
+   ========================================================================== */
+.app {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--team-bar-height);
+}
+
+/* ==========================================================================
+   The header band
+   ========================================================================== */
+.board-header {
+  position: relative;
+  flex-shrink: 0;
+  height: var(--board-header-height);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  padding: 0 calc(28 * var(--step));
+  background: var(--surface-bar);
+  border-bottom: var(--border-width) solid var(--border-soft);
+}
+.board-header__actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-panel);
+}
+
+/* The name of the evening, dead centre whatever sits beside it. */
+.board-header__brand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(6 * var(--step));
+  text-align: center;
+  pointer-events: none;
+}
+.board-header__title {
+  margin: 0;
+  padding: 0 calc(6 * var(--step));
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-black);
+  font-size: var(--font-size-title);
+  line-height: 1.05;
+  letter-spacing: var(--letter-spacing-title);
+  white-space: nowrap;
+  background-image: var(--title-fill);
+  background-size: 300% 100%;
+  background-position: 50% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: var(--title-glow-near) var(--title-glow-far);
+  animation:
+    banquet-shimmer var(--duration-shimmer) ease-in-out infinite,
+    banquet-glow var(--duration-shimmer) ease-in-out infinite;
+}
+@keyframes banquet-shimmer {
+  0% { background-position: 100% 0; }
+  55%, 100% { background-position: 0% 0; }
+}
+@keyframes banquet-glow {
+  0%, 100% { filter: var(--title-glow-near) var(--title-glow-far); }
+  50% { filter: var(--title-glow-near) var(--title-glow-far-lit); }
+}
+
+.board-header__course {
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--step));
+  margin: 0;
+}
+.board-header__course-name {
+  font-family: var(--font-display);
+  font-size: var(--font-size-subtitle);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--ink-course);
+}
+/* A gem on the outside, a rule fading towards the words. */
+.board-header__rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.board-header__rule::before,
+.board-header__rule::after {
+  content: '';
+  display: block;
+}
+.board-header__rule[data-side='start']::before,
+.board-header__rule[data-side='end']::after {
+  width: var(--header-gem-size);
+  height: var(--header-gem-size);
+  background: var(--rule-ink);
+  transform: rotate(45deg);
+  animation: banquet-twinkle var(--duration-twinkle) ease-in-out infinite;
+}
+@keyframes banquet-twinkle {
+  0%, 100% { opacity: 0.55; transform: rotate(45deg) scale(0.85); }
+  50% { opacity: 1; transform: rotate(45deg) scale(1.15); }
+}
+.board-header__rule[data-side='start']::after {
+  width: var(--header-rule-width);
+  height: var(--border-width);
+  background: linear-gradient(90deg, transparent, var(--rule-ink));
+}
+.board-header__rule[data-side='end']::before {
+  width: var(--header-rule-width);
+  height: var(--border-width);
+  background: linear-gradient(90deg, var(--rule-ink), transparent);
+}
+
+/* ==========================================================================
+   The board: ten columns, a category and five plates each
+   ========================================================================== */
+.board {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--board-columns), minmax(0, 1fr));
+  grid-template-rows: var(--board-category-min-height) repeat(var(--board-rows), minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: var(--gap-board);
+  padding: calc(18 * var(--step)) var(--space-frame-inline) calc(12 * var(--step));
+}
+
+.board__category {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  padding: calc(6 * var(--step)) var(--gap-panel);
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  border: var(--border-width) solid var(--border-category);
+  border-radius: var(--radius-md);
+  background: var(--surface-category);
+  box-shadow: var(--shadow-tile-inset);
+  color: var(--ink-category);
+  font-family: var(--font-display);
+  font-size: var(--font-size-category);
+  font-weight: var(--font-weight-black);
+  line-height: 1.15;
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+}
+
+/* A plate is a card with two faces. Playing it turns the card over; pressing
+   it again turns it back, so a mis-marked plate is never lost. */
+.board__cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-transparent);
+  box-shadow: none;
+  perspective: calc(900 * var(--step));
+  transition: transform var(--duration-fast) var(--easing);
+}
+.board__cell:hover { transform: translateY(calc(-4 * var(--step))); }
+.board__cell:focus-visible { outline-offset: calc(2 * var(--step)); }
+
+.board__cell-turn {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-style: preserve-3d;
+  transition: transform var(--duration-flip) var(--easing-flip);
+}
+.board__cell[data-used='true'] .board__cell-turn { transform: rotateY(180deg); }
+
+.board__cell-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--border-width) solid var(--border-tile);
+  border-radius: var(--radius-md);
+  background: var(--surface-tile);
+  box-shadow: var(--shadow-tile);
+  color: var(--ink-tile);
+  font-family: var(--font-display);
+  font-size: var(--font-size-cell);
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition:
+    background-color var(--duration-fast) var(--easing),
+    border-color var(--duration-fast) var(--easing),
+    box-shadow var(--duration-fast) var(--easing);
+}
+.board__cell:hover:not([data-used='true']) .board__cell-face {
+  background: var(--surface-tile-hover);
+  border-color: var(--gold);
+  box-shadow: var(--shadow-tile-hover);
+}
+
+.board__cell-back {
+  transform: rotateY(180deg);
+  border-style: dashed;
+  border-color: var(--border-dashed);
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--tile-back-stripes) 0 calc(6 * var(--step)),
+    transparent calc(6 * var(--step)) calc(14 * var(--step))
+  );
+  background-color: var(--surface-tile-back);
+  box-shadow: none;
+  color: var(--ink-tile-back);
+  font-size: var(--font-size-cell-back);
+  transition: filter var(--duration-fast) var(--easing);
+}
+.board__cell:hover .board__cell-back { filter: brightness(1.06); }
+
+/* "Restore" only shows itself when the host is already on the plate. */
+.board__cell-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(7 * var(--step));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(5 * var(--step));
+  color: var(--ink-hint);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-hint);
+  font-weight: var(--font-weight-black);
+  letter-spacing: 0.04em;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--easing);
+}
+.board__cell:hover .board__cell-hint,
+.board__cell:focus-visible .board__cell-hint { opacity: 1; }
+.board__cell-hint::before {
+  content: '';
+  width: calc(14 * var(--step));
+  height: calc(14 * var(--step));
+  background: currentColor;
+  -webkit-mask: url('../media/restore.svg') center / contain no-repeat;
+  mask: url('../media/restore.svg') center / contain no-repeat;
+}
+
+/* ==========================================================================
+   The team cards
+   ========================================================================== */
+.team-bar {
+  display: grid;
+  grid-template-columns: repeat(var(--team-columns), minmax(0, 1fr));
+  gap: var(--gap-board);
+  padding: calc(6 * var(--step)) var(--space-frame-inline) calc(22 * var(--step));
+}
+.team-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--gap-panel) calc(14 * var(--step));
+  border: var(--border-width) solid var(--border-team);
+  border-radius: var(--radius-lg);
+  background: var(--surface-team);
+  box-shadow: var(--shadow-card);
+}
+
+.team-card__top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* A name reads as text and behaves as a button: one click to rename. */
+.team-card__name {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: calc(32 * var(--step));
+  padding: 0;
+  border: 0;
+  background: var(--color-transparent);
+  box-shadow: none;
+  color: var(--ink-team);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-team-name);
+  font-weight: var(--font-weight-bold);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.team-card__name:hover { text-decoration: underline dotted; }
+
+.team-card__name-input {
+  flex: 1;
+  min-width: 0;
+  min-height: calc(32 * var(--step));
+  height: calc(32 * var(--step));
+  padding: 0 var(--space-2);
+  border: var(--border-width-strong) solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: var(--surface-input);
+  box-shadow: 0 0 0 calc(4 * var(--step)) color-mix(in srgb, var(--gold) 25%, transparent);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-team-name);
+  font-weight: var(--font-weight-bold);
+}
+.team-card__name-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + var(--space-3));
+  transform: translateX(-50%);
+  z-index: var(--z-transition);
+  padding: var(--space-2) calc(14 * var(--step));
+  border-radius: var(--radius-md);
+  background: var(--ink);
+  color: var(--surface-panel);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  box-shadow: var(--shadow-dialog);
+}
+
+/* Two contracts, burned as they are spent. */
+.team-card__contracts {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(2 * var(--step));
+}
+.team-card__contract {
+  width: var(--contract-seal-size);
+  height: var(--contract-seal-size);
+  background: url('../media/contract-scroll.png') center / contain no-repeat;
+}
+.team-card__contract[data-spent] {
+  background-image: url('../media/contract-burned.png');
+  filter: var(--contract-burn);
+}
+
+.team-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: calc(72 * var(--step));
+  min-width: 0;
+}
+.team-card__score {
+  min-width: 0;
+  min-height: 0;
+  justify-content: flex-start;
+  padding: 0;
+  border: 0;
+  background: var(--color-transparent);
+  box-shadow: none;
+  color: var(--ink-score);
+  font-family: var(--font-display);
+  font-size: var(--font-size-team-score);
+  font-weight: var(--font-weight-black);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.team-card__score:hover { text-decoration: underline dotted; }
+.team-card__score[data-negative='true'] { color: var(--negative); }
+
+/* The curio a team bought: its picture is the way to use it. */
+.team-card__curio {
+  position: relative;
+  flex-shrink: 0;
+}
+.team-card__curio-use {
+  width: var(--curio-box-size);
+  height: var(--curio-box-size);
+  min-height: 0;
+  padding: var(--space-1);
+  border: var(--border-width) solid var(--border-curio);
+  border-radius: var(--radius-md);
+  background: var(--surface-curio);
+  box-shadow: none;
+}
+.team-card__curio-use:disabled { cursor: default; }
+.team-card__curio-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 calc(6 * var(--step)) var(--curio-glow, transparent));
+  animation: curio-breathe calc(3.4 * var(--duration-breathe) / 4) ease-in-out infinite;
+}
+@keyframes curio-breathe {
+  0%, 100% { filter: drop-shadow(0 0 calc(5 * var(--step)) var(--curio-glow, transparent)); }
+  50% {
+    filter:
+      drop-shadow(0 0 calc(14 * var(--step)) var(--curio-glow, transparent))
+      drop-shadow(0 0 calc(3 * var(--step)) var(--curio-glow, transparent));
+  }
+}
+.team-card[data-curio='jesters-mask'] { --curio-glow: var(--glow-mask); }
+.team-card[data-curio='the-last-dance'] { --curio-glow: var(--glow-dance); }
+.team-card[data-curio='poisoned-chalice'] { --curio-glow: var(--glow-chalice); }
+.team-card[data-curio='saturn-devouring-his-son'] { --curio-glow: var(--glow-saturn); }
+.team-card[data-curio='life-orb'] { --curio-glow: var(--glow-orb); }
+.team-card[data-curio='soul-chain'] { --curio-glow: var(--glow-chain); }
+/* Spent, or never used and gone: the picture stays, the light goes out. */
+.team-card[data-curio-used='true'] .team-card__curio-image,
+.team-card[data-curio-lost='true'] .team-card__curio-image {
+  animation: none;
+  filter: grayscale(0.6) brightness(0.8);
+}
+.team-card__curio-name {
+  font-family: var(--font-display);
+  font-size: calc(10 * var(--step));
+  font-weight: var(--font-weight-black);
+  line-height: 1.15;
+  text-align: center;
+  color: var(--gold-text);
+}
+/* Calling a mis-aimed curio back, tucked on the corner of its box. */
+.team-card__curio-unuse {
+  position: absolute;
+  top: calc(-7 * var(--step));
+  right: calc(-7 * var(--step));
+  width: calc(22 * var(--step));
+  height: calc(22 * var(--step));
+  min-height: 0;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-hint);
+}
+
+/* The two teams a curio has singled out. */
+.team-card[data-chalice-target='true'],
+.team-card[data-dance-partner='true'] {
+  border-color: var(--gold);
+  box-shadow: var(--shadow-card), 0 0 0 var(--border-width) var(--gold);
+}
+
+/* ==========================================================================
+   The autosave chip
+   ========================================================================== */
+.save-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--border-ok);
+  border-radius: var(--radius-lg);
+  background: var(--surface-ok);
+  color: var(--ink-ok);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-button);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+.save-chip__dot {
+  width: var(--gap-panel);
+  height: var(--gap-panel);
+  border-radius: var(--radius-pill);
+  background: var(--dot-ok);
+  box-shadow: 0 0 0 var(--space-1) color-mix(in srgb, var(--dot-ok) 20%, transparent);
+}
+.save-chip[data-state='writing'] .save-chip__dot { opacity: 0.55; }
+.save-chip[data-state='error'] {
+  border-color: var(--border-note);
+  background: var(--surface-note);
+  color: var(--ink-note);
+}
+.save-chip[data-state='error'] .save-chip__dot { background: var(--danger); box-shadow: none; }
+.save-chip[data-state='paused'],
+.save-chip[data-state='unsupported'] {
+  border-color: var(--border-soft);
+  background: var(--surface-panel);
+  color: var(--ink-muted);
+}
+.save-chip[data-state='paused'] .save-chip__dot,
+.save-chip[data-state='unsupported'] .save-chip__dot {
+  background: var(--ink-muted);
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   Opening a save, and picking the autosave back up after a refresh
+   ========================================================================== */
+.save-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: var(--backdrop);
+}
+.save-dialog__sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: var(--save-dialog-max-width);
+  padding: var(--space-6) calc(40 * var(--step)) var(--space-6);
+  border: var(--border-width-strong) solid var(--border-gold);
+  border-radius: var(--radius-xl);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-dialog);
+  color: var(--ink);
+}
+.save-dialog__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.save-dialog__eyebrow {
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.save-dialog__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-dialog-title);
+  font-weight: var(--font-weight-black);
+  line-height: 1.05;
+  color: var(--gold-value);
+}
+.save-dialog__text {
+  margin: 0;
+  font-size: var(--font-size-dialog-text);
+  color: var(--ink);
+}
+
+/* What the file holds, laid out the way the board lays teams out. */
+.save-dialog__file {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--step));
+  padding: calc(18 * var(--step)) var(--space-5);
+  border: var(--border-width) solid var(--border-nested);
+  border-radius: var(--radius-xl);
+  background: var(--surface-nested);
+}
+.save-dialog__file-head {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--step));
+  min-width: 0;
+}
+.save-dialog__file-icon {
+  flex-shrink: 0;
+  width: var(--contract-seal-size);
+  height: var(--contract-seal-size);
+  background: var(--gold-text);
+  -webkit-mask: url('../media/file.svg') center / contain no-repeat;
+  mask: url('../media/file.svg') center / contain no-repeat;
+}
+.save-dialog__file-names {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--step));
+  min-width: 0;
+}
+.save-dialog__file-name {
+  font-size: var(--font-size-file-name);
+  font-weight: var(--font-weight-black);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.save-dialog__file-when {
+  font-size: var(--font-size-file-when);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink-muted);
+}
+.save-dialog__badge {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  height: var(--control-height-small);
+  margin-inline-start: auto;
+  padding: 0 calc(14 * var(--step));
+  border: var(--border-width) solid var(--border-gold);
+  border-radius: var(--radius-pill);
+  color: var(--gold-value);
+  font-size: var(--font-size-badge);
+  font-weight: var(--font-weight-black);
+  white-space: nowrap;
+}
+.save-dialog__teams {
+  display: grid;
+  grid-template-columns: repeat(var(--preview-columns), minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.save-dialog__team {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--border-nested);
+  border-radius: var(--radius-md);
+  background: var(--surface-panel);
+}
+.save-dialog__team-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-team-name);
+  font-weight: var(--font-weight-bold);
+}
+.save-dialog__team-score {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-preview-score);
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-score);
+}
+.save-dialog__team-score[data-negative='true'] { color: var(--negative); }
+
+.save-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+.save-dialog__cancel,
+.save-dialog__other {
+  min-height: var(--control-height-dialog);
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink-muted);
+  background: color-mix(in srgb, var(--surface-panel) 86%, transparent);
+  border: var(--border-width) solid var(--border-soft);
+}
+.save-dialog__cancel:hover,
+.save-dialog__other:hover {
+  color: var(--ink);
+  border-color: var(--gold);
+}
+.save-dialog__other::before {
+  content: '';
+  width: var(--space-5);
+  height: var(--space-5);
+  background: currentColor;
+  -webkit-mask: url('../media/file.svg') center / contain no-repeat;
+  mask: url('../media/file.svg') center / contain no-repeat;
+}
+.save-dialog__confirm {
+  min-height: var(--control-height-dialog-primary);
+  padding: 0 calc(30 * var(--step));
+  border: var(--border-width) solid var(--border-gold);
+  border-radius: var(--radius-lg);
+  background: var(--gold-fill);
+  color: var(--ink-on-gold);
+  box-shadow: var(--shadow-button);
+  font-family: var(--font-display);
+  font-size: var(--font-size-button-primary);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-title);
+}
+.save-dialog__confirm:hover { filter: brightness(1.06); }
+
+/* ==========================================================================
+   Every plate cleared: the board steps aside for Dessert
+   ========================================================================== */
+.dessert-ready {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(18 * var(--step)) var(--space-frame-inline) calc(12 * var(--step));
+}
+/* A pool of candlelight on the empty board, under the card. */
+.dessert-ready::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 50% 60% at 50% 50%, var(--candlelight) 0%, transparent 75%);
+  pointer-events: none;
+}
+.dessert-ready__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-panel);
+  width: 100%;
+  max-width: var(--dessert-card-width);
+  padding: calc(34 * var(--step)) var(--space-7) calc(40 * var(--step));
+  border-radius: var(--radius-2xl);
+  background: var(--felt-card);
+  box-shadow:
+    0 0 0 var(--space-1) var(--gold-600),
+    0 0 0 calc(9 * var(--step)) var(--wine-900),
+    var(--shadow-dialog);
+  color: var(--card-ivory);
+  text-align: center;
+}
+.dessert-ready__cloche {
+  width: var(--cloche-width);
+  height: var(--cloche-height);
+  background: url('../media/cloche.svg') center / contain no-repeat;
+  animation: cloche-hover var(--duration-breathe) ease-in-out infinite;
+}
+@keyframes cloche-hover {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(calc(-8 * var(--step))); }
+}
+.dessert-ready__eyebrow {
+  font-size: var(--font-size-dessert-eyebrow);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--gold-400);
+}
+.dessert-ready__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-dessert-title);
+  font-weight: var(--font-weight-black);
+  line-height: 1;
+  background-image: var(--gold-shimmer-night);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: banquet-shimmer var(--duration-shimmer) ease-in-out infinite;
+}
+.dessert-ready__lead {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-clue);
+  font-size: var(--font-size-dessert-lead);
+  font-style: italic;
+  color: var(--cream-600);
+}
+.dessert-ready__serve {
+  gap: var(--space-3);
+  min-height: var(--control-height-serve);
+  padding: 0 calc(44 * var(--step));
+  border: var(--border-width) solid var(--gold-100);
+  border-radius: calc(14 * var(--step));
+  background: linear-gradient(160deg, var(--gold-300) 0%, var(--gold-500) 45%, var(--gold-700) 100%);
+  color: var(--felt-900);
+  box-shadow: var(--shadow-dialog);
+  font-family: var(--font-display);
+  font-size: var(--font-size-serve);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-title);
+}
+.dessert-ready__serve:hover { filter: brightness(1.08); }
+.dessert-ready__pip { font-family: var(--font-clue); }

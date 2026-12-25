@@ -55,6 +55,8 @@
   --ivory-500: #ead9b0;
   --ivory-600: #f0dfb2;
   --ivory-700: #d8c9a4;
+  --ivory-650: #d6bd85;
+  --ivory-800: #e3d0a4;
   --brown-500: #7a6540;
   --brown-700: #4a3a20;
   --brown-900: #3b2f1c;
@@ -74,6 +76,13 @@
   --wine-150: #561c21;
   --wine-100: #6a2228;
   --wine-rose: #904450;
+  --wine-760: #24110f;
+  --wine-740: #2e1216;
+  --wine-275: #4a1d21;
+  --wine-260: #7a2a33;
+  --wine-125: #80363f;
+  --rose-300: #ff7a88;
+  --rose-200: #ffb3bd;
   --crimson-500: #8e1c22;
   --crimson-400: #b3202c;
   --cream-100: #fff8e2;
@@ -97,11 +106,42 @@
   --felt-600: #14493a;
   --felt-500: #1b5a47;
   --card-ivory: #f3ead6;
+  --felt-card: radial-gradient(ellipse at 50% 40%, #1b6e52 0%, #0d3d2e 75%, #082a20 100%);
+  --candlelight: rgba(227, 192, 106, 0.08);
 
   /* --- Castle (the opening gate) ---------------------------------------- */
   --stone-900: #0a0b0d;
   --stone-800: #14161a;
   --stone-700: #22262c;
+
+  /* --- Each curio's own light, for the glow under its picture ----------- */
+  --glow-mask: rgba(255, 245, 230, 0.6);
+  --glow-dance: rgba(230, 40, 70, 0.6);
+  --glow-chalice: rgba(210, 20, 40, 0.7);
+  --glow-saturn: rgba(230, 185, 90, 0.6);
+  --glow-orb: rgba(245, 70, 190, 0.7);
+  --glow-chain: rgba(70, 170, 255, 0.85);
+
+  /* --- Green, for "it is saved" and nothing else ------------------------ */
+  --green-100: #eef7f0;
+  --green-300: #9cc9ad;
+  --green-500: #2f8f5b;
+  --green-700: #1f5c3a;
+  --green-night-bg: #14231a;
+  --green-night-border: #3d6b4e;
+  --green-night-ink: #bff0d2;
+
+  /* --- Red, for the one button that cannot be taken back ---------------- */
+  --danger-day: #a3221b;
+  --danger-note-day: #fdecea;
+  --danger-edge-day: #e7b3ad;
+  --danger-ink-day: #7a1c16;
+
+  /* --- The Banquet's own title, shimmering in two looks ------------------ */
+  --gold-shimmer-night: linear-gradient(
+    100deg,
+    #a77c22 0%, #d9b45e 30%, #f3d98f 44%, #fff8e2 50%, #f3d98f 56%, #d9b45e 70%, #a77c22 100%
+  );
 
   /* --- Scores: never plain red on the day board ------------------------- */
   --score-negative-day: #0028ff;
@@ -156,18 +196,30 @@
   --font-size-answer-list: calc(24 * var(--step));
   --font-size-image-number: calc(22 * var(--step));
   --font-size-team-name: calc(15 * var(--step));
-  --font-size-team-score: calc(34 * var(--step));
+  --font-size-team-score: calc(28 * var(--step));
   --font-size-button: calc(15 * var(--step));
   --font-size-button-primary: calc(17 * var(--step));
   --font-size-label: calc(13 * var(--step));
   --font-size-body: calc(17 * var(--step));
-  --font-size-final-button: calc(26 * var(--step));
   --font-size-scoring-name: calc(16 * var(--step));
   --font-size-scoring-score: calc(22 * var(--step));
   --font-size-input: calc(18 * var(--step));
   --font-size-verdict: calc(14 * var(--step));
   --font-size-screen-title: calc(34 * var(--step));
   --font-size-code: calc(13 * var(--step));
+  --font-size-eyebrow: calc(14 * var(--step));
+  --font-size-dialog-title: calc(44 * var(--step));
+  --font-size-dialog-text: calc(19 * var(--step));
+  --font-size-note: calc(17 * var(--step));
+  --font-size-file-name: calc(21 * var(--step));
+  --font-size-file-when: calc(16 * var(--step));
+  --font-size-badge: calc(15 * var(--step));
+  --font-size-preview-score: calc(18 * var(--step));
+  --font-size-hint: calc(13 * var(--step));
+  --font-size-dessert-eyebrow: calc(16 * var(--step));
+  --font-size-dessert-title: calc(72 * var(--step));
+  --font-size-dessert-lead: calc(27 * var(--step));
+  --font-size-serve: calc(26 * var(--step));
   --font-size-pair: calc(22 * var(--step));
   --font-size-pair-arrow: calc(26 * var(--step));
   --font-size-match: calc(24 * var(--step));
@@ -207,10 +259,12 @@
   --scoring-columns-parts: 2;
   --quick-adjust-columns: 6;
   --control-height: calc(44 * var(--step));
+  --control-height-dialog: calc(52 * var(--step));
+  --control-height-dialog-primary: calc(56 * var(--step));
+  --control-height-serve: calc(74 * var(--step));
   --control-height-small: calc(34 * var(--step));
-  --final-button-height: calc(58 * var(--step));
   --contract-seal-size: calc(34 * var(--step));
-  --curio-box-size: calc(64 * var(--step));
+  --curio-box-size: calc(72 * var(--step));
   --image-height: clamp(10rem, 46vh, 40rem);
   --image-aspect: 16 / 9;
   --gallery-columns: 4;
@@ -230,6 +284,14 @@
   --sheet-max-height: 92%;
   --screen-max-width: calc(900 * var(--step));
   --confirm-max-width: calc(520 * var(--step));
+  --confirm-max-width-wide: calc(820 * var(--step));
+  --save-dialog-max-width: calc(900 * var(--step));
+  --dessert-card-width: calc(760 * var(--step));
+  --cloche-width: calc(300 * var(--step));
+  --cloche-height: calc(210 * var(--step));
+  --header-rule-width: calc(110 * var(--step));
+  --header-gem-size: calc(7 * var(--step));
+  --preview-columns: 4;
   --match-max-width: calc(1200 * var(--step));
   --match-label-width: 1.5em;
   --verdict-min-width: calc(84 * var(--step));
@@ -249,6 +311,7 @@
   --radius-md: calc(10 * var(--step));
   --radius-lg: calc(12 * var(--step));
   --radius-xl: calc(24 * var(--step));
+  --radius-2xl: calc(36 * var(--step));
   --radius-pill: 999px;
   --focus-ring-width: calc(3 * var(--step));
   --focus-ring-offset: calc(2 * var(--step));
@@ -257,6 +320,9 @@
   --duration-fast: 140ms;
   --duration-base: 220ms;
   --duration-flip: 750ms;
+  --duration-shimmer: 6s;
+  --duration-twinkle: 3s;
+  --duration-breathe: 4s;
   --easing: ease-out;
   --easing-flip: cubic-bezier(0.3, 0.7, 0.25, 1);
 
@@ -339,6 +405,36 @@
   --shadow-dialog: 0 24px 64px rgba(60, 42, 8, 0.35);
   --shadow-sheet: 0 -8px 32px rgba(90, 64, 10, 0.25);
   --shadow-text-cell: none;
+
+  /* The board's own furniture: header, team cards, curios, save chip. */
+  --border-team: var(--ivory-650);
+  --surface-curio: var(--ivory-50);
+  --border-curio: #b78b21;
+  --contract-burn: none;
+  --title-fill: var(--gold-shimmer);
+  --title-glow-near: drop-shadow(0 2px 0 rgba(90, 64, 10, 0.25));
+  --title-glow-far: drop-shadow(0 0 14px rgba(201, 161, 74, 0.25));
+  --title-glow-far-lit: drop-shadow(0 0 22px rgba(201, 161, 74, 0.45));
+  --rule-ink: var(--gold-600);
+  --ink-course: var(--gold-800);
+  --ink-score: var(--gold-value);
+  --ink-hint: var(--brown-500);
+
+  /* A panel nested inside a dialog: the save file's own card. */
+  --surface-nested: var(--ivory-300);
+  --border-nested: var(--ivory-800);
+
+  /* Saved, and the warning that cannot be undone. */
+  --surface-ok: var(--green-100);
+  --border-ok: var(--green-300);
+  --ink-ok: var(--green-700);
+  --dot-ok: var(--green-500);
+  --surface-note: var(--danger-note-day);
+  --border-note: var(--danger-edge-day);
+  --ink-note: var(--danger-ink-day);
+  --danger: var(--danger-day);
+  --border-danger: var(--danger-day);
+  --ink-on-danger: #fff6ee;
 }
 
 /* --- Night: wine and gold. The main course, and everything after the
@@ -402,6 +498,33 @@
   --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.7);
   --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.6);
   --shadow-text-cell: none;
+
+  --border-team: var(--wine-125);
+  --surface-curio: radial-gradient(circle, #3a1418 0%, #1f0c0e 100%);
+  --border-curio: var(--gold-500);
+  --contract-burn: drop-shadow(0 0 3px rgba(255, 140, 60, 0.65)) brightness(1.35);
+  --title-fill: var(--gold-shimmer-night);
+  --title-glow-near: drop-shadow(0 0 10px rgba(217, 180, 94, 0.25));
+  --title-glow-far: drop-shadow(0 0 28px rgba(160, 30, 40, 0.35));
+  --title-glow-far-lit: drop-shadow(0 0 36px rgba(160, 30, 40, 0.5));
+  --rule-ink: var(--crimson-500);
+  --ink-course: #fcf3de;
+  --ink-score: var(--gold-400);
+  --ink-hint: var(--gold-400);
+
+  --surface-nested: var(--wine-760);
+  --border-nested: var(--wine-275);
+
+  --surface-ok: var(--green-night-bg);
+  --border-ok: var(--green-night-border);
+  --ink-ok: var(--green-night-ink);
+  --dot-ok: var(--score-positive-night);
+  --surface-note: var(--wine-740);
+  --border-note: var(--wine-260);
+  --ink-note: var(--rose-200);
+  --danger: var(--crimson-500);
+  --border-danger: var(--rose-300);
+  --ink-on-danger: #fff1d6;
 }
 
 /* --- Hell: Deal with the Devil. The same in both phases. ----------------- */

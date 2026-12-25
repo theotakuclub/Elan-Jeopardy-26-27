@@ -55,9 +55,9 @@ a file on disk as you play.
 Press **Autosave to file…** once and choose where the file goes. After that
 there is nothing to press: every change — a score, a team name, a question
 marked used, a Dessert bet — is written to that file a moment after
-it settles. The board shows **Saved to <your file>** while it is live, and
-says so in red if a write ever fails. **Stop autosave** ends it and leaves the
-file as it is.
+it settles. The header shows a green **Autosaving · saved** chip while it is
+live, and turns it red if a write ever fails. Pressing the chip stops
+autosaving and leaves the file as it is.
 
 A browser cannot write to your disk unasked, which is why the one-off pick
 exists. Chrome and Edge support this; in a browser that does not, the board
@@ -65,8 +65,17 @@ says so instead of offering the button.
 
 **Open save…** picks up an existing save: it loads the game *and* keeps
 writing to that same file, so resuming a game and continuing to save it are
-one action. A file that is not a save, or one from a different version, is
-refused with a message saying why, and the game in front of you is untouched.
+one action. Before anything is replaced it shows you what is in the file —
+its name, when it was written, how far through the board it is, and all eight
+scores — so a wrong file is caught before it costs you a game. A file that is
+not a save, or one from a different version, is refused with a message saying
+why, and the game in front of you is untouched.
+
+Refreshing the page does not lose the connection, but the browser will not
+write to the file again without a click. So on the next load the game offers
+**Resume autosave**, next to the file it remembers and the game waiting in the
+browser. **Not now** leaves autosaving off; the chip in the header offers the
+reconnection again whenever you want it.
 
 The file is readable JSON. Alongside the game it records when it was written
 and how far through the board you are:
@@ -79,10 +88,6 @@ and how far through the board you are:
 
 Those two figures are for you to read — loading recounts them from the used
 cells rather than trusting the file, so editing them by hand changes nothing.
-
-After a refresh the browser will not write to the file again without being
-asked, so the board offers **Resume autosave** for the file you were using.
-One click and it carries on.
 
 ---
 
@@ -97,12 +102,12 @@ One click and it carries on.
 | **Home** | Returns to the board **and** greys the cell out. |
 | **← Back** or `Esc` | Returns to the board and leaves the cell alone. |
 | Click a greyed-out cell | Puts it back on the board (for a cell marked by mistake). |
-| **Dessert** | Collects every team's bet, runs the jester's Offer, then shows the clue. Settled from the host's counts — see below. |
-| Team name field | Click and type. |
+| **Serve Dessert** | Appears on the board once all 50 plates are cleared. Collects every team's bet, runs the jester's Offer, then shows the clue. Settled from the host's counts — see below. |
+| A team's name | Click it to rename. Enter saves, Esc puts the old name back. |
 | Click a team's **score** | Opens a box to correct that team by hand — quick ±100/200/500 buttons, or type any amount. |
 | **Undo** | On the Dessert steps and the curio screens: takes back the last thing that moved a score, and says what that was. |
 | **Autosave to file…** | Pick a file once; from then on every change writes itself to it. |
-| **Open save…** | Open an existing save, and keep writing to that same file. |
+| **Open save…** | Open an existing save, after showing you what is in it, and keep writing to that same file. |
 | **Reset game** | Clears everything, after a confirmation that offers **Download a backup** first. Tick *Start again from the castle gate* in that confirmation to return to the opening ceremony; leave it unticked to land straight on a fresh board. |
 
 ### Undo

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyAwards,
   createInitialState,
+  formatScore,
   parseAmount,
   reducer,
   TEAM_COUNT,
@@ -22,6 +23,20 @@ describe('parseAmount', () => {
     expect(parseAmount('40.5')).toBeNull();
     expect(parseAmount('++4')).toBeNull();
     expect(parseAmount('4-')).toBeNull();
+  });
+});
+
+describe('formatScore', () => {
+  it('groups thousands, so a big score reads at a glance from the back row', () => {
+    expect(formatScore(1000)).toBe('1,000');
+    expect(formatScore(12300)).toBe('12,300');
+    expect(formatScore(0)).toBe('0');
+    expect(formatScore(800)).toBe('800');
+  });
+
+  it('uses a real minus sign, not a hyphen', () => {
+    expect(formatScore(-800)).toBe('\u2212800');
+    expect(formatScore(-1200)).toBe('\u22121,200');
   });
 });
 

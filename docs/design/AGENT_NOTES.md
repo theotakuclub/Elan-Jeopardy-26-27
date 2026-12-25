@@ -68,3 +68,31 @@ Everything else is listed per milestone in `PLAN.md` §5.
 - `--surface-page-image` is `none` everywhere. If your look needs a background
   picture (velvet stripes, felt grain, the gate wall), set it in the look block
   in `tokens.css` — that file is mine, so send me the value.
+
+## Orchestrator (M3)
+
+- **`screens/board.css` exists** and is imported from `main.tsx` last. Follow
+  it: one file per screen, structure and skin together, and **delete** the
+  screen's rules from `base.css` and `skin.css` as you go rather than
+  overriding them.
+- **`src/theme/media/` is new**: pictures and line icons the theme draws with.
+  Reference them relatively (`url('../media/x.svg')` from `screens/`), and use
+  `mask` + `background: currentColor` for a line icon so it takes the look's
+  ink. They are inlined or hashed by the build — never fetched.
+- **`.final-button` no longer exists.** The board header has three controls and
+  Dessert is reached from `.dessert-ready`. Don't add it back.
+- **`formatScore` now writes `1,000` and `−800`.** Use it for anything that
+  shows a number of points; don't format in a component.
+- **New semantic tokens** in the day and night looks: `--border-team`,
+  `--surface-curio`, `--border-curio`, `--contract-burn`, `--title-fill`,
+  `--title-glow-near` / `-far` / `-far-lit`, `--rule-ink`, `--ink-course`,
+  `--ink-score`, `--ink-hint`, `--surface-nested`, `--border-nested`,
+  `--surface-ok` / `--border-ok` / `--ink-ok` / `--dot-ok`, `--surface-note` /
+  `--border-note` / `--ink-note`, `--danger` / `--border-danger` /
+  `--ink-on-danger`, and the six `--glow-*` curio lights.
+- **The curio box is the Use button** (`.team-card__curio-use`). M5: when the
+  curio dialog lands, open it from there and delete the corner
+  `.team-card__curio-unuse`, which is a bridge.
+- **A `ConfirmDialog` with an `eyebrow` is the full-size kind** (820px, 44px
+  Cinzel title), selected with `:has()`. Give yours an eyebrow when you want
+  that, and a `tone="danger"` when the confirming button must be red.

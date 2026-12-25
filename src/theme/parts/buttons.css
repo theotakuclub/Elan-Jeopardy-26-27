@@ -48,7 +48,6 @@
 
 /* --- Primary: the one thing to do next ----------------------------------
    Gold gradient, Cinzel small caps, a glow under it. One per screen. */
-.final-button,
 .question-view__reveal-button,
 .final-view__reveal-button,
 .final-view__advance,
@@ -71,7 +70,6 @@
   box-shadow: var(--shadow-button);
 }
 
-.final-button:hover:not(:disabled),
 .question-view__reveal-button:hover:not(:disabled),
 .final-view__reveal-button:hover:not(:disabled),
 .final-view__advance:hover:not(:disabled),

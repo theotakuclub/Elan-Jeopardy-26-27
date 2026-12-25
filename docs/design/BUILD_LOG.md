@@ -268,3 +268,80 @@ neither is a request.
 **Deferred.** `skin.css` still carries most of the screens and will shrink
 milestone by milestone. `--surface-page-image` is `none` in every look: the
 velvet stripes, the felt grain and the gate wall arrive with their screens.
+
+---
+
+## 2026-12-25 — M3: boards and team cards
+
+**What changed.** The board screen is now the design's board screen. The new
+150px header carries "The Banquet" with its gold shimmer and the APPETIZERS /
+MAIN COURSE rule between twinkling gems, and the three quiet controls sit at
+its right-hand end. Played tiles turn over in 3D to a dashed, striped plate
+with a *↺ Restore* hint. Team cards gained their two contract scrolls (burned
+as they are spent, embers at night), inline name editing, and the square curio
+box showing the curio's own painting with its own coloured glow. The autosave
+status became the green chip. **Open save…** and the post-refresh reconnect
+both show what is in the file first. All 50 plates cleared replaces the board
+with the silver-cloche *Dessert is served* card.
+
+**Files.** New: `BoardHeader.tsx`, `DessertReady.tsx`, `SaveFileDialog.tsx`,
+`src/theme/screens/board.css` (784 lines), `src/theme/media/` (two contract
+PNGs, `cloche.svg`, three line icons), `public/media/curios/` (the six curio
+paintings, 4.7 MB). Changed: `Board.tsx`, `TeamBar.tsx`, `SaveStatus.tsx`,
+`ConfirmDialog.tsx`, `App.tsx`, `useFileAutoSave.ts`, `scoring.ts`,
+`tokens.css`, `parts/dialogs.css`, `parts/buttons.css`, `main.tsx`,
+`public/data/curios.json`.
+
+**Engine.** One line: `formatScore` groups thousands and uses U+2212 rather
+than a hyphen, because the design writes `1,000` and `−800` on every screen
+and the board tiles share the formatter. Two tests, written first.
+
+**Theme.** `base.css` and `skin.css` lost their board, team-card, tile and
+save-status rules outright — they live in `screens/board.css` now, structure
+and skin together. `.final-button` and its two tokens are gone with the
+Dessert button. tokens.css gained the board's furniture (`--border-team`,
+`--surface-curio`, `--contract-burn`, `--title-fill`, `--ink-score`,
+`--ink-hint`, the six `--glow-*`, the green `--surface-ok` set, the red
+`--danger` set, `--surface-nested`) in the day and night looks.
+
+**Screens compared** at 1920×1080, with `--force-prefers-reduced-motion`:
+
+- **`Main.jpg`** — matches. Header, title shimmer, rules and gems, gold
+  category boxes, white tiles, striped backs on the six played plates, team
+  cards with scrolls, `−800` in `#0028ff`.
+- **`AfterMidnight.jpg`** — matches. Wine page and tiles, cream values, four
+  curio boxes with their paintings lit by their own glows, `−1,200` in
+  `#ff92a4`.
+- **`TeamName.jpg`** — matches: the name becomes a gold-ringed input with
+  *Enter to save · Esc to cancel* floating above the card.
+- **`Reset.jpg` / `Midnight-Reset.jpg`** — match: eyebrow, 44px Cinzel title,
+  the red "Undo can't bring it back" box with its triangle, then Cancel ·
+  Download a backup (with its arrow) · Reset everything in red.
+- **`OpenSave.jpg` / `Midnight-OpenSave.jpg` / `Resume.jpg`** — match: file
+  name and time, the course · plates badge, the eight scores in two rows of
+  four, and the gold confirming button.
+- **`Dessert-Ready.jpg`** — matches, down to the title breaking over two
+  lines; the candlelight pool behind the card is there too.
+- **1366×768** — the whole board shrinks through `--step`. Nothing clipped,
+  nothing reflowed.
+
+**Checks.** `npx vitest run` 339 passed (337 + 2 for `formatScore`).
+`npm run build` green; CSS 55.66 → 79.53 kB. The three purity greps clean. The
+five SVG icons are inlined as data URIs in the built CSS and the two contract
+PNGs are hashed assets; the only `url()`s left are relative. Dev server and
+both harness files (`__shot.html`, `__dialog.tsx`) deleted after the pass.
+
+**Deferred.**
+
+- The **Dessert button is gone** and with it the ability to open Dessert
+  before the board is clear — see PLAN §11. Raised with Tanish.
+- **Undo use** is a ↺ on the corner of the curio box, a bridge until M5's
+  curio dialog takes it.
+- The curio paintings are the designer's full-size PNGs (4.7 MB for six).
+  They are local files on a local server, so nothing fetches them twice;
+  down-sizing is M5's call when the auction shows them large.
+- The day backdrop stays at `rgba(28,20,8,0.66)` rather than the design's
+  `0.55` — the M2 decision, for a board that was still too readable behind a
+  dialog.
+- The chip says *Autosaving · saved*, not *saved just now*: nothing records
+  how long ago the write was.

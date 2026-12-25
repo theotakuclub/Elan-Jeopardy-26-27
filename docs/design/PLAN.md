@@ -439,3 +439,39 @@ the plan says so rather than the code quietly disagreeing with it.
 - The site runs with the network off.
 - `docs/THEMING.md` lists every new class, attribute and token.
 - `claude.md` points at `docs/design/`.
+
+## 11. What M3 changed about this plan
+
+- **The board header is a component, not markup in `App.tsx`.** §1 said
+  "`App.tsx` header"; it is `BoardHeader.tsx`, which takes the course name and
+  the controls as children. `App.tsx` was long enough already.
+- **There is no Dessert button any more.** The design draws three controls in
+  the header and reaches Dessert only through the `Dessert-Ready` card, so
+  `.final-button` is gone from the markup, the theme and the tokens. The
+  consequence, which the plan did not state: **Dessert cannot be opened early**
+  — the card appears when all 50 plates are cleared, and once Dessert has been
+  played the same card says *Back to Dessert*, which is how a settled Dessert
+  is reopened. A host who wants Dessert with plates still on the board has to
+  clear them (open → Home) first. Flagged to Tanish at the M3 commit.
+- **`useFileAutoSave` was split**, which the milestone table did not list.
+  `open()` became `pickSave()` + `adoptSave()`, because the design shows the
+  save's contents *before* it replaces the game. Same for the refresh case:
+  the paused state now raises the `Resume` dialog on load rather than waiting
+  for a button.
+- **`Resume`'s quiet button says "Not now", not "Start a new game".** The
+  dialog appears unprompted at startup; a mis-click on a button that wipes the
+  game would be the worst possible first act of the evening. Reset is still
+  one press away in the header, and it confirms.
+- **`formatScore` now groups thousands and uses a real minus sign** (U+2212).
+  The design writes `1,000` and `−800` everywhere, and the board tiles use the
+  same formatter, so this is one engine line rather than a rule per screen.
+  Two tests cover it.
+- **The curio box is the Use button.** `Curio-Use.jpg` makes the picture the
+  way in to a dialog that M5 owns; until then pressing it does what the old
+  **Use** button did. **Undo use** survives as a small ↺ on the box's corner,
+  which is not in any picture — M5 should move it into the curio dialog and
+  delete it here.
+- **A confirmation's size is driven by its eyebrow**, through `:has()`. Reset
+  is the full-size dialog the design draws; the adjust box and the "that save
+  could not be used" message keep the small one, so M4/M5 can restyle them
+  without inheriting a 44px title today.

@@ -1,9 +1,14 @@
 /**
  * The 10 x 5 board. Markup is grouped per category (header followed by its
  * five cells) because the grid flows by column — see base.css.
+ *
+ * A cell is a card with two faces. The front carries its value; the back is
+ * the struck-through plate left behind once the question has been played.
+ * Which face is showing is read from data-used, so the turn is the theme's
+ * business and this file never mentions it.
  */
 import type { Category, GameState } from '../engine';
-import { isUsed } from '../engine';
+import { formatScore, isUsed } from '../engine';
 
 interface BoardProps {
   categories: Category[];
@@ -34,6 +39,7 @@ function BoardColumn({ category, state, onOpen, onRestore }: { category: Categor
       <h2 className="board__category">{category.name}</h2>
       {category.questions.map((question) => {
         const used = isUsed(state, category.id, question.id);
+        const value = formatScore(question.value);
         return (
           <button
             key={question.id}
@@ -42,13 +48,19 @@ function BoardColumn({ category, state, onOpen, onRestore }: { category: Categor
             data-used={used ? 'true' : undefined}
             aria-label={
               used
-                ? `${category.name} ${question.value}, used — press to restore`
-                : `${category.name} ${question.value}`
+                ? `${category.name} ${value}, played — press to put it back on the board`
+                : `${category.name} ${value}`
             }
-            title={used ? 'Used. Press to put this question back on the board.' : undefined}
+            title={used ? 'Played. Press to put this question back on the board.' : undefined}
             onClick={() => (used ? onRestore(category.id, question.id) : onOpen(category.id, question.id))}
           >
-            {question.value}
+            <span className="board__cell-turn">
+              <span className="board__cell-face">{value}</span>
+              <span className="board__cell-face board__cell-back" aria-hidden="true">
+                {value}
+                <span className="board__cell-hint">Restore</span>
+              </span>
+            </span>
           </button>
         );
       })}

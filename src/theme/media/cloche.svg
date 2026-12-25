@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="210" viewBox="0 0 300 210">
+  <defs><linearGradient id="dzs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.35" stop-color="#d9dde3"/><stop offset="0.7" stop-color="#9aa1ab"/><stop offset="1" stop-color="#5d636c"/></linearGradient>
+  <radialGradient id="dzp" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#1b6e52"/><stop offset="1" stop-color="#0c3a2c"/></radialGradient>
+  <clipPath id="dzc"><path d="M40 160 C40 80 90 46 150 46 C210 46 260 80 260 160 Z"/></clipPath></defs>
+  <ellipse cx="150" cy="176" rx="146" ry="26" fill="#c9a14a"/><ellipse cx="150" cy="172" rx="138" ry="21" fill="url(#dzp)"/>
+  <path d="M40 160 C40 80 90 46 150 46 C210 46 260 80 260 160 Z" fill="url(#dzs)" stroke="#f3f5f8" stroke-width="2"/>
+  <g clip-path="url(#dzc)"><rect class="dz-glint" x="120" y="30" width="34" height="150" fill="rgba(255,255,255,0.75)"/></g>
+  <rect x="30" y="156" width="240" height="10" rx="5" fill="#b9bec6"/>
+  <ellipse cx="150" cy="40" rx="18" ry="9" fill="#c9ced6" stroke="#ffffff" stroke-width="1.5"/><rect x="144" y="30" width="12" height="12" rx="4" fill="#e6e9ee"/>
+</svg>

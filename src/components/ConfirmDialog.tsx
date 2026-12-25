@@ -7,8 +7,14 @@ interface ConfirmChoice {
 
 /** A small confirmation step, used by "Reset game". */
 interface ConfirmDialogProps {
+  /** The small line above the title, naming what this is. */
+  eyebrow?: string;
   title: string;
   text: string;
+  /** The one thing that cannot be taken back, called out on its own. */
+  warning?: string;
+  /** "danger" paints the confirming button red: it cannot be undone. */
+  tone?: 'default' | 'danger';
   confirmLabel: string;
   /** Shown above the buttons when the confirmation carries a choice. */
   choice?: ConfirmChoice;
@@ -22,8 +28,11 @@ interface ConfirmDialogProps {
 }
 
 export function ConfirmDialog({
+  eyebrow,
   title,
   text,
+  warning,
+  tone = 'default',
   confirmLabel,
   choice,
   aside,
@@ -31,12 +40,21 @@ export function ConfirmDialog({
   onConfirm,
 }: ConfirmDialogProps) {
   return (
-    <section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-heading">
+    <section className="confirm-dialog" data-tone={tone} role="dialog" aria-modal="true" aria-labelledby="confirm-heading">
       <div className="confirm-dialog__sheet">
-        <h2 className="confirm-dialog__title" id="confirm-heading">
-          {title}
-        </h2>
+        <div className="confirm-dialog__head">
+          {eyebrow ? <span className="confirm-dialog__eyebrow">{eyebrow}</span> : null}
+          <h2 className="confirm-dialog__title" id="confirm-heading">
+            {title}
+          </h2>
+        </div>
         <p className="confirm-dialog__text">{text}</p>
+        {warning ? (
+          <p className="confirm-dialog__warning">
+            <span className="confirm-dialog__warning-icon" aria-hidden="true" />
+            <span className="confirm-dialog__warning-text">{warning}</span>
+          </p>
+        ) : null}
         {choice ? (
           <label className="confirm-dialog__choice" data-checked={choice.checked || undefined}>
             <input
@@ -49,14 +67,14 @@ export function ConfirmDialog({
           </label>
         ) : null}
         <div className="confirm-dialog__actions">
+          <button type="button" className="confirm-dialog__cancel" onClick={onCancel}>
+            Cancel
+          </button>
           {aside ? (
             <button type="button" className="confirm-dialog__aside" onClick={aside.onClick}>
               {aside.label}
             </button>
           ) : null}
-          <button type="button" className="confirm-dialog__cancel" onClick={onCancel}>
-            Cancel
-          </button>
           <button type="button" className="confirm-dialog__confirm" onClick={onConfirm}>
             {confirmLabel}
           </button>

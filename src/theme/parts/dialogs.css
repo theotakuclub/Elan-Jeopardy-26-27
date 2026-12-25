@@ -133,3 +133,81 @@
 :where(.app-root input)::placeholder {
   color: var(--ink-muted);
 }
+
+/* --- The head of a dialog: what this is, then what it asks ---------------- */
+.confirm-dialog__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.confirm-dialog__eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+
+/* A confirmation that announces itself with an eyebrow is the full-size kind
+   — Reset. The small ones (a load problem, a score adjustment) keep the
+   quieter head they already had. */
+.confirm-dialog__sheet:has(.confirm-dialog__eyebrow) {
+  max-width: var(--confirm-max-width-wide);
+  gap: var(--space-5);
+}
+.confirm-dialog__head:has(.confirm-dialog__eyebrow) + .confirm-dialog__text {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-dialog-text);
+  color: var(--ink);
+}
+.confirm-dialog__head:has(.confirm-dialog__eyebrow) .confirm-dialog__title {
+  font-size: var(--font-size-dialog-title);
+  color: var(--gold-value);
+}
+
+/* The one line that cannot be taken back, in its own box. */
+.confirm-dialog__warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--border-note);
+  border-radius: var(--radius-lg);
+  background: var(--surface-note);
+  color: var(--ink-note);
+  font-size: var(--font-size-note);
+  font-weight: var(--font-weight-bold);
+}
+.confirm-dialog__warning-icon {
+  flex-shrink: 0;
+  width: var(--space-5);
+  height: var(--space-5);
+  background: currentColor;
+  -webkit-mask: url('../media/warning.svg') center / contain no-repeat;
+  mask: url('../media/warning.svg') center / contain no-repeat;
+}
+
+/* A confirmation that destroys something is red, whatever the look. */
+.confirm-dialog[data-tone='danger'] .confirm-dialog__confirm {
+  background: var(--danger);
+  border-color: var(--border-danger);
+  color: var(--ink-on-danger);
+}
+.confirm-dialog__actions .confirm-dialog__confirm {
+  min-height: var(--control-height-dialog-primary);
+  padding: 0 var(--space-6);
+}
+.confirm-dialog__actions .confirm-dialog__cancel,
+.confirm-dialog__actions .confirm-dialog__aside {
+  min-height: var(--control-height-dialog);
+}
+.confirm-dialog__aside::before {
+  content: '';
+  width: var(--space-5);
+  height: var(--space-5);
+  background: currentColor;
+  -webkit-mask: url('../media/download.svg') center / contain no-repeat;
+  mask: url('../media/download.svg') center / contain no-repeat;
+}

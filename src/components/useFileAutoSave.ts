@@ -22,6 +22,16 @@ import {
 } from './fileSync';
 import type { WritableHandle } from './fileSync';
 
+/** The stamp a save file carries, when the file is one of ours. */
+function savedAtOf(text: string): string | null {
+  try {
+    const at = (JSON.parse(text) as { savedAt?: unknown }).savedAt;
+    return typeof at === 'string' ? at : null;
+  } catch {
+    return null;
+  }
+}
+
 /** How long to let changes settle before writing. */
 const WRITE_DELAY_MS = 400;
 
@@ -35,12 +45,26 @@ export type SyncStatus =
   /** This browser cannot write to a file the host picks. */
   | { kind: 'unsupported' };
 
+/** A save the host has picked but not yet loaded. */
+export interface PickedSave {
+  handle: WritableHandle;
+  name: string;
+  state: GameState;
+  /** When the file says it was written, if it says. */
+  savedAt: string | null;
+}
+
 export interface FileAutoSave {
   status: SyncStatus;
   /** Choose a file and start keeping it up to date. */
   start: () => Promise<void>;
-  /** Open an existing save, load it, and keep that file up to date. */
-  open: () => Promise<void>;
+  /**
+   * Pick an existing save and read it, without touching the game on screen.
+   * Null means the host closed the picker.
+   */
+  pickSave: () => Promise<PickedSave | null>;
+  /** Load a picked save and keep writing to the file it came from. */
+  adoptSave: (picked: PickedSave) => Promise<void>;
   /** Give the remembered file permission again after a refresh. */
   resume: () => Promise<void>;
   /** Stop writing. The file on disk is left as it is. */
@@ -129,18 +153,26 @@ export function useFileAutoSave(state: GameState, onLoad: (state: GameState) => 
     if (picked) await adopt(picked, state);
   }, [adopt, state]);
 
-  const open = useCallback(async () => {
+  const pickSave = useCallback(async (): Promise<PickedSave | null> => {
     const picked = await pickOpenFile();
-    if (!picked) return;
-    if (!(await ensureWritable(picked, true))) return;
-    const result = deserializeSave(await readHandle(picked));
+    if (!picked) return null;
+    if (!(await ensureWritable(picked, true))) return null;
+    const text = await readHandle(picked);
+    const result = deserializeSave(text);
     if (!result.ok) throw new Error(result.problem);
-    onLoad(result.state);
-    // Keep writing to the file that was just opened, starting from what it held.
-    handle.current = picked;
-    await rememberHandle(picked);
-    setStatus({ kind: 'on', name: picked.name, writing: false, lastError: null });
-  }, [onLoad]);
+    return { handle: picked, name: picked.name, state: result.state, savedAt: savedAtOf(text) };
+  }, []);
+
+  const adoptSave = useCallback(
+    async (picked: PickedSave) => {
+      onLoad(picked.state);
+      // Keep writing to the file that was just opened, starting from what it held.
+      handle.current = picked.handle;
+      await rememberHandle(picked.handle);
+      setStatus({ kind: 'on', name: picked.name, writing: false, lastError: null });
+    },
+    [onLoad],
+  );
 
   const resume = useCallback(async () => {
     const remembered = handle.current ?? (await recallHandle());
@@ -157,5 +189,5 @@ export function useFileAutoSave(state: GameState, onLoad: (state: GameState) => 
     setStatus({ kind: 'off' });
   }, []);
 
-  return { status, start, open, resume, stop };
+  return { status, start, pickSave, adoptSave, resume, stop };
 }

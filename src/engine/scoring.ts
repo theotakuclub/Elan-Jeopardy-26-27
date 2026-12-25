@@ -44,9 +44,13 @@ export function invertAwards(awards: readonly Award[]): Award[] {
   return awards.map((a) => ({ teamId: a.teamId, amount: -a.amount }));
 }
 
-/** Format a score for display. Negative scores keep their minus sign. */
+/**
+ * Format a score for display: thousands grouped, and a real minus sign
+ * (U+2212) rather than a hyphen, which is too small to read across a hall.
+ */
 export function formatScore(score: number): string {
-  return String(score);
+  const digits = Math.abs(score).toLocaleString('en-US');
+  return score < 0 ? `\u2212${digits}` : digits;
 }
 
 /* ------------------------------------------------------------------------ *
