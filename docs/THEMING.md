@@ -8,6 +8,10 @@ re-skin the site without touching `src/engine/` or `src/components/`.
 src/theme/
   tokens.css     every design decision: the palette, the six looks, the type
                  scale, spacing, radii, shadows, motion, layers
+  tokens/        one file per screen for tokens only that screen uses, so a
+                 screen's palette can grow without tokens.css growing with
+                 it. @imported from the top of tokens.css. question.css and
+                 auction.css so far.
   fonts/         Cinzel, EB Garamond and Inter as .woff2, with their licences
                  and the @font-face rules. Bundled, never fetched: the site
                  runs with the network off on game night.
@@ -15,7 +19,8 @@ src/theme/
                  is shown for a given state
   parts/         the pieces every screen shares — buttons.css, dialogs.css
   screens/       one file per screen, structure and skin together, because
-                 they are read together. board.css is the first.
+                 they are read together. board.css, question.css,
+                 auction.css.
   media/         pictures and line icons the theme itself draws with: the
                  contract scrolls, the silver cloche, four mask icons. Bundled
                  like the fonts, never fetched.
@@ -30,8 +35,10 @@ screen's own file is the final word on the screen it draws.
 A screen that has moved to `screens/` has had its rules **deleted** from
 `base.css` and `skin.css`, not overridden. Look there first.
 
-Everything but `tokens.css` reads `var(--…)` and nothing else. A raw hex code
-or a pixel value outside `tokens.css` is a bug.
+Everything but `tokens.css` and `tokens/` reads `var(--…)` and nothing else. A
+raw hex code or a pixel value anywhere else is a bug — including in
+`screens/`, which is why the auction's eighty-odd velvet, moon, blood, stamp,
+rose, chain and poison values all live in `tokens/auction.css`.
 
 ---
 
@@ -346,13 +353,16 @@ None of these exist in the mockup; they are built from the same tokens.
 | `.error-screen`, `__inner`, `__title`, `__intro`, `__list`, `__item`, `__file`, `__field`, `__problem`, `__hint` | Shown instead of the board when a JSON file is missing or malformed. |
 | `.loading-screen` | Shown while the data is being fetched. |
 | `.signing`, `__lead`, `__teams`, `__team`, `__name`, `__score`, `__state`, `__footer`, `__summary`, `__show` **(added, UNSKINNED)** | The Deal with the Devil signing stage, shown in place of the clue. `__team` carries `data-signed` and `data-contracts-left`, `__score` carries `data-negative`. **No skin has been written for these yet** — they are structure awaiting a design pass. |
-| `.auction`, `__sheet`, `__header`, `__title`, `__position`, `__lot`, `__image`, `__name`, `__effect`, `__flavour`, `__bid`, `__bid-value`, `__sold`, `__sold-line`, `__undo`, `__record`, `__lead`, `__teams`, `__team`, `__team-name`, `__team-score`, `__team-note`, `__price`, `__price-label`, `__price-input`, `__problem`, `__actions`, `__no-sale`, `__sell`, `__footer`, `__prev`, `__next`, `__close` **(added, UNSKINNED)** | The Midnight Auction. The root carries `data-sold`; `__team` carries `data-selected` and `data-curio`; `__price-input` and `__problem` carry `data-invalid`. **No skin yet.** |
+| `.auction`, `__header`, `__where`, `__eyebrow`, `__position`, `__title`, `__start`, `__review`, `__reopen`, `__gallery`, `__gallery-card`, `__gallery-lot`, `__gallery-art`, `__gallery-image`, `__gallery-text`, `__gallery-name`, `__gallery-effect`, `__block`, `__art`, `__image`, `__told`, `__lot-line`, `__name`, `__effect`, `__flavour`, `__bid`, `__bid-pill`, `__record`, `__record-title`, `__buyers`, `__field-label`, `__teams`, `__team`, `__team-head`, `__team-name`, `__team-score`, `__team-note`, `__price`, `__price-input`, `__problem`, `__actions`, `__sell`, `__no-sale`, `__next`, `__undo`, `__icon`, `__stamp`, `__stamp-word`, `__stamp-line`, `__gavel`, `__gavel-svg`, `__gavel-group`, `__gavel-head`, `__gavel-band`, `__gavel-cap`, `__gavel-shaft`, `__flash`, `__ring`, `__flecks`, `__fleck`, `__closing`, `__closing-head`, `__closing-title`, `__closing-lead`, `__results`, `__result`, `__result-art`, `__result-image`, `__result-name`, `__result-rule`, `__result-buyer`, `__result-price`, `__scores`, `__scores-label`, `__score-strip`, `__score`, `__score-name`, `__score-value`, `__score-spent`, `__close`, `__strip`, `__prev`, `__strip-lots`, `__strip-lot`, `__strip-art`, `__strip-image`, `__strip-text`, `__strip-name`, `__strip-line` **(added)** | The Midnight Auction, in three views the host moves through rather than game state: the **gallery** of six lots before the hammer is lifted, the **lot** on the block with the sheet that records the sale, and the **closing** summary — the last chance to undo a sale before the auction is shut. The root carries `data-look="velvet"`, `data-stage` and `data-sold`. `__team` carries `data-selected`, `data-curio`, `data-negative` and `data-note`-style wording in `__team-note` (`data-buyer` marks the one that bought it). `__price-input` and `__problem` carry `data-invalid`; `__strip-lot` carries `data-state`; `__score-spent` carries `data-spent`; `__icon` carries `data-icon`. The SOLD stamp and its gavel **rest on screen** — they are the recorded sale, not a flourish that disappears. |
 | `.dance-view`, `__pair`, `__step-count`, `__undo`, `__steps`, `__pip`, `__pip-mark`, `__pip-label`, `__scoring`, `__lead`, `__verdicts`, `__verdict`, `__verdict-note`, `__preview`, `__delta`, `__submit`, `__next`, `__applied` **(added, UNSKINNED)** | The Last Dance, four questions deep. It reuses `.question-view`'s markup and classes, so it inherits that skin; these add the pair of names, the "Question 2 of 4" line, the Undo button, the four-step indicator, the two-way verdict with its "on to question 3" note, the preview of what awarding would do, the line saying what it did, and the button on to the next step. `__verdict` carries `data-verdict` and `data-selected`, `__scoring` carries `data-awarded` and `data-picked`, `__delta` carries `data-negative`, `__pip` carries `data-state`. |
 | `.dance-view__end`, `__end-where`, `__end-title`, `__end-text`, `__end-teams`, `__end-team`, `__end-name`, `__end-score`, `__end-total`, `__end-note`, `__end-back` **(added, UNSKINNED)** | How a dance finishes: *The music stops* after a wrong answer, *The final bow* after all four. Shows each partner's score before and after and what the dance paid. The root carries `data-dance-end`, so the two endings can look as different as they read. |
 | `.team-card__curio-unuse` is absent entirely for a curio that can never be called back (the Soul Chain), and present-but-disabled for one that is merely too late to undo. | |
 | `.team-card__curio-lost` **(added, UNSKINNED)** | "Lost at Dessert", on a curio that was never used. |
 | `.team-card__curio`, `__curio-use`, `__curio-image`, `__curio-name`, `__curio-unuse` **(added)** | The curio a team bought. `__curio-use` **is** the box: pressing the picture uses the curio, and it is disabled when the curio cannot be used now. `__curio-unuse` is the small ↺ on its corner, present only while a mis-aimed curio can still be called back — it is absent entirely for one that can never be (the Soul Chain). `__curio-name` stands in when the data names no picture. The card's `data-curio` picks that curio's glow; `data-curio-used` and `data-curio-lost` put the light out. |
-| `.target__teams`, `__team`, `__name`, `__score` **(added, UNSKINNED)** | Choosing who the Poisoned Chalice is aimed at. Sits inside `.confirm-dialog__sheet`, so it inherits that skin. `__team` carries `data-selected`. |
+| `.curio-window`, `__sheet`, `__head`, `__eyebrow`, `__head-actions`, `__undo`, `__close`, `__body`, `__figure`, `__art`, `__image`, `__name`, `__status`, `__told`, `__effect`, `__flavour`, `__picker`, `__pick-label`, `__targets`, `__target`, `__target-name`, `__target-score`, `__levelling`, `__level`, `__level-name`, `__level-score`, `__level-arrow`, `__level-after`, `__level-link`, `__note`, `__note-mark`, `__actions`, `__cancel`, `__use` **(added)** | Using a curio: **one window for all six**, replacing the old `TargetDialog`. The picture, what the curio does, who it is aimed at when it needs a target, and the one button that spends it. `__status` carries `data-kind` (`ready`, `passive`, `blocked`); `__target` carries `data-selected`; `__level` carries `data-side`; `__target-score` and `__level-score` carry `data-negative`. `__levelling` is drawn for the Soul Chain alone — the one curio whose result can be shown before it is used. `__undo` is rendered only when there is something to take back. |
+| `.curio-moment`, `__header`, `__eyebrow`, `__undo`, `__stage`, `__art`, `__image`, `__drop`, `__teams`, `__team`, `__team-name`, `__team-score`, `__team-note`, `__tag`, `__counter`, `__reel-window`, `__reel`, `__reel-frame`, `__reel-value`, `__chain`, `__link`, `__says`, `__over`, `__title`, `__lead`, `__footer`, `__note`, `__done` **(added)** | A curio being used, played out big enough for a room to see: the mask worn, the cup poured, two souls chained. The root carries `data-variant` (`mask`, `chalice`, `chain`) and `data-look="velvet"`; `__team` carries `data-role`; `__tag` carries `data-tone`; `__drop` and `__link` carry their index. The moment is **not** game state — the reducer has already done the work — so it rests on its finished look. The Soul Chain's `__counter` is a 33-frame reel scrolled behind a one-line window; under reduced motion the reel is hidden and `__reel-value` shows the figure itself. |
+| `.midnight`, `__night`, `__stars`, `__mist`, `__cloud`, `__moonwrap`, `__moon`, `__halo`, `__blood`, `__clock`, `__dial`, `__rim`, `__ring`, `__face`, `__numeral`, `__tick`, `__hand`, `__hand-svg`, `__hand-shape`, `__hand-ring`, `__hand-jewel`, `__pin`, `__strike`, `__strike-label`, `__strike-word`, `__card`, `__card-eyebrow`, `__card-title`, `__card-lead`, `__flash`, `__shake`, `__spot`, `__beam`, `__shade`, `__panel`, `__wait`, `__skip` **(added)** | Midnight strikes: the room goes dark, a moon-faced clock rises and turns to blood, and the velvet opens on the auction behind it. `__numeral` carries `data-hour`, `__tick` `data-long`, `__hand` `data-hand`, `__cloud` `data-cloud`, `__panel` `data-side`, `__rim`/`__ring` their own index, `__night` `data-layer`. It is a **transition, not a clock the teams race**: nothing counts down and nothing makes a sound. |
+| `.curtain`, `__shade`, `__beam`, `__panel`, `__spot`, `__card`, `__eyebrow`, `__title`, `__lead`, `__skip` **(added)** | The velvet closes, says what is coming, and opens again on it — used when the auction shuts and the main course is served. `__panel` carries `data-side` (`start`, `end`). Like Midnight it runs once, any click or key skips it, and there is a visible way out. |
 | `.scoring-panel__effects`, `__effect` **(added, UNSKINNED)** | Which curios touched a team's award on this question. `__effect` carries `data-effect`. Replaces the earlier `__contract` marker. |
 
 ---
@@ -375,7 +385,7 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-stage` **(added)** | `.final-view` | `wager`, `offer`, `clue`, `jester`, `counts`, `results` | Which of the six steps is showing. `wager` and `offer` both hide the clue and answer; `wager` alone shows `.final-view__wager-notice`. Each of `offer`, `jester`, `counts` and `results` renders its own panel in place of the cards, and `clue` renders the three prompt cards and the pot. |
 | `data-mode` **(added)** | `.scoring-panel` | `binary`, `count`, `parts`, `wager`, `counts` | Which job the sheet is doing. The first three are how a board question is scored (all-or-nothing, how-many-correct, tick-the-parts); `parts` widens the rows to `--scoring-columns-parts`. `wager` is Dessert's bet sheet and `counts` its how-many-titles sheet, which accepts negative numbers. |
 | `data-checked` **(added)** | `.confirm-dialog__choice` | `"true"` or absent | The tick box is ticked. On the `<label>`, so the whole row can show it rather than only the box. |
-| `data-undo` **(added)** | `.dance-view__undo` | `"true"` | The Undo button. It is `disabled` when there is nothing to undo, and its label grows to "Undo: &lt;what&gt;" when there is — so it wants a width that can take a sentence, or an ellipsis. Undo is drawn on the curio screens and the Dessert steps, never in the board header. |
+| `data-undo` **(added)** | `.dance-view__undo`, `.curio-window__undo`, `.curio-moment__undo` | `"true"` | The Undo button. It reads **one word**; what it would take back is its `title`, because `undoableLabel()` returns a whole sentence and a chip cannot hold one. On the curio window it is rendered only when there is something to take back; on a curio moment there always is. Undo is drawn on the curio screens and the Dessert steps, never in the board header. |
 | `data-state` **(added)** | `.save-chip` | `saved`, `writing`, `error`, `paused`, `unsupported` | How the autosave is doing. `saved` is the green chip and `error` the red one; the rest read as muted, so the host only notices it when something is wrong. |
 | `data-editing` **(added)** | `.team-card` | `"true"` or absent | This team's name is being typed. The card shows the input and the keyboard hint instead of the name. |
 | `data-spent` **(added)** | `.team-card__contract` | `"true"` or absent | This contract has been signed away: the scroll becomes the burned one, and at night it keeps an ember glow. |
@@ -412,13 +422,29 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-picked` **(added)** | `.dance-view__scoring` | `right`, `wrong`, or absent | What the host has picked and not yet awarded. |
 | `data-saturn` **(added)** | `.question-view` | `"true"` or absent | Saturn is bound to the open question. |
 | `data-sold` **(added)** | `.auction` | `"true"` / `"false"` | Whether the lot on screen has gone. |
+| `data-stage` **(added)** | `.auction` | `gallery`, `lot`, `closing` | Which of the three auction views is showing. This is **where the host is in the evening**, not game state: it is not persisted, and a reload mid-auction lands on the lot. |
+| `data-state` **(added)** | `.auction__strip-lot` | `sold`, `no-sale`, `now`, `next` | How one lot stands in the strip along the foot. |
+| `data-buyer` **(added)** | `.auction__team-note` | `"true"` or absent | This team bought the lot: the note reads BUYER in caps rather than a reason. |
+| `data-spent` **(added)** | `.auction__score-spent` | `"true"` or absent | This team spent points at the auction, so the figure is shown as a loss. |
+| `data-icon` **(added)** | `.auction__icon` | `arrow`, `undo`, `cross` | Which mask the small icon wears. |
+| `data-kind` **(added)** | `.curio-window__status` | `ready`, `passive`, `blocked` | What kind of curio this is. `ready` can be spent from the window; `passive` has nothing to press (the Life Orb); `blocked` is spent somewhere else. **The window never decides on its own whether a curio may be used now** — that is the engine's `canUse`, passed in; `blocked` only describes curios with no button at all. |
+| `data-side` **(added)** | `.curio-window__level`, `.curtain__panel`, `.midnight__panel` | `start`, `end` | Which half: the two ends of the Soul Chain's preview, and the two halves of the velvet. |
+| `data-variant` **(added)** | `.curio-moment` | `mask`, `chalice`, `chain` | Which of the three curios is being played out. The three moments share a skeleton and almost nothing else. |
+| `data-role` **(added)** | `.curio-moment__team` | `holder`, `target` | Who this box is: the team that spent the curio, or the team it was aimed at. |
+| `data-tone` **(added)** | `.curio-moment__tag` | `poison` | A badge with a meaning of its own. Today only the Poisoned Chalice has one. |
+| `data-hour`, `data-long`, `data-hand`, `data-cloud`, `data-rim`, `data-ring`, `data-layer` **(added)** | the `.midnight` parts | numbers / `"true"` | Where each numeral, tick, hand, cloud and ring sits. They are indices, so the theme can stagger them; nothing reads them as state. |
 | `data-invalid` **(added)** | `.scoring-panel__custom-input`, `.scoring-panel__summary` | `"true"` or absent | The typed amount could not be read. Nothing is submitted while this is set. |
 
 ---
 
 ## Token table
 
-Everything in `tokens.css`, grouped as the mockup grouped it.
+Everything in `tokens.css`, grouped as the mockup grouped it. The per-screen
+files under `tokens/` are not listed here: they are read beside the screen
+that uses them, and each is headed with what it is for. `tokens/auction.css`
+carries the velvet, the starfield and moon, the blood moon, the SOLD stamp and
+its gavel, the rose petals, the Soul Chain's blue and the Chalice's green, in
+both the day and night blocks.
 
 | Group | Tokens |
 | --- | --- |
@@ -445,6 +471,19 @@ Everything in `tokens.css`, grouped as the mockup grouped it.
 Two media queries also live in `tokens.css` and change **tokens only**:
 
 - `prefers-reduced-motion: reduce` zeroes both durations.
+
+`base.css` also switches animations **off** under that query —
+`animation: none !important`, not a 1ms duration. The difference matters:
+
+> Every one-shot in this theme defines its **start** inside the keyframes and
+> **rests on its finished look**, which is a plain declaration outside them.
+> Switch the animation off and the element lands on the finished look at
+> once. Squeeze it to 1ms instead and, until it gets a frame to run in,
+> `animation-fill-mode: both` pins the element to its *first* keyframe — the
+> opposite. The Soul Chain's counter rendered blank that way.
+
+So when you add an animation: **declare the resting style outside the
+keyframes.** Do not reach the resting style with `fill-mode: forwards`.
 - `max-width: 1100px` drops to 4 team columns, 2 scoring columns and 3 gallery
   columns. Above that — including the 1366 × 768 and 1920 × 1080 targets — the
   full 8-across layout is used.

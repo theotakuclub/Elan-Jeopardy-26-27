@@ -345,3 +345,137 @@ both harness files (`__shot.html`, `__dialog.tsx`) deleted after the pass.
   dialog.
 - The chip says *Autosaving · saved*, not *saved just now*: nothing records
   how long ago the write was.
+
+---
+
+## 2026-12-25 — M5: the auction, the curios, midnight and the curtain
+
+**What changed.** The whole `midnight` phase and everything a curio does on
+screen. Built by a subagent that owned `AuctionView.tsx`, `DanceView.tsx`,
+`screens/auction.css` and `tokens/auction.css` and wrote four new components;
+wired into `App.tsx`, checked and corrected here.
+
+New components: `CurioWindow.tsx` (one window for all six curios, replacing
+`TargetDialog.tsx`, now deleted), `CurioMoment.tsx` (the mask worn, the cup
+poured, two souls chained), `MidnightStrikes.tsx` and `CurtainTransition.tsx`.
+`AuctionView.tsx` grew three views the host moves through — gallery, lot,
+closing summary — held in component state, because *where the host is
+standing* is not game state and must not be saved. `src/theme/screens/
+auction.css` is 2,700 lines; `src/theme/tokens/auction.css` holds every raw
+value it uses.
+
+Engine: one constant, `CURIO_JESTERS_MASK`. The mask changes nothing the
+engine can see — the host calls the new buzz order out loud — but two screens
+name it, so its id sits with the other curio ids rather than as a string in a
+component. No logic, no new tests.
+
+**Wiring.** `App.tsx` lost `aiming` / `aimTarget` / `AIM_COPY` / `TargetDialog`
+and gained `using` (which curio's window is open), `moment` (what to play out,
+captured at the instant the curio was spent) and two play-once flags. Pressing
+any curio in the team bar now opens the window; it used to dispatch straight
+through for the three that need no target.
+
+`moment.before` is read **before** the dispatch, because the reducer moves the
+scores on the spot and the Soul Chain's counter has to count up from where
+they were. Everything else about a moment is looked up from the state as it is
+by the time it draws.
+
+The two transitions are plain `useState`, seeded from where the game already
+is: `gamePhase(state) !== 'appetizers'` and `state.auctionClosed`. So midnight
+strikes when the twenty-fifth plate is cleared and never again, and a reload
+in the middle of the auction lands on the auction. Neither is persisted.
+
+**Bugs found and fixed here.**
+
+1. **Reduced motion blanked the Soul Chain's counter.** `base.css` squeezed
+   animations to 1ms; until a 1ms animation gets a frame to run in,
+   `fill-mode: both` holds the element at its *first* keyframe — the opposite
+   of this theme's rule that a one-shot rests on its finished look. `base.css`
+   now says `animation: none !important`, so every element falls back to its
+   resting declaration. The subagent's scoped `animation-delay: 0s` workaround
+   at the end of `screens/auction.css` is deleted. Documented in THEMING.md,
+   because it is a rule for every animation anyone adds next.
+   The counter also now hides its 33-frame reel under reduced motion and shows
+   `__reel-value`, the real figure: a reel standing still is one arbitrary
+   frame, and it depended on a transform landing to the pixel.
+2. **Saturn could never be bound.** The window declared it `kind: 'blocked'`,
+   so it had no button at all — but Saturn *is* used from a window, just only
+   while the signing stage is open. It is `ready` now, and the window defers to
+   the engine's `canUse` and its reason, as every other curio does.
+3. **`Next lot: Saturn Devouring His Son` spilled out of its own button**,
+   clipped at both ends. A lot's name is data; the button wraps now.
+4. **The Undo chip overflowed the screen.** `undoableLabel()` returns a whole
+   sentence and the chip rendered `Undo: <sentence>`. It reads one word, as
+   the design draws it, with the sentence as its `title`.
+5. **A dead Undo chip** sat in the curio window before anything had happened.
+   It appears only when there is something to take back.
+6. **Ineligible buyers were dimmed to 0.72** where the design keeps every team
+   name fully legible and lets the dashed border carry the meaning.
+
+**Screens compared.** Against `design/screens/`, at 1920×1080:
+
+- **`Auction-Curios.jpg`** — matches: eyebrow and *Six curios*, the shimmering
+  title, six lots with their paintings, starting-bid pills and rules.
+- **`Auction-Lot.jpg`** — matches: the lot large on the left, *Record the
+  sale* with eight buyer cards and their reasons, the price box, the gold Sell
+  button and the strip of six along the foot.
+- **`Auction-Sold.jpg` / `--frames`** — matches, including that the screen
+  stays dimmed and the SOLD stamp and gavel **rest on screen** rather than
+  fading: the stamp is the record.
+- **`Auction-Closed.jpg`** — matches: *The hammer has fallen*, six result
+  cards (the unsold one dashed and faded), the eight scores going into the
+  main course with what each spent, and the gold button out.
+- **`Curio-Use.jpg`** — matches, checked over the real night board: the window
+  over the dimmed board, the picture and *Ready · single use*, the target
+  picker without the holder, and the Soul Chain's before-and-after strip.
+- **`Curio-Chain.jpg`** — matches, driven for real: 3,200 and 1,200 become
+  2,200 each, *was 3,200 · −1000* / *was 1,200 · +1000*.
+- **`Curio-Chalice.jpg`** — matches: the cup tipped, the target's box ringed
+  green with its ☠ badge, *The cup is poured*.
+- **`Curio-Mask.jpg`** — **deliberately one box, not two.** The drawing shows
+  a buzz-order swap between two teams; Tanish decided the mask has no target
+  ("just the mask moment"), so only the wearer is drawn. The drawing is the
+  thing out of date, not the build. See PLAN §12.
+- **`Midnight-Strikes--frames.jpg`** — matches: the gold dial on a starfield,
+  *Twenty-five courses served. The hour draws near…*, the moon rising behind
+  it and the face turning to blood under *THE CLOCK STRIKES TWELVE ·
+  MIDNIGHT*. Verified live by clearing the twenty-fifth plate.
+- **`Curtain--frames.jpg`** — matches: the velvet across the board, *MIDNIGHT
+  HAS STRUCK · The Main Course · The table is set. Take your seats.* Verified
+  live by closing the auction.
+
+The four **Last Dance** screens are not checked yet: `DanceView` reuses
+`.question-view`, which M4 is still rewriting. They are checked when M4 lands.
+
+**A note on the tools.** Chrome's `--virtual-time-budget` does not advance CSS
+animations, so a transition cannot be photographed part-way through with it.
+The harness takes `?at=MS` instead and seeks every running animation with the
+Web Animations API (`getAnimations()`, pause, set `currentTime`), which
+respects each animation's own delay and duration. That is how the midnight and
+curtain frames above were taken.
+
+**Checks.** `npx vitest run` 339 passed. `npx tsc -b --force` clean.
+`npx vite build` green — CSS 246.34 kB, JS 351.86 kB — built to a scratch
+directory so the other milestone's `dist/` was left alone. The four purity
+greps clean: no React or CSS in `src/engine/`, no inline styles or hex codes
+in `src/components/`, and **zero** raw colours in `screens/auction.css`,
+`screens/board.css`, `parts/*.css`, `base.css` and `skin.css` — they are all
+in `tokens/auction.css`, where they belong. No raw `px` in `screens/
+auction.css`. The M3 board was re-shot under reduced motion after the
+`base.css` change: unchanged.
+
+**Deferred.**
+
+- Numbers inside a curio's effect text are not coloured (the design paints
+  `1.5×` gold and `200` pink). It needs rich text in data, which is a schema
+  question, not a theme one.
+- No halo behind the Curtain title, and the petal shower on Dance-Complete is
+  thinner than drawn.
+- The closing summary says *5 of 6 curios found new owners* where the design
+  spells it *Five*.
+- The auction adds a small ghost **‹** before the strip of lots, which the
+  drawing has no room for; without it the host cannot walk back to an earlier
+  lot from the strip.
+- The gold buttons keep the theme's small-caps display face; the auction
+  drawing sets a few of them in a bold sans. Left alone rather than making one
+  screen's buttons differ from every other screen's.

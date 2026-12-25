@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import {
+  CURIO_JESTERS_MASK,
   CURIO_LAST_DANCE,
   DANCE_QUESTIONS,
   CURIO_LIFE_ORB,
@@ -36,6 +37,11 @@ import {
 } from '../engine';
 import type { Category, QuestionData } from '../engine';
 import { AuctionView } from './AuctionView';
+import { CurioMoment } from './CurioMoment';
+import type { CurioMomentVariant } from './CurioMoment';
+import { CurioWindow } from './CurioWindow';
+import { CurtainTransition } from './CurtainTransition';
+import { MidnightStrikes } from './MidnightStrikes';
 import { Board } from './Board';
 import { BoardHeader } from './BoardHeader';
 import { DessertReady } from './DessertReady';
@@ -55,7 +61,6 @@ import { FinalView } from './FinalView';
 import { LoadingScreen } from './LoadingScreen';
 import { QuestionView } from './QuestionView';
 import { ScoringPanel } from './ScoringPanel';
-import { TargetDialog } from './TargetDialog';
 import { VerdictPanel } from './VerdictPanel';
 import { TeamBar } from './TeamBar';
 import { useFileAutoSave } from './useFileAutoSave';
@@ -66,15 +71,35 @@ export function App() {
   const { state, dispatch, content } = useGame();
   const open = state.open;
   const [adjusting, setAdjusting] = useState<string | null>(null);
-  /** A curio that needs a second team chosen before it can be used. */
-  const [aiming, setAiming] = useState<string | null>(null);
+  /** The curio whose window is open, by id, or null for none. */
+  const [using, setUsing] = useState<string | null>(null);
+  /** The team picked in that window, for the curios that need one. */
   const [aimTarget, setAimTarget] = useState<string | null>(null);
+  /**
+   * A curio moment to play out. Captured at the instant the curio was spent,
+   * because the reducer has already moved the scores by the time it shows:
+   * `before` is the only part that cannot be read back off the state.
+   */
+  const [moment, setMoment] = useState<{
+    variant: CurioMomentVariant;
+    curioId: string;
+    targetTeamId: string | null;
+    before: { holder: number; target: number } | null;
+  } | null>(null);
   const [loadProblem, setLoadProblem] = useState<string | null>(null);
   // Where a reset lands: ticked returns to the castle gate, unticked clears
   // onto a fresh board. Forgotten again whichever way the dialog closes.
   const [resetToGate, setResetToGate] = useState(false);
   // A save the host has picked and is about to load, held until they say yes.
   const [picked, setPicked] = useState<PickedSave | null>(null);
+  /*
+   * The two transitions play once, and are deliberately NOT game state: a
+   * reload is not a second midnight. Seeded from where the game already is,
+   * so a reload in the middle of the auction lands on the auction rather
+   * than replaying the clock the host has already watched.
+   */
+  const [seenMidnight, setSeenMidnight] = useState(() => gamePhase(state) !== 'appetizers');
+  const [seenCurtain, setSeenCurtain] = useState(() => state.auctionClosed);
   // The offer to reconnect a remembered file is made once per page.
   const [resumeDone, setResumeDone] = useState(false);
 
@@ -89,8 +114,10 @@ export function App() {
         setLoadProblem(null);
       } else if (picked) {
         setPicked(null);
-      } else if (aiming) {
-        setAiming(null);
+      } else if (moment) {
+        setMoment(null);
+      } else if (using) {
+        setUsing(null);
       } else if (adjusting) {
         setAdjusting(null);
       } else if (state.resetConfirmOpen) {
@@ -103,7 +130,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [dispatch, open, state.resetConfirmOpen, adjusting, loadProblem, aiming, picked]);
+  }, [dispatch, open, state.resetConfirmOpen, adjusting, loadProblem, using, moment, picked]);
 
   if (content.kind === 'loading') return <LoadingScreen />;
   if (content.kind === 'error') return <ErrorScreen issues={content.issues} />;
@@ -287,24 +314,32 @@ export function App() {
     }),
   );
 
-  const aimingHolder = aiming ? (state.holdings[aiming]?.teamId ?? null) : null;
-  const AIM_COPY: Record<string, { title: string; text: string; confirm: string }> = {
-    [CURIO_POISONED_CHALICE]: {
-      title: 'Who drinks from the Poisoned Chalice?',
-      text: 'Their next correct answer pays half. It stays aimed until they gain.',
-      confirm: 'Aim the chalice',
-    },
-    [CURIO_SOUL_CHAIN]: {
-      title: 'Who is chained to you?',
-      text: 'Both scores become the average of the two, at once.',
-      confirm: 'Chain the scores',
-    },
-    [CURIO_LAST_DANCE]: {
-      title: 'Who takes the floor with you?',
-      text: 'One question, off the board. Right: both +500. Wrong: both −500.',
-      confirm: 'Take the floor',
-    },
+  /*
+   * The curio window: one sheet for all six. What it says about each curio
+   * is the window's own copy; whether it may be used now is the engine's
+   * answer, read straight off the same HeldCurio the team card uses, so the
+   * card and the window can never disagree.
+   */
+  const usingCurio = using ? (curios.find((c) => c.id === using) ?? null) : null;
+  const usingHolder = using
+    ? (state.teams.find((t) => t.id === state.holdings[using]?.teamId) ?? null)
+    : null;
+  const usingHeld = usingHolder ? heldCurios[usingHolder.id] : undefined;
+
+  /** The three curios with a moment of their own, and which one each plays. */
+  const MOMENT_OF: Record<string, CurioMomentVariant> = {
+    [CURIO_JESTERS_MASK]: 'mask',
+    [CURIO_POISONED_CHALICE]: 'chalice',
+    [CURIO_SOUL_CHAIN]: 'chain',
   };
+
+  const momentCurio = moment ? (curios.find((c) => c.id === moment.curioId) ?? null) : null;
+  const momentHolder = moment
+    ? (state.teams.find((t) => t.id === state.holdings[moment.curioId]?.teamId) ?? null)
+    : null;
+  const momentTarget = moment?.targetTeamId
+    ? (state.teams.find((t) => t.id === moment.targetTeamId) ?? null)
+    : null;
 
   const danceQuestion =
     open?.kind === 'dance' ? (danceQuestions.find((q) => q.id === open.questionId) ?? null) : null;
@@ -382,12 +417,8 @@ export function App() {
           chaliceTarget={state.chalice?.targetTeamId ?? null}
           dancePartner={state.dance?.partnerTeamId ?? null}
           onUseCurio={(curioId) => {
-            if (curioId in AIM_COPY) {
-              setAimTarget(null);
-              setAiming(curioId);
-            } else {
-              dispatch({ type: 'USE_CURIO', curioId });
-            }
+            setAimTarget(null);
+            setUsing(curioId);
           }}
           onUnuseCurio={(curioId) => dispatch({ type: 'UNUSE_CURIO', curioId })}
           onRename={(teamId, name) => dispatch({ type: 'SET_TEAM_NAME', teamId, name })}
@@ -547,27 +578,60 @@ export function App() {
         />
       ) : null}
 
-      {aiming && aimingHolder ? (
-        <TargetDialog
-          title={AIM_COPY[aiming].title}
-          text={AIM_COPY[aiming].text}
-          confirmLabel={AIM_COPY[aiming].confirm}
+      {using && usingCurio && usingHolder ? (
+        <CurioWindow
+          curio={usingCurio}
+          holder={usingHolder}
           teams={state.teams}
-          excludeTeamId={aimingHolder}
+          state={state}
+          canUse={usingHeld?.canUse ?? false}
+          note={usingHeld?.note ?? ''}
           selected={aimTarget}
+          undoLabel={undoableLabel(state)}
           onSelect={setAimTarget}
-          onCancel={() => setAiming(null)}
-          onConfirm={() => {
-            if (aimTarget) {
-              dispatch({
-                type: 'USE_CURIO',
-                curioId: aiming,
-                targetTeamId: aimTarget,
-                danceQuestionIds: aiming === CURIO_LAST_DANCE ? danceIds : undefined,
+          onUse={(targetTeamId) => {
+            const target = targetTeamId
+              ? (state.teams.find((t) => t.id === targetTeamId) ?? null)
+              : null;
+            // Read before dispatching: the reducer moves these on the spot.
+            const before = { holder: usingHolder.score, target: target?.score ?? 0 };
+            dispatch({
+              type: 'USE_CURIO',
+              curioId: usingCurio.id,
+              targetTeamId: targetTeamId ?? undefined,
+              danceQuestionIds: usingCurio.id === CURIO_LAST_DANCE ? danceIds : undefined,
+            });
+            setUsing(null);
+            const variant = MOMENT_OF[usingCurio.id];
+            if (variant) {
+              setMoment({
+                variant,
+                curioId: usingCurio.id,
+                targetTeamId,
+                before: variant === 'chain' ? before : null,
               });
             }
-            setAiming(null);
           }}
+          onUndo={() => dispatch({ type: 'UNDO' })}
+          onClose={() => setUsing(null)}
+        />
+      ) : null}
+
+      {moment && momentCurio && momentHolder ? (
+        <CurioMoment
+          variant={moment.variant}
+          curio={momentCurio}
+          holder={momentHolder}
+          target={momentTarget}
+          before={moment.before}
+          course={courseName}
+          doneLabel={open ? 'Back to the question' : 'Back to the board'}
+          undoLabel={undoableLabel(state)}
+          onUndo={() => {
+            dispatch({ type: 'UNDO' });
+            setMoment(null);
+          }}
+          onDone={() => setMoment(null)}
         />
       ) : null}
 
@@ -635,6 +699,24 @@ export function App() {
             dispatch({ type: 'RESET_GAME', toGate: resetToGate });
             setResetToGate(false);
           }}
+        />
+      ) : null}
+
+      {/*
+        The two transitions, last so they sit over everything. Each plays
+        once and can be skipped with a click or any key; neither counts
+        anything down and neither makes a sound.
+      */}
+      {phase === 'midnight' && !seenMidnight ? (
+        <MidnightStrikes onDone={() => setSeenMidnight(true)} />
+      ) : null}
+
+      {state.auctionClosed && !seenCurtain ? (
+        <CurtainTransition
+          eyebrow="Midnight has struck"
+          title="The Main Course"
+          lead="The table is set. Take your seats."
+          onDone={() => setSeenCurtain(true)}
         />
       ) : null}
     </div>

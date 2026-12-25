@@ -96,3 +96,34 @@ Everything else is listed per milestone in `PLAN.md` §5.
 - **A `ConfirmDialog` with an `eyebrow` is the full-size kind** (820px, 44px
   Cinzel title), selected with `:has()`. Give yours an eyebrow when you want
   that, and a `tone="danger"` when the confirming button must be red.
+
+## Orchestrator (M5) — the auction, the curios, midnight and the curtain
+
+For whoever picks up M6 (Dessert), M7 (the opening gate) or M8 (review):
+
+- **`TargetDialog` is deleted.** Use `CurioWindow` if you need a "pick a team"
+  sheet with a subject; `ConfirmDialog` if you only need a yes/no.
+- **Reduced motion now switches animations OFF** (`animation: none
+  !important` in `base.css`), it does not squeeze them to 1ms. So **declare a
+  one-shot's resting style outside its keyframes** — `fill-mode: forwards`
+  will not get you there, and you will find out the hard way, as M5 did, by
+  shipping a blank number. There is a worked explanation in THEMING.md.
+- **Raw values go in `src/theme/tokens/<screen>.css`**, imported from the top
+  of `tokens.css`. `screens/*.css` must hold no hex codes, no `rgba(` and no
+  bare `px`. Grep for it before you commit; M5 does.
+- **A screenshot harness cannot step an animation with
+  `--virtual-time-budget`** — Chrome does not advance CSS animations with
+  virtual time. Seek them instead: `document.getAnimations()`, `pause()`, set
+  `currentTime`. M5's harness took `?at=MS` and did exactly that.
+- **Capture anything the reducer is about to change BEFORE you dispatch.**
+  `CurioMoment` needs the two scores as they were; everything else it reads
+  back off the state. If a screen wants to show a change, the "before" is the
+  only part that has to be caught in the moment.
+- **A component must not decide whether a game action is allowed.** M5 shipped
+  a curio window that called Saturn permanently blocked and so made it
+  unusable. Ask the engine (`canUse`) and show its reason; the component owns
+  the wording and nothing else.
+- **`undoableLabel()` returns a sentence, not a label.** Put it in a `title`;
+  write "Undo" on the button.
+- **New looks in use:** `velvet` on `.auction`, `.curio-window`,
+  `.curio-moment`, `.midnight` and `.curtain`; `ballroom` on `.dance-view`.

@@ -73,6 +73,12 @@ export const BID_STEP = 50;
 export const CURIO_LIFE_ORB = 'life-orb';
 export const CURIO_POISONED_CHALICE = 'poisoned-chalice';
 export const CURIO_SATURN = 'saturn-devouring-his-son';
+/**
+ * The Jester's Mask changes nothing the engine can see — the host calls the
+ * new buzz order out loud — but the screens name it to show the right
+ * wording and the right moment, so its id belongs here with the rest.
+ */
+export const CURIO_JESTERS_MASK = 'jesters-mask';
 
 /** Life Orb: a correct answer pays this much more... */
 export const LIFE_ORB_BOOST = 1.5;

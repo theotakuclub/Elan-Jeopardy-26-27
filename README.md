@@ -166,7 +166,15 @@ clue; the signing is over.
 
 Once **25 tiles** have been played the board enters the `midnight` phase and
 the auction opens by itself — there is no button to press and no way to skip
-it by accident.
+it by accident. The clock strikes twelve first: a short transition the host
+can skip with a click or any key. It plays **once per sitting** and is not
+part of the save, so reloading in the middle of the auction lands straight on
+the auction.
+
+The auction opens on a **gallery** of all six lots, so the room can see what
+is coming before anything goes under the hammer. **Start the auction** moves
+to the first lot. These three views — gallery, lot, closing summary — are
+where the host is standing, not game state: they are not saved.
 
 Six curios go under the hammer, one at a time, in the order they appear in
 `public/data/curios.json`. Bidding happens **out loud**: the guides raise hands
@@ -184,11 +192,23 @@ gone. **Undo sale** refunds exactly what was paid — not what the team is worth
 now — and puts the lot back.
 
 **No sale** records nothing and moves on. **Next** and **Previous** walk the
-lots, and **Close auction** returns to the board in the `main` phase.
+lots. **Close auction** does not leave straight away: it shows *The hammer has
+fallen* — every lot, who bought it and for how much, and each team's score
+going into the main course — which is the last chance to **Reopen auction**
+and undo a sale. **Close the auction · serve the main course** then draws the
+velvet across and opens it on the board in the `main` phase. That curtain, too,
+plays once and can be skipped.
 
 The points a team spends simply **vanish**; they are paid to the house, not to
-another team. Each team's curio shows in the team bar with a **Use** button
-that marks it spent.
+another team. Each team's curio shows in the team bar; pressing the picture
+opens the **curio window** — one window for all six, with the picture, what
+the curio does, who it is aimed at when it needs a target, and the one button
+that spends it. Nothing moves until that button is pressed.
+
+Three of the six then play out in full, big enough for a room to see: the
+**mask worn**, the **cup poured**, and **two souls chained**, the last counting
+both scores up to the figure they land on. Each carries **Undo** in its top
+right.
 
 #### Curio effects
 
@@ -211,17 +231,20 @@ sheet previews the real amounts through the same function the reducer uses.
 
 - **Life Orb** is passive — it works from the moment it is bought, so it has
   no Use button.
-- **Poisoned Chalice** — **Use** asks who drinks it (not the holder). It stays
-  aimed until that team's next *gain*; wrong answers do not set it off.
-- **Saturn** — **Use** is only offered while a question is open **at the
-  signing stage**, before anyone has seen the clue. It binds to that question.
+- **Poisoned Chalice** — the window asks who drinks it (not the holder). It
+  stays aimed until that team's next *gain*; wrong answers do not set it off.
+- **Saturn** — can only be fed while a question is open **at the signing
+  stage**, before anyone has seen the clue. Its window says what it is waiting
+  for until then, and it binds to that question.
 
 **Undo use** calls back a Chalice or a Saturn that has not fired yet. Once one
 has bitten, the way back is to re-score the question: re-scoring recomputes
 that cell from scratch, so if the target no longer gains, the chalice goes
 back to waiting.
 
-**Soul Chain** — **Use** asks who to chain yourself to (not the holder). Both
+**Soul Chain** — the window asks who to chain yourself to (not the holder),
+  and shows both scores and the figure they will land on before anything
+  moves. Both
 scores become the average of the two at once, rounded to a whole point.
 **There is no undo**: the chain is spent the instant it is used, and the
 scores are already levelled. If it was aimed at the wrong team, correct it

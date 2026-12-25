@@ -26,8 +26,15 @@ body { display: flex; flex-direction: column; overflow: hidden; }
   *,
   *::before,
   *::after {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
+    /*
+      Switched off, not squeezed to 1ms. Every one-shot in this theme defines
+      its START inside the keyframes and RESTS on its finished look, so an
+      animation that never runs lands on the finished look at once. A 1ms
+      animation does not: until it gets a frame to run in, fill-mode: both
+      holds the element at its FIRST keyframe — the Soul Chain's counter sat
+      blank that way, with the number scrolled out of its window.
+    */
+    animation: none !important;
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }

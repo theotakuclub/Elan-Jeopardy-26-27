@@ -475,3 +475,49 @@ the plan says so rather than the code quietly disagreeing with it.
   is the full-size dialog the design draws; the adjust box and the "that save
   could not be used" message keep the small one, so M4/M5 can restyle them
   without inheriting a 44px title today.
+
+---
+
+## 12. What M5 changed about this plan
+
+- **The Jester's Mask has no target, and the drawing does.**
+  `Curio-Mask.jpg` draws two team boxes and a buzz-order swap
+  (*Buzzed 2nd → now 1st*). Plan A3 gives the mask no target, and Tanish
+  decided the same when asked: *"just the mask moment"*. Built with one box —
+  the wearer's. **The drawing is the thing out of date.** If the swap is
+  wanted later it is a real engine change, not a theme one: the app would
+  have to know the buzz order, which it does not and was never meant to.
+- **`TargetDialog` is gone**, replaced by `CurioWindow`. The plan had the
+  curio dialog as a restyle of the target dialog. It could not be: a
+  confirmation with a list of team names cannot say *which curio* it is
+  about, and three of the six need no target at all. One window now serves
+  all six, and the three that need a second team put their picker inside it.
+- **The auction has three views, not one.** The plan described the lot sheet.
+  The drawings also give a gallery of all six lots before the hammer is
+  lifted (`Auction-Curios.jpg`) and a closing summary after the last one
+  (`Auction-Closed.jpg`). Both are built. They live in component state, not
+  the engine: *where the host is standing* is not game state, and a reload
+  mid-auction should land on the lot rather than back at the introduction.
+- **The two transitions are not persisted, but they are seeded.** The plan
+  said "play once, plain `useState`, must not survive a reload". Taken
+  literally that replays the fifteen-second clock every time the host
+  refreshes mid-auction. They are seeded from where the game already is
+  instead — `gamePhase(state) !== 'appetizers'` and `state.auctionClosed` —
+  so each plays once when the game actually crosses that line, and never on a
+  reload. Still nothing in the save file.
+- **One engine constant was added**, `CURIO_JESTERS_MASK`. The engine does not
+  use it; two screens do. It is in `constants.ts` because that file exists so
+  that renaming a curio is one edit, and a string in a component would break
+  that.
+- **`base.css`'s reduced-motion rule turns animations off** rather than
+  squeezing them to 1ms. This is a correction to M2, not to M5: a 1ms
+  animation whose `fill-mode` is `both` sits on its *first* keyframe until it
+  gets a frame to run in, which is the opposite of the house rule that a
+  one-shot rests on its finished look. It cost a blank score on the Soul
+  Chain before it was found. **Anything added from here declares its resting
+  style outside the keyframes**; `fill-mode: forwards` is not a way to reach
+  one.
+- **The corner ↺ on the curio box is still there.** M3 called it a bridge for
+  M5 to delete. It stays: the window is reached by *pressing the curio*, so
+  the only place a one-press "I aimed that wrong" can live is the box itself,
+  and the window's own Undo appears only after something has happened.

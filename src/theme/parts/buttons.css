@@ -160,3 +160,82 @@
 .final-view__step[data-state='ahead'] .final-view__step-button {
   opacity: 0.55;
 }
+
+/* --- M5: midnight and the curios join the tiers --------------------------
+   Appended rather than merged into the lists above, because two milestones
+   are drawn at once and this file has two writers. Same three roles.
+
+   primary    the one thing to do next on each of the midnight screens
+   secondary  the quiet controls round the auction's edges
+   ghost      Back, Cancel, Undo, Skip, Close
+   ------------------------------------------------------------------------ */
+.auction__start,
+.auction__sell,
+.auction__next,
+.auction__close,
+.curio-window__use,
+.curio-moment__done,
+.dance-view__award {
+  font-family: var(--font-display);
+  font-size: var(--font-size-button-primary);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-caps);
+  color: var(--ink-on-gold);
+  background: var(--gold-fill);
+  border: var(--border-width) solid var(--border-gold);
+  box-shadow: var(--shadow-button);
+}
+.auction__start:hover:not(:disabled),
+.auction__sell:hover:not(:disabled),
+.auction__next:hover:not(:disabled),
+.auction__close:hover:not(:disabled),
+.curio-window__use:hover:not(:disabled),
+.curio-moment__done:hover:not(:disabled),
+.dance-view__award:hover:not(:disabled) {
+  transform: translateY(calc(-1 * var(--step)));
+  filter: brightness(1.06);
+}
+
+.auction__prev,
+.auction__reopen,
+.curio-window__close {
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-bold);
+  color: var(--gold-text);
+  background: var(--surface-panel);
+  border: var(--border-width) solid var(--border-gold);
+  box-shadow: var(--shadow-button);
+}
+.auction__prev:hover:not(:disabled),
+.auction__reopen:hover:not(:disabled),
+.curio-window__close:hover:not(:disabled) {
+  background: var(--surface-raised);
+  border-color: var(--gold);
+}
+
+.auction__review,
+.auction__no-sale,
+.auction__undo,
+.curio-window__cancel,
+.curio-moment__undo,
+.dance-view__cancel,
+.midnight__skip,
+.curtain__skip {
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink-muted);
+  background: color-mix(in srgb, var(--surface-panel) 86%, transparent);
+  border: var(--border-width) solid var(--border-soft);
+  box-shadow: none;
+}
+.auction__review:hover:not(:disabled),
+.auction__no-sale:hover:not(:disabled),
+.auction__undo:hover:not(:disabled),
+.curio-window__cancel:hover:not(:disabled),
+.curio-moment__undo:hover:not(:disabled),
+.dance-view__cancel:hover:not(:disabled),
+.midnight__skip:hover,
+.curtain__skip:hover {
+  color: var(--ink);
+  border-color: var(--gold);
+}
