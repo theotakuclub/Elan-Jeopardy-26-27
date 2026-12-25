@@ -287,3 +287,44 @@
   color: var(--ink);
   border-color: var(--gold);
 }
+
+/* --- M7: the castle gate joins the tiers ---------------------------------
+   Only one primary is ever on screen: Start the Banquet on the shut gate,
+   Open the gates on the names panel. The opening's own sizes and its
+   torchlit gold edge stay in screens/opening.css, which is imported after
+   this file and names the root as well as the button.
+
+   primary    Start the Banquet, Open the gates
+   ghost      Back, Skip
+   ------------------------------------------------------------------------ */
+.opening__start,
+.opening__open {
+  font-family: var(--font-display);
+  font-size: var(--font-size-button-primary);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-caps);
+  color: var(--ink-on-gold);
+  background: var(--gold-fill);
+  border: var(--border-width) solid var(--border-gold);
+  box-shadow: var(--shadow-button);
+}
+.opening__start:hover:not(:disabled),
+.opening__open:hover:not(:disabled) {
+  transform: translateY(calc(-1 * var(--step)));
+  filter: brightness(1.06);
+}
+
+.opening__back,
+.opening__skip {
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink-muted);
+  background: color-mix(in srgb, var(--surface-panel) 86%, transparent);
+  border: var(--border-width) solid var(--border-soft);
+  box-shadow: none;
+}
+.opening__back:hover:not(:disabled),
+.opening__skip:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--gold);
+}

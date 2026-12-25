@@ -43,6 +43,7 @@ import type { CurioMomentVariant } from './CurioMoment';
 import { CurioWindow } from './CurioWindow';
 import { CurtainTransition } from './CurtainTransition';
 import { MidnightStrikes } from './MidnightStrikes';
+import { OpeningGate } from './OpeningGate';
 import { Board } from './Board';
 import { BoardHeader } from './BoardHeader';
 import { DessertReady } from './DessertReady';
@@ -734,6 +735,20 @@ export function App() {
           title="The Main Course"
           lead="The table is set. Take your seats."
           onDone={() => setSeenCurtain(true)}
+        />
+      ) : null}
+
+      {/*
+        The castle gate, over everything and inside .app-root so it keeps the
+        look and the buttons. The board stays mounted behind it: the last
+        stage pushes the gate through the camera, and what the doors open
+        onto has to be the real board, not an empty page.
+      */}
+      {!state.opened ? (
+        <OpeningGate
+          teams={state.teams}
+          onRename={(teamId, name) => dispatch({ type: 'SET_TEAM_NAME', teamId, name })}
+          onOpen={() => dispatch({ type: 'OPEN_GATES' })}
         />
       ) : null}
     </div>

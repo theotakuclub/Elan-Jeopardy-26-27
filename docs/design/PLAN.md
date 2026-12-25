@@ -558,3 +558,26 @@ the plan says so rather than the code quietly disagreeing with it.
    Headless Chrome's window size is not its viewport: 1920 × 1080 gives
    1902 × 984, which shrinks `--step` and the whole screen with it. The plan's
    §6 figure of 1920 × 1080 means the **viewport**, and this is how to get it.
+
+## 14. What M7 changed about this plan
+
+1. **The gate is drawn, not laid out.** `.opening__scene` redefines `--step`
+   from its own box, so the arch, the doors, the sconces and the flames stay
+   one assembly at 1366 × 768 as at 1920 × 1080. The plan's §"One scale"
+   rule — one `--step`, set once on `:root` — now has exactly one documented
+   exception, and no other screen may take it.
+
+2. **Where the host is standing is not game state.** The three stages live in
+   the component. The engine learns two things only: `SET_TEAM_NAME` per
+   table that changed, and `OPEN_GATES` once. No action and no state field
+   was added for M7 — `opened` and `OPEN_GATES` were already there from the
+   logic rounds, unused.
+
+3. **The board stays mounted behind the gate.** The plan had the opening as a
+   screen the app switches *to*. It is an overlay inside `.app-root`: the
+   last stage pushes the gate through the camera, and what the doors open
+   onto has to be the real board rather than a picture of one.
+
+4. **The names panel sets a typed name at the clue face's normal weight**,
+   not bold. Changed against what the component's first draft did, on the
+   strength of `Opening-Names.jpg`.

@@ -623,3 +623,57 @@ number-to-words helper, applied in both places at once.
 edit can be the **old** CSS: Vite's watcher has not caught up. Two of these
 three faults appeared fixed and then did not, until the shot was repeated.
 Shoot twice, or probe `getComputedStyle` to confirm.
+
+## 2026-12-25 — M7: the castle gate
+
+The opening ceremony: a shut castle gate in torchlight, the naming of the
+eight tables, and the gates swinging open on the board. Three stages
+(`gate`, `names`, `opening`) held in **component** state — where the host is
+standing is not something to save, and the only thing the game remembers is
+`opened`.
+
+What landed:
+
+- `src/components/OpeningGate.tsx` — structure only. It dispatches
+  `SET_TEAM_NAME` once per table whose name actually changed and `OPEN_GATES`
+  exactly once, however the transition ended (animation end, a click, or any
+  key). Eight drafts live in the component until *Open the gates* is pressed;
+  a blank seat falls to the engine's own default (`Team 6`) rather than
+  blanking a card, and Esc puts one field back.
+- `src/theme/screens/opening.css`, `src/theme/tokens/opening.css`, and three
+  WebPs: the stone wall and the two door leaves.
+- `App.tsx` renders it over everything inside `.app-root`, with the board
+  **left mounted behind it** — the last stage pushes the gate through the
+  camera, and what the doors open onto has to be the real board.
+- M7's button block moved out of `screens/opening.css` into
+  `parts/buttons.css` as the M7 tier block: `__start` and `__open` are
+  primary, `__back` and `__skip` ghost. The gate's own sizes and its torchlit
+  gold edge stay in `screens/opening.css`, written as `.opening .opening__start`
+  so they still win — `parts/` is imported before `screens/`.
+
+**No new engine action and no new state.** `OPEN_GATES` and `opened` already
+existed; this screen is the first thing to use them.
+
+**Checked.** `npx vitest run` — 341 passed, no change (the ceremony is
+component state and dispatches actions the engine already had). `tsc -b` and
+`vite build` green on the staged tree. `Opening-Gate.jpg` and
+`Opening-Names.jpg` compared at a true 1920 x 1080 and again at 1366 x 768;
+the six `Opening-Open--frames.jpg` frames photographed by seeking the
+timeline by hand. Reduced motion checked separately: the gates are already
+open and the board is there at once, with no animation to wait on.
+
+**Changed on sight.** The names panel set a typed name in bold; the design
+sets it at the clue face's normal weight. A bold name reads as a heading
+rather than as something you can edit.
+
+**Worth knowing.** `.opening__scene` is the **one** place in the theme that
+redefines `--step`. The gate is a drawn picture rather than a laid-out
+screen, so the whole assembly scales off the scene's own box. Noted in
+THEMING.md under *One scale, two screen sizes*; a second override anywhere
+would be a bug.
+
+**New harness switches** in `__o4.html` (untracked, deleted before the design
+pass closes): `?gate=1` seeds `opened: false`, and `?seek=<ms>` pauses every
+running animation at that point on its timeline — `--virtual-time-budget`
+does not advance CSS animations, so a transition can only be photographed
+mid-flight by seeking it by hand.

@@ -9,4 +9,643 @@
    animations off, so the resting declaration is what a reduced-motion
    browser — and a reload — lands on. fill-mode: forwards is not a way to
    reach a resting style.
+
+   Three stages on one root, told apart by data-stage:
+
+     gate     the wall, the shut doors, the title, Start the Banquet
+     names    the same wall dimmed, with the eight-seat panel over it
+     opening  the doors swing, light floods out, the scene is pushed
+              through the camera and the board is behind it
+
+   The scene is drawn at 1920x1080 and laid out in the design's own
+   coordinates, scaled by --step and centred, so a wider screen letterboxes
+   the wall rather than stretching it.
    ========================================================================== */
+
+/* ==========================================================================
+   1. THE STAGE
+   ========================================================================== */
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  overflow: hidden;
+  background: var(--gate-void);
+  font-family: var(--font-sans);
+  color: var(--gate-ink);
+}
+
+/* The 1920x1080 box every piece of the wall is positioned inside.
+
+   Inside the scene a design pixel is the LARGER of the two ratios, not the
+   smaller, so the stone always reaches the edges of the screen and a window
+   that is not 16:9 crops the wall instead of growing black bars round it.
+   Everything outside the scene — the title, the panel, the buttons — keeps
+   the shared --step and so stays the size the design drew it. The override
+   and the scene's geometry are declared together in tokens/opening.css,
+   because a token written on :root would freeze at :root's --step. */
+.opening__scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--gate-stage-width);
+  height: var(--gate-stage-height);
+  transform: translate(-50%, -50%);
+  perspective: var(--gate-perspective);
+  perspective-origin: 50% 62%;
+}
+
+/* ==========================================================================
+   2. THE WALL AND THE DOORS
+   ========================================================================== */
+
+/* What is behind the gate. Pitch dark until the doors move. */
+.opening__behind {
+  position: absolute;
+  left: var(--gate-doorway-left);
+  top: var(--gate-doorway-top);
+  width: var(--gate-doorway-width);
+  height: var(--gate-doorway-height);
+  background: var(--gate-behind);
+}
+
+/* Two oak leaves, hinged at their outer edges. They rest SHUT here and
+   OPEN on the opening stage — see section 5. */
+.opening__door {
+  position: absolute;
+  top: var(--gate-doorway-top);
+  width: var(--gate-door-width);
+  height: var(--gate-doorway-height);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  backface-visibility: hidden;
+  transform: rotateY(0deg);
+}
+.opening__door[data-side='start'] {
+  left: var(--gate-doorway-left);
+  transform-origin: 0 50%;
+  background-image: url('../media/gate-door-left.webp');
+}
+.opening__door[data-side='end'] {
+  left: var(--gate-door-right-left);
+  transform-origin: 100% 50%;
+  background-image: url('../media/gate-door-right.webp');
+}
+
+/* The wall itself, painted over the doors: the archway is cut out of it. */
+.opening__wall {
+  position: absolute;
+  inset: 0;
+  background-image: url('../media/gate-wall.webp');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* The light between the leaves, and the light under them. */
+.opening__seam {
+  position: absolute;
+  left: var(--gate-seam-left);
+  top: var(--gate-seam-top);
+  width: var(--gate-seam-width);
+  height: var(--gate-seam-height);
+  background: var(--gate-seam);
+  filter: blur(var(--gate-seam-blur));
+  mix-blend-mode: screen;
+  opacity: 1;
+  animation: gate-breathe var(--duration-gate-breathe) ease-in-out infinite;
+}
+.opening__sill {
+  position: absolute;
+  left: var(--gate-sill-left);
+  top: var(--gate-sill-top);
+  width: var(--gate-sill-width);
+  height: var(--gate-sill-height);
+  background: radial-gradient(ellipse 50% 60% at 50% 30%, var(--gate-sill), transparent 70%);
+  mix-blend-mode: screen;
+  opacity: 1;
+  animation: gate-breathe var(--duration-gate-breathe) ease-in-out infinite;
+}
+@keyframes gate-breathe {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
+/* Night closing in on the edges of the wall. */
+.opening__night {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 80% at 50% 62%, transparent 40%, var(--gate-night-edge) 100%),
+    linear-gradient(180deg, var(--gate-night-sky) 0%, transparent 40%);
+}
+
+/* ==========================================================================
+   3. THE TWO TORCHES
+   ========================================================================== */
+
+/* The pool of warm light each torch throws on the stone. It rests LIT. */
+.opening__warm {
+  position: absolute;
+  top: var(--torch-glow-y);
+  width: var(--torch-glow-size);
+  height: var(--torch-glow-size);
+  margin-top: calc(-0.5 * var(--torch-glow-size));
+  margin-left: calc(-0.5 * var(--torch-glow-size));
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle,
+    var(--torch-warm) 0%,
+    var(--torch-warm-soft) 30%,
+    transparent 62%
+  );
+  opacity: 1;
+  transform: scale(1);
+  animation: gate-flicker var(--duration-torch-flicker) steps(1, end) infinite;
+}
+.opening__warm[data-side='start'] { left: var(--torch-left-x); }
+.opening__warm[data-side='end'] {
+  left: var(--torch-right-x);
+  animation-duration: var(--duration-torch-flicker-b);
+  animation-delay: calc(-0.37 * var(--duration-torch-flicker-b));
+}
+@keyframes gate-flicker {
+  0% { opacity: 0.9; transform: scale(1); }
+  13% { opacity: 0.78; transform: scale(0.98); }
+  27% { opacity: 1; transform: scale(1.02); }
+  41% { opacity: 0.85; }
+  55% { opacity: 0.95; transform: scale(1); }
+  69% { opacity: 0.8; transform: scale(0.99); }
+  83% { opacity: 1; transform: scale(1.01); }
+}
+
+.opening__torch {
+  position: absolute;
+  top: var(--torch-y);
+  width: var(--torch-width);
+  height: var(--torch-height);
+  margin-left: calc(-0.5 * var(--torch-width));
+}
+.opening__torch[data-side='start'] { left: var(--torch-left-x); }
+.opening__torch[data-side='end'] { left: var(--torch-right-x); }
+
+/* Real fire, screened over the stone and masked to a teardrop. */
+.opening__flame {
+  position: absolute;
+  left: calc(10 * var(--step));
+  top: 0;
+  width: var(--torch-flame-width);
+  height: var(--torch-flame-height);
+  overflow: hidden;
+  mix-blend-mode: screen;
+  -webkit-mask-image: var(--gate-mask-flame);
+  mask-image: var(--gate-mask-flame);
+}
+.opening__flame-video,
+.opening__flame-still {
+  position: absolute;
+  left: var(--torch-flame-film-left);
+  top: calc(-10 * var(--step));
+  width: var(--torch-flame-film-width);
+  height: var(--torch-flame-film-height);
+  object-fit: cover;
+  transform: scaleY(1.25);
+  transform-origin: 50% 100%;
+}
+/* The still is the reduced-motion stand-in; the film is the normal case. */
+.opening__flame-still { display: none; }
+
+.opening__flame-core {
+  position: absolute;
+  left: calc(56 * var(--step));
+  top: calc(118 * var(--step));
+  width: var(--torch-core-width);
+  height: var(--torch-core-height);
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(
+    ellipse at 50% 70%,
+    var(--torch-core-hot),
+    var(--torch-core) 45%,
+    transparent 72%
+  );
+  filter: blur(var(--torch-core-blur));
+  mix-blend-mode: screen;
+  animation: gate-core var(--duration-torch-core) ease-in-out infinite alternate;
+}
+@keyframes gate-core {
+  0% { transform: scale(0.92, 1) translateY(calc(2 * var(--step))); }
+  100% { transform: scale(1.05, 1.12) translateY(calc(-4 * var(--step))); }
+}
+
+/* The bracket the torch sits in: a wooden shaft in an iron cup, on an arm
+   bolted to the wall. Drawn in CSS rather than as an SVG, so no colour has
+   to live in the component. */
+.opening__sconce {
+  position: absolute;
+  left: 0;
+  top: calc(170 * var(--step));
+  width: var(--torch-width);
+  height: calc(160 * var(--step));
+}
+.opening__sconce span { position: absolute; display: block; }
+.opening__sconce-wood {
+  left: calc(68 * var(--step));
+  top: calc(12 * var(--step));
+  width: calc(24 * var(--step));
+  height: calc(106 * var(--step));
+  background: var(--sconce-wood);
+  clip-path: polygon(0 0, 100% 0, 75% 100%, 25% 100%);
+}
+.opening__sconce-cup {
+  left: calc(60 * var(--step));
+  top: 0;
+  width: calc(40 * var(--step));
+  height: calc(24 * var(--step));
+  background: var(--sconce-iron);
+  border-bottom: var(--border-width) solid var(--sconce-edge);
+  border-top: var(--border-width) solid var(--sconce-shine);
+  clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+}
+.opening__sconce-arm {
+  left: calc(32 * var(--step));
+  top: calc(64 * var(--step));
+  width: calc(60 * var(--step));
+  height: calc(9 * var(--step));
+  border-radius: var(--radius-pill);
+  background: var(--sconce-iron);
+  transform-origin: 100% 50%;
+  transform: rotate(34deg);
+}
+.opening__sconce-plate {
+  left: calc(26 * var(--step));
+  top: calc(96 * var(--step));
+  width: calc(22 * var(--step));
+  height: calc(36 * var(--step));
+  border-radius: var(--radius-sm);
+  background: var(--sconce-iron);
+  border: var(--border-width) solid var(--sconce-edge);
+  box-shadow:
+    0 calc(8 * var(--step)) 0 calc(-5 * var(--step)) var(--sconce-shine),
+    0 calc(26 * var(--step)) 0 calc(-5 * var(--step)) var(--sconce-shine);
+}
+
+/* ==========================================================================
+   4. THE NAME OF THE EVENING
+   ========================================================================== */
+.opening__brand {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--gate-brand-top);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(2 * var(--step));
+  text-align: center;
+  pointer-events: none;
+}
+.opening__eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-gate-eyebrow);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-gate-eyebrow);
+  text-transform: uppercase;
+  color: var(--gate-ink-eyebrow);
+  text-shadow: var(--gate-eyebrow-shadow);
+}
+.opening__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-gate-title);
+  font-weight: var(--font-weight-black);
+  line-height: 1.05;
+  letter-spacing: var(--letter-spacing-title);
+  background-image: var(--gate-title-fill);
+  background-size: 300% 100%;
+  /* The resting position is where the shimmer ENDS. */
+  background-position: 0% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: var(--gate-title-shadow) var(--gate-title-glow);
+  animation: gate-shimmer var(--duration-shimmer) ease-in-out infinite;
+}
+@keyframes gate-shimmer {
+  0% { background-position: 100% 0; }
+  60%, 100% { background-position: 0% 0; }
+}
+/* The panel wants the room, so the title steps back on the names stage. */
+.opening[data-stage='names'] .opening__title { font-size: var(--font-size-gate-title-small); }
+
+/* ==========================================================================
+   5. STAGE ONE — THE GATE
+   ========================================================================== */
+.opening__gate-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--gate-start-bottom);
+  display: flex;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   6. STAGE TWO — WHO COMES TO FEAST
+   ========================================================================== */
+
+/* The wall goes back a step while the names are typed. */
+.opening__dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--gate-dim);
+  opacity: 0;
+}
+.opening[data-stage='names'] .opening__dim { opacity: 1; }
+
+.opening__names {
+  position: absolute;
+  left: 50%;
+  top: var(--gate-panel-top);
+  transform: translate(-50%, -50%);
+  width: var(--gate-panel-width);
+  box-sizing: border-box;
+  padding: var(--gate-panel-padding-block) var(--gate-panel-padding-inline)
+    var(--gate-panel-padding-bottom);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  border-radius: var(--gate-panel-radius);
+  border: var(--gate-panel-border-width) solid var(--gate-panel-border);
+  background: var(--gate-panel);
+  box-shadow: var(--gate-panel-shadow);
+}
+.opening__names-head { text-align: center; }
+.opening__names-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-names-title);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-caps);
+  color: var(--gate-ink-title);
+}
+.opening__names-lead {
+  margin: calc(6 * var(--step)) 0 0;
+  font-family: var(--font-clue);
+  font-style: italic;
+  font-size: var(--font-size-names-lead);
+  color: var(--gate-ink-lead);
+}
+
+/* Eight seats, two columns, read across. Tab follows the same order. */
+.opening__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap-gate-fields-row) var(--gap-gate-fields-column);
+}
+.opening__field {
+  display: flex;
+  align-items: center;
+  gap: var(--gate-field-gap);
+  height: var(--gate-field-height);
+  padding: 0 var(--gate-field-padding);
+  box-sizing: border-box;
+  border-radius: var(--gate-field-radius);
+  background: var(--gate-field-surface);
+  border: var(--border-width) solid var(--gate-field-border);
+  cursor: text;
+}
+.opening__field:focus-within {
+  border-color: var(--gate-field-focus);
+  box-shadow: var(--gate-field-focus-ring);
+}
+.opening__field-numeral {
+  width: var(--gate-numeral-width);
+  flex: none;
+  font-family: var(--font-display);
+  font-size: var(--font-size-names-numeral);
+  font-weight: var(--font-weight-black);
+  color: var(--gate-ink-numeral);
+}
+/* Shown to a room, so it is a name on a card, not a form field. */
+.opening__field-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: var(--font-clue);
+  font-size: var(--font-size-names-input);
+  /* The design sets a typed name in the clue face at its normal weight — a
+     bold name here reads as a heading rather than as something you can edit. */
+  font-weight: var(--font-weight-regular);
+  color: var(--gate-ink);
+}
+.opening__field-input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+.opening__names-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--space-1);
+}
+
+/* ==========================================================================
+   7. STAGE THREE — THE GATES OPEN
+
+   Six and a half seconds, once, skippable with a click or any key. Every
+   piece's plain style is where it ENDS — the doors flat against the wall,
+   the scene pushed through the camera, the light gone — and the keyframes
+   say where it began. A browser with motion switched off lands on all of
+   that at once, which is the gates OPEN and the board behind them.
+   ========================================================================== */
+.opening[data-stage='opening'] {
+  /* No wall of its own once the gates are being opened: the scene covers the
+     screen until it is pushed away, and after that the board behind has to
+     show through the fading light. A page colour here would hold a dark
+     rectangle over the board for the last second and a half. */
+  background: none;
+  opacity: 0;
+  pointer-events: none;
+  animation: opening-stage var(--duration-gates) linear 1 both;
+}
+@keyframes opening-stage {
+  0%, 99% { opacity: 1; pointer-events: auto; }
+  100% { opacity: 0; pointer-events: none; }
+}
+
+/* The whole wall is pushed through the camera and fades out of the way. */
+.opening[data-stage='opening'] .opening__scene {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(3);
+  animation: gates-push var(--duration-gates) var(--easing-gates-push) 1 both;
+}
+@keyframes gates-push {
+  0%, 10% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  12% { transform: translate(calc(-50% + 3 * var(--step)), calc(-50% + 1 * var(--step))) scale(1); }
+  13% { transform: translate(calc(-50% - 3 * var(--step)), calc(-50% - 1 * var(--step))) scale(1); }
+  14% { transform: translate(calc(-50% + 2 * var(--step)), -50%) scale(1); }
+  15% { transform: translate(-50%, -50%) scale(1); }
+  42% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  70% { transform: translate(-50%, -50%) scale(2.7); opacity: 1; }
+  74%, 100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+}
+
+/* The two leaves. They REST open. */
+.opening[data-stage='opening'] .opening__door[data-side='start'] {
+  transform: rotateY(calc(-1 * var(--gate-door-swing)));
+  animation: gates-door-start var(--duration-gates) var(--easing-gates) 1 both;
+}
+.opening[data-stage='opening'] .opening__door[data-side='end'] {
+  transform: rotateY(var(--gate-door-swing));
+  animation: gates-door-end var(--duration-gates) var(--easing-gates) 1 both;
+}
+@keyframes gates-door-start {
+  0%, 12% { transform: rotateY(0deg); }
+  14% { transform: rotateY(-1.5deg); }
+  16% { transform: rotateY(0deg); }
+  58%, 100% { transform: rotateY(calc(-1 * var(--gate-door-swing))); }
+}
+@keyframes gates-door-end {
+  0%, 12% { transform: rotateY(0deg); }
+  14% { transform: rotateY(1.5deg); }
+  16% { transform: rotateY(0deg); }
+  58%, 100% { transform: rotateY(var(--gate-door-swing)); }
+}
+
+/* What was black behind the doors is the banquet's own light. It rests at
+   full blaze. */
+.opening[data-stage='opening'] .opening__behind {
+  background: var(--gate-blaze);
+  filter: brightness(1.25);
+  animation: gates-glow var(--duration-gates) ease-in 1 both;
+}
+@keyframes gates-glow {
+  0%, 13% { filter: brightness(0.05); }
+  30% { filter: brightness(0.8); }
+  55%, 100% { filter: brightness(1.25); }
+}
+
+/* Shafts of light through the archway, and the flare that swallows the
+   screen. Both rest at nothing. */
+.opening__rays,
+.opening__flash {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+.opening__rays {
+  left: 50%;
+  top: 62%;
+  width: var(--gate-rays-size);
+  height: var(--gate-rays-size);
+  margin-top: calc(-0.5 * var(--gate-rays-size));
+  margin-left: calc(-0.5 * var(--gate-rays-size));
+  mix-blend-mode: screen;
+  background: var(--gate-rays);
+  -webkit-mask-image: var(--gate-mask-rays);
+  mask-image: var(--gate-mask-rays);
+  transform: rotate(18deg) scale(1.6);
+}
+.opening__flash {
+  inset: 0;
+  background: var(--gate-flash);
+}
+.opening[data-stage='opening'] .opening__rays {
+  animation: gates-rays var(--duration-gates) ease-in-out 1 both;
+}
+.opening[data-stage='opening'] .opening__flash {
+  animation: gates-flash var(--duration-gates) ease-in-out 1 both;
+}
+@keyframes gates-rays {
+  0%, 20% { opacity: 0; transform: rotate(0deg) scale(0.6); }
+  45% { opacity: 1; }
+  70% { opacity: 1; transform: rotate(14deg) scale(1.4); }
+  82%, 100% { opacity: 0; transform: rotate(18deg) scale(1.6); }
+}
+@keyframes gates-flash {
+  0%, 52% { opacity: 0; }
+  68%, 74% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* A visible way out, as Midnight and the Curtain both have. */
+.opening__skip {
+  position: absolute;
+  right: calc(56 * var(--step));
+  bottom: calc(44 * var(--step));
+  z-index: 1;
+  pointer-events: auto;
+  opacity: 0.8;
+}
+.opening__skip:hover { opacity: 1; }
+
+/* ==========================================================================
+   8. REDUCED MOTION
+
+   base.css has already switched every animation off, so each piece above is
+   sitting on its resting declaration: the gates open, the light gone. Two
+   things still need saying — a looping film is not an animation, and a
+   flame frozen mid-frame is just a smear.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .opening__flame-video { display: none; }
+  .opening__flame-still { display: block; }
+}
+
+/* ==========================================================================
+   9. THE OPENING'S OWN BUTTONS — size, and the torchlit gold edge.
+
+   These stay in this file when the block above is merged away, so they name
+   the root as well as the button and keep winning.
+   ========================================================================== */
+.opening .opening__start,
+.opening .opening__open {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  color: var(--gate-button-ink);
+  border-color: var(--gate-button-border);
+  box-shadow: var(--gate-button-shadow);
+  animation: gate-pulse var(--duration-gate-pulse) ease-in-out infinite;
+}
+.opening .opening__start {
+  height: var(--gate-start-height);
+  padding: 0 var(--gate-start-padding);
+  border-radius: var(--gate-start-radius);
+  font-size: var(--font-size-gate-start);
+  letter-spacing: var(--letter-spacing-title);
+}
+.opening .opening__open {
+  height: var(--gate-open-height);
+  padding: 0 var(--gate-open-padding);
+  border-radius: var(--gate-open-radius);
+  font-size: var(--font-size-gate-open);
+}
+@keyframes gate-pulse {
+  0%, 100% { box-shadow: var(--gate-button-shadow); }
+  50% { box-shadow: var(--gate-button-shadow), var(--gate-button-pulse); }
+}
+
+.opening .opening__back {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--gate-back-height);
+  padding: 0 var(--gate-back-padding);
+  border-radius: var(--gate-back-radius);
+  font-size: var(--font-size-gate-back);
+  color: var(--gate-back-ink);
+  background: var(--gate-back-surface);
+  border-color: var(--gate-back-border);
+}
+.opening .opening__back:hover:not(:disabled) {
+  border-color: var(--gate-field-focus);
+}

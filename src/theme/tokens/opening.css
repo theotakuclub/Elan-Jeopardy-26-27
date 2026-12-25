@@ -7,4 +7,223 @@
 
    Everything here is a primitive or a semantic token. Nothing else in the
    theme may hold a hex code, an rgba() or a bare px — see docs/THEMING.md.
+
+   Sizes are design pixels: calc(66 * var(--step)) is 66px at 1920x1080.
+
+   A note on the look. `castle` in tokens.css is cold night stone, and the
+   gate's own panel in Opening-Names.jpg is warm wine-brown lit by torches.
+   The warm values are HERE rather than in the castle block, because only
+   this screen wants them and tokens.css belongs to the orchestrator.
    ========================================================================== */
+
+/* ==========================================================================
+   1. PRIMITIVES — named after what they ARE, never where they are used.
+   ========================================================================== */
+:root {
+  /* --- The dark outside the 1920x1080 stage ----------------------------- */
+  --gate-void: #040203;
+  --gate-behind: #050302;
+
+  /* --- Torchlight ------------------------------------------------------- */
+  --torch-warm: rgba(255, 140, 50, 0.3);
+  --torch-warm-soft: rgba(255, 110, 30, 0.12);
+  --torch-core-hot: rgba(255, 246, 210, 0.95);
+  --torch-core: rgba(255, 190, 80, 0.6);
+  --sconce-wood: linear-gradient(90deg, #2a1a10 0%, #5a3a22 45%, #1e120a 100%);
+  --sconce-iron: linear-gradient(90deg, #1a1918 0%, #5a5652 40%, #141312 100%);
+  --sconce-edge: #0a0909;
+  --sconce-shine: #8a847c;
+
+  /* --- The light under the door ----------------------------------------- */
+  --gate-seam: linear-gradient(
+    180deg,
+    transparent,
+    rgba(255, 196, 110, 0.55) 30%,
+    rgba(255, 214, 140, 0.8) 80%,
+    rgba(255, 196, 110, 0.5)
+  );
+  --gate-sill: rgba(255, 200, 120, 0.55);
+
+  /* --- Night falling over the whole wall -------------------------------- */
+  --gate-night-edge: rgba(2, 1, 4, 0.78);
+  --gate-night-sky: rgba(40, 50, 90, 0.22);
+  --gate-dim: rgba(4, 2, 2, 0.5);
+
+  /* --- What is behind the gate once it swings --------------------------- */
+  --gate-blaze: radial-gradient(
+    ellipse 60% 55% at 50% 60%,
+    #fffdf6 0%,
+    #ffe9b8 35%,
+    #f3b960 70%,
+    #a8601e 100%
+  );
+  --gate-rays: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 236, 190, 0) 0deg,
+    rgba(255, 236, 190, 0.22) 4deg,
+    rgba(255, 236, 190, 0) 9deg,
+    rgba(255, 236, 190, 0) 15deg
+  );
+  --gate-flash: radial-gradient(circle at 50% 60%, #ffffff 0%, #fff6dc 45%, #ffe2a6 100%);
+
+  /* Masks. A mask reads only alpha, but it is still a colour in the file. */
+  --gate-mask-flame: radial-gradient(ellipse 34% 52% at 50% 70%, #000 35%, transparent 72%);
+  --gate-mask-rays: radial-gradient(circle, #000 0%, transparent 55%);
+
+  /* --- The title over the wall ------------------------------------------ */
+  --gate-title-fill: linear-gradient(
+    100deg,
+    #a77c22 0%,
+    #e3c06a 30%,
+    #fff8e2 50%,
+    #e3c06a 70%,
+    #a77c22 100%
+  );
+  --gate-title-shadow: drop-shadow(0 calc(4 * var(--step)) calc(14 * var(--step)) rgba(0, 0, 0, 0.95));
+  --gate-title-glow: drop-shadow(0 0 calc(28 * var(--step)) rgba(255, 170, 70, 0.35));
+  --gate-eyebrow-shadow: 0 calc(2 * var(--step)) calc(10 * var(--step)) rgba(0, 0, 0, 1);
+
+  /* --- The panel the eight names are typed into ------------------------- */
+  --gate-panel: linear-gradient(170deg, rgba(42, 20, 16, 0.96) 0%, rgba(20, 9, 8, 0.97) 100%);
+  --gate-panel-border: #b8913f;
+  --gate-panel-shadow: 0 calc(30 * var(--step)) calc(80 * var(--step)) rgba(0, 0, 0, 0.85),
+    inset 0 0 0 calc(6 * var(--step)) rgba(0, 0, 0, 0.35),
+    inset 0 0 0 calc(7 * var(--step)) rgba(217, 180, 94, 0.35);
+  --gate-field-surface: rgba(12, 6, 6, 0.85);
+  --gate-field-border: #6e3a2e;
+  --gate-field-focus: #f3d98f;
+  --gate-field-focus-ring: 0 0 0 calc(3 * var(--step)) rgba(243, 217, 143, 0.25);
+  --gate-ink: #fcf5e6;
+  --gate-ink-lead: #e9d9c0;
+  --gate-ink-title: #efcd74;
+  --gate-ink-numeral: #d9b45e;
+  --gate-ink-eyebrow: #f3d98f;
+
+  /* --- The three buttons the opening draws ------------------------------ */
+  --gate-button-border: #f3d98f;
+  --gate-button-ink: #2a0d10;
+  --gate-button-shadow: 0 calc(10 * var(--step)) calc(30 * var(--step)) rgba(0, 0, 0, 0.7);
+  --gate-button-pulse: 0 0 calc(44 * var(--step)) rgba(255, 200, 110, 0.55);
+  --gate-back-surface: rgba(31, 15, 17, 0.9);
+  --gate-back-border: #904450;
+  --gate-back-ink: #f6ecd6;
+}
+
+/* ==========================================================================
+   2. SIZES AND MOTION — design pixels, and how long the ceremony runs.
+   ========================================================================== */
+:root {
+  /* The wall COVERS the screen rather than letterboxing inside it: one
+     design pixel in the gate scene is the LARGER of the two ratios, so the
+     stone always reaches the edges and a window that is not 16:9 crops the
+     wall instead of growing black bars round it. Everything outside the
+     scene keeps the shared --step and stays the size the design drew it. */
+  --gate-cover-step: max(calc(100vw / 1920), calc(100vh / 1080));
+  --gate-rays-size: calc(2600 * var(--gate-cover-step));
+}
+
+/* The scene's own geometry, in the design's own numbers.
+
+   These live on .opening__scene rather than :root ON PURPOSE. A var() inside
+   a custom property resolves against the element the DECLARATION lands on,
+   so a token written on :root in terms of --step freezes at :root's --step.
+   Declared here, beside the override, they take the covering step instead.
+   (The same trap THEMING.md records for the legacy alias block.) */
+.opening__scene {
+  --step: var(--gate-cover-step);
+
+  --gate-stage-width: calc(1920 * var(--step));
+  --gate-stage-height: calc(1080 * var(--step));
+
+  --gate-doorway-left: calc(590 * var(--step));
+  --gate-doorway-top: calc(270 * var(--step));
+  --gate-doorway-width: calc(740 * var(--step));
+  --gate-doorway-height: calc(810 * var(--step));
+  --gate-door-width: calc(376 * var(--step));
+  --gate-door-right-left: calc(954 * var(--step));
+  --gate-door-swing: 84deg;
+
+  --gate-seam-left: calc(957 * var(--step));
+  --gate-seam-top: calc(330 * var(--step));
+  --gate-seam-width: calc(6 * var(--step));
+  --gate-seam-height: calc(750 * var(--step));
+  --gate-seam-blur: calc(3 * var(--step));
+
+  --gate-sill-left: calc(600 * var(--step));
+  --gate-sill-top: calc(1060 * var(--step));
+  --gate-sill-width: calc(720 * var(--step));
+  --gate-sill-height: calc(30 * var(--step));
+
+  --torch-left-x: calc(420 * var(--step));
+  --torch-right-x: calc(1500 * var(--step));
+  --torch-y: calc(430 * var(--step));
+  --torch-glow-y: calc(600 * var(--step));
+  --torch-glow-size: calc(900 * var(--step));
+  --torch-width: calc(160 * var(--step));
+  --torch-height: calc(330 * var(--step));
+  --torch-flame-width: calc(140 * var(--step));
+  --torch-flame-height: calc(190 * var(--step));
+  --torch-flame-film-width: calc(900 * var(--step));
+  --torch-flame-film-height: calc(197 * var(--step));
+  --torch-flame-film-left: calc(-380 * var(--step));
+  --torch-core-width: calc(48 * var(--step));
+  --torch-core-height: calc(64 * var(--step));
+  --torch-core-blur: calc(4 * var(--step));
+
+  --gate-perspective: calc(1900 * var(--step));
+}
+
+/* --- Everything drawn OVER the wall: the design's size, unscaled. ------- */
+:root {
+  --font-size-gate-title: calc(104 * var(--step));
+  --font-size-gate-title-small: calc(80 * var(--step));
+  --font-size-gate-eyebrow: calc(18 * var(--step));
+  --font-size-names-title: calc(52 * var(--step));
+  --font-size-names-lead: calc(26 * var(--step));
+  --font-size-names-numeral: calc(22 * var(--step));
+  --font-size-names-input: calc(28 * var(--step));
+  --font-size-gate-start: calc(30 * var(--step));
+  --font-size-gate-open: calc(26 * var(--step));
+  --font-size-gate-back: calc(19 * var(--step));
+
+  --letter-spacing-gate-eyebrow: 0.46em;
+
+  --gate-panel-width: calc(980 * var(--step));
+  --gate-panel-radius: calc(26 * var(--step));
+  --gate-panel-border-width: calc(2 * var(--step));
+  --gate-panel-padding-block: calc(38 * var(--step));
+  --gate-panel-padding-inline: calc(48 * var(--step));
+  --gate-panel-padding-bottom: calc(34 * var(--step));
+  --gate-panel-top: 52%;
+
+  --gate-field-height: calc(66 * var(--step));
+  --gate-field-radius: calc(14 * var(--step));
+  --gate-field-padding: calc(18 * var(--step));
+  --gate-field-gap: calc(14 * var(--step));
+  --gate-numeral-width: calc(34 * var(--step));
+  --gap-gate-fields-row: calc(14 * var(--step));
+  --gap-gate-fields-column: calc(22 * var(--step));
+
+  --gate-start-height: calc(84 * var(--step));
+  --gate-start-padding: calc(54 * var(--step));
+  --gate-start-radius: calc(16 * var(--step));
+  --gate-open-height: calc(72 * var(--step));
+  --gate-open-padding: calc(44 * var(--step));
+  --gate-open-radius: calc(15 * var(--step));
+  --gate-back-height: calc(60 * var(--step));
+  --gate-back-padding: calc(26 * var(--step));
+  --gate-back-radius: calc(13 * var(--step));
+  --gate-start-bottom: calc(70 * var(--step));
+  --gate-brand-top: calc(18 * var(--step));
+
+  /* The ceremony. 6.5s end to end, as ANIMATIONS.md draws it, and nothing
+     counts anybody down: it is a transition, not a clock. */
+  --duration-gates: 6500ms;
+  --duration-torch-flicker: 2300ms;
+  --duration-torch-flicker-b: 1900ms;
+  --duration-torch-core: 900ms;
+  --duration-gate-breathe: 3200ms;
+  --duration-gate-pulse: 2600ms;
+  --easing-gates: cubic-bezier(0.55, 0, 0.3, 1);
+  --easing-gates-push: cubic-bezier(0.6, 0, 0.4, 1);
+}

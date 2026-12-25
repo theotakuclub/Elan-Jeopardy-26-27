@@ -123,6 +123,13 @@ It has to be a **length**. CSS cannot divide a length by a length to get a
 number, so a ratio like `min(1, 100vw / 1920)` is invalid and silently takes
 every size that uses it down with it.
 
+**One place redefines `--step`: `.opening__scene`.** The castle gate is a
+drawn picture rather than a laid-out screen — the arch, the doors, the sconces
+and the flames are one assembly, and it has to stay the same assembly at
+1366 × 768 as at 1920 × 1080. So the scene sets its own `--step` from its own
+box and every piece inside is written against that. Nothing else in the theme
+may do this: if you find a second override, one of them is a bug.
+
 ---
 
 ## Buttons: three tiers
@@ -426,6 +433,7 @@ None of these exist in the mockup; they are built from the same tokens.
 | `.curio-moment`, `__header`, `__eyebrow`, `__undo`, `__stage`, `__art`, `__image`, `__drop`, `__teams`, `__team`, `__team-name`, `__team-score`, `__team-note`, `__tag`, `__counter`, `__reel-window`, `__reel`, `__reel-frame`, `__reel-value`, `__chain`, `__link`, `__says`, `__over`, `__title`, `__lead`, `__footer`, `__note`, `__done` **(added)** | A curio being used, played out big enough for a room to see: the mask worn, the cup poured, two souls chained. The root carries `data-variant` (`mask`, `chalice`, `chain`) and `data-look="velvet"`; `__team` carries `data-role`; `__tag` carries `data-tone`; `__drop` and `__link` carry their index. The moment is **not** game state — the reducer has already done the work — so it rests on its finished look. The Soul Chain's `__counter` is a 33-frame reel scrolled behind a one-line window; under reduced motion the reel is hidden and `__reel-value` shows the figure itself. |
 | `.midnight`, `__night`, `__stars`, `__mist`, `__cloud`, `__moonwrap`, `__moon`, `__halo`, `__blood`, `__clock`, `__dial`, `__rim`, `__ring`, `__face`, `__numeral`, `__tick`, `__hand`, `__hand-svg`, `__hand-shape`, `__hand-ring`, `__hand-jewel`, `__pin`, `__strike`, `__strike-label`, `__strike-word`, `__card`, `__card-eyebrow`, `__card-title`, `__card-lead`, `__flash`, `__shake`, `__spot`, `__beam`, `__shade`, `__panel`, `__wait`, `__skip` **(added)** | Midnight strikes: the room goes dark, a moon-faced clock rises and turns to blood, and the velvet opens on the auction behind it. `__numeral` carries `data-hour`, `__tick` `data-long`, `__hand` `data-hand`, `__cloud` `data-cloud`, `__panel` `data-side`, `__rim`/`__ring` their own index, `__night` `data-layer`. It is a **transition, not a clock the teams race**: nothing counts down and nothing makes a sound. |
 | `.curtain`, `__shade`, `__beam`, `__panel`, `__spot`, `__card`, `__eyebrow`, `__title`, `__lead`, `__skip` **(added)** | The velvet closes, says what is coming, and opens again on it — used when the auction shuts and the main course is served. `__panel` carries `data-side` (`start`, `end`). Like Midnight it runs once, any click or key skips it, and there is a visible way out. |
+| `.opening`, `__scene`, `__behind`, `__door`, `__seam`, `__wall`, `__sill`, `__warm`, `__torch`, `__flame`, `__flame-video`, `__flame-still`, `__flame-core`, `__sconce`, `__sconce-wood`, `__sconce-cup`, `__sconce-arm`, `__sconce-plate`, `__night`, `__rays`, `__flash`, `__dim`, `__brand`, `__eyebrow`, `__title`, `__gate-actions`, `__start`, `__names`, `__names-head`, `__names-title`, `__names-lead`, `__fields`, `__field`, `__field-numeral`, `__field-input`, `__names-footer`, `__back`, `__open`, `__skip` **(added)** | The opening: a shut castle gate in torchlight, the naming of the eight tables, and the gates swinging open on the board. The root carries `data-look="castle"` and `data-stage` (`gate`, `names`, `opening`); `__door`, `__warm` and `__torch` carry `data-side` (`start`, `end`). The board stays mounted behind it — the last stage pushes the gate through the camera, and what the doors open onto is the real board. Like Midnight and the Curtain it runs once, a click or any key skips it, there is a visible way out (`__skip`), and `OPEN_GATES` fires exactly once however it ends. `.opening__scene` sets its own `--step`; see *One scale, two screen sizes*. |
 | `.scoring-panel__effects`, `__effect` **(added, UNSKINNED)** | Which curios touched a team's award on this question. `__effect` carries `data-effect`. Replaces the earlier `__contract` marker. |
 
 ---
@@ -507,6 +515,8 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-state` **(M4)** | `.signing__seal` | `left`, `staked`, `burned` | One contract scroll: still held, staked on this question, or spent on an earlier one. |
 | `data-playing` **(M4)** | `.gramophone` | `"true"` or absent | The clip is running. The record turns and the notes rise on this, and on nothing else. |
 | `data-side` **(M4)** | `.gramophone__time`, `.adjust__side` | `start` / `end`, `now` / `after` | Which end of the pair. |
+| `data-stage` **(M7)** | `.opening` | `gate`, `names`, `opening` | Where the host is standing in the ceremony: the shut gate, the eight name fields, the gates swinging. **Not game state** — it is component state, never saved. The only thing the game remembers is `opened`. |
+| `data-side` **(M7)** | `.opening__door`, `.opening__warm`, `.opening__torch` | `start`, `end` | Which half of the gate: the two doors that swing apart, the warm light each throws on the wall, and the two sconces. |
 | `data-selected` **(M4)** | `.scoring-panel__row`, `__verdict-button`, `__part`, `.adjust__quick-button` | `"true"` or absent | The host has picked this. **Nothing is applied until Submit** — this is a choice on screen, not a score. |
 | `data-verdict` **(M4)** | `.scoring-panel__row`, `__verdict-button` | `right`, `wrong`, `count`, `parts` | How this team is being scored. On the row it is what has been chosen; on a button it is what that button chooses. |
 | `data-some` **(M4)** | `.scoring-panel__count-value` | `"true"` or absent | The count is above zero. |
@@ -525,7 +535,10 @@ files under `tokens/` are not listed here: they are read beside the screen
 that uses them, and each is headed with what it is for. `tokens/auction.css`
 carries the velvet, the starfield and moon, the blood moon, the SOLD stamp and
 its gavel, the rose petals, the Soul Chain's blue and the Chalice's green, in
-both the day and night blocks.
+both the day and night blocks. `tokens/opening.css` carries the castle: the
+stone and the wood, the torchlight, the gold behind the doors, the sizes of
+the gate and the names panel, and the one timeline the whole ceremony runs
+on (`--duration-gates`).
 
 | Group | Tokens |
 | --- | --- |
