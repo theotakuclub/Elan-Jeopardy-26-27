@@ -107,7 +107,7 @@ describe('teams and reset', () => {
     state = reducer(state, { type: 'MARK_USED', categoryId: 'a', questionId: 'q' });
     state = reducer(state, { type: 'SET_WAGERS', wagers: { 'team-1': 100 } });
     state = reducer(state, { type: 'AWARD_POINTS', awards: [{ teamId: 'team-1', amount: 900 }] });
-    state = reducer(state, { type: 'RESET_GAME' });
+    state = reducer(state, { type: 'RESET_GAME', toGate: false });
 
     expect(state.used).toEqual({});
     expect(state.wagers).toEqual({});

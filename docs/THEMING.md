@@ -180,6 +180,7 @@ None of these exist in the mockup; they are built from the same tokens.
 | Class | Element |
 | --- | --- |
 | `.confirm-dialog`, `__sheet`, `__title`, `__text`, `__actions`, `__cancel`, `__confirm` | The "Reset the game?" confirmation, the adjust-a-score box and the "that save could not be loaded" message. `__confirm` carries `data-adjust` on the adjust box, where the action is not destructive and so reads as the accent rather than the warning colour. |
+| `.confirm-dialog__choice`, `__choice-input`, `__choice-label` **(added, UNSKINNED)** | One tick box inside a confirmation, for a choice made with it. Only the Reset confirmation has one today: *Start again from the castle gate*. The `<label>` wraps both, so the whole row is clickable. |
 | `.adjust__quick`, `__quick-button`, `__input`, `__error`, `__score` **(added)** | Correcting one team's score by hand. `__quick-button` and `__score` carry `data-negative`; `__input` carries `data-invalid`. |
 | `.error-screen`, `__inner`, `__title`, `__intro`, `__list`, `__item`, `__file`, `__field`, `__problem`, `__hint` | Shown instead of the board when a JSON file is missing or malformed. |
 | `.loading-screen` | Shown while the data is being fetched. |
@@ -210,6 +211,7 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-stage` **(added)** | `.question-view` | `signing`, `clue` | `signing` is the Deal with the Devil stage: the component renders the signing panel **instead of** the clue, so the question cannot leak even with no CSS. The attribute is there so the theme can dress the stage differently. |
 | `data-stage` **(added)** | `.final-view` | `wager`, `offer`, `clue`, `results` | `wager` and `offer` both hide the clue and answer; `wager` alone shows `.final-view__wager-notice`. `offer` renders the jester's Offer and `results` the settlement, each in place of nothing else — the clue stays up under the results. |
 | `data-mode` **(added)** | `.scoring-panel` | `binary`, `count`, `parts`, `wager`, `counts` | Which job the sheet is doing. The first three are how a board question is scored (all-or-nothing, how-many-correct, tick-the-parts); `parts` widens the rows to `--scoring-columns-parts`. `wager` is Dessert's bet sheet and `counts` its how-many-titles sheet, which accepts negative numbers. |
+| `data-checked` **(added)** | `.confirm-dialog__choice` | `"true"` or absent | The tick box is ticked. On the `<label>`, so the whole row can show it rather than only the box. |
 | `data-state` **(added)** | `.save-status` | `saved`, `writing`, `error`, `paused`, `unsupported` | How the autosave is doing. `saved` is the positive colour and `error` the negative one; the rest read as muted text, so the host only notices it when something is wrong. |
 | `data-verdict` **(added)** | `.scoring-panel__verdict-button` | `right`, `wrong` | Which way the button scores. Picked, `right` takes the positive colour and `wrong` the negative one. |
 | `data-selected` **(added)** | `.scoring-panel__row` | `"true"` or absent | A team the host has decided something about. Also on `__verdict-button` and `__part` for the picked ones. |

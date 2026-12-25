@@ -21,3 +21,11 @@ Everything else is listed per milestone in `PLAN.md` §5.
   `src/engine`). There is no button yet. M5 and M6: put one at the top right of
   each curio window / curio moment and of every Dessert step, `disabled` when
   `undoableLabel(state) === null`, labelled `Undo: <what>` when it is not.
+- **M1b** `state.opened` exists and is persisted; `OPEN_GATES` sets it. **M7**:
+  render `OpeningGate` instead of the board while `state.opened === false`, and
+  dispatch `OPEN_GATES` when the gate animation ends or is skipped. Nothing
+  reads the flag until then, so M7 owns that branch in `App.tsx` — send me the
+  wiring rather than editing it.
+- **M1b** `ConfirmDialog` takes an optional `choice` prop (one tick box) and the
+  Reset confirmation uses it. **M3**: keep the prop when you restyle the dialog;
+  the Reset design draws the tick box, and `App.tsx` already feeds it.

@@ -109,7 +109,7 @@ describe('CLOSE_AUCTION', () => {
 
   it('is cleared by a reset', () => {
     let state = reducer(createInitialState(), { type: 'CLOSE_AUCTION' });
-    state = reducer(state, { type: 'RESET_GAME' });
+    state = reducer(state, { type: 'RESET_GAME', toGate: false });
     expect(state.auctionClosed).toBe(false);
     expect(gamePhase(state)).toBe('appetizers');
   });

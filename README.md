@@ -103,6 +103,7 @@ One click and it carries on.
 | **Undo** | On the Dessert steps and the curio screens: takes back the last thing that moved a score, and says what that was. |
 | **Autosave to file…** | Pick a file once; from then on every change writes itself to it. |
 | **Open save…** | Open an existing save, and keep writing to that same file. |
+| **Reset game** | Clears everything, after a confirmation. Tick *Start again from the castle gate* in that confirmation to return to the opening ceremony; leave it unticked to land straight on a fresh board. |
 
 ### Undo
 
@@ -673,3 +674,10 @@ If a cell was greyed out by mistake, click it to restore it.
 "Reset game" asks for confirmation first and cannot be undone. If you are
 mid-game and only want to fix one thing, correct it with a scoring adjustment
 instead.
+
+The confirmation carries one choice: **Start again from the castle gate**.
+Ticked, the reset goes all the way back to the opening — the gate shuts, the
+names are asked for again, and the ceremony can be played to a new audience.
+Unticked (the default), it clears onto a fresh Appetizers board with the gates
+already open, which is what you want between two heats of the same event.
+Either way every score, used cell, contract, curio and Dessert bet is gone.

@@ -34,6 +34,7 @@ export function createInitialState(teamCount: number = TEAM_COUNT): GameState {
   return {
     version: STORAGE_VERSION,
     teams: createTeams(teamCount),
+    opened: false,
     used: {},
     open: null,
     wagers: {},
@@ -593,8 +594,13 @@ function applyAction(state: GameState, action: Action): GameState {
     case 'CLOSE_RESET_CONFIRM':
       return { ...state, resetConfirmOpen: false };
 
+    case 'OPEN_GATES':
+      return state.opened ? state : { ...state, opened: true };
+
     case 'RESET_GAME':
-      return createInitialState(state.teams.length);
+      // The host chooses where a reset lands: back at the gate for a new
+      // audience, or straight onto a fresh board for the next heat.
+      return { ...createInitialState(state.teams.length), opened: !action.toGate };
 
     default: {
       // Exhaustiveness check: a new action type without a case fails to compile.

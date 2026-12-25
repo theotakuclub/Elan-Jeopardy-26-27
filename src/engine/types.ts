@@ -69,6 +69,12 @@ export type OpenView =
 export interface GameState {
   version: number;
   teams: Team[];
+  /**
+   * Have the castle gates been opened? The Gala starts on a shut gate, where
+   * the teams are named; OPEN_GATES swings it open and the board takes over.
+   * A save written before the gate existed loads as open — see persistence.ts.
+   */
+  opened: boolean;
   /** Cells the host has marked done. Keyed by cellKey(categoryId, questionId). */
   used: Record<CellKey, true>;
   /** The open overlay, or null when the board is showing. */
@@ -198,4 +204,6 @@ export type Action =
   | { type: 'OPEN_RESET_CONFIRM' }
   | { type: 'CLOSE_RESET_CONFIRM' }
   | { type: 'UNDO' }
-  | { type: 'RESET_GAME' };
+  | { type: 'OPEN_GATES' }
+  /** `toGate` sends the game back to the castle gate; otherwise it clears onto a fresh board. */
+  | { type: 'RESET_GAME'; toGate: boolean };

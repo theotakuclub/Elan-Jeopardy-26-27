@@ -168,7 +168,7 @@ describe('scoring a question twice', () => {
       awards: [{ teamId: 'team-1', amount: 400 }],
       verdicts: { 'team-1': { kind: 'right' } },
     });
-    state = reducer(state, { type: 'RESET_GAME' });
+    state = reducer(state, { type: 'RESET_GAME', toGate: false });
     expect(state.results).toEqual({});
     expect(state.teams.every((t) => t.score === 0)).toBe(true);
   });

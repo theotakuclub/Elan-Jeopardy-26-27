@@ -40,3 +40,34 @@ CSS unchanged at `index-Dvg6WB6j.css 34.21 kB` — no visual change in this comm
 records it and the tests cover it, but nothing on screen dispatches `UNDO` until
 the curio windows (M5) and the Dessert steps (M6) get their button. Called out
 here so it is not mistaken for a regression.
+
+---
+
+## 2026-12-25 — M1b: the castle gate flag, and a reset that asks
+
+**What changed.** `GameState.opened` (PLAN.md §3.1), fresh games start shut.
+New action `OPEN_GATES`. `RESET_GAME` now carries `toGate: boolean` and lands
+the reset where the host chose.
+
+Persistence writes `opened` and reads it back as `parsed.opened ?? true`, so a
+save written before today loads **onto the board**, never onto the ceremony.
+`STORAGE_VERSION` is untouched at 1, as it must be.
+
+The Reset confirmation grew the choice: `ConfirmDialog` takes an optional
+`choice` (label + checked + onChange) and `App.tsx` passes *Start again from the
+castle gate*, unticked by default and forgotten whichever way the dialog closes.
+New classes `.confirm-dialog__choice`, `__choice-input`, `__choice-label` and
+`data-checked`, all recorded in `docs/THEMING.md` as UNSKINNED.
+
+Every existing `RESET_GAME` call site had to name its choice — the type error
+listed all eight, and the six tests that reset mid-suite now say `toGate: false`.
+
+**Tests** 322 passed (+10: `tests/opening.test.ts`). **Build** green, CSS
+unchanged at `index-Dvg6WB6j.css 34.21 kB`.
+
+**Screens** none yet; `Reset` is compared against its picture in M3, when
+`ConfirmDialog` is skinned.
+
+**Deferred.** Nothing reads `opened` yet, so a fresh game still opens on the
+board rather than the gate — `OpeningGate.tsx` is M7. The flag, the action and
+the reset choice are all in place and tested underneath it.

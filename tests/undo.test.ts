@@ -321,7 +321,7 @@ describe('the history itself', () => {
   it('is cleared by starting over and by loading a save', () => {
     let state = createInitialState();
     state = reducer(state, { type: 'ADJUST_SCORE', teamId: 'team-1', amount: 100 });
-    expect(reducer(state, { type: 'RESET_GAME' }).history).toEqual([]);
+    expect(reducer(state, { type: 'RESET_GAME', toGate: false }).history).toEqual([]);
     expect(reducer(state, { type: 'LOAD_SAVE', state }).history).toEqual([]);
   });
 

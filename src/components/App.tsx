@@ -54,6 +54,9 @@ export function App() {
   const [aiming, setAiming] = useState<string | null>(null);
   const [aimTarget, setAimTarget] = useState<string | null>(null);
   const [loadProblem, setLoadProblem] = useState<string | null>(null);
+  // Where a reset lands: ticked returns to the castle gate, unticked clears
+  // onto a fresh board. Forgotten again whichever way the dialog closes.
+  const [resetToGate, setResetToGate] = useState(false);
 
   const sync = useFileAutoSave(state, (loaded) => dispatch({ type: 'LOAD_SAVE', state: loaded }));
 
@@ -498,8 +501,19 @@ export function App() {
           title="Reset the game?"
           text="Every score goes back to 0, every used cell is cleared and the Dessert bets, folds and counts are forgotten. Team names are reset too. This cannot be undone."
           confirmLabel="Reset everything"
-          onCancel={() => dispatch({ type: 'CLOSE_RESET_CONFIRM' })}
-          onConfirm={() => dispatch({ type: 'RESET_GAME' })}
+          choice={{
+            label: 'Start again from the castle gate',
+            checked: resetToGate,
+            onChange: setResetToGate,
+          }}
+          onCancel={() => {
+            setResetToGate(false);
+            dispatch({ type: 'CLOSE_RESET_CONFIRM' });
+          }}
+          onConfirm={() => {
+            dispatch({ type: 'RESET_GAME', toGate: resetToGate });
+            setResetToGate(false);
+          }}
         />
       ) : null}
     </>

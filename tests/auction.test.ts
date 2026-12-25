@@ -219,7 +219,7 @@ describe('moving between lots', () => {
     let state = withScores({ 'team-1': 1000 });
     state = reducer(state, { type: 'SELL_CURIO', curio: MASK, teamId: 'team-1', price: 400 });
     state = reducer(state, { type: 'NEXT_CURIO' });
-    state = reducer(state, { type: 'RESET_GAME' });
+    state = reducer(state, { type: 'RESET_GAME', toGate: false });
     expect(state.holdings).toEqual({});
     expect(state.auctionIndex).toBe(0);
   });

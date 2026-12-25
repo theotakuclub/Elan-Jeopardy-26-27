@@ -16,6 +16,8 @@ import type { GameState } from './types';
 interface PersistedState {
   version: number;
   teams: Array<{ id: string; name: string; score: number }>;
+  /** Absent on saves written before the castle gate existed. */
+  opened?: boolean;
   used: Record<string, true>;
   wagers: Record<string, number>;
   folded: string[];
@@ -44,6 +46,7 @@ export function toPersisted(state: GameState): PersistedState {
   return {
     version: STORAGE_VERSION,
     teams: state.teams.map((t) => ({ id: t.id, name: t.name, score: t.score })),
+    opened: state.opened,
     used: state.used,
     wagers: state.wagers,
     folded: state.folded,
@@ -91,6 +94,9 @@ export function loadState(storage: StorageLike, fallback: GameState = createInit
       ...fallback,
       version: STORAGE_VERSION,
       teams: parsed.teams.map((t) => ({ ...t })),
+      // No flag means the save predates the castle gate, and a game already
+      // in progress must never be dropped back onto the ceremony.
+      opened: parsed.opened ?? true,
       used: { ...parsed.used },
       wagers: { ...(parsed.wagers ?? {}) },
       folded: [...(parsed.folded ?? [])],
@@ -203,6 +209,9 @@ export function deserializeSave(
       ...fallback,
       version: STORAGE_VERSION,
       teams: parsed.teams.map((t) => ({ ...t })),
+      // No flag means the save predates the castle gate, and a game already
+      // in progress must never be dropped back onto the ceremony.
+      opened: parsed.opened ?? true,
       used: { ...parsed.used },
       wagers: { ...(parsed.wagers ?? {}) },
       folded: [...(parsed.folded ?? [])],

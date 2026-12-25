@@ -121,7 +121,7 @@ describe('contracts left', () => {
 
   it('is cleared by a reset', () => {
     let state = openSigned(['team-1']);
-    state = reducer(state, { type: 'RESET_GAME' });
+    state = reducer(state, { type: 'RESET_GAME', toGate: false });
     expect(state.signatures).toEqual({});
     expect(contractsLeft(state, 'team-1')).toBe(CONTRACTS_PER_TEAM);
   });
