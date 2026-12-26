@@ -11,7 +11,7 @@
  * four pips whatever is behind it, so a rival reading the room's projector
  * cannot even count the digits. (`Dessert-Counts.jpg` draws a password field,
  * one dot per digit; that leaks, and the brief forbids it.) Nothing is
- * applied until the host settles.
+ * applied until the host sends the counts on to the reveal.
  */
 import { useState } from 'react';
 import { formatScore, parseAmount } from '../engine';
@@ -24,7 +24,8 @@ interface CountsPanelProps {
   /** What each team bet: a folded team is told what came back to it. */
   bets: Readonly<Record<string, number>>;
   context: string;
-  /** Save the counts AND settle the pot, in that order. */
+  /** Save the counts AND turn to the reveal, in that order.
+      The pot is not paid here: the cards turn first. */
   onSettle: (counts: Record<string, number>) => void;
 }
 

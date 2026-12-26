@@ -207,6 +207,9 @@ export type Action =
   /** The step bar: back to a step already walked, never forward. */
   | { type: 'GO_TO_DESSERT_STEP'; step: DessertStage }
   | { type: 'SET_COUNTS'; counts: Record<string, number> }
+  /** The counts are in; turn to the reveal. The pot is not paid yet. */
+  | { type: 'SHOW_REVEAL' }
+  /** The house pays out, once every card is face up. */
   | { type: 'APPLY_DESSERT' }
   | { type: 'REVEAL_NEXT' }
   | { type: 'CLOSE_VIEW' }

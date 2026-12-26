@@ -11,7 +11,18 @@
  * exact however many effects stacked up. History is never persisted: a
  * refresh starts the host with a clean slate rather than a stale one.
  */
+import type { DessertStage } from './dessert';
 import type { Action, GameState } from './types';
+
+/** The Dessert steps in the words the step bar prints. */
+const STEP_WORDS: Record<DessertStage, string> = {
+  wager: 'the bets',
+  offer: 'the Offer',
+  clue: 'the clue',
+  jester: 'the jester\u2019s hand',
+  counts: 'the counts',
+  results: 'the reveal',
+};
 
 /** How many steps back the host can go. */
 export const HISTORY_LIMIT = 30;
@@ -164,14 +175,40 @@ export function undoEntry(
       return { label: 'Entered the Dessert counts' };
 
     case 'APPLY_DESSERT':
-      return { label: changes.length ? `Settled Dessert: ${paid}` : 'Settled Dessert' };
+      return { label: changes.length ? `Paid out the pot: ${paid}` : 'Paid out the pot' };
+
+    /* Dessert is the one place the host walks a SEQUENCE rather than opening
+       and closing a single sheet, and the step bar only goes backwards. So
+       here, and nowhere else, a move between steps is a step the host took
+       and Undo has to be able to take it back — otherwise one press would
+       jump past the whole reveal to the last thing that moved a score. */
+    case 'CLOSE_OFFER':
+      return { label: 'Closed the jester\u2019s Offer' };
+
+    case 'SHOW_JESTER_HAND':
+      return { label: 'Opened the jester\u2019s sealed list' };
+
+    case 'SHOW_COUNTS':
+      return { label: 'Went to the counts' };
+
+    case 'SHOW_REVEAL':
+      return { label: 'Turned to the reveal' };
+
+    case 'REVEAL_NEXT':
+      return { label: 'Turned over a card' };
+
+    case 'EDIT_WAGERS':
+      return { label: 'Went back to the bets' };
+
+    case 'GO_TO_DESSERT_STEP':
+      return { label: `Stepped back to ${STEP_WORDS[action.step]}` };
 
     case 'CLOSE_AUCTION':
       return { label: 'Closed the Midnight Auction' };
 
     // Navigation and nothing else: opening and closing views, revealing an
-    // answer, moving through the lots, turning over the next count. Reset and
-    // loading a save are not undone either — both clear the history outright.
+    // answer, moving through the lots. Reset and loading a save are not
+    // undone either — both clear the history outright.
     default:
       return null;
   }

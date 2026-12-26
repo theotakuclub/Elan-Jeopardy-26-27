@@ -106,7 +106,7 @@ cells rather than trusting the file, so editing them by hand changes nothing.
 | **Serve Dessert** | Appears on the board once all 50 plates are cleared. Collects every team's bet, runs the jester's Offer, then shows the clue. Settled from the host's counts — see below. |
 | A team's name | Click it to rename. Enter saves, Esc puts the old name back. |
 | Click a team's **score** | Opens a box to correct that team by hand — quick ±100/200/500 buttons, or type any amount. |
-| **Undo** | On the Dessert steps and the curio screens: takes back the last thing that moved a score, and says what that was. |
+| **Undo** | On the Dessert steps and the curio screens: takes back the last thing that moved a score — and inside Dessert, the last STEP, down to a single card turned over. It says what it will take back. |
 | **Autosave to file…** | Pick a file once; from then on every change writes itself to it. |
 | **Open save…** | Open an existing save, after showing you what is in it, and keep writing to that same file. |
 | **Reset game** | Clears everything, after a confirmation that offers **Download a backup** first. Tick *Start again from the castle gate* in that confirmation to return to the opening ceremony; leave it unticked to land straight on a fresh board. |
@@ -121,14 +121,21 @@ and says what it is about to undo, so you can read it before you press it:
 
 It covers scores and re-scores, signatures, sales and un-sales, using and
 un-using a curio, the Last Dance, manual adjustments, renaming a team, marking
-a cell used or putting it back, and every step of Dessert (bets, folds,
-counts, the settlement). Each press goes back exactly one step, restoring the
-game as it stood — however many contracts and curios were stacked on top of it.
+a cell used or putting it back. Each press goes back exactly one step,
+restoring the game as it stood — however many contracts and curios were
+stacked on top of it.
 
-What it does **not** touch is navigation: opening and closing a question,
-showing the answer, moving between auction lots, turning over the next Dessert
-count. Those change nothing to take back, so they are never recorded and never
-get in the way of the step you actually want.
+**Inside Dessert it goes back one STEP**, not one score. The round is a walk
+rather than a single sheet, so every move on it is its own entry: each step of
+the six, the bets, each fold, the counts, **each card turned over**, and the
+payout. On the payout screen one press lands back on the reveal with every
+card still face up and the scores as they were; the next takes the last card
+down. "Back to the reveal" is that same press, so the two can never disagree.
+
+What it does **not** touch is navigation outside Dessert: opening and closing
+a question, showing the answer, moving between auction lots. Those change
+nothing to take back, so they are never recorded and never get in the way of
+the step you actually want.
 
 The last **30** steps are kept, and only in the browser's memory: reloading the
 page clears them. The scores themselves are saved as always — it is the
@@ -352,8 +359,11 @@ never skipped.
    the anime**.
 5. **Counts.** Type how many each standing team got. A count may be
    **negative**, because of the list above.
-6. **Reveal.** Press **Settle the table**. The winners are the standing teams
-   with the **highest count**, ties included.
+6. **Reveal.** Press **Settle the pot** and the cards turn: the standing
+   teams come out **lowest count first**, one press of **Reveal next** each.
+   Nothing has moved yet. When the last card is up, **The house pays out**
+   settles the round: the pot goes to the standing teams with the **highest
+   count**, ties included.
 
 **How the settlement pays.** Each winner W takes from each other standing team
 L the **smaller of the two bets** — `min(bet of L, bet of W)` — so nobody can
@@ -366,11 +376,15 @@ round creates and destroys nothing — the points only move.
 > Three teams standing, all with 400 on the table. Teams 1 and 2 tie on 7
 > titles, team 3 has 2. Team 3 pays 400 in all — 200 to each winner.
 
-**The reveal.** After settling, the results view shows the standing teams
-**lowest count first**: press **Reveal next** to turn one team over at a time,
-and the settlement appears once everyone is out.
+**Two prizes, and they are not the same prize.** The **pot** goes on the
+count. The **Gala** goes to whoever holds the highest score once the pot has
+been paid — which can be a team that never took a chip, or one that folded at
+the Offer. The payout screen puts the Gala on the pedestal and the pot on a
+chip beneath it (`selectGalaWinners()` in `src/engine/dessert.ts` is the one
+place that decides it). Teams level at the top share the pedestal and the
+place number.
 
-Nothing is applied until you press **Settle the table**. Afterwards,
+Nothing is applied until you press **The house pays out**. Afterwards,
 **re-entering the counts, changing a fold, or editing the bets undoes the
 previous settlement exactly first** — the scores land where they would have if
 you had got it right the first time, and the screen steps back to the counts so

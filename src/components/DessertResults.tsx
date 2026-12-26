@@ -12,12 +12,13 @@
  * reveal is the reason the step exists.)
  *
  * The payout — crowns, pedestal, final standings — is the same step seen
- * from the other side, once every card is up. Which of the two the host is
- * looking at is not game state: a reload lands back on the cards.
+ * from the other side, once the house has paid. Which of the two is showing
+ * IS game state: the pot is paid by `APPLY_DESSERT` at the end of the
+ * reveal, so `awards` being there is what turns the page, Undo turns it
+ * back, and a reload lands wherever the host actually is.
  *
  * Structure only: every visual decision belongs in src/theme/.
  */
-import { useState } from 'react';
 import { formatScore } from '../engine';
 import type { Award, Team } from '../engine';
 import { DessertWinner } from './DessertWinner';
@@ -40,6 +41,10 @@ interface DessertResultsProps {
   /** Every standing team's bet added up: what is on the table. */
   pot: number;
   onRevealNext: () => void;
+  /** The house pays out, once every card is face up. */
+  onPayout: () => void;
+  /** Back to the cards: one Undo, which takes the payout back. */
+  onBackToReveal: () => void;
   /** The Gala is over: mark Dessert played and drop the curtain. */
   onEndGala: () => void;
 }
@@ -56,10 +61,10 @@ export function DessertResults({
   awards,
   pot,
   onRevealNext,
+  onPayout,
+  onBackToReveal,
   onEndGala,
 }: DessertResultsProps) {
-  const [payout, setPayout] = useState(false);
-
   const byId = new Map(teams.map((t) => [t.id, t]));
   const seats = new Map(teams.map((team, i) => [team.id, i + 1]));
   const allOut = revealed >= order.length && order.length > 0;
@@ -71,7 +76,7 @@ export function DessertResults({
     null,
   );
 
-  if (payout && allOut) {
+  if (awards !== null) {
     return (
       <DessertWinner
         teams={teams}
@@ -81,7 +86,7 @@ export function DessertResults({
         potWinners={winners}
         galaWinners={galaWinners}
         awards={awards}
-        onBack={() => setPayout(false)}
+        onBack={onBackToReveal}
         onEndGala={onEndGala}
       />
     );
@@ -186,7 +191,7 @@ export function DessertResults({
         </div>
 
         {allOut ? (
-          <button type="button" className="dessert-results__payout" onClick={() => setPayout(true)}>
+          <button type="button" className="dessert-results__payout" onClick={onPayout}>
             The house pays out →
           </button>
         ) : (

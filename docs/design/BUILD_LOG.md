@@ -1487,3 +1487,60 @@ three champions, "and 5 more on the same score", nothing scrolls.
 
 **Deferred.** Undo is item 5. The design's pot coin carries a pentacle; ours
 is a plain gold disc.
+
+---
+
+## 2026-12-26 — Dessert fix 5: Undo goes back exactly one step
+
+**What changed.** Dessert is the one place the host walks a sequence rather
+than opening and closing a sheet, so Undo there has to mean "back one step".
+It did not: every move between steps was navigation and never recorded, so a
+single press jumped past the whole reveal to the last thing that moved a
+score. Each of these is its own history entry now, with a plain-words label:
+
+| Action | Label |
+|---|---|
+| `SET_WAGERS` | Entered the Dessert bets |
+| `TOGGLE_FOLD` | Team 4 folded / is back in |
+| `CLOSE_OFFER` | Closed the jester's Offer |
+| `SHOW_JESTER_HAND` | Opened the jester's sealed list |
+| `SHOW_COUNTS` | Went to the counts |
+| `SET_COUNTS` | Entered the Dessert counts |
+| `SHOW_REVEAL` *(new)* | Turned to the reveal |
+| `REVEAL_NEXT` | Turned over a card |
+| `APPLY_DESSERT` | Paid out the pot: Team 1 −1000, Team 2 −1000 and 4 more |
+| `GO_TO_DESSERT_STEP` | Stepped back to the clue |
+| `EDIT_WAGERS` | Went back to the bets |
+
+**The payout moved to the payout.** "Settle the pot" used to dispatch
+`SET_COUNTS` **and** `APPLY_DESSERT` together, so every score moved before the
+first card turned. It dispatches `SET_COUNTS` + the new `SHOW_REVEAL` now; the
+cards turn with nothing on the line, and **The house pays out** at the end of
+them is what settles. `APPLY_DESSERT` no longer winds `dessertRevealed` back
+to 0, so undoing it leaves the room looking at the same full table.
+`DessertResults` lost its local `payout` state: which of the two pages shows
+is `awards !== null`, so a reload lands where the host actually is, and
+**"Back to the reveal" dispatches `UNDO`** — the button and the header's Undo
+cannot disagree. `OPEN_FINAL` reopens on the reveal once any card is turned.
+
+**Tests** 368 passed, 17 files (**6 new**, written before the engine change).
+The big one walks the whole Dessert — sixteen moves from `OPEN_FINAL` to the
+payout — keeping the state before each, then presses Undo back through it
+asserting every state equals the snapshot one step earlier, and that one more
+press does nothing. Plus: every label in order; undoing a `REVEAL_NEXT` hides
+exactly one card; undoing the payout gives every team its score back and
+leaves the reveal complete, and the next press takes the last card down;
+a step back along the step bar is itself undoable; reopening mid-reveal lands
+on the reveal. **Build** green, `index-qnx8sPBX.js 376.04 kB`.
+`npx playwright test` green.
+
+**Screens.** The whole walk driven in the browser: counts → Settle the pot
+(Undo now says "Turned to the reveal") → six cards → The house pays out
+(Undo: "Paid out the pot: …") → Back to the reveal (six cards still up) →
+Undo (five) → Undo (four). All eight Dessert screens re-shot at 1920×1080;
+nothing scrolls.
+
+**Deferred.** Nothing from the five items. The design's example arithmetic
+differs from ours on purpose (their pot pays +4,000, ours +4,850 under the
+per-pair rule), so the figures on screen will not match the pictures digit
+for digit — the layout and the rule do.

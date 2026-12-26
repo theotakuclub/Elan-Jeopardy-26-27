@@ -164,7 +164,7 @@ function applyAction(state: GameState, action: Action): GameState {
       // so closing it by accident mid-round costs nothing. The bets come
       // first: nothing is shown until they are all in.
       const stage: DessertStage =
-        state.dessertResult !== null
+        state.dessertResult !== null || state.dessertRevealed > 0
           ? 'results'
           : Object.keys(state.counts).length > 0
             ? 'counts'
@@ -308,6 +308,13 @@ function applyAction(state: GameState, action: Action): GameState {
       };
     }
 
+    case 'SHOW_REVEAL':
+      // Only from the counts, and only once they are all in: the cards turn
+      // before anything is paid, so the room finds out before the house does.
+      return state.open?.kind === 'final' && state.open.stage === 'counts' && dessertReady(state)
+        ? { ...state, open: { ...state.open, stage: 'results', scoringOpen: false } }
+        : state;
+
     case 'APPLY_DESSERT': {
       // Applying again corrects the round rather than settling it twice.
       const undone = undoDessert(state);
@@ -317,7 +324,9 @@ function applyAction(state: GameState, action: Action): GameState {
         ...undone,
         teams: applyAwards(undone.teams, awards),
         dessertResult: awards,
-        dessertRevealed: 0,
+        // The cards were turned before the house paid, so they stay turned:
+        // undoing the payout must leave the room looking at the same table.
+        dessertRevealed: state.dessertRevealed,
         open:
           state.open?.kind === 'final'
             ? { ...state.open, stage: 'results', scoringOpen: false, awarded: true }

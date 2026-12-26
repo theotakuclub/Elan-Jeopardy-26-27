@@ -355,3 +355,159 @@ describe('the history itself', () => {
     expect(cellKey('retro', 'retro-1') in state.used).toBe(true);
   });
 });
+
+/* ------------------------------------------------------------------------ *
+ * Dessert, step by step.
+ *
+ * Dessert is the one place the host walks a sequence rather than opening and
+ * closing one sheet, so Undo there has to mean "back one step" and nothing
+ * else. Every move is its own entry: each stage change, the bets, each fold,
+ * the counts, each card turned, and the payout.
+ * ------------------------------------------------------------------------ */
+
+/** Eight teams on the design fixture's scores. */
+function gala(): GameState {
+  const base = createInitialState(8);
+  const scores = [3400, 2200, 5100, 900, -600, 4200, 2800, 1500];
+  return { ...base, teams: base.teams.map((t, i) => ({ ...t, score: scores[i] })) };
+}
+
+const BETS = {
+  'team-1': 1500, 'team-2': 1000, 'team-3': 800, 'team-4': 500,
+  'team-5': 1000, 'team-6': 2000, 'team-7': 2800, 'team-8': 1000,
+};
+const COUNTS = { 'team-1': 9, 'team-2': 6, 'team-3': 11, 'team-5': 13, 'team-6': 4, 'team-7': 10 };
+
+/** The whole walk, in order, as the host drives it. */
+const WALK: Action[] = [
+  { type: 'OPEN_FINAL' },
+  { type: 'SET_WAGERS', wagers: BETS },
+  { type: 'TOGGLE_FOLD', teamId: 'team-4' },
+  { type: 'TOGGLE_FOLD', teamId: 'team-8' },
+  { type: 'CLOSE_OFFER' },
+  { type: 'SHOW_JESTER_HAND' },
+  { type: 'SHOW_COUNTS' },
+  { type: 'SET_COUNTS', counts: COUNTS },
+  { type: 'SHOW_REVEAL' },
+  { type: 'REVEAL_NEXT' },
+  { type: 'REVEAL_NEXT' },
+  { type: 'REVEAL_NEXT' },
+  { type: 'REVEAL_NEXT' },
+  { type: 'REVEAL_NEXT' },
+  { type: 'REVEAL_NEXT' },
+  { type: 'APPLY_DESSERT' },
+];
+
+/** Everything but the undo stack, which is what we are stepping through. */
+const withoutHistory = (s: GameState) => ({ ...s, history: [] });
+
+const stageOf = (s: GameState) => (s.open?.kind === 'final' ? s.open.stage : null);
+
+describe('undo through the whole Dessert', () => {
+  it('goes back exactly one step, over and over, to where it began', () => {
+    // Walk it, keeping the state before each move.
+    const before: GameState[] = [];
+    let state = gala();
+    for (const action of WALK) {
+      before.push(state);
+      const next = reducer(state, action);
+      expect(next).not.toBe(state); // every move in the walk must do something
+      state = next;
+    }
+    expect(stageOf(state)).toBe('results');
+    expect(state.dessertResult).not.toBeNull();
+
+    // OPEN_FINAL is navigation into the round and is not recorded; every
+    // other move is, so the stack is one shorter than the walk.
+    expect(state.history).toHaveLength(WALK.length - 1);
+
+    // Now back out of it, one press at a time.
+    for (let i = WALK.length - 1; i >= 1; i--) {
+      state = reducer(state, { type: 'UNDO' });
+      expect(withoutHistory(state)).toEqual(withoutHistory(before[i]));
+    }
+    expect(state.history).toHaveLength(0);
+    // One more press has nothing left to take back.
+    expect(reducer(state, { type: 'UNDO' })).toBe(state);
+  });
+
+  it('names every step in plain words', () => {
+    let state = gala();
+    const labels: string[] = [];
+    for (const action of WALK) {
+      const next = reducer(state, action);
+      const entry = undoEntry(state, action, next);
+      if (entry) labels.push(entry.label);
+      state = next;
+    }
+    expect(labels).toEqual([
+      'Entered the Dessert bets',
+      'Team 4 folded',
+      'Team 8 folded',
+      'Closed the jester’s Offer',
+      'Opened the jester’s sealed list',
+      'Went to the counts',
+      'Entered the Dessert counts',
+      'Turned to the reveal',
+      'Turned over a card',
+      'Turned over a card',
+      'Turned over a card',
+      'Turned over a card',
+      'Turned over a card',
+      'Turned over a card',
+      'Paid out the pot: Team 1 -1000, Team 2 -1000 and 4 more',
+    ]);
+  });
+
+  it('hides exactly one card when a reveal is undone', () => {
+    let state = gala();
+    for (const action of WALK.slice(0, WALK.indexOf(WALK[12]) + 1)) state = reducer(state, action);
+    const revealed = state.dessertRevealed;
+    expect(revealed).toBeGreaterThan(1);
+    state = reducer(state, { type: 'UNDO' });
+    expect(state.dessertRevealed).toBe(revealed - 1);
+    expect(stageOf(state)).toBe('results');
+  });
+
+  it('gives every team its score back when the payout is undone', () => {
+    let state = gala();
+    for (const action of WALK.slice(0, -1)) state = reducer(state, action);
+    const beforeScores = state.teams.map((t) => t.score);
+    const revealed = state.dessertRevealed;
+
+    state = reducer(state, { type: 'APPLY_DESSERT' });
+    expect(state.teams.map((t) => t.score)).not.toEqual(beforeScores);
+    // The payout does not wind the reveal back: every card stays face up.
+    expect(state.dessertRevealed).toBe(revealed);
+
+    state = reducer(state, { type: 'UNDO' });
+    expect(state.teams.map((t) => t.score)).toEqual(beforeScores);
+    expect(state.dessertResult).toBeNull();
+    // Back on the reveal with every card turned — not back at the counts.
+    expect(stageOf(state)).toBe('results');
+    expect(state.dessertRevealed).toBe(revealed);
+
+    // And one more press takes the last card back down.
+    state = reducer(state, { type: 'UNDO' });
+    expect(state.dessertRevealed).toBe(revealed - 1);
+  });
+
+  it('records a step back along the step bar, so Undo returns to where it was', () => {
+    let state = gala();
+    for (const action of WALK.slice(0, 7)) state = reducer(state, action);
+    expect(stageOf(state)).toBe('counts');
+    state = reducer(state, { type: 'GO_TO_DESSERT_STEP', step: 'clue' });
+    expect(stageOf(state)).toBe('clue');
+    state = reducer(state, { type: 'UNDO' });
+    expect(stageOf(state)).toBe('counts');
+  });
+
+  it('reopens on the reveal once cards have been turned', () => {
+    let state = gala();
+    for (const action of WALK.slice(0, 11)) state = reducer(state, action);
+    expect(state.dessertRevealed).toBe(2);
+    state = reducer(state, { type: 'CLOSE_VIEW' });
+    state = reducer(state, { type: 'OPEN_FINAL' });
+    expect(stageOf(state)).toBe('results');
+  });
+});

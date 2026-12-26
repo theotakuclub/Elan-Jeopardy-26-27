@@ -671,13 +671,13 @@ export function App() {
               counts={state.counts}
               bets={state.wagers}
               context={scoringContext}
-              // One action, as the design draws it: the counts are saved and
-              // settled together. The reducer applies these in order, so
-              // APPLY_DESSERT sees the counts SET_COUNTS has just written.
-              // The step bar is the way back.
+              // One press, two steps: the counts are written and the table
+              // turns to the reveal. The POT IS NOT PAID HERE — the cards
+              // turn first and the house pays out at the end of them, so
+              // Undo can walk back through the reveal one card at a time.
               onSettle={(counts) => {
                 dispatch({ type: 'SET_COUNTS', counts });
-                dispatch({ type: 'APPLY_DESSERT' });
+                dispatch({ type: 'SHOW_REVEAL' });
               }}
             />
           }
@@ -694,6 +694,12 @@ export function App() {
               awards={state.dessertResult}
               pot={pot}
               onRevealNext={() => dispatch({ type: 'REVEAL_NEXT' })}
+              // The house pays out, once every card is face up. Undoing it
+              // gives every team its score back and leaves the table turned.
+              onPayout={() => dispatch({ type: 'APPLY_DESSERT' })}
+              // "Back to the reveal" is one Undo and nothing else, so the
+              // button and the Undo in the header cannot disagree.
+              onBackToReveal={() => dispatch({ type: 'UNDO' })}
               // The evening ends: Dessert is put away like any other plate,
               // and the last curtain comes down over the board behind it.
               onEndGala={() => {
