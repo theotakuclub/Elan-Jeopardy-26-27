@@ -776,6 +776,13 @@
   background: var(--surface-scrim);
   pointer-events: none;
 }
+/* The controls are not behind the stamp. The scrim covers the whole block,
+   and "Next lot" is the one thing left to press once the hammer has landed
+   — dimmed to the colour of a disabled button, it reads as unavailable. */
+.auction[data-sold='true'] .auction__actions {
+  position: relative;
+  z-index: 1;
+}
 
 /* ==========================================================================
    Auction-Closed: what the hammer left behind, and the way out

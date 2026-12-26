@@ -1055,3 +1055,17 @@ element's *last* child and still paints over an ordinary one. The span carries
 unchanged and still sizes it. Checked on the Deal screen at 1920×1080: the
 parchment is clean and the rings still turn behind it. 350 tests,
 `tsc -b --force` and `vite build` green.
+
+## 2026-12-26 — "Next lot" reads as active once the hammer has landed
+
+The sold scrim is `.auction__block::after` at `inset: 0`, and
+`.auction__actions` lives inside that block — so the one button left to press
+was painted over along with the lot behind the stamp, and came out the dull
+olive of a disabled control. It was never actually disabled: the scrim carries
+`pointer-events: none`, so the button always worked. It just did not look it.
+
+The scrim stays — quieting the lot so the word SOLD is what gets read is the
+point of it. The actions row is lifted above it with `position: relative;
+z-index: 1`, so "Next lot" (and "Undo sale" beside it) sit in full gold while
+everything else stays down. Checked on lot one of the auction at 1920×1080
+against the dimmed shot. 350 tests, `tsc -b --force` and `vite build` green.

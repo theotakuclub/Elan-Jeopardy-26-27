@@ -478,7 +478,7 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-verdict` **(added)** | `.dance-view__verdict` | `right`, `wrong` | Which way the step is scored. The dance has no third outcome. `data-selected` marks the one picked but not yet awarded. |
 | `data-picked` **(added)** | `.dance-view__scoring` | `right`, `wrong`, or absent | What the host has picked and not yet awarded. |
 | `data-saturn` **(added)** | `.question-view` | `"true"` or absent | Saturn is bound to the open question. |
-| `data-sold` **(added)** | `.auction` | `"true"` / `"false"` | Whether the lot on screen has gone. |
+| `data-sold` **(added)** | `.auction` | `"true"` / `"false"` | Whether the lot on screen has gone. `"true"` jolts the block once, drops a scrim over it so the stamp is what gets read, and lifts `.auction__actions` back above that scrim — the controls are not part of what goes quiet. |
 | `data-stage` **(added)** | `.auction` | `gallery`, `lot`, `closing` | Which of the three auction views is showing. This is **where the host is in the evening**, not game state: it is not persisted, and a reload mid-auction lands on the lot. |
 | `data-state` **(added)** | `.auction__strip-lot` | `sold`, `no-sale`, `now`, `next` | How one lot stands in the strip along the foot. |
 | `data-buyer` **(added)** | `.auction__team-note` | `"true"` or absent | This team bought the lot: the note reads BUYER in caps rather than a reason. |
