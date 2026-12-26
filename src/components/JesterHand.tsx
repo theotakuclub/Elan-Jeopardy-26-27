@@ -32,15 +32,28 @@ export function JesterHand({ titles, onCount }: JesterHandProps) {
         </p>
       </div>
 
+      {/* The deck the hand is dealt from. Decoration, and the theme takes it
+          off the table once the last card has left it. */}
+      <span className="jester-hand__deck" aria-hidden="true" />
+
       <ol className="jester-hand__cards" data-count={titles.length}>
         {titles.map((title, i) => (
           <li className="jester-hand__card" key={`${title}-${i}`} data-seat={i + 1}>
-            <span className="jester-hand__pip" aria-hidden="true" />
-            <span className="jester-hand__number" aria-hidden="true">
-              {i + 1}
+            {/* Two faces on one card: the li places it, this span turns it.
+                They are separate elements because the deal moves the card
+                and the turn rotates it, and one element cannot run two
+                animations on the same transform. */}
+            <span className="jester-hand__turn">
+              <span className="jester-hand__face" data-face="back" aria-hidden="true" />
+              <span className="jester-hand__face" data-face="front" data-seat={i + 1}>
+                <span className="jester-hand__pip" aria-hidden="true" />
+                <span className="jester-hand__number" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span className="jester-hand__name">{title}</span>
+                <span className="jester-hand__cost">&minus;1</span>
+              </span>
             </span>
-            <span className="jester-hand__name">{title}</span>
-            <span className="jester-hand__cost">&minus;1</span>
           </li>
         ))}
       </ol>

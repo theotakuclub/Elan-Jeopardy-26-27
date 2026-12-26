@@ -245,6 +245,15 @@
   --duration-deal: 1.05s;
   --duration-turn: 1.9s;
   --duration-deal-step: 0.14s;
+  /* The jester's hand turns after it is dealt: how long one card takes to
+     come over, and how long it waits in the seat before it does. */
+  --duration-hand-turn: 0.55s;
+  --duration-hand-pause: 0.9s;
+  /* The deck stays on the table for the length of the deal, then goes. */
+  --duration-hand-deck: 2.4s;
+  --hand-deck-width: calc(132 * var(--step));
+  --hand-deck-height: calc(92 * var(--step));
+  --hand-deck-bottom: calc(126 * var(--step));
   --duration-thanks: 9s;
   --easing-deal: cubic-bezier(0.2, 0.75, 0.25, 1);
   --easing-turn: cubic-bezier(0.45, 0, 0.2, 1);

@@ -335,7 +335,7 @@
 .scoring-panel[data-mode='wager'] .scoring-panel__row,
 .scoring-panel[data-mode='counts'] .scoring-panel__row,
 .offer__team,
-.jester-hand__card,
+.jester-hand__face[data-face='front'],
 .dessert-winner__card,
 .dessert-results__face[data-face='front'],
 .final-view__prompt-card {
@@ -358,7 +358,7 @@
 .scoring-panel[data-mode='wager'] .scoring-panel__row::before,
 .scoring-panel[data-mode='counts'] .scoring-panel__row::before,
 .offer__team::before,
-.jester-hand__card::before,
+.jester-hand__face[data-face='front']::before,
 .dessert-winner__card::before {
   content: attr(data-seat) '\A' var(--seat-suit);
   position: absolute;
@@ -375,7 +375,7 @@
 .scoring-panel[data-mode='wager'] .scoring-panel__row::after,
 .scoring-panel[data-mode='counts'] .scoring-panel__row::after,
 .offer__team::after,
-.jester-hand__card::after,
+.jester-hand__face[data-face='front']::after,
 .dessert-winner__card::after {
   content: var(--seat-suit);
   position: absolute;
@@ -722,6 +722,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  perspective: var(--thanks-perspective);
 }
 .final-view__prompt-card {
   align-items: center;
@@ -730,6 +731,76 @@
   height: var(--dessert-prompt-height);
   padding: calc(26 * var(--step)) calc(24 * var(--step));
   text-align: center;
+}
+
+/* --- The prompts are DEALT, not placed ------------------------------------
+   Dessert-Clue--frames.jpg opens on an empty table, then shows cards leaving
+   a deck at its centre and landing in their seats left to right. Each card
+   therefore starts from the middle of the row and travels OUT to its own
+   place: seat one comes from the right of where it ends up, seat three from
+   the left, and the middle seat drops almost straight down.
+
+   `backwards` is what makes it read as a deal rather than a flicker: without
+   it the later cards sit finished in their seats for the length of their
+   delay and then jump back to the deck. The card still RESTS on its finished
+   look, and `prefers-reduced-motion` switches the animation off entirely
+   (base.css), which lands the dealt table at once. */
+.final-view__prompt-card {
+  animation: dessert-deal-prompt var(--duration-deal) var(--easing-deal) backwards;
+  animation-delay: var(--deal-wait, 0s);
+}
+@keyframes dessert-deal-prompt {
+  0% {
+    transform: translate(var(--deal-from-x, 0), calc(-200 * var(--step)))
+      rotate(var(--deal-from-turn, 0deg)) scale(0.6);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0) rotate(0) scale(1);
+    opacity: 1;
+  }
+}
+/* The offsets are written per seat rather than computed, because the row is
+   three cards wide by the data's own shape and a formula would be harder to
+   read than the three numbers it produces. */
+.final-view__prompt-card[data-seat='1'] {
+  --deal-from-x: calc(330 * var(--step));
+  --deal-from-turn: -24deg;
+  --deal-wait: 0s;
+}
+.final-view__prompt-card[data-seat='2'] {
+  --deal-from-x: 0;
+  --deal-from-turn: 16deg;
+  --deal-wait: calc(2 * var(--duration-deal-step));
+}
+.final-view__prompt-card[data-seat='3'] {
+  --deal-from-x: calc(-330 * var(--step));
+  --deal-from-turn: -12deg;
+  --deal-wait: calc(4 * var(--duration-deal-step));
+}
+.final-view__prompt-card[data-seat='4'] {
+  --deal-from-x: calc(-520 * var(--step));
+  --deal-from-turn: 20deg;
+  --deal-wait: calc(6 * var(--duration-deal-step));
+}
+/* The pot waits for the last card, then settles with it: in the strip it is
+   not on the table until the hand is dealt. */
+.final-view__table .final-view__pot {
+  animation: dessert-pot-settle var(--duration-deal) var(--easing-deal) backwards;
+  animation-delay: calc(5 * var(--duration-deal-step));
+}
+@keyframes dessert-pot-settle {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
 }
 .final-view__prompt-letter {
   position: absolute;
@@ -965,17 +1036,30 @@
   list-style: none;
   perspective: var(--thanks-perspective);
 }
+/*
+ * The hand is dealt the way Dessert-Jester--frames.jpg draws it: out of the
+ * deck at the foot of the table, FACE DOWN into every seat, and only then
+ * turned over one at a time. Two animations, so two elements — the li
+ * travels, the span inside it rotates, because one element cannot run two
+ * animations on the same transform.
+ *
+ * Both are `backwards`. Without it a card sits finished in its seat for the
+ * length of its delay and then snaps back to the deck, which is what made
+ * the deal read as a stutter rather than a shuffle. The card still RESTS on
+ * its finished look — dealt, face up — so a reload or a browser told to
+ * leave motion alone lands on the opened hand.
+ */
 .jester-hand__card {
+  position: relative;
   justify-content: center;
-  padding: calc(14 * var(--step)) calc(18 * var(--step)) calc(12 * var(--step))
-    calc(44 * var(--step));
-  transform: none;
-  opacity: 1;
-  animation: dessert-deal var(--duration-deal) var(--easing-deal);
+  transform-style: preserve-3d;
+  animation: dessert-deal var(--duration-deal) var(--easing-deal) backwards;
+  animation-delay: var(--deal-wait, 0s);
 }
 @keyframes dessert-deal {
   0% {
-    transform: translate(0, calc(-760 * var(--step))) rotate(-38deg) scale(0.55);
+    /* Up out of the deck, which sits below the grid. */
+    transform: translate(0, calc(330 * var(--step))) rotate(-14deg) scale(0.62);
     opacity: 0;
   }
   12% {
@@ -986,26 +1070,121 @@
     opacity: 1;
   }
 }
-.jester-hand__card:nth-child(1) { animation-delay: calc(0 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(2) { animation-delay: calc(1 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(3) { animation-delay: calc(2 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(4) { animation-delay: calc(3 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(5) { animation-delay: calc(4 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(6) { animation-delay: calc(5 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(7) { animation-delay: calc(6 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(8) { animation-delay: calc(7 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(9) { animation-delay: calc(8 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(10) { animation-delay: calc(9 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(11) { animation-delay: calc(10 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(12) { animation-delay: calc(11 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(13) { animation-delay: calc(12 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(14) { animation-delay: calc(13 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(15) { animation-delay: calc(14 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(16) { animation-delay: calc(15 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(17) { animation-delay: calc(16 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(18) { animation-delay: calc(17 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(19) { animation-delay: calc(18 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(20) { animation-delay: calc(19 * var(--duration-deal-step)); }
+.jester-hand__turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(0);
+  animation: dessert-hand-turn var(--duration-hand-turn) var(--easing-turn) backwards;
+  /* Each card turns once it has landed, in the order it was dealt — the
+     strip shows the first row face up while the last is still arriving. */
+  animation-delay: calc(
+    var(--deal-wait, 0s) + var(--duration-deal) + var(--duration-hand-pause)
+  );
+}
+@keyframes dessert-hand-turn {
+  0% {
+    transform: rotateY(180deg);
+  }
+  100% {
+    transform: rotateY(0);
+  }
+}
+.jester-hand__face {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.jester-hand__face[data-face='front'] {
+  justify-content: center;
+  padding: calc(14 * var(--step)) calc(18 * var(--step)) calc(12 * var(--step))
+    calc(44 * var(--step));
+}
+/* The back is the same mount the Reveal's cards use, so one deck is drawn
+   on this table and not two. */
+.jester-hand__face[data-face='back'] {
+  padding: calc(12 * var(--step));
+  border-radius: var(--dessert-card-radius);
+  background: var(--card-back-mount);
+  box-shadow: var(--card-shadow);
+  transform: rotateY(180deg);
+}
+.jester-hand__face[data-face='back']::before {
+  content: '';
+  position: absolute;
+  inset: calc(12 * var(--step));
+  border-radius: calc(10 * var(--step));
+  border: calc(2 * var(--step)) solid var(--felt-frame-gold);
+  background: var(--card-back);
+}
+
+/* The deck the hand comes out of: one face-down card at the foot of the
+   table, which goes once the last card has left it. */
+/* The deck is placed against the hand, so the hand is the frame it sits in. */
+.jester-hand {
+  position: relative;
+}
+.jester-hand__deck {
+  position: absolute;
+  left: 50%;
+  bottom: var(--hand-deck-bottom);
+  width: var(--hand-deck-width);
+  height: var(--hand-deck-height);
+  margin-inline-start: calc(var(--hand-deck-width) / -2);
+  padding: calc(10 * var(--step));
+  border-radius: var(--dessert-card-radius);
+  background: var(--card-back-mount);
+  box-shadow: var(--card-shadow);
+  /* Spent is the RESTING state, and the keyframes hold the deck on the
+     table. A browser told to leave motion alone therefore lands on a table
+     with the hand dealt and no deck left on it — which is the truth of the
+     screen. `forwards` would say the same thing, but only for a browser
+     that runs the animation at all. */
+  opacity: 0;
+  transform: scale(0.8);
+  animation: dessert-deck-spend var(--duration-hand-deck) var(--easing-deal);
+}
+.jester-hand__deck::before {
+  content: '';
+  position: absolute;
+  inset: calc(10 * var(--step));
+  border-radius: calc(8 * var(--step));
+  border: calc(2 * var(--step)) solid var(--felt-frame-gold);
+  background: var(--card-back);
+}
+@keyframes dessert-deck-spend {
+  0%,
+  78% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+.jester-hand__card:nth-child(1) { --deal-wait: calc(0 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(2) { --deal-wait: calc(1 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(3) { --deal-wait: calc(2 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(4) { --deal-wait: calc(3 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(5) { --deal-wait: calc(4 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(6) { --deal-wait: calc(5 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(7) { --deal-wait: calc(6 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(8) { --deal-wait: calc(7 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(9) { --deal-wait: calc(8 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(10) { --deal-wait: calc(9 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(11) { --deal-wait: calc(10 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(12) { --deal-wait: calc(11 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(13) { --deal-wait: calc(12 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(14) { --deal-wait: calc(13 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(15) { --deal-wait: calc(14 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(16) { --deal-wait: calc(15 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(17) { --deal-wait: calc(16 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(18) { --deal-wait: calc(17 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(19) { --deal-wait: calc(18 * var(--duration-deal-step)); }
+.jester-hand__card:nth-child(20) { --deal-wait: calc(19 * var(--duration-deal-step)); }
 
 /* A longer list is dealt smaller rather than off the table. */
 .jester-hand__cards[data-count='11'],
@@ -1052,7 +1231,7 @@
 }
 /* The hand's cards keep the number-over-suit corner but drop the second,
    upside-down pip: the −1 lives there instead. */
-.jester-hand__card::after {
+.jester-hand__face[data-face='front']::after {
   content: none;
 }
 

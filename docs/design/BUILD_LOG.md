@@ -1129,3 +1129,36 @@ Component decides nothing visual: it counts characters, the theme picks the
 size. Checked on the Reveal with counts 3, 7, 9, 12, 16, 25, 48 and 134 at
 1920×1080 and 1366×768 — every card holds its own. 352 tests, `tsc -b --force`
 and `vite build` green.
+
+## 2026-12-26 — The clue is dealt, and the jester's hand is turned
+
+Two reports, one cause in the second case.
+
+**The clue had no animation at all.** `Dessert-Clue--frames.jpg` opens on an
+empty table and shows cards leaving a deck at its centre to land in their
+seats; the app simply had them there. `.final-view__prompt-card` now runs
+`dessert-deal-prompt`: each card starts from the middle of the row and
+travels out to its own place (`--deal-from-x` is +330 for seat one, 0 for the
+middle, −330 for seat three), and the pot settles after the last card.
+
+**The jester's hand was dealt, but not shuffled the way the strip draws it.**
+Two faults. The cards arrived face up out of the sky; the design deals them
+FACE DOWN out of a deck at the foot of the table and turns them over one at a
+time. And `dessert-deal` carried no `animation-fill-mode`, so every card after
+the first sat finished in its seat for the length of its delay and then
+snapped back to the start — a stutter, not a deal.
+
+So: the li travels and the span inside it rotates (one element cannot run two
+animations on the same transform), each card carries `--deal-wait` and its
+turn waits `--duration-deal + --duration-hand-pause` past it, and both
+animations are `backwards`. The deal now comes up out of `.jester-hand__deck`
+rather than down from nowhere, and the deck goes once it is spent — spent
+being its RESTING state, so reduced motion lands on a dealt table with no
+deck left on it.
+
+Frames seeked and compared against both strips at 1920×1080: the clue at
+0.12/0.42/0.70/1.0/1.4/1.9 s (A down, B in flight, C arriving, pot settling)
+and the hand at 0.3/0.9/1.6/2.3/3.0/5.0 s (deck alone, five down and three in
+the air, all ten face down, the first row turning, card seven mid-turn, the
+opened hand). The hand re-checked at 1366×768. 352 tests, `tsc -b --force` and
+`vite build` green.
