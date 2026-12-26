@@ -984,3 +984,21 @@ turns, and the winner screen is local component state no Undo can reach. So:
 
 Reducer tests walk the whole Dessert and undo it step by step, asserting each
 state equals the snapshot one step earlier.
+
+### What the fix pass actually took (26 Dec)
+
+All five items are built and committed one at a time; the build log has the
+detail. Three things came out differently from the plan above:
+
+1. **`SHOW_REVEAL` was needed.** Item 5 moves the payout to the end of the
+   reveal, so something has to carry the host from the counts to the cards
+   without settling. "Settle the pot" dispatches `SET_COUNTS` + `SHOW_REVEAL`;
+   "The house pays out" dispatches `APPLY_DESSERT`. `APPLY_DESSERT` also
+   stopped winding `dessertRevealed` back to 0, or undoing it would have
+   dropped the room back to a blank table.
+2. **`galaPedestal()` joined `selectGalaWinners()`.** The whole table can
+   finish level, and eight cards side by side are unreadable, so three stand
+   up and the rest are counted. It is pure, so it is tested with the rest.
+3. **The Thanks curtain needed no change.** `Dessert-Thanks.dc.html` draws the
+   payout screen behind a closing curtain and names no winner of its own, so
+   the Gala rule reaches it through the footer it closes over.
