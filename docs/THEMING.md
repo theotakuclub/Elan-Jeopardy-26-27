@@ -341,6 +341,7 @@ Two things worth knowing before you read those rows:
 | `.scoring-panel__limit` **(M4)** | Under a Dessert bet box: what this team may stake, worded as `betProblem()` would refuse it. |
 | `.scoring-panel__left` / `__left-label` / `__left-count` **(M4)** | On a matching question: how many matches are still to be handed out. Carries `data-left`. |
 | `.scoring-panel__pips` / `.scoring-panel__pip` **(M4)** | That count, drawn. Each pip carries `data-state` — `left` or `given`. |
+| `.scoring-panel__custom-input[data-invalid='true']` on the felt **(M9)** | Drawn in `--color-negative` with `--negative-soft` bled round it, not the card's `--card-pip-red`, which vanishes into the dark box. A refused box also loses the `✓ Sealed` tick: the `:has()` that draws it now excludes `[data-invalid='true']`. |
 | `.scoring-panel__effect[data-effect='saturn']` **(M9)** | The one chip whose text is team names rather than a fixed label, so the one chip allowed to wrap to a second line. `.scoring-panel__outcome` wraps with it, dropping the figure onto its own line rather than clipping it. |
 | `.scoring-panel__notes` / `.scoring-panel__note` **(M4)** | What is in force on this question, above the rows. Each note carries `data-effect` — `contract`, `chalice` or `saturn`. |
 | `.scoring-panel__count-got` / `__count-of` **(M4)** | The two halves of the running "5 / 7". `__count-value` carries `data-some` once the count is above zero. |

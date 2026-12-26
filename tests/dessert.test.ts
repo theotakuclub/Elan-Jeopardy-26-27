@@ -9,6 +9,7 @@ import {
   dessertReady,
   dessertStageIndex,
   dessertWinners,
+  formatScore,
   deserializeSave,
   offerEligible,
   reducer,
@@ -56,6 +57,17 @@ describe('bets', () => {
     expect(betProblem(team, 801)).toBe('One has only 800 to bet');
   });
 
+  it('writes the figures it refuses the way the rest of the board writes them', () => {
+    // The card above the box reads "Up to 2,400"; the refusal under it read
+    // "has only 2400 to bet". Same number, two spellings, one screen.
+    const rich = { id: 'team-1', name: 'One', score: 2400 };
+    expect(betProblem(rich, 2401)).toBe('One has only 2,400 to bet');
+    const buried = { id: 'team-2', name: 'Two', score: -1200 };
+    expect(betProblem(buried, DESSERT_BROKE_MAX_BET + 1)).toBe(
+      `Two is out of points and may bet at most ${formatScore(DESSERT_BROKE_MAX_BET)}`,
+    );
+  });
+
   it('refuses a negative or fractional bet', () => {
     const team = { id: 'team-1', name: 'One', score: 800 };
     expect(betProblem(team, -1)).toBe('One cannot bet less than nothing');
@@ -68,7 +80,7 @@ describe('bets', () => {
     expect(betProblem(broke, DESSERT_BROKE_MAX_BET)).toBeNull();
     expect(betProblem(buried, DESSERT_BROKE_MAX_BET)).toBeNull();
     expect(betProblem(broke, DESSERT_BROKE_MAX_BET + 1)).toBe(
-      `One is out of points and may bet at most ${DESSERT_BROKE_MAX_BET}`,
+      `One is out of points and may bet at most ${formatScore(DESSERT_BROKE_MAX_BET)}`,
     );
   });
 

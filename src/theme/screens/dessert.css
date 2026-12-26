@@ -499,16 +499,23 @@
 .scoring-panel[data-mode='counts'] .scoring-panel__custom-input:focus {
   box-shadow: var(--secret-focus);
 }
+/* The box is dark green, not ivory: the card's printing red disappears into
+   it. The refusal is drawn in the same colour the footer says it in, with a
+   little of it bled round the box, so the host sees WHICH bet is refused
+   from across the table and not only that one of them is. */
 .scoring-panel[data-mode='wager'] .scoring-panel__custom-input[data-invalid='true'],
 .scoring-panel[data-mode='counts'] .scoring-panel__custom-input[data-invalid='true'] {
-  border-color: var(--card-pip-red);
+  border-color: var(--color-negative);
+  box-shadow: 0 0 0 calc(3 * var(--step)) var(--negative-soft);
 }
 
 /* "Sealed", once a bet is in: the host's only confirmation, and it says
    nothing about the figure. It hangs off the name line rather than the card,
    which has both its corners spoken for by the suit. */
 .scoring-panel[data-mode='wager']
-  .scoring-panel__row:has(.scoring-panel__custom-input:not(:placeholder-shown))
+  .scoring-panel__row:has(
+    .scoring-panel__custom-input:not(:placeholder-shown):not([data-invalid='true'])
+  )
   .scoring-panel__team::after {
   content: '\2713\00a0Sealed';
   position: absolute;

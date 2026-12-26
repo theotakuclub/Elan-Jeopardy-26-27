@@ -1162,3 +1162,28 @@ and the hand at 0.3/0.9/1.6/2.3/3.0/5.0 s (deck alone, five down and three in
 the air, all ten face down, the first row turning, card seven mid-turn, the
 opened hand). The hand re-checked at 1366×768. 352 tests, `tsc -b --force` and
 `vite build` green.
+
+## 2026-12-26 — The bet limit was enforced; it just said so too late
+
+Reported as missing. It was not: `betProblem()` has refused a bet above a
+team's score since M6, `state.ts` refuses `SET_WAGERS` outright when any bet
+has a problem, and the sheet already prints "Up to 2,400" under every box.
+Driven headlessly — 99,999 typed against a 2,400 score, then *Reveal the
+Offer* pressed — the submit is refused and the Offer never opens.
+
+What was wrong was when and how loudly it said so. Three things:
+
+1. **It waited for Submit.** `showErrors` was only set by `submit()`, so a
+   host could type an impossible figure and get no answer until the end of
+   the table. A box the host has typed into now speaks the moment it is
+   wrong; boxes still empty stay quiet, or an untouched sheet would open
+   shouting at all eight teams.
+2. **It wrote the figure in a second spelling.** "has only 2400 to bet" under
+   a card reading "Up to 2,400". `betProblem()` now runs its figures through
+   `formatScore`, test first; the broke cap is formatted the same way.
+3. **It was drawn in the card's printing red on a near-black box**, where
+   nothing could be seen of it. The refused box takes the same colour the
+   footer says it in, with a little bled round it, and loses its green
+   "✓ Sealed" tick — a box cannot be both sealed and refused.
+
+353 tests, `tsc -b --force` and `vite build` green.

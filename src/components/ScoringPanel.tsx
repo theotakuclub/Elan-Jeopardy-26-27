@@ -44,15 +44,23 @@ export function ScoringPanel({ teams, context, wagers, onSubmitWagers }: Scoring
   const invalid = new Set(Object.keys(problems));
   const firstProblem = teams.map((t) => problems[t.id]).find(Boolean);
 
+  /*
+   * A bet that cannot stand is refused the moment it is typed, not when the
+   * host finally presses Submit: a host who types 9,000 for a team with
+   * 2,400 and gets no answer until the end of the table has no idea which
+   * box is wrong. Only boxes the host has actually typed into speak up —
+   * an empty sheet would otherwise open shouting at all eight teams.
+   */
+  const typedIn = (teamId: string) => (amounts[teamId] ?? '').trim() !== '';
+  const liveProblem = teams.map((t) => (typedIn(t.id) ? problems[t.id] : undefined)).find(Boolean);
+  const shownProblem = showErrors ? firstProblem : liveProblem;
+
   // How many are in. A box the host has typed into is sealed, whatever the
   // figure behind it: the count says how far round the table they have got,
   // and nothing about anybody's bet.
-  const sealed = teams.filter((t) => (amounts[t.id] ?? '').trim() !== '').length;
+  const sealed = teams.filter((t) => typedIn(t.id)).length;
 
-  const summary =
-    showErrors && firstProblem
-      ? firstProblem
-      : `${sealed} of ${teams.length} · bets stay hidden until the reveal`;
+  const summary = shownProblem ?? `${sealed} of ${teams.length} · bets stay hidden until the reveal`;
 
   const submit = () => {
     if (invalid.size > 0) {
@@ -82,7 +90,7 @@ export function ScoringPanel({ teams, context, wagers, onSubmitWagers }: Scoring
 
         <div className="scoring-panel__rows">
           {teams.map((team) => {
-            const isInvalid = showErrors && invalid.has(team.id);
+            const isInvalid = (showErrors || typedIn(team.id)) && invalid.has(team.id);
             return (
               <div className="scoring-panel__row" key={team.id}>
                 <label className="scoring-panel__team" htmlFor={`amount-${team.id}`}>
@@ -128,7 +136,7 @@ export function ScoringPanel({ teams, context, wagers, onSubmitWagers }: Scoring
             <span className="scoring-panel__eyebrow">Bets sealed</span>
             <span
               className="scoring-panel__summary"
-              data-invalid={showErrors && Boolean(firstProblem) ? 'true' : undefined}
+              data-invalid={shownProblem ? 'true' : undefined}
             >
               {summary}
             </span>

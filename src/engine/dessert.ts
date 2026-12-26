@@ -10,6 +10,7 @@
  * entries are worth, and the reducer applies that when Apply is pressed.
  */
 import { DESSERT_BROKE_MAX_BET, DESSERT_OFFER_TEAMS } from './constants';
+import { formatScore } from './scoring';
 import type { Award } from './scoring';
 import type { GameState, Team } from './types';
 
@@ -42,14 +43,14 @@ export function betProblem(team: Team, bet: number): string | null {
   if (bet < 0) return `${team.name} cannot bet less than nothing`;
 
   if (team.score > 0) {
-    if (bet > team.score) return `${team.name} has only ${team.score} to bet`;
+    if (bet > team.score) return `${team.name} has only ${formatScore(team.score)} to bet`;
     return null;
   }
 
   // At zero or in the red.
   if (DESSERT_BROKE_MAX_BET === 0) return `${team.name} has nothing left to bet`;
   if (bet > DESSERT_BROKE_MAX_BET) {
-    return `${team.name} is out of points and may bet at most ${DESSERT_BROKE_MAX_BET}`;
+    return `${team.name} is out of points and may bet at most ${formatScore(DESSERT_BROKE_MAX_BET)}`;
   }
   return null;
 }
