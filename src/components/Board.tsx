@@ -10,10 +10,23 @@
 import type { Category, GameState } from '../engine';
 import { formatScore, isUsed } from '../engine';
 
+/**
+ * Where a tile was on screen when it was pressed, in CSS pixels: its centre
+ * and its size. The Deal opens out of that spot, and no amount of arithmetic
+ * in the theme could work it out — the board reflows with the window, and
+ * the host's screen is not always 1920 x 1080.
+ */
+export interface TileOrigin {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 interface BoardProps {
   categories: Category[];
   state: GameState;
-  onOpen: (categoryId: string, questionId: string) => void;
+  onOpen: (categoryId: string, questionId: string, from: TileOrigin) => void;
   onRestore: (categoryId: string, questionId: string) => void;
 }
 
@@ -52,7 +65,19 @@ function BoardColumn({ category, state, onOpen, onRestore }: { category: Categor
                 : `${category.name} ${value}`
             }
             title={used ? 'Played. Press to put this question back on the board.' : undefined}
-            onClick={() => (used ? onRestore(category.id, question.id) : onOpen(category.id, question.id))}
+            onClick={(event) => {
+              if (used) {
+                onRestore(category.id, question.id);
+                return;
+              }
+              const box = event.currentTarget.getBoundingClientRect();
+              onOpen(category.id, question.id, {
+                x: box.left + box.width / 2,
+                y: box.top + box.height / 2,
+                width: box.width,
+                height: box.height,
+              });
+            }}
           >
             <span className="board__cell-turn">
               <span className="board__cell-face">{value}</span>

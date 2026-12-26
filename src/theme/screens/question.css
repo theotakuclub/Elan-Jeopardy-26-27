@@ -2111,3 +2111,241 @@
   .signing__fire-video { display: none; }
   .signing__fire-still { display: block; }
 }
+
+/* ==========================================================================
+   THE BOARD BURNS OPEN INTO THE DEAL — 1.9s, once, skippable.
+
+   Drawn from Deal-Enter--frames.jpg and design/source/Deal-Enter.dc.html.
+   Three beats: the hall sinks under a dusky-red vignette while the pressed
+   tile goes red-hot and shudders (0 - 0.3s); a circle opens out of that tile
+   and swallows the screen, a cream rim riding its edge and thirty-four
+   embers thrown after it (0.3 - 1.33s); the ring fades and the Deal is
+   simply there (1.33s on).
+
+   Every piece's plain style is where it ENDS — dim gone, ring gone, embers
+   gone, the Deal unclipped — and the keyframes say where it began. base.css
+   switches animations off entirely under prefers-reduced-motion, so on such
+   a machine this is an instant cut and there is nothing left on screen.
+
+   Four numbers cannot live here: where the pressed tile was and how big it
+   was. App publishes them on .app-root as --deal-enter-x / -y / -w / -h when
+   the tile is clicked and removes them when the transition ends.
+   ========================================================================== */
+
+/* The group generates no box, so each piece's z-index is measured against
+   .app-root and can straddle .question-view (--z-overlay): the vignette and
+   the hot tile sit UNDER the Deal, the ring, the embers and the way out over
+   it. A positioned wrapper would have trapped them in a stacking context of
+   its own, and the vignette would have darkened the Deal it stands behind. */
+.deal-enter {
+  display: contents;
+}
+
+/* --- The Deal, cut to a growing circle ---------------------------------- */
+.question-view[data-entering='true'] {
+  animation: deal-enter-clip var(--duration-deal-enter) var(--easing-deal-enter) 1 both;
+}
+@keyframes deal-enter-clip {
+  0%, 16% { clip-path: circle(0px at var(--deal-enter-x) var(--deal-enter-y)); }
+  24% { clip-path: circle(calc(60 * var(--step)) at var(--deal-enter-x) var(--deal-enter-y)); }
+  34% { clip-path: circle(calc(220 * var(--step)) at var(--deal-enter-x) var(--deal-enter-y)); }
+  46% { clip-path: circle(calc(560 * var(--step)) at var(--deal-enter-x) var(--deal-enter-y)); }
+  58% { clip-path: circle(calc(1100 * var(--step)) at var(--deal-enter-x) var(--deal-enter-y)); }
+  70%, 100% { clip-path: circle(var(--deal-enter-reach) at var(--deal-enter-x) var(--deal-enter-y)); }
+}
+
+/* --- The hall goes dusky red, darkest at the edges ---------------------- */
+.deal-enter__dim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-transition);
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--deal-enter-x) var(--deal-enter-y),
+    var(--deal-dim-core) 0%,
+    var(--deal-dim-mid) 35%,
+    var(--deal-dim-edge) 100%
+  );
+  animation: deal-enter-dim var(--duration-deal-enter) var(--easing) 1 both;
+}
+@keyframes deal-enter-dim {
+  0% { opacity: 0; }
+  22% { opacity: 0.9; }
+  69% { opacity: 1; }
+  70%, 100% { opacity: 0; }
+}
+
+/* --- The pressed tile, red-hot and shuddering --------------------------- */
+.deal-enter__tile {
+  position: fixed;
+  left: var(--deal-enter-x);
+  top: var(--deal-enter-y);
+  z-index: var(--z-transition);
+  width: var(--deal-enter-w);
+  height: var(--deal-enter-h);
+  margin-left: calc(var(--deal-enter-w) / -2);
+  margin-top: calc(var(--deal-enter-h) / -2);
+  border-radius: var(--deal-enter-tile-radius);
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse at 50% 55%,
+    var(--deal-hot-core) 0%,
+    var(--deal-hot-mid) 35%,
+    var(--deal-hot-far) 70%,
+    var(--deal-hot-out) 100%
+  );
+  box-shadow:
+    0 0 0 calc(3 * var(--step)) var(--deal-hot-edge),
+    0 0 calc(40 * var(--step)) calc(10 * var(--step)) var(--deal-hot-halo);
+  animation: deal-enter-tile var(--duration-deal-enter) ease-in 1 both;
+}
+@keyframes deal-enter-tile {
+  0% { opacity: 0; transform: scale(1); }
+  6% { opacity: 0.75; transform: translate(calc(-2 * var(--step)), 0) scale(1.02); }
+  9% { transform: translate(calc(2 * var(--step)), calc(1 * var(--step))) scale(1.03); }
+  12% { transform: translate(calc(-2 * var(--step)), calc(-1 * var(--step))) scale(1.05); }
+  16% { opacity: 1; transform: scale(1.08); }
+  24% { opacity: 1; transform: scale(1.25); }
+  34%, 100% { opacity: 0; transform: scale(1.6); }
+}
+
+/* --- The ring of fire, exactly on the circle's edge ---------------------
+   Its width is twice the clip radius at every stop, so the rim never runs
+   ahead of what it is uncovering. */
+.deal-enter__ring {
+  position: fixed;
+  left: var(--deal-enter-x);
+  top: var(--deal-enter-y);
+  z-index: calc(var(--z-overlay) + 1);
+  width: 0;
+  height: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    0 0 0 calc(5 * var(--step)) var(--deal-ring-rim),
+    0 0 0 calc(14 * var(--step)) var(--deal-ring-glow),
+    0 0 calc(60 * var(--step)) calc(34 * var(--step)) var(--deal-ring-haze),
+    inset 0 0 calc(50 * var(--step)) calc(22 * var(--step)) var(--deal-ring-inner);
+  animation: deal-enter-ring var(--duration-deal-enter) var(--easing-deal-enter) 1 both;
+}
+@keyframes deal-enter-ring {
+  0% { width: 0; height: 0; opacity: 0; }
+  16% { width: 0; height: 0; opacity: 1; }
+  24% { width: calc(120 * var(--step)); height: calc(120 * var(--step)); opacity: 1; }
+  34% { width: calc(440 * var(--step)); height: calc(440 * var(--step)); opacity: 1; }
+  46% { width: calc(1120 * var(--step)); height: calc(1120 * var(--step)); opacity: 1; }
+  58% { width: calc(2200 * var(--step)); height: calc(2200 * var(--step)); opacity: 1; }
+  70% { width: var(--deal-ring-reach); height: var(--deal-ring-reach); opacity: 0.6; }
+  100% { width: var(--deal-ring-reach); height: var(--deal-ring-reach); opacity: 0; }
+}
+
+/* --- Thirty-four embers out of the tile ---------------------------------
+   They carry no index of their own; each is given its vector, its size and
+   its colour by :nth-child, the way the ballroom's petals already are. */
+.deal-enter__embers {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-overlay) + 1);
+  pointer-events: none;
+}
+.deal-enter__ember {
+  position: absolute;
+  left: var(--deal-enter-x);
+  top: var(--deal-enter-y);
+  width: var(--ember-size);
+  height: var(--ember-size);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--ember-spark-a);
+  box-shadow: 0 0 calc(10 * var(--step)) calc(3 * var(--step)) var(--ember-trail);
+  animation: deal-enter-ember var(--ember-life) var(--easing-deal-ember) var(--ember-wait) 1 both;
+}
+@keyframes deal-enter-ember {
+  0% { opacity: 0; transform: translate(0, 0) scale(1); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--ember-dx), var(--ember-dy)) scale(0.3); }
+}
+.deal-enter__ember:nth-child(1) { --ember-size: calc(8 * var(--step)); --ember-dx: calc(-724 * var(--step)); --ember-dy: calc(73 * var(--step)); --ember-wait: 0.60s; --ember-life: 1.04s; background: var(--ember-spark-a); }
+.deal-enter__ember:nth-child(2) { --ember-size: calc(5 * var(--step)); --ember-dx: calc(286 * var(--step)); --ember-dy: calc(541 * var(--step)); --ember-wait: 0.38s; --ember-life: 0.82s; background: var(--ember-spark-b); }
+.deal-enter__ember:nth-child(3) { --ember-size: calc(8 * var(--step)); --ember-dx: calc(-1022 * var(--step)); --ember-dy: calc(-369 * var(--step)); --ember-wait: 0.93s; --ember-life: 0.96s; background: var(--ember-spark-a); }
+.deal-enter__ember:nth-child(4) { --ember-size: calc(4 * var(--step)); --ember-dx: calc(-716 * var(--step)); --ember-dy: calc(-746 * var(--step)); --ember-wait: 0.44s; --ember-life: 0.80s; background: var(--ember-spark-b); }
+.deal-enter__ember:nth-child(5) { --ember-size: calc(5 * var(--step)); --ember-dx: calc(97 * var(--step)); --ember-dy: calc(-653 * var(--step)); --ember-wait: 0.65s; --ember-life: 0.96s; background: var(--ember-spark-c); }
+.deal-enter__ember:nth-child(6) { --ember-size: calc(8 * var(--step)); --ember-dx: calc(336 * var(--step)); --ember-dy: calc(-109 * var(--step)); --ember-wait: 0.95s; --ember-life: 1.10s; background: var(--ember-spark-b); }
+.deal-enter__ember:nth-child(7) { --ember-size: calc(6 * var(--step)); --ember-dx: calc(-142 * var(--step)); --ember-dy: calc(-589 * var(--step)); --ember-wait: 0.34s; --ember-life: 0.93s; background: var(--ember-spark-b); }
+.deal-enter__ember:nth-child(8) { --ember-size: calc(4 * var(--step)); --ember-dx: calc(-821 * var(--step)); --ember-dy: calc(507 * var(--step)); --ember-wait: 0.85s; --ember-life: 0.70s; background: var(--ember-spark-a); }
+.deal-enter__ember:nth-child(9) { --ember-size: calc(8 * var(--step)); --ember-dx: calc(275 * var(--step)); --ember-dy: calc(-221 * var(--step)); --ember-wait: 0.58s; --ember-life: 0.93s; background: var(--ember-spark-a); }
+.deal-enter__ember:nth-child(10) { --ember-size: calc(6 * var(--step)); --ember-dx: calc(89 * var(--step)); --ember-dy: calc(-543 * var(--step)); --ember-wait: 0.33s; --ember-life: 0.86s; background: var(--ember-spark-b); }
+.deal-enter__ember:nth-child(11) { --ember-size: calc(8 * var(--step)); --ember-dx: calc(590 * var(--step)); --ember-dy: calc(624 * var(--step)); --ember-wait: 0.82s; --ember-life: 0.77s; background: var(--ember-spark-a); }
+.deal-enter__ember:nth-child(12) { --ember-size: calc(5 * var(--step)); --ember-dx: calc(-406 * var(--step)); --ember-dy: calc(12 * var(--step)); --ember-wait: 0.58s; --ember-life: 0.85s; background: var(--ember-spark-c); }
+.deal-enter__ember:nth-child(13) { --ember-size: calc(6 * var(--step)); --ember-dx: calc(-395 * var(--step)); --ember-dy: calc(142 * var(--step)); --ember-wait: 0.95s; --ember-life: 0.71s; background: var(--ember-spark-a); }
+.deal-enter__ember:nth-child(14) { --ember-size: calc(4 * var(--step)); --ember-dx: calc(-803 * var(--step)); --ember-dy: calc(512 * var(--step)); --ember-wait: 0.35s; --ember-life: 0.76s; background: var(--ember-spark-c); }
+.deal-enter__ember:nth-child(15) { --ember-size: calc(6 * var(--step)); --ember-dx: calc(-49 * var(--step)); --ember-dy: calc(867 * var(--step)); --ember-wait: 0.56s; --ember-life: 0.73s; background: var(--ember-spark-a); }
+.deal-enter__ember:nth-child(16) { --ember-size: calc(6 * var(--step)); --ember-dx: calc(-413 * var(--step)); --ember-dy: calc(-349 * var(--step)); --ember-wait: 0.71s; --ember-life: 0.75s; background: var(--ember-spark-c); }
+.deal-enter__ember:nth-child(17) { --ember-size: calc(5 * var(--step)); --ember-dx: calc(188 * var(--step)); --ember-dy: calc(-417 * var(--step)); --ember-wait: 0.52s; --ember-life: 0.79s; background: var(--ember-spark-a); }
+.deal-enter__ember:nth-child(18) { --ember-size: calc(5 * var(--step)); --ember-dx: calc(-62 * var(--step)); --ember-dy: calc(-512 * var(--step)); --ember-wait: 0.75s; --ember-life: 0.86s; background: var(--ember-spark-c); }
+.deal-enter__ember:nth-child(19) { --ember-size: calc(4 * var(--step)); --ember-dx: calc(-505 * var(--step)); --ember-dy: calc(-437 * var(--step)); --ember-wait: 0.64s; --ember-life: 0.80s; background: var(--ember-spark-c); }
+.deal-enter__ember:nth-child(20) { --ember-size: calc(6 * var(--step)); --ember-dx: calc(-44 * var(--step)); --ember-dy: calc(881 * var(--step)); --ember-wait: 0.65s; --ember-life: 1.07s; background: var(--ember-spark-b); }
+.deal-enter__ember:nth-child(21) { --ember-size: calc(4 * var(--step)); --ember-dx: calc(481 * var(--step)); --ember-dy: calc(371 * var(--step)); --ember-wait: 0.50s; --ember-life: 1.07s; background: var(--ember-spark-a); }
+.deal-enter__ember:nth-child(22) { --ember-size: calc(5 * var(--step)); --ember-dx: calc(-2 * var(--step)); --ember-dy: calc(-411 * var(--step)); --ember-wait: 0.36s; --ember-life: 0.77s; background: var(--ember-spark-d); }
+.deal-enter__ember:nth-child(23) { --ember-size: calc(5 * var(--step)); --ember-dx: calc(-1105 * var(--step)); --ember-dy: calc(-269 * var(--step)); --ember-wait: 0.88s; --ember-life: 1.09s; background: var(--ember-spark-a); }
+.deal-enter__ember:nth-child(24) { --ember-size: calc(6 * var(--step)); --ember-dx: calc(-914 * var(--step)); --ember-dy: calc(-676 * var(--step)); --ember-wait: 0.76s; --ember-life: 1.09s; background: var(--ember-spark-b); }
+.deal-enter__ember:nth-child(25) { --ember-size: calc(6 * var(--step)); --ember-dx: calc(-266 * var(--step)); --ember-dy: calc(-237 * var(--step)); --ember-wait: 0.52s; --ember-life: 1.10s; background: var(--ember-spark-b); }
+.deal-enter__ember:nth-child(26) { --ember-size: calc(5 * var(--step)); --ember-dx: calc(-562 * var(--step)); --ember-dy: calc(125 * var(--step)); --ember-wait: 0.82s; --ember-life: 1.07s; background: var(--ember-spark-d); }
+.deal-enter__ember:nth-child(27) { --ember-size: calc(8 * var(--step)); --ember-dx: calc(587 * var(--step)); --ember-dy: calc(297 * var(--step)); --ember-wait: 0.91s; --ember-life: 0.71s; background: var(--ember-spark-c); }
+.deal-enter__ember:nth-child(28) { --ember-size: calc(4 * var(--step)); --ember-dx: calc(-732 * var(--step)); --ember-dy: calc(-446 * var(--step)); --ember-wait: 0.70s; --ember-life: 0.73s; background: var(--ember-spark-b); }
+.deal-enter__ember:nth-child(29) { --ember-size: calc(8 * var(--step)); --ember-dx: calc(1042 * var(--step)); --ember-dy: calc(-171 * var(--step)); --ember-wait: 0.91s; --ember-life: 0.98s; background: var(--ember-spark-c); }
+.deal-enter__ember:nth-child(30) { --ember-size: calc(4 * var(--step)); --ember-dx: calc(-937 * var(--step)); --ember-dy: calc(317 * var(--step)); --ember-wait: 0.52s; --ember-life: 0.74s; background: var(--ember-spark-b); }
+.deal-enter__ember:nth-child(31) { --ember-size: calc(8 * var(--step)); --ember-dx: calc(109 * var(--step)); --ember-dy: calc(775 * var(--step)); --ember-wait: 0.48s; --ember-life: 0.70s; background: var(--ember-spark-d); }
+.deal-enter__ember:nth-child(32) { --ember-size: calc(6 * var(--step)); --ember-dx: calc(500 * var(--step)); --ember-dy: calc(528 * var(--step)); --ember-wait: 0.74s; --ember-life: 0.88s; background: var(--ember-spark-a); }
+.deal-enter__ember:nth-child(33) { --ember-size: calc(8 * var(--step)); --ember-dx: calc(-396 * var(--step)); --ember-dy: calc(691 * var(--step)); --ember-wait: 0.83s; --ember-life: 1.00s; background: var(--ember-spark-a); }
+.deal-enter__ember:nth-child(34) { --ember-size: calc(6 * var(--step)); --ember-dx: calc(440 * var(--step)); --ember-dy: calc(-521 * var(--step)); --ember-wait: 0.45s; --ember-life: 0.75s; background: var(--ember-spark-d); }
+
+/* --- The way out, and the click it swallows -----------------------------
+   __catch covers the Deal so the click that skips can never also press
+   *Sign the contract* underneath it. It rests hidden, which is also what a
+   browser with motion switched off gets: nothing in the way. */
+.deal-enter__catch {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-overlay) + 2);
+  cursor: pointer;
+  visibility: hidden;
+  animation: deal-enter-stage var(--duration-deal-enter) linear 1 both;
+}
+@keyframes deal-enter-stage {
+  0%, 69% { visibility: visible; }
+  70%, 100% { visibility: hidden; }
+}
+.deal-enter__skip {
+  position: fixed;
+  left: 50%;
+  bottom: var(--deal-skip-bottom);
+  z-index: calc(var(--z-overlay) + 3);
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--step));
+  min-height: var(--deal-skip-height);
+  padding: 0 calc(18 * var(--step));
+  transform: translateX(-50%);
+  border: var(--border-width) solid var(--deal-skip-border);
+  border-radius: var(--radius-pill);
+  background: var(--deal-skip-fill);
+  color: var(--deal-skip-ink);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-deal-skip);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-caps);
+  opacity: 0;
+  pointer-events: none;
+  animation: deal-enter-skip var(--duration-deal-enter) linear 1 both;
+}
+@keyframes deal-enter-skip {
+  0%, 8% { opacity: 0; pointer-events: none; }
+  14%, 62% { opacity: 1; pointer-events: auto; }
+  70%, 100% { opacity: 0; pointer-events: none; }
+}

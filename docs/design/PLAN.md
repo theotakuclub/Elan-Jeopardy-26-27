@@ -673,3 +673,88 @@ the summary line.
 Saturn still takes what the others finally lost, after contracts and the
 Chalice, and still does not spare them. This milestone adds a door and two
 labels.
+
+---
+
+## 18. The board burns open into the Deal
+
+Clicking a tile cuts straight to the Deal today: one frame the Appetizers board
+is a sheet of bright gold, the next it is a black hall full of fire. The design
+kit answers it with `Deal-Enter--frames.jpg` and `design/source/Deal-Enter.dc.html`,
+which carry the exact keyframes. 1.9s, once, skippable.
+
+**What plays.** 0–0.3s the board sinks under a radial vignette, darkest at the
+edges, while the clicked tile glows red-hot and shudders. At 16% (0.3s) a circle
+opens from the centre of that tile and grows — slowly at first, then fast
+(`cubic-bezier(.55,0,.75,.4)`, radius stops 0 → 60 → 220 → 560 → 1100 → 2300) —
+with a cream rim and an orange glow riding its edge and 34 embers thrown
+outward. At 70% (1.33s) the circle has swallowed the screen; the ring fades and
+the Deal is in its ordinary resting state.
+
+**Where the trigger lives.** `Board` already knows which tile was pressed; it
+now also knows *where* it was. Its `onOpen` gains a third argument, the clicked
+tile's bounding box, read from `event.currentTarget` at click time — so it is
+right for any tile at any size, which no amount of grid arithmetic in the theme
+would be. `App` keeps it in `enterFrom` state and dispatches the same
+`OPEN_QUESTION` it dispatches today. **No reducer change, no new state field,
+nothing persisted**: a transition is not something a save file should remember.
+
+The transition renders only while `enterFrom !== null && signingOpen`, and an
+effect clears `enterFrom` the moment the signing stage is not up. That is what
+keeps it off the screens it must not play on: a **played tile** reopens at
+`stage: 'clue'` (`state.ts` decides that, not the component), so the condition
+is false and nothing plays; the **Last Dance** and **Dessert** never go through
+`Board.onOpen` at all. Both boards play it — the look is the hell look either
+way, and nothing in it reads `data-look`.
+
+**How the board stays visible underneath.** It already does. `.question-view`
+is `position: fixed; inset: 0; z-index: var(--z-overlay)`, a sibling of
+`<main>`, so the board is painted under it for as long as the question is open
+and unmounts exactly as it does today — which is never, until Dessert. The
+circle only uncovers the Deal that is already there. So the layers are:
+
+| Layer | z-index |
+| --- | --- |
+| board, header, team bar | the page |
+| `.deal-enter__dim`, `.deal-enter__tile` | `var(--z-transition)` — above the board, under the Deal |
+| `.question-view[data-entering]` | `var(--z-overlay)`, clipped to the circle |
+| `.deal-enter__ring`, `__embers` | `calc(var(--z-overlay) + 1)` |
+| `.deal-enter__catch`, `__skip` | `+ 2`, `+ 3` |
+
+`.deal-enter` itself is `display: contents`, so its children's `z-index` is
+measured against `.app-root` and can straddle `.question-view`. A positioned
+wrapper would have trapped them all in a stacking context of its own and the
+dim would have covered the Deal it is supposed to sit behind.
+
+**New classes** — `.deal-enter`, `__dim`, `__tile`, `__ring`, `__embers`,
+`__ember`, `__catch`, `__skip`. **New data attribute** — `data-entering` on
+`.question-view`, which is the whole of the clip. The 34 embers carry no index
+of their own; each gets its vector from `:nth-child`, the way the ballroom's
+petals and the winner's flecks already do.
+
+**The one measurement that has to reach the CSS.** The circle, the vignette,
+the ring and the embers all centre on the tile, and the hot tile needs its box.
+Four numbers — `--deal-enter-x`, `--deal-enter-y`, `--deal-enter-w`,
+`--deal-enter-h` — are published on `.app-root` by `App` and removed when the
+transition ends. This is the only place in `src/components/` that touches
+`.style`, and it is worth naming: rule 1 says never put inline styles in a
+component, and the brief says take the origin from the clicked tile's box at
+click time. **Both cannot hold.** The reading taken here is that the rule bans
+*visual decisions* — a colour, a size, a duration — and a measured coordinate
+is not one: every radius, colour, delay and easing still lives in the theme,
+and the component says only *where the tile was*. Four numbers, no units of
+design in them.
+
+**Skipping.** A full-screen `__catch` above the Deal swallows the click, so the
+click that skips can never also press *Sign the contract*. Space and Enter are
+caught on `window` with `preventDefault()` — the pressed tile still has focus,
+and without that the key would re-fire the tile. Esc is left alone and keeps
+its meaning (back to the board); the effect that watches `signingOpen` clears
+the transition behind it.
+
+**Resting on the finished look.** `base.css` switches animations off entirely
+under `prefers-reduced-motion`, so fill-modes are dead there: every piece rests
+where it ENDS — dim and ring and embers invisible, catch hidden, the Deal
+unclipped — and the keyframes say where it began. `useFinishWithoutMotion`
+(already shared by Midnight, the Curtain and the gate) unmounts it on a machine
+with motion off, so reduced motion is an instant cut, exactly as asked.

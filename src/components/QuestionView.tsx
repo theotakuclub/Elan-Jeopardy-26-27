@@ -54,6 +54,11 @@ interface QuestionViewProps {
   question: QuestionData;
   /** "signing" hides the clue while contracts are taken; "clue" shows it. */
   stage: 'signing' | 'clue';
+  /**
+   * The board is burning open onto this screen right now. The theme cuts the
+   * whole overlay to a circle while it is true; nothing else reads it.
+   */
+  entering?: boolean;
   /** Is Saturn bound to this question? */
   saturnBound: boolean;
   /** The team Saturn feeds, when it is bound here. Named on the Deal and in the footer. */
@@ -85,6 +90,7 @@ export function QuestionView({
   category,
   question,
   stage,
+  entering = false,
   saturnBound,
   saturnTeam,
   onUnbindSaturn,
@@ -137,6 +143,7 @@ export function QuestionView({
       data-look={stage === 'signing' ? 'hell' : undefined}
       data-type={question.type}
       data-stage={stage}
+      data-entering={entering ? 'true' : undefined}
       data-layout={layout}
       data-saturn={saturnBound ? 'true' : undefined}
       data-prompt-length={promptLength > LONG_PROMPT_CHARS ? 'long' : 'short'}

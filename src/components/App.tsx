@@ -2,7 +2,7 @@
  * The app shell. Owns no game logic: it reads engine state and dispatches
  * named actions. Every visual decision lives in src/theme/.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   CURIO_JESTERS_MASK,
   CURIO_LAST_DANCE,
@@ -46,6 +46,8 @@ import { replayFromUrl } from './devReplay';
 import { MidnightStrikes } from './MidnightStrikes';
 import { OpeningGate } from './OpeningGate';
 import { Board } from './Board';
+import type { TileOrigin } from './Board';
+import { DealEnter } from './DealEnter';
 import { BoardHeader } from './BoardHeader';
 import { DessertReady } from './DessertReady';
 import { SaveFileDialog } from './SaveFileDialog';
@@ -124,6 +126,16 @@ export function App() {
    * board rather than draw the curtain again.
    */
   const [thanks, setThanks] = useState(false);
+  /*
+   * Where the pressed tile was, while the board burns open onto the Deal.
+   * Set by the tile itself and cleared the moment the signing stage is not
+   * up — which is what keeps the transition off a played tile (`state.ts`
+   * reopens one at the clue), and tidies up behind an Escape mid-flight.
+   * Deliberately not game state: a reload is not a second entrance.
+   */
+  const [enterFrom, setEnterFrom] = useState<TileOrigin | null>(null);
+  // The element the four numbers above are published on, for the theme.
+  const appRoot = useRef<HTMLDivElement | null>(null);
 
   const sync = useFileAutoSave(state, (loaded) => dispatch({ type: 'LOAD_SAVE', state: loaded }));
 
@@ -176,6 +188,36 @@ export function App() {
     if (!state.auctionClosed) setSeenCurtain(false);
   }, [state.auctionClosed]);
 
+  /*
+   * The entrance belongs to the signing stage and nothing else. Clearing it
+   * here rather than at the click is what makes the rule hold without the
+   * component having to repeat the reducer's reasoning about what counts as
+   * played: whatever the board opens, if it did not land on the Deal there
+   * is nothing to burn open.
+   */
+  useEffect(() => {
+    if (!(open?.kind === 'question' && open.stage === 'signing')) setEnterFrom(null);
+  }, [open]);
+
+  /*
+   * The one measurement the theme cannot take for itself: where the tile was
+   * and how big it is. Every radius, colour, delay and easing of the
+   * entrance still lives in src/theme/ — these four numbers only say WHERE.
+   * Published on .app-root so both the overlay's clip and the fire outside
+   * it read the same spot, and removed again when the transition is over.
+   */
+  useLayoutEffect(() => {
+    const el = appRoot.current;
+    if (!el) return;
+    const names = ['--deal-enter-x', '--deal-enter-y', '--deal-enter-w', '--deal-enter-h'];
+    if (!enterFrom) {
+      for (const name of names) el.style.removeProperty(name);
+      return;
+    }
+    const values = [enterFrom.x, enterFrom.y, enterFrom.width, enterFrom.height];
+    names.forEach((name, i) => el.style.setProperty(name, `${values[i]}px`));
+  }, [enterFrom]);
+
   if (content.kind === 'loading') return <LoadingScreen />;
   if (content.kind === 'error') return <ErrorScreen issues={content.issues} />;
 
@@ -194,6 +236,12 @@ export function App() {
   const left = Object.fromEntries(state.teams.map((t) => [t.id, contractsLeft(state, t.id)]));
 
   const signingOpen = open?.kind === 'question' && open.stage === 'signing';
+  /*
+   * The board is burning open onto the Deal right now. Both halves have to
+   * agree: the overlay is cut to the circle, and the fire is drawn around
+   * it.
+   */
+  const entering = enterFrom !== null && signingOpen;
   const locked = curiosLocked(state);
   // Who bought Saturn, if anyone. Read by the signing footer, which is the
   // only screen that can bind it.
@@ -432,7 +480,12 @@ export function App() {
         : '';
 
   return (
-    <div className="app-root" data-look={phase === 'appetizers' ? 'day' : 'night'} data-phase={phase}>
+    <div
+      ref={appRoot}
+      className="app-root"
+      data-look={phase === 'appetizers' ? 'day' : 'night'}
+      data-phase={phase}
+    >
       <BoardHeader course={courseName}>
         <SaveStatus sync={sync} onProblem={setLoadProblem} onOpenSave={pickSave} />
         <button type="button" className="reset-button" onClick={() => dispatch({ type: 'OPEN_RESET_CONFIRM' })}>
@@ -451,7 +504,10 @@ export function App() {
           <Board
             categories={categories}
             state={state}
-            onOpen={(categoryId, questionId) => dispatch({ type: 'OPEN_QUESTION', categoryId, questionId })}
+            onOpen={(categoryId, questionId, from) => {
+              setEnterFrom(from);
+              dispatch({ type: 'OPEN_QUESTION', categoryId, questionId });
+            }}
             onRestore={(categoryId, questionId) => dispatch({ type: 'UNMARK_USED', categoryId, questionId })}
           />
         )}
@@ -491,6 +547,7 @@ export function App() {
           category={openCategory}
           question={openQuestion}
           stage={open.stage}
+          entering={entering}
           saturnBound={saturnBoundTo(state, openKey)}
           saturnTeam={
             saturnBoundTo(state, openKey)
@@ -529,6 +586,11 @@ export function App() {
           onEditSigning={() => dispatch({ type: 'EDIT_SIGNING' })}
         />
       ) : null}
+
+      {/* Over the board and over the Deal: while it plays it covers the
+          screen it is uncovering, so the click that skips it cannot also
+          sign a contract. */}
+      {entering ? <DealEnter onDone={() => setEnterFrom(null)} /> : null}
 
       {open?.kind === 'dance' && danceHolder && dancePartner && danceQuestion ? (
         <DanceView

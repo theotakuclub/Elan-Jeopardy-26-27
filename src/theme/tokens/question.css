@@ -187,6 +187,60 @@
   --duration-gramophone-bar: 0.9s;
   --duration-gramophone-note: 4.2s;
 
+  /* --- The board burns open into the Deal (Deal-Enter--frames.jpg) --------
+     One run of 1.9s: the hall darkens, the pressed tile goes red-hot, and a
+     circle opens out of it onto the Deal with fire riding its edge. Every
+     figure here is the design's, scaled by --step so a 1366 x 768 screen
+     gets the same picture. The four numbers the theme CANNOT know — where
+     the tile was and how big it is — arrive as --deal-enter-x / -y / -w / -h,
+     published on .app-root by App at click time. */
+  --duration-deal-enter: 1.9s;
+  --easing-deal-enter: cubic-bezier(0.55, 0, 0.75, 0.4);
+  --easing-deal-ember: cubic-bezier(0.2, 0.6, 0.4, 1);
+  /* The circle's last radius, and the ring's last diameter. 2300 clears a
+     1920 x 1080 screen from any corner (its diagonal is 2203); scaled by
+     --step it clears 1366 x 768 from any corner too. */
+  --deal-enter-reach: calc(2300 * var(--step));
+  --deal-ring-reach: calc(4600 * var(--step));
+  --deal-enter-tile-radius: calc(14 * var(--step));
+  --deal-skip-height: calc(40 * var(--step));
+  --deal-skip-bottom: calc(26 * var(--step));
+  --font-size-deal-skip: calc(15 * var(--step));
+
+  /* The vignette over the board: dusky red at the tile, near-black at the
+     edges. Not a look's colour — the hall is the same hall whichever board
+     the host came from. */
+  --deal-dim-core: rgba(90, 14, 8, 0.28);
+  --deal-dim-mid: rgba(45, 6, 4, 0.6);
+  --deal-dim-edge: rgba(10, 2, 2, 0.92);
+
+  /* The pressed tile, red-hot. */
+  --deal-hot-core: rgba(255, 240, 200, 0.95);
+  --deal-hot-mid: rgba(255, 140, 40, 0.85);
+  --deal-hot-far: rgba(170, 20, 10, 0.6);
+  --deal-hot-out: rgba(90, 0, 0, 0);
+  --deal-hot-edge: #ff7a2a;
+  --deal-hot-halo: rgba(255, 90, 20, 0.75);
+
+  /* The ring of fire on the circle's edge: a cream rim with orange inside
+     and out. */
+  --deal-ring-rim: #ffe3a6;
+  --deal-ring-glow: rgba(255, 150, 50, 0.85);
+  --deal-ring-haze: rgba(255, 90, 20, 0.75);
+  --deal-ring-inner: rgba(255, 120, 30, 0.85);
+
+  /* The thirty-four sparks thrown out of the tile. */
+  --ember-spark-a: #ff9a3c;
+  --ember-spark-b: #ffd08a;
+  --ember-spark-c: #fff1c4;
+  --ember-spark-d: #ff6a1e;
+  --ember-trail: rgba(255, 120, 30, 0.8);
+
+  /* The way out while it plays. */
+  --deal-skip-fill: rgba(20, 6, 6, 0.6);
+  --deal-skip-border: rgba(255, 190, 120, 0.55);
+  --deal-skip-ink: #ffd9b0;
+
   /* --- The award sheet ----------------------------------------------------- */
   --sheet-pad-block: calc(26 * var(--step));
   --sheet-pad-bottom: calc(24 * var(--step));

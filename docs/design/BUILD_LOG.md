@@ -1187,3 +1187,57 @@ What was wrong was when and how loudly it said so. Three things:
    "✓ Sealed" tick — a box cannot be both sealed and refused.
 
 353 tests, `tsc -b --force` and `vite build` green.
+
+## 2026-12-26 — The board burns open into the Deal
+
+**Milestone:** the entrance transition from `Deal-Enter--frames.jpg`.
+
+Clicking a tile cut straight to the Deal: one frame a sheet of bright gold,
+the next a black hall full of fire. It now takes 1.9s. The hall sinks under a
+radial vignette while the pressed tile goes red-hot and shudders; at 0.3s a
+circle opens from the centre of that tile, slowly then fast, with a cream rim
+and thirty-four embers riding out of it; by 1.33s it has swallowed the board
+and the Deal is simply there.
+
+**What changed.** New `DealEnter` component (dim, hot tile, ring, embers, a
+click-catcher and a Skip pill) and a `deal-enter` block in
+`screens/question.css` with its tokens in `tokens/question.css`. `Board`'s
+`onOpen` now carries the pressed tile's bounding box; `App` holds it in
+`enterFrom`, publishes it on `.app-root` as four custom properties and clears
+it the moment the signing stage is not up. `.question-view` gained
+`data-entering`, which is the whole of the clip.
+
+**No engine change, no reducer change, nothing persisted** — so there was no
+test to write first. A transition is not something a save file should
+remember, and a reload is not a second entrance.
+
+**The rule about when it plays** is enforced by that one condition rather than
+by the component repeating the reducer's reasoning: a played tile reopens at
+the clue (`state.ts` decides that), so nothing plays; the Last Dance and
+Dessert never go through `Board.onOpen` at all.
+
+**Tests:** 353 passing, 17 files. `tsc -b --force` clean, `vite build` green.
+0 inline styles and 0 hex literals in `src/components/`.
+
+**Screenshots compared** against the six frames at 1920x1080: `de-day-50`
+(board still bright, the tile just blushing), `de-day-300` (hall dusky, tile
+red-hot with its bright core), `de-day-600` (the ring open on a team card —
+design frame 3), `de-day-800` ("A DEAL WITH" inside the circle — frame 4),
+`de-day-1050` (the ring at the edge, hellfire under it — frame 5),
+`de-day-1400` (the Deal at rest, no ring, no pill — frame 6). Also checked:
+the night board (`de-night-800b`), a corner tile (`de-corner-800`,
+`de-corner-1250`, `de-corner-1340` — covered by 1.34s from the far corner),
+and the same at 1366x768 (`de-1366-600`, `de-1366-corner-1340`).
+
+**Two behaviours proved by hand.** Skipping lands on the Deal with *No souls
+bound yet* and eight unsigned cards (`de-skip`) — the catcher swallowed the
+click. A tile that has already been signed for reopens straight at the clue
+with no transition at all (`de-played`).
+
+**Raised, not decided silently:** rule 1 bans inline styles in components and
+the brief asks for the origin to be read from the clicked tile's box at click
+time. Both cannot hold. Four measured numbers are published on `.app-root`;
+every radius, colour, delay and easing still lives in `src/theme/`. Written up
+in PLAN.md section 18.
+
+**Deferred:** nothing.
