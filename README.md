@@ -32,6 +32,7 @@ Other commands:
 | `npm run preview` | Serve the built `dist/` locally — use this on game night. |
 | `npm test` | Engine unit tests. |
 | `npm run test:watch` | Tests in watch mode. |
+| `npm run test:e2e` | Browser checks (layout and animation frames). Needs Playwright's Chromium; not part of `npm test`. |
 
 The layout is built for **1920 × 1080** and stays usable at **1366 × 768**. It
 fits one screen with no page scrolling.
