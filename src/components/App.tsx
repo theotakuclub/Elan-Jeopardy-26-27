@@ -127,6 +127,16 @@ export function App() {
    */
   const [thanks, setThanks] = useState(false);
   /*
+   * Does Dessert's next screen deal itself, or is it simply already dealt?
+   *
+   * The shuffle and the deal are theatre for a step the host has just taken.
+   * Going BACK — Undo, or a jump along the step bar — must land on the table
+   * as it was, not replay it, so every backwards move disarms this and every
+   * forward move arms it. UI state, not game state: a reload lands on the
+   * finished table, which is the same thing the host is looking at.
+   */
+  const [dealAnimate, setDealAnimate] = useState(false);
+  /*
    * Where the pressed tile was, while the board burns open onto the Deal.
    * Set by the tile itself and cleared the moment the signing stage is not
    * up — which is what keeps the transition off a played tile (`state.ts`
@@ -628,6 +638,7 @@ export function App() {
           stage={open.stage}
           revealed={open.revealed}
           pot={pot}
+          animate={dealAnimate}
           undoLabel={undoableLabel(state)}
           offer={
             <OfferPanel
@@ -636,11 +647,15 @@ export function App() {
               eligible={eligible}
               folded={state.folded}
               onToggle={(teamId) => dispatch({ type: 'TOGGLE_FOLD', teamId })}
-              onClose={() => dispatch({ type: 'CLOSE_OFFER' })}
+              onClose={() => {
+                setDealAnimate(true);
+                dispatch({ type: 'CLOSE_OFFER' });
+              }}
             />
           }
           jester={
             <JesterHand
+              animate={dealAnimate}
               titles={final.obviousList}
               onCount={() => dispatch({ type: 'SHOW_COUNTS' })}
             />
@@ -684,9 +699,18 @@ export function App() {
           }
           onBack={() => dispatch({ type: 'CLOSE_VIEW' })}
           onReveal={() => dispatch({ type: 'REVEAL_ANSWER' })}
-          onShowJester={() => dispatch({ type: 'SHOW_JESTER_HAND' })}
-          onStepBack={(step) => dispatch({ type: 'GO_TO_DESSERT_STEP', step })}
-          onUndo={() => dispatch({ type: 'UNDO' })}
+          onShowJester={() => {
+            setDealAnimate(true);
+            dispatch({ type: 'SHOW_JESTER_HAND' });
+          }}
+          onStepBack={(step) => {
+            setDealAnimate(false);
+            dispatch({ type: 'GO_TO_DESSERT_STEP', step });
+          }}
+          onUndo={() => {
+            setDealAnimate(false);
+            dispatch({ type: 'UNDO' });
+          }}
         />
       ) : null}
 

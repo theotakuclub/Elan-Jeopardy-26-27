@@ -17,9 +17,11 @@
  *
  * Structure only: every visual decision belongs in src/theme/.
  */
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { DESSERT_STAGES, dessertStageIndex, formatScore } from '../engine';
 import type { DessertStage, FinalQuestionData } from '../engine';
+import { RiffleDeck } from './RiffleDeck';
 
 /** What the step bar calls each step. */
 const STEP_LABELS: Record<DessertStage, string> = {
@@ -50,6 +52,12 @@ interface FinalViewProps {
   results: ReactNode;
   /** What Undo would take back, or null when there is nothing to take back. */
   undoLabel: string | null;
+  /**
+   * Shuffle and deal the three prompts. False when the host arrived at the
+   * clue backwards — by Undo, or by the step bar — in which case the cards
+   * are simply already on the table.
+   */
+  animate: boolean;
   onBack: () => void;
   onReveal: () => void;
   onShowJester: () => void;
@@ -67,6 +75,7 @@ export function FinalView({
   counts,
   results,
   undoLabel,
+  animate,
   onBack,
   onReveal,
   onShowJester,
@@ -74,6 +83,11 @@ export function FinalView({
   onUndo,
 }: FinalViewProps) {
   const here = dessertStageIndex(stage);
+
+  // The deal plays once, on arriving at the clue. Skip puts the three cards
+  // down at once; so does coming back to a clue that has already been read.
+  const [skipped, setSkipped] = useState(false);
+  const dealing = stage === 'clue' && animate && !skipped;
 
   // Only two steps are drawn by this file; the other four hand in a panel
   // that carries its own head, so a heading here would be said twice.
@@ -84,6 +98,9 @@ export function FinalView({
       className="final-view"
       data-look="felt"
       data-stage={stage}
+      // Only the clue deals, so only the clue says whether it is dealing.
+      // The jester's hand is inside this view and says it for itself.
+      data-deal={stage === 'clue' ? (dealing ? 'running' : 'done') : undefined}
       data-revealed={revealed ? 'true' : 'false'}
       role="dialog"
       aria-modal="true"
@@ -161,21 +178,38 @@ export function FinalView({
         {stage === 'clue' ? (
           <div className="final-view__table">
             <ol className="final-view__prompts" data-count={final.prompts.length}>
+              {/* The deck the three prompts come off, where card B lands. */}
+              <RiffleDeck size="half" />
               {final.prompts.map((text, i) => (
                 <li
                   className="final-view__prompt-card"
                   key={`${text}-${i}`}
-                  data-card={PROMPT_LABELS[i] ?? i + 1}
                   data-seat={i + 1}
                 >
-                  <span className="final-view__prompt-letter" aria-hidden="true">
-                    {PROMPT_LABELS[i] ?? i + 1}
+                  {/* The card travels, the span inside it turns over, and
+                      everything printed on the card is inside the face, so
+                      it turns with it. */}
+                  <span className="final-view__prompt-turn">
+                    <span
+                      className="final-view__prompt-face"
+                      data-face="back"
+                      aria-hidden="true"
+                    />
+                    <span
+                      className="final-view__prompt-face"
+                      data-face="front"
+                      data-card={PROMPT_LABELS[i] ?? i + 1}
+                    >
+                      <span className="final-view__prompt-letter" aria-hidden="true">
+                        {PROMPT_LABELS[i] ?? i + 1}
+                      </span>
+                      <span className="final-view__prompt-pip" aria-hidden="true" />
+                      <span className="final-view__prompt-label">
+                        Prompt {PROMPT_LABELS[i] ?? i + 1}
+                      </span>
+                      <span className="final-view__prompt-text">{text}</span>
+                    </span>
                   </span>
-                  <span className="final-view__prompt-pip" aria-hidden="true" />
-                  <span className="final-view__prompt-label">
-                    Prompt {PROMPT_LABELS[i] ?? i + 1}
-                  </span>
-                  <span className="final-view__prompt-text">{text}</span>
                 </li>
               ))}
             </ol>
@@ -185,6 +219,12 @@ export function FinalView({
               <span className="final-view__pot-amount">{formatScore(pot)}</span>
             </p>
           </div>
+        ) : null}
+
+        {stage === 'clue' ? (
+          <button type="button" className="riffle-skip" onClick={() => setSkipped(true)}>
+            Skip &rsaquo;
+          </button>
         ) : null}
       </div>
 

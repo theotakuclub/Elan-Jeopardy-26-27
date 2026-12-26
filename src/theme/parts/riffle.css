@@ -1,0 +1,599 @@
+/* ==========================================================================
+   The riffle — one deck, two screens
+
+   `<RiffleDeck>` is ten face-down cards squared into a stack. They cut into
+   two halves, bend, drop back one at a time from the bottom up, do it again
+   the other way round, and tap square: two passes of 1.2s, 2.75s in all,
+   starting 0.3s after the screen opens.
+
+   GENERATED from design/source/Dessert-Jester.dc.html's jr-k0…jr-k9 (see
+   design/tools/gen_riffle_css.py): the stop times are the design's to
+   the hundredth of a percent. What changed is units — the horizontal reach is
+   a share of --riffle-card-w, because the clue's deck is 215px wide where the
+   jester's is 250, and the design scales it exactly that way; the vertical
+   nudges are --step pixels.
+
+   The deck's RESTING state is spent: every card sits at opacity 0, and the
+   keyframes hold it on the table until the deal takes it. So a reload, or a
+   browser told to leave motion alone, lands on a table with the cards dealt
+   and no deck left on it — the truth of the screen.
+   ========================================================================== */
+
+.riffle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  /* Decoration between the host and the cards: it must never eat a click. */
+  pointer-events: none;
+}
+.riffle__card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--riffle-card-w);
+  height: var(--riffle-card-h);
+  margin: calc(var(--riffle-card-h) / -2) 0 0 calc(var(--riffle-card-w) / -2);
+}
+
+/* The card itself. It rests gone — see the note above. */
+.riffle__take {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: calc(10 * var(--step));
+  border-radius: var(--dessert-card-radius);
+  background: var(--card-back-mount);
+  box-shadow: var(--card-shadow);
+  opacity: 0;
+  animation: riffle-take var(--duration-riffle-take) linear var(--take-wait, 0s) both;
+}
+.riffle__take::before {
+  content: '';
+  position: absolute;
+  inset: calc(10 * var(--step));
+  border-radius: calc(8 * var(--step));
+  border: calc(2 * var(--step)) solid var(--felt-frame-gold);
+  background: var(--card-back);
+}
+@keyframes riffle-take {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.riffle__card[data-card='0'] {
+  z-index: 1;
+  transform: translate(0px, 0px);
+  animation: riffle-k0 var(--duration-riffle) var(--easing-riffle) var(--delay-riffle) both;
+}
+@keyframes riffle-k0 {
+  0% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  1.82% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  11.64% {
+    transform: translate(calc(-0.5600 * var(--riffle-card-w)), calc(-6 * var(--step))) rotate(-7deg);
+  }
+  18.18% {
+    transform: translate(calc(-0.5160 * var(--riffle-card-w)), calc(-16 * var(--step))) rotate(-12deg);
+  }
+  18.55% {
+    transform: translate(calc(-0.1600 * var(--riffle-card-w)), calc(-22 * var(--step))) rotate(-4deg);
+  }
+  21.09% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  45.45% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  55.27% {
+    transform: translate(calc(0.5600 * var(--riffle-card-w)), calc(-6 * var(--step))) rotate(7deg);
+  }
+  61.82% {
+    transform: translate(calc(0.5160 * var(--riffle-card-w)), calc(-16 * var(--step))) rotate(12deg);
+  }
+  62.18% {
+    transform: translate(calc(0.1600 * var(--riffle-card-w)), calc(-22 * var(--step))) rotate(4deg);
+  }
+  64.73% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  91.64% {
+    transform: translate(0px, calc(-6 * var(--step))) rotate(0deg);
+  }
+  100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+}
+
+.riffle__card[data-card='1'] {
+  z-index: 2;
+  transform: translate(calc(0.0020 * var(--riffle-card-w)), calc(-1.4 * var(--step)));
+  animation: riffle-k1 var(--duration-riffle) var(--easing-riffle) var(--delay-riffle) both;
+}
+@keyframes riffle-k1 {
+  0% {
+    transform: translate(calc(0.0020 * var(--riffle-card-w)), calc(-1.4 * var(--step))) rotate(0deg);
+  }
+  1.82% {
+    transform: translate(calc(0.0020 * var(--riffle-card-w)), calc(-1.4 * var(--step))) rotate(0deg);
+  }
+  11.64% {
+    transform: translate(calc(0.5600 * var(--riffle-card-w)), calc(-6 * var(--step))) rotate(7deg);
+  }
+  18.18% {
+    transform: translate(calc(0.5160 * var(--riffle-card-w)), calc(-16 * var(--step))) rotate(12deg);
+  }
+  20.65% {
+    transform: translate(calc(0.1600 * var(--riffle-card-w)), calc(-23.4 * var(--step))) rotate(4deg);
+  }
+  23.19% {
+    transform: translate(calc(0.0020 * var(--riffle-card-w)), calc(-1.4 * var(--step))) rotate(0deg);
+  }
+  45.45% {
+    transform: translate(calc(0.0020 * var(--riffle-card-w)), calc(-1.4 * var(--step))) rotate(0deg);
+  }
+  55.27% {
+    transform: translate(calc(-0.5600 * var(--riffle-card-w)), calc(-6 * var(--step))) rotate(-7deg);
+  }
+  61.82% {
+    transform: translate(calc(-0.5160 * var(--riffle-card-w)), calc(-16 * var(--step))) rotate(-12deg);
+  }
+  64.28% {
+    transform: translate(calc(-0.1600 * var(--riffle-card-w)), calc(-23.4 * var(--step))) rotate(-4deg);
+  }
+  66.83% {
+    transform: translate(calc(0.0020 * var(--riffle-card-w)), calc(-1.4 * var(--step))) rotate(0deg);
+  }
+  91.64% {
+    transform: translate(calc(0.0020 * var(--riffle-card-w)), calc(-7.4 * var(--step))) rotate(0deg);
+  }
+  100% {
+    transform: translate(calc(0.0020 * var(--riffle-card-w)), calc(-1.4 * var(--step))) rotate(0deg);
+  }
+}
+
+.riffle__card[data-card='2'] {
+  z-index: 3;
+  transform: translate(calc(0.0040 * var(--riffle-card-w)), calc(-2.8 * var(--step)));
+  animation: riffle-k2 var(--duration-riffle) var(--easing-riffle) var(--delay-riffle) both;
+}
+@keyframes riffle-k2 {
+  0% {
+    transform: translate(calc(0.0040 * var(--riffle-card-w)), calc(-2.8 * var(--step))) rotate(0deg);
+  }
+  1.82% {
+    transform: translate(calc(0.0040 * var(--riffle-card-w)), calc(-2.8 * var(--step))) rotate(0deg);
+  }
+  11.64% {
+    transform: translate(calc(-0.5600 * var(--riffle-card-w)), calc(-7.6 * var(--step))) rotate(-7deg);
+  }
+  18.18% {
+    transform: translate(calc(-0.5160 * var(--riffle-card-w)), calc(-17.6 * var(--step))) rotate(-12deg);
+  }
+  22.75% {
+    transform: translate(calc(-0.1600 * var(--riffle-card-w)), calc(-24.8 * var(--step))) rotate(-4deg);
+  }
+  25.29% {
+    transform: translate(calc(0.0040 * var(--riffle-card-w)), calc(-2.8 * var(--step))) rotate(0deg);
+  }
+  45.45% {
+    transform: translate(calc(0.0040 * var(--riffle-card-w)), calc(-2.8 * var(--step))) rotate(0deg);
+  }
+  55.27% {
+    transform: translate(calc(0.5600 * var(--riffle-card-w)), calc(-7.6 * var(--step))) rotate(7deg);
+  }
+  61.82% {
+    transform: translate(calc(0.5160 * var(--riffle-card-w)), calc(-17.6 * var(--step))) rotate(12deg);
+  }
+  66.38% {
+    transform: translate(calc(0.1600 * var(--riffle-card-w)), calc(-24.8 * var(--step))) rotate(4deg);
+  }
+  68.93% {
+    transform: translate(calc(0.0040 * var(--riffle-card-w)), calc(-2.8 * var(--step))) rotate(0deg);
+  }
+  91.64% {
+    transform: translate(calc(0.0040 * var(--riffle-card-w)), calc(-8.8 * var(--step))) rotate(0deg);
+  }
+  100% {
+    transform: translate(calc(0.0040 * var(--riffle-card-w)), calc(-2.8 * var(--step))) rotate(0deg);
+  }
+}
+
+.riffle__card[data-card='3'] {
+  z-index: 4;
+  transform: translate(calc(0.0060 * var(--riffle-card-w)), calc(-4.2 * var(--step)));
+  animation: riffle-k3 var(--duration-riffle) var(--easing-riffle) var(--delay-riffle) both;
+}
+@keyframes riffle-k3 {
+  0% {
+    transform: translate(calc(0.0060 * var(--riffle-card-w)), calc(-4.2 * var(--step))) rotate(0deg);
+  }
+  1.82% {
+    transform: translate(calc(0.0060 * var(--riffle-card-w)), calc(-4.2 * var(--step))) rotate(0deg);
+  }
+  11.64% {
+    transform: translate(calc(0.5600 * var(--riffle-card-w)), calc(-7.6 * var(--step))) rotate(7deg);
+  }
+  18.18% {
+    transform: translate(calc(0.5160 * var(--riffle-card-w)), calc(-17.6 * var(--step))) rotate(12deg);
+  }
+  24.85% {
+    transform: translate(calc(0.1600 * var(--riffle-card-w)), calc(-26.2 * var(--step))) rotate(4deg);
+  }
+  27.39% {
+    transform: translate(calc(0.0060 * var(--riffle-card-w)), calc(-4.2 * var(--step))) rotate(0deg);
+  }
+  45.45% {
+    transform: translate(calc(0.0060 * var(--riffle-card-w)), calc(-4.2 * var(--step))) rotate(0deg);
+  }
+  55.27% {
+    transform: translate(calc(-0.5600 * var(--riffle-card-w)), calc(-7.6 * var(--step))) rotate(-7deg);
+  }
+  61.82% {
+    transform: translate(calc(-0.5160 * var(--riffle-card-w)), calc(-17.6 * var(--step))) rotate(-12deg);
+  }
+  68.48% {
+    transform: translate(calc(-0.1600 * var(--riffle-card-w)), calc(-26.2 * var(--step))) rotate(-4deg);
+  }
+  71.03% {
+    transform: translate(calc(0.0060 * var(--riffle-card-w)), calc(-4.2 * var(--step))) rotate(0deg);
+  }
+  91.64% {
+    transform: translate(calc(0.0060 * var(--riffle-card-w)), calc(-10.2 * var(--step))) rotate(0deg);
+  }
+  100% {
+    transform: translate(calc(0.0060 * var(--riffle-card-w)), calc(-4.2 * var(--step))) rotate(0deg);
+  }
+}
+
+.riffle__card[data-card='4'] {
+  z-index: 5;
+  transform: translate(calc(0.0080 * var(--riffle-card-w)), calc(-5.6 * var(--step)));
+  animation: riffle-k4 var(--duration-riffle) var(--easing-riffle) var(--delay-riffle) both;
+}
+@keyframes riffle-k4 {
+  0% {
+    transform: translate(calc(0.0080 * var(--riffle-card-w)), calc(-5.6 * var(--step))) rotate(0deg);
+  }
+  1.82% {
+    transform: translate(calc(0.0080 * var(--riffle-card-w)), calc(-5.6 * var(--step))) rotate(0deg);
+  }
+  11.64% {
+    transform: translate(calc(-0.5600 * var(--riffle-card-w)), calc(-9.2 * var(--step))) rotate(-7deg);
+  }
+  18.18% {
+    transform: translate(calc(-0.5160 * var(--riffle-card-w)), calc(-19.2 * var(--step))) rotate(-12deg);
+  }
+  26.95% {
+    transform: translate(calc(-0.1600 * var(--riffle-card-w)), calc(-27.6 * var(--step))) rotate(-4deg);
+  }
+  29.49% {
+    transform: translate(calc(0.0080 * var(--riffle-card-w)), calc(-5.6 * var(--step))) rotate(0deg);
+  }
+  45.45% {
+    transform: translate(calc(0.0080 * var(--riffle-card-w)), calc(-5.6 * var(--step))) rotate(0deg);
+  }
+  55.27% {
+    transform: translate(calc(0.5600 * var(--riffle-card-w)), calc(-9.2 * var(--step))) rotate(7deg);
+  }
+  61.82% {
+    transform: translate(calc(0.5160 * var(--riffle-card-w)), calc(-19.2 * var(--step))) rotate(12deg);
+  }
+  70.59% {
+    transform: translate(calc(0.1600 * var(--riffle-card-w)), calc(-27.6 * var(--step))) rotate(4deg);
+  }
+  73.13% {
+    transform: translate(calc(0.0080 * var(--riffle-card-w)), calc(-5.6 * var(--step))) rotate(0deg);
+  }
+  91.64% {
+    transform: translate(calc(0.0080 * var(--riffle-card-w)), calc(-11.6 * var(--step))) rotate(0deg);
+  }
+  100% {
+    transform: translate(calc(0.0080 * var(--riffle-card-w)), calc(-5.6 * var(--step))) rotate(0deg);
+  }
+}
+
+.riffle__card[data-card='5'] {
+  z-index: 6;
+  transform: translate(calc(0.0100 * var(--riffle-card-w)), calc(-7 * var(--step)));
+  animation: riffle-k5 var(--duration-riffle) var(--easing-riffle) var(--delay-riffle) both;
+}
+@keyframes riffle-k5 {
+  0% {
+    transform: translate(calc(0.0100 * var(--riffle-card-w)), calc(-7 * var(--step))) rotate(0deg);
+  }
+  1.82% {
+    transform: translate(calc(0.0100 * var(--riffle-card-w)), calc(-7 * var(--step))) rotate(0deg);
+  }
+  11.64% {
+    transform: translate(calc(0.5600 * var(--riffle-card-w)), calc(-9.2 * var(--step))) rotate(7deg);
+  }
+  18.18% {
+    transform: translate(calc(0.5160 * var(--riffle-card-w)), calc(-19.2 * var(--step))) rotate(12deg);
+  }
+  29.05% {
+    transform: translate(calc(0.1600 * var(--riffle-card-w)), calc(-29 * var(--step))) rotate(4deg);
+  }
+  31.6% {
+    transform: translate(calc(0.0100 * var(--riffle-card-w)), calc(-7 * var(--step))) rotate(0deg);
+  }
+  45.45% {
+    transform: translate(calc(0.0100 * var(--riffle-card-w)), calc(-7 * var(--step))) rotate(0deg);
+  }
+  55.27% {
+    transform: translate(calc(-0.5600 * var(--riffle-card-w)), calc(-9.2 * var(--step))) rotate(-7deg);
+  }
+  61.82% {
+    transform: translate(calc(-0.5160 * var(--riffle-card-w)), calc(-19.2 * var(--step))) rotate(-12deg);
+  }
+  72.69% {
+    transform: translate(calc(-0.1600 * var(--riffle-card-w)), calc(-29 * var(--step))) rotate(-4deg);
+  }
+  75.23% {
+    transform: translate(calc(0.0100 * var(--riffle-card-w)), calc(-7 * var(--step))) rotate(0deg);
+  }
+  91.64% {
+    transform: translate(calc(0.0100 * var(--riffle-card-w)), calc(-13 * var(--step))) rotate(0deg);
+  }
+  100% {
+    transform: translate(calc(0.0100 * var(--riffle-card-w)), calc(-7 * var(--step))) rotate(0deg);
+  }
+}
+
+.riffle__card[data-card='6'] {
+  z-index: 7;
+  transform: translate(calc(0.0120 * var(--riffle-card-w)), calc(-8.4 * var(--step)));
+  animation: riffle-k6 var(--duration-riffle) var(--easing-riffle) var(--delay-riffle) both;
+}
+@keyframes riffle-k6 {
+  0% {
+    transform: translate(calc(0.0120 * var(--riffle-card-w)), calc(-8.4 * var(--step))) rotate(0deg);
+  }
+  1.82% {
+    transform: translate(calc(0.0120 * var(--riffle-card-w)), calc(-8.4 * var(--step))) rotate(0deg);
+  }
+  11.64% {
+    transform: translate(calc(-0.5600 * var(--riffle-card-w)), calc(-10.8 * var(--step))) rotate(-7deg);
+  }
+  18.18% {
+    transform: translate(calc(-0.5160 * var(--riffle-card-w)), calc(-20.8 * var(--step))) rotate(-12deg);
+  }
+  31.15% {
+    transform: translate(calc(-0.1600 * var(--riffle-card-w)), calc(-30.4 * var(--step))) rotate(-4deg);
+  }
+  33.7% {
+    transform: translate(calc(0.0120 * var(--riffle-card-w)), calc(-8.4 * var(--step))) rotate(0deg);
+  }
+  45.45% {
+    transform: translate(calc(0.0120 * var(--riffle-card-w)), calc(-8.4 * var(--step))) rotate(0deg);
+  }
+  55.27% {
+    transform: translate(calc(0.5600 * var(--riffle-card-w)), calc(-10.8 * var(--step))) rotate(7deg);
+  }
+  61.82% {
+    transform: translate(calc(0.5160 * var(--riffle-card-w)), calc(-20.8 * var(--step))) rotate(12deg);
+  }
+  74.79% {
+    transform: translate(calc(0.1600 * var(--riffle-card-w)), calc(-30.4 * var(--step))) rotate(4deg);
+  }
+  77.33% {
+    transform: translate(calc(0.0120 * var(--riffle-card-w)), calc(-8.4 * var(--step))) rotate(0deg);
+  }
+  91.64% {
+    transform: translate(calc(0.0120 * var(--riffle-card-w)), calc(-14.4 * var(--step))) rotate(0deg);
+  }
+  100% {
+    transform: translate(calc(0.0120 * var(--riffle-card-w)), calc(-8.4 * var(--step))) rotate(0deg);
+  }
+}
+
+.riffle__card[data-card='7'] {
+  z-index: 8;
+  transform: translate(calc(0.0140 * var(--riffle-card-w)), calc(-9.8 * var(--step)));
+  animation: riffle-k7 var(--duration-riffle) var(--easing-riffle) var(--delay-riffle) both;
+}
+@keyframes riffle-k7 {
+  0% {
+    transform: translate(calc(0.0140 * var(--riffle-card-w)), calc(-9.8 * var(--step))) rotate(0deg);
+  }
+  1.82% {
+    transform: translate(calc(0.0140 * var(--riffle-card-w)), calc(-9.8 * var(--step))) rotate(0deg);
+  }
+  11.64% {
+    transform: translate(calc(0.5600 * var(--riffle-card-w)), calc(-10.8 * var(--step))) rotate(7deg);
+  }
+  18.18% {
+    transform: translate(calc(0.5160 * var(--riffle-card-w)), calc(-20.8 * var(--step))) rotate(12deg);
+  }
+  33.25% {
+    transform: translate(calc(0.1600 * var(--riffle-card-w)), calc(-31.8 * var(--step))) rotate(4deg);
+  }
+  35.8% {
+    transform: translate(calc(0.0140 * var(--riffle-card-w)), calc(-9.8 * var(--step))) rotate(0deg);
+  }
+  45.45% {
+    transform: translate(calc(0.0140 * var(--riffle-card-w)), calc(-9.8 * var(--step))) rotate(0deg);
+  }
+  55.27% {
+    transform: translate(calc(-0.5600 * var(--riffle-card-w)), calc(-10.8 * var(--step))) rotate(-7deg);
+  }
+  61.82% {
+    transform: translate(calc(-0.5160 * var(--riffle-card-w)), calc(-20.8 * var(--step))) rotate(-12deg);
+  }
+  76.89% {
+    transform: translate(calc(-0.1600 * var(--riffle-card-w)), calc(-31.8 * var(--step))) rotate(-4deg);
+  }
+  79.43% {
+    transform: translate(calc(0.0140 * var(--riffle-card-w)), calc(-9.8 * var(--step))) rotate(0deg);
+  }
+  91.64% {
+    transform: translate(calc(0.0140 * var(--riffle-card-w)), calc(-15.8 * var(--step))) rotate(0deg);
+  }
+  100% {
+    transform: translate(calc(0.0140 * var(--riffle-card-w)), calc(-9.8 * var(--step))) rotate(0deg);
+  }
+}
+
+.riffle__card[data-card='8'] {
+  z-index: 9;
+  transform: translate(calc(0.0160 * var(--riffle-card-w)), calc(-11.2 * var(--step)));
+  animation: riffle-k8 var(--duration-riffle) var(--easing-riffle) var(--delay-riffle) both;
+}
+@keyframes riffle-k8 {
+  0% {
+    transform: translate(calc(0.0160 * var(--riffle-card-w)), calc(-11.2 * var(--step))) rotate(0deg);
+  }
+  1.82% {
+    transform: translate(calc(0.0160 * var(--riffle-card-w)), calc(-11.2 * var(--step))) rotate(0deg);
+  }
+  11.64% {
+    transform: translate(calc(-0.5600 * var(--riffle-card-w)), calc(-12.4 * var(--step))) rotate(-7deg);
+  }
+  18.18% {
+    transform: translate(calc(-0.5160 * var(--riffle-card-w)), calc(-22.4 * var(--step))) rotate(-12deg);
+  }
+  35.35% {
+    transform: translate(calc(-0.1600 * var(--riffle-card-w)), calc(-33.2 * var(--step))) rotate(-4deg);
+  }
+  37.9% {
+    transform: translate(calc(0.0160 * var(--riffle-card-w)), calc(-11.2 * var(--step))) rotate(0deg);
+  }
+  45.45% {
+    transform: translate(calc(0.0160 * var(--riffle-card-w)), calc(-11.2 * var(--step))) rotate(0deg);
+  }
+  55.27% {
+    transform: translate(calc(0.5600 * var(--riffle-card-w)), calc(-12.4 * var(--step))) rotate(7deg);
+  }
+  61.82% {
+    transform: translate(calc(0.5160 * var(--riffle-card-w)), calc(-22.4 * var(--step))) rotate(12deg);
+  }
+  78.99% {
+    transform: translate(calc(0.1600 * var(--riffle-card-w)), calc(-33.2 * var(--step))) rotate(4deg);
+  }
+  81.54% {
+    transform: translate(calc(0.0160 * var(--riffle-card-w)), calc(-11.2 * var(--step))) rotate(0deg);
+  }
+  91.64% {
+    transform: translate(calc(0.0160 * var(--riffle-card-w)), calc(-17.2 * var(--step))) rotate(0deg);
+  }
+  100% {
+    transform: translate(calc(0.0160 * var(--riffle-card-w)), calc(-11.2 * var(--step))) rotate(0deg);
+  }
+}
+
+.riffle__card[data-card='9'] {
+  z-index: 10;
+  transform: translate(calc(0.0180 * var(--riffle-card-w)), calc(-12.6 * var(--step)));
+  animation: riffle-k9 var(--duration-riffle) var(--easing-riffle) var(--delay-riffle) both;
+}
+@keyframes riffle-k9 {
+  0% {
+    transform: translate(calc(0.0180 * var(--riffle-card-w)), calc(-12.6 * var(--step))) rotate(0deg);
+  }
+  1.82% {
+    transform: translate(calc(0.0180 * var(--riffle-card-w)), calc(-12.6 * var(--step))) rotate(0deg);
+  }
+  11.64% {
+    transform: translate(calc(0.5600 * var(--riffle-card-w)), calc(-12.4 * var(--step))) rotate(7deg);
+  }
+  18.18% {
+    transform: translate(calc(0.5160 * var(--riffle-card-w)), calc(-22.4 * var(--step))) rotate(12deg);
+  }
+  37.45% {
+    transform: translate(calc(0.1600 * var(--riffle-card-w)), calc(-34.6 * var(--step))) rotate(4deg);
+  }
+  40% {
+    transform: translate(calc(0.0180 * var(--riffle-card-w)), calc(-12.6 * var(--step))) rotate(0deg);
+  }
+  45.45% {
+    transform: translate(calc(0.0180 * var(--riffle-card-w)), calc(-12.6 * var(--step))) rotate(0deg);
+  }
+  55.27% {
+    transform: translate(calc(-0.5600 * var(--riffle-card-w)), calc(-12.4 * var(--step))) rotate(-7deg);
+  }
+  61.82% {
+    transform: translate(calc(-0.5160 * var(--riffle-card-w)), calc(-22.4 * var(--step))) rotate(-12deg);
+  }
+  81.09% {
+    transform: translate(calc(-0.1600 * var(--riffle-card-w)), calc(-34.6 * var(--step))) rotate(-4deg);
+  }
+  83.64% {
+    transform: translate(calc(0.0180 * var(--riffle-card-w)), calc(-12.6 * var(--step))) rotate(0deg);
+  }
+  91.64% {
+    transform: translate(calc(0.0180 * var(--riffle-card-w)), calc(-18.6 * var(--step))) rotate(0deg);
+  }
+  100% {
+    transform: translate(calc(0.0180 * var(--riffle-card-w)), calc(-12.6 * var(--step))) rotate(0deg);
+  }
+}
+
+/* The top card leaves first, so the deck empties under the deal. The wait is
+   set per screen: it is the moment the card dealt in its place takes off. */
+.riffle__card[data-card='0'] .riffle__take { --take-wait: var(--take-0, 0s); }
+.riffle__card[data-card='1'] .riffle__take { --take-wait: var(--take-1, 0s); }
+.riffle__card[data-card='2'] .riffle__take { --take-wait: var(--take-2, 0s); }
+.riffle__card[data-card='3'] .riffle__take { --take-wait: var(--take-3, 0s); }
+.riffle__card[data-card='4'] .riffle__take { --take-wait: var(--take-4, 0s); }
+.riffle__card[data-card='5'] .riffle__take { --take-wait: var(--take-5, 0s); }
+.riffle__card[data-card='6'] .riffle__take { --take-wait: var(--take-6, 0s); }
+.riffle__card[data-card='7'] .riffle__take { --take-wait: var(--take-7, 0s); }
+.riffle__card[data-card='8'] .riffle__take { --take-wait: var(--take-8, 0s); }
+.riffle__card[data-card='9'] .riffle__take { --take-wait: var(--take-9, 0s); }
+
+/* --- Skip › ---------------------------------------------------------------
+   The host may need the table dealt NOW. The pill rests hidden — a reload,
+   or a browser told to leave motion alone, has nothing to skip — and the
+   keyframes hold it on the felt for the length of the deal. `visibility`,
+   not opacity alone, so a pill nobody can see cannot be clicked either. */
+.riffle-skip {
+  position: absolute;
+  left: 50%;
+  bottom: var(--riffle-skip-bottom);
+  z-index: var(--z-transition);
+  transform: translateX(-50%);
+  height: var(--riffle-skip-height);
+  padding: 0 calc(20 * var(--step));
+  border: var(--border-width) solid var(--felt-chip-edge);
+  border-radius: var(--radius-pill);
+  background: var(--felt-chip-quiet);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-dessert-exit);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink-muted);
+  visibility: hidden;
+  opacity: 0;
+  animation: riffle-skip var(--riffle-skip-life) linear both;
+}
+@keyframes riffle-skip {
+  0%,
+  96% {
+    visibility: visible;
+    opacity: 1;
+  }
+  100% {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+/* --- Dealt already --------------------------------------------------------
+   The host pressed Skip, or arrived here backwards — by Undo or by the step
+   bar — and the table must simply BE dealt. Every one-shot on the screen
+   goes off, and because each of them rests on its finished look, what is
+   left is the finished table. */
+.jester-hand[data-deal='done'] :is(.riffle__card, .riffle__take, .riffle-skip),
+.jester-hand[data-deal='done'] :is(.jester-hand__card, .jester-hand__turn),
+.final-view[data-deal='done'] :is(.riffle__card, .riffle__take, .riffle-skip),
+.final-view[data-deal='done']
+  :is(.final-view__prompt-card, .final-view__prompt-turn, .final-view__pot) {
+  animation: none;
+}

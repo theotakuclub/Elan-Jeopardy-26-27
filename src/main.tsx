@@ -15,6 +15,7 @@ import './theme/base.css';
 import './theme/skin.css';
 import './theme/parts/buttons.css';
 import './theme/parts/dialogs.css';
+import './theme/parts/riffle.css';
 import './theme/screens/board.css';
 import './theme/screens/question.css';
 import './theme/screens/auction.css';

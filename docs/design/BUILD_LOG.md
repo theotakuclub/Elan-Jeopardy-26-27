@@ -1352,3 +1352,58 @@ than the team name (the picture prints the name; the order is lowest count
 first, so the name would hand the room the ranking before a card turns).
 
 **Deferred.** The winner screen's content is item 4; the riffle is item 2.
+
+---
+
+## 2026-12-26 — Dessert fix 2: a real riffle before every deal
+
+**What changed.** One reusable deck, `<RiffleDeck>` + `src/theme/parts/riffle.css`,
+shuffled with the design's own two-pass riffle and then dealt from, on both the
+clue and the jester's table.
+
+- `src/theme/parts/riffle.css` is **generated** by `design/tools/gen_riffle_css.py`
+  straight from `Dessert-Jester.dc.html`'s `riffle()` stops, so the ten
+  `@keyframes riffle-k0…k9` are the design's timings, not a re-reading of them:
+  cut (card *k* goes left when *k* + pass is even, halves to ±56% of the card
+  width at ±7°), bend (±12° and a lift), riffle (cards drop back centre one at a
+  time bottom-up, alternating sides, over ~0.5 s, landing interleaved), twice,
+  then a 6 px tap. 2.75 s from `--delay-riffle` 0.3 s. `z-index` is fixed at
+  *k* + 1 and each card sits x +0.5 px, y −1.4 px off the one below.
+- `src/components/RiffleDeck.tsx` is an `<li>`, because both lists it joins are
+  `<ol>`s, and carries `data-size` (`full` on the hand, `half` on the clue).
+  The hosting screen sets `--riffle-card-w/-h` and `--take-0…--take-9`.
+- **Clue**: deals A, C, B off the half-size deck that stands where B will land;
+  each card turns face up after it lands; the pot drops in after B. The prompt
+  card is now a bare slot — the stock, the letter, the pip, the label, the text
+  and the upside-down corner all moved onto `.final-view__prompt-face[data-face='front']`,
+  inside the turning wrapper, which is the same fix item 3 wants on the reveal.
+- **Jester's hand**: deals 1 2 4 5 6 7 9 10 then 3 and 8 off the full-size deck
+  in the middle of the grid, then turns all ten in list order. The deal order is
+  a `--deal-wait` per `data-seat` — **nothing in state is shuffled**, so Undo and
+  a replay deal the same way every time. The old `.jester-hand__deck` is gone.
+- Every card now **rests** at `transform: none` in its own seat and the deck's
+  backs rest invisible, so row 2 is no longer left skewed and reduced motion
+  lands on a squared, face-up table.
+- `App.tsx` holds one piece of UI state, `dealAnimate`: a forward move
+  (`CLOSE_OFFER`, `SHOW_JESTER_HAND`) arms it, a backward one (the step bar,
+  Undo) disarms it. The view then carries `data-deal="running"` or `"done"`, and
+  `done` switches every one-shot on the screen off. `.riffle-skip` sets it too.
+
+**Tests** 353 passed, 17 files (unchanged — this commit is theme and structure).
+**Build** green, `index-DgjN5c7Q.css 374.28 kB`, `index-CwFyPKqC.js 373.91 kB`.
+`npx tsc -b --force` clean. No inline styles and no raw colours in `src/components/`.
+
+**Screens.** `Dessert-Clue.jpg` and `Dessert-Jester.jpg` shot at 1920×1080 after
+the whole deal and compared with the pictures: both rest dealt, square and face
+up, nothing scrolls. The shuffle itself was pinned at 300 / 750 / 1100 / 1400 /
+2000 / 3000 ms with `document.getAnimations()` and checked against
+`Dessert-Riffle--steps.jpg` — 750 ms the two halves cut apart at ±7°, 1400 ms
+the deck squared between passes, 2000 ms the mirrored second cut.
+A scripted check drove all four ways in: **running** (riffle playing, deck backs
+up, Skip showing, pot still hidden), **Skip**, **arriving backwards** and
+**`prefers-reduced-motion`** — the last three all land with every card and every
+turn at identity, the deck empty and the pot at full opacity.
+
+**Deferred.** The reveal's pips are item 3, the Gala winner item 4, Undo item 5.
+The placeholder prompts and jester names are longer than the real ones, so the
+text overruns the card on both screens — that is the parked content, not layout.

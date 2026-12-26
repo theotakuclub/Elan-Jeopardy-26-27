@@ -232,16 +232,45 @@
   /* --- Motion. One-shots only; each rests on its finished look. ---------- */
   --duration-deal: 1.05s;
   --duration-turn: 1.9s;
-  --duration-deal-step: 0.14s;
-  /* The jester's hand turns after it is dealt: how long one card takes to
-     come over, and how long it waits in the seat before it does. */
+  /* How long one card of the jester's hand takes to come over. When it does
+     is --delay-hand-turn, below. */
   --duration-hand-turn: 0.55s;
-  --duration-hand-pause: 0.9s;
-  /* The deck stays on the table for the length of the deal, then goes. */
-  --duration-hand-deck: 2.4s;
-  --hand-deck-width: calc(132 * var(--step));
-  --hand-deck-height: calc(92 * var(--step));
-  --hand-deck-bottom: calc(126 * var(--step));
+  /* --- The riffle, and the deal it feeds -------------------------------
+     Every figure here is the design's own (Dessert-Jester.dc.html and
+     Dessert-Clue.dc.html). The shuffle starts at 0.3s and runs 2.75s; the
+     first card is dealt as it finishes, and the deck's top card goes with
+     it, so the stack empties under the hand. */
+  --duration-riffle: 2.75s;
+  --delay-riffle: 0.3s;
+  --duration-riffle-take: 0.12s;
+  --easing-riffle: cubic-bezier(0.4, 0, 0.3, 1);
+
+  /* The jester's hand: ten cards, 0.45s apart, then turned in list order. */
+  --delay-deal-hand: 3.25s;
+  --duration-deal-hand-step: 0.45s;
+  --duration-hand-fly: 0.8s;
+  --delay-hand-turn: 8.6s;
+  --duration-hand-turn-step: 0.55s;
+  --hand-deal-reach: calc(276 * var(--step));
+  --hand-deal-lift: calc(96 * var(--step));
+
+  /* The clue: three prompts off a half-size deck — A, then C, then B over
+     the deck itself — each turning face up three quarters of a second after
+     it lands. */
+  --delay-deal-clue: 3.2s;
+  --duration-deal-clue-step: 0.45s;
+  --duration-clue-deal: 0.9s;
+  --delay-clue-turn: 0.75s;
+  --duration-clue-turn: 0.8s;
+  --clue-deal-reach: calc(449 * var(--step));
+  --delay-clue-deck-spent: 4.7s;
+
+  /* How long Skip › stays on the felt: the whole deal, and no longer. */
+  --duration-skip-hand: 14.2s;
+  --duration-skip-clue: 5.9s;
+  --riffle-skip-height: calc(38 * var(--step));
+  --riffle-skip-bottom: calc(8 * var(--step));
+
   --duration-thanks: 9s;
   --easing-deal: cubic-bezier(0.2, 0.75, 0.25, 1);
   --easing-turn: cubic-bezier(0.45, 0, 0.2, 1);

@@ -344,7 +344,7 @@
 .jester-hand__face[data-face='front'],
 .dessert-winner__card,
 .dessert-results__face[data-face='front'],
-.final-view__prompt-card {
+.final-view__prompt-face[data-face='front'] {
   position: relative;
   box-sizing: border-box;
   display: flex;
@@ -744,20 +744,61 @@
   perspective: var(--thanks-perspective);
 }
 .final-view__prompt-card {
-  align-items: center;
-  justify-content: flex-start;
+  /* The li only places the card and gives it depth; the stock, the two faces
+     and everything printed on them live inside .final-view__prompt-face. */
+  display: block;
+  position: relative;
   width: var(--dessert-prompt-width);
   height: var(--dessert-prompt-height);
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  perspective: var(--thanks-perspective);
+}
+.final-view__prompt-turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(0);
+}
+.final-view__prompt-face {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.final-view__prompt-face[data-face='front'] {
+  align-items: center;
+  justify-content: flex-start;
   padding: calc(26 * var(--step)) calc(24 * var(--step));
   text-align: center;
 }
+/* The back is the deck's own back, so the three cards and the deck they came
+   off are visibly the same pack. */
+.final-view__prompt-face[data-face='back'] {
+  padding: calc(12 * var(--step));
+  border-radius: var(--dessert-card-radius);
+  background: var(--card-back-mount);
+  box-shadow: var(--card-shadow);
+  transform: rotateY(180deg);
+}
+.final-view__prompt-face[data-face='back']::before {
+  content: '';
+  position: absolute;
+  inset: calc(12 * var(--step));
+  border-radius: calc(10 * var(--step));
+  border: calc(2 * var(--step)) solid var(--felt-frame-gold);
+  background: var(--card-back);
+}
 
-/* --- The prompts are DEALT, not placed ------------------------------------
-   Dessert-Clue--frames.jpg opens on an empty table, then shows cards leaving
-   a deck at its centre and landing in their seats left to right. Each card
-   therefore starts from the middle of the row and travels OUT to its own
-   place: seat one comes from the right of where it ends up, seat three from
-   the left, and the middle seat drops almost straight down.
+/* --- The prompts are DEALT off the shuffled deck -------------------------
+   Dessert-Clue--frames.jpg opens on a deck in the middle of the table, where
+   card B will land. A goes out first, then C, then B over the deck itself;
+   each turns face up three quarters of a second after it lands, and the pot
+   drops in once B is down. The deck is half a card wide, so a dealt card
+   starts at half size and grows into its place.
 
    `backwards` is what makes it read as a deal rather than a flicker: without
    it the later cards sit finished in their seats for the length of their
@@ -765,16 +806,16 @@
    look, and `prefers-reduced-motion` switches the animation off entirely
    (base.css), which lands the dealt table at once. */
 .final-view__prompt-card {
-  animation: dessert-deal-prompt var(--duration-deal) var(--easing-deal) backwards;
+  animation: dessert-deal-prompt var(--duration-clue-deal) var(--easing-deal) backwards;
   animation-delay: var(--deal-wait, 0s);
 }
 @keyframes dessert-deal-prompt {
   0% {
-    transform: translate(var(--deal-from-x, 0), calc(-200 * var(--step)))
-      rotate(var(--deal-from-turn, 0deg)) scale(0.6);
+    transform: translate(var(--deal-from-x, 0), 0) rotate(var(--deal-from-turn, 0deg))
+      scale(0.5);
     opacity: 0;
   }
-  14% {
+  4% {
     opacity: 1;
   }
   100% {
@@ -782,34 +823,79 @@
     opacity: 1;
   }
 }
+.final-view__prompt-turn {
+  animation: dessert-prompt-turn var(--duration-clue-turn) var(--easing-turn) backwards;
+  animation-delay: calc(var(--deal-wait, 0s) + var(--delay-clue-turn));
+}
+@keyframes dessert-prompt-turn {
+  0% {
+    transform: rotateY(180deg);
+  }
+  100% {
+    transform: rotateY(0);
+  }
+}
 /* The offsets are written per seat rather than computed, because the row is
    three cards wide by the data's own shape and a formula would be harder to
-   read than the three numbers it produces. */
+   read than the three numbers it produces. A fourth or fifth prompt, which
+   the data allows, deals from the deck without travelling. */
 .final-view__prompt-card[data-seat='1'] {
-  --deal-from-x: calc(330 * var(--step));
-  --deal-from-turn: -24deg;
-  --deal-wait: 0s;
+  --deal-from-x: var(--clue-deal-reach);
+  --deal-from-turn: -14deg;
+  --deal-wait: var(--delay-deal-clue);
 }
 .final-view__prompt-card[data-seat='2'] {
   --deal-from-x: 0;
-  --deal-from-turn: 16deg;
-  --deal-wait: calc(2 * var(--duration-deal-step));
+  --deal-from-turn: 6deg;
+  --deal-wait: calc(var(--delay-deal-clue) + 2 * var(--duration-deal-clue-step));
 }
 .final-view__prompt-card[data-seat='3'] {
-  --deal-from-x: calc(-330 * var(--step));
-  --deal-from-turn: -12deg;
-  --deal-wait: calc(4 * var(--duration-deal-step));
+  --deal-from-x: calc(-1 * var(--clue-deal-reach));
+  --deal-from-turn: 14deg;
+  --deal-wait: calc(var(--delay-deal-clue) + 1 * var(--duration-deal-clue-step));
 }
 .final-view__prompt-card[data-seat='4'] {
-  --deal-from-x: calc(-520 * var(--step));
+  --deal-from-x: calc(-2 * var(--clue-deal-reach));
   --deal-from-turn: 20deg;
-  --deal-wait: calc(6 * var(--duration-deal-step));
+  --deal-wait: calc(var(--delay-deal-clue) + 3 * var(--duration-deal-clue-step));
 }
+.final-view__prompt-card[data-seat='5'] {
+  --deal-from-x: calc(2 * var(--clue-deal-reach));
+  --deal-from-turn: -20deg;
+  --deal-wait: calc(var(--delay-deal-clue) + 4 * var(--duration-deal-clue-step));
+}
+
+/* --- The deck the three prompts come off ------------------------------- */
+.final-view[data-stage='clue'] .riffle-skip {
+  --riffle-skip-life: var(--duration-skip-clue);
+}
+.final-view__prompts {
+  position: relative;
+}
+.final-view__prompts .riffle {
+  --riffle-card-w: calc(var(--dessert-prompt-width) / 2);
+  --riffle-card-h: calc(var(--dessert-prompt-height) / 2);
+  /* The top two cards go with A and C; the rest of the stack goes as B
+     lands on top of where it stood. */
+  --take-9: var(--delay-deal-clue);
+  --take-8: calc(var(--delay-deal-clue) + var(--duration-deal-clue-step));
+  --take-7: var(--delay-clue-deck-spent);
+  --take-6: var(--delay-clue-deck-spent);
+  --take-5: var(--delay-clue-deck-spent);
+  --take-4: var(--delay-clue-deck-spent);
+  --take-3: var(--delay-clue-deck-spent);
+  --take-2: var(--delay-clue-deck-spent);
+  --take-1: var(--delay-clue-deck-spent);
+  --take-0: var(--delay-clue-deck-spent);
+}
+
 /* The pot waits for the last card, then settles with it: in the strip it is
    not on the table until the hand is dealt. */
 .final-view__table .final-view__pot {
   animation: dessert-pot-settle var(--duration-deal) var(--easing-deal) backwards;
-  animation-delay: calc(5 * var(--duration-deal-step));
+  animation-delay: calc(
+    var(--delay-deal-clue) + 2 * var(--duration-deal-clue-step) + var(--duration-clue-deal)
+  );
 }
 @keyframes dessert-pot-settle {
   0% {
@@ -863,8 +949,10 @@
   line-height: 1.2;
   color: var(--card-ink);
 }
-/* The upside-down letter in the far corner, as a real card prints it. */
-.final-view__prompt-card::after {
+/* The upside-down letter in the far corner, as a real card prints it. It is
+   drawn on the FACE, not on the card's slot, so it turns with the card
+   instead of hanging in the air over it. */
+.final-view__prompt-face[data-face='front']::after {
   content: attr(data-card) '\A' var(--seat-suit);
   position: absolute;
   right: calc(22 * var(--step));
@@ -1013,6 +1101,9 @@
    ========================================================================== */
 
 .jester-hand__cards {
+  /* The deck is lifted out of the grid and onto its middle, so the grid is
+     the box it is placed against. */
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -1029,36 +1120,38 @@
   perspective: var(--thanks-perspective);
 }
 /*
- * The hand is dealt the way Dessert-Jester--frames.jpg draws it: out of the
- * deck at the foot of the table, FACE DOWN into every seat, and only then
- * turned over one at a time. Two animations, so two elements — the li
- * travels, the span inside it rotates, because one element cannot run two
- * animations on the same transform.
+ * The hand is dealt the way Dessert-Jester.dc.html deals it: off the deck in
+ * the middle of the grid, FACE DOWN into every seat — the two outer columns
+ * first, the middle column last, over the emptying deck — and only then
+ * turned over one at a time in list order. Two animations, so two elements:
+ * the li travels, the span inside it rotates, because one element cannot run
+ * two animations on the same transform.
  *
  * Both are `backwards`. Without it a card sits finished in its seat for the
  * length of its delay and then snaps back to the deck, which is what made
  * the deal read as a stutter rather than a shuffle. The card still RESTS on
- * its finished look — dealt, face up — so a reload or a browser told to
- * leave motion alone lands on the opened hand.
+ * its finished look — dealt, face up, no transform left on it — so a reload
+ * or a browser told to leave motion alone lands on the opened hand.
  */
 .jester-hand__card {
   position: relative;
   justify-content: center;
   transform-style: preserve-3d;
-  animation: dessert-deal var(--duration-deal) var(--easing-deal) backwards;
+  animation: dessert-deal var(--duration-hand-fly) var(--easing-deal) backwards;
   animation-delay: var(--deal-wait, 0s);
 }
 @keyframes dessert-deal {
   0% {
-    /* Up out of the deck, which sits below the grid. */
-    transform: translate(0, calc(330 * var(--step))) rotate(-14deg) scale(0.62);
+    /* On top of the deck, wherever the deck is from here. */
+    transform: translate(var(--deal-from-x, 0), var(--deal-from-y, calc(330 * var(--step))))
+      rotate(var(--deal-from-turn, -14deg));
     opacity: 0;
   }
-  12% {
+  4% {
     opacity: 1;
   }
   100% {
-    transform: translate(0, 0) rotate(0) scale(1);
+    transform: translate(0, 0) rotate(0);
     opacity: 1;
   }
 }
@@ -1068,18 +1161,19 @@
   transform-style: preserve-3d;
   transform: rotateY(0);
   animation: dessert-hand-turn var(--duration-hand-turn) var(--easing-turn) backwards;
-  /* Each card turns once it has landed, in the order it was dealt — the
-     strip shows the first row face up while the last is still arriving. */
-  animation-delay: calc(
-    var(--deal-wait, 0s) + var(--duration-deal) + var(--duration-hand-pause)
-  );
+  /* Every card is down before the first one turns, and then they go over in
+     the order they are read out, not the order they were dealt. */
+  animation-delay: var(--turn-wait, 0s);
 }
 @keyframes dessert-hand-turn {
   0% {
-    transform: rotateY(180deg);
+    transform: rotateY(180deg) scale(1);
+  }
+  50% {
+    transform: rotateY(90deg) scale(1.1);
   }
   100% {
-    transform: rotateY(0);
+    transform: rotateY(0) scale(1);
   }
 }
 .jester-hand__face {
@@ -1116,71 +1210,180 @@
   background: var(--card-back);
 }
 
-/* The deck the hand comes out of: one face-down card at the foot of the
-   table, which goes once the last card has left it. */
-/* The deck is placed against the hand, so the hand is the frame it sits in. */
-.jester-hand {
-  position: relative;
+/* --- The deck the hand comes off -------------------------------------- */
+.jester-hand .riffle-skip {
+  --riffle-skip-life: var(--duration-skip-hand);
 }
-.jester-hand__deck {
-  position: absolute;
-  left: 50%;
-  bottom: var(--hand-deck-bottom);
-  width: var(--hand-deck-width);
-  height: var(--hand-deck-height);
-  margin-inline-start: calc(var(--hand-deck-width) / -2);
-  padding: calc(10 * var(--step));
-  border-radius: var(--dessert-card-radius);
-  background: var(--card-back-mount);
-  box-shadow: var(--card-shadow);
-  /* Spent is the RESTING state, and the keyframes hold the deck on the
-     table. A browser told to leave motion alone therefore lands on a table
-     with the hand dealt and no deck left on it — which is the truth of the
-     screen. `forwards` would say the same thing, but only for a browser
-     that runs the animation at all. */
-  opacity: 0;
-  transform: scale(0.8);
-  animation: dessert-deck-spend var(--duration-hand-deck) var(--easing-deal);
+.jester-hand__cards .riffle {
+  --riffle-card-w: var(--dessert-hand-width);
+  --riffle-card-h: var(--dessert-hand-height);
+  /* The top card leaves with the first card dealt, and so on down, so the
+     deck is gone exactly as the tenth card lands. */
+  --take-0: calc(
+    var(--delay-deal-hand) + 9 * var(--duration-deal-hand-step)
+  );
+  --take-1: calc(
+    var(--delay-deal-hand) + 8 * var(--duration-deal-hand-step)
+  );
+  --take-2: calc(
+    var(--delay-deal-hand) + 7 * var(--duration-deal-hand-step)
+  );
+  --take-3: calc(
+    var(--delay-deal-hand) + 6 * var(--duration-deal-hand-step)
+  );
+  --take-4: calc(
+    var(--delay-deal-hand) + 5 * var(--duration-deal-hand-step)
+  );
+  --take-5: calc(
+    var(--delay-deal-hand) + 4 * var(--duration-deal-hand-step)
+  );
+  --take-6: calc(
+    var(--delay-deal-hand) + 3 * var(--duration-deal-hand-step)
+  );
+  --take-7: calc(
+    var(--delay-deal-hand) + 2 * var(--duration-deal-hand-step)
+  );
+  --take-8: calc(
+    var(--delay-deal-hand) + 1 * var(--duration-deal-hand-step)
+  );
+  --take-9: calc(
+    var(--delay-deal-hand) + 0 * var(--duration-deal-hand-step)
+  );
 }
-.jester-hand__deck::before {
-  content: '';
-  position: absolute;
-  inset: calc(10 * var(--step));
-  border-radius: calc(8 * var(--step));
-  border: calc(2 * var(--step)) solid var(--felt-frame-gold);
-  background: var(--card-back);
+
+/* The order the cards go out in, and where each one starts: on the deck, in
+   the middle of the grid. A seat two columns out from the middle starts two
+   column-widths away, and the top row starts a row below itself. Written out
+   per seat rather than computed, because a formula in calc() hides what the
+   ten numbers are.
+
+   These are the ten-card hand the data gives. A longer or shorter list keeps
+   the plain left-to-right deal below and comes up out of the deck without
+   travelling sideways. */
+.jester-hand__cards[data-count='10'] .jester-hand__card[data-seat='1'] {
+  --deal-wait: calc(
+    var(--delay-deal-hand) + 0 * var(--duration-deal-hand-step)
+  );
+  --deal-from-x: calc(2 * var(--hand-deal-reach));
+  --deal-from-y: var(--hand-deal-lift);
+  --deal-from-turn: 4deg;
 }
-@keyframes dessert-deck-spend {
-  0%,
-  78% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(0.8);
-    opacity: 0;
-  }
+.jester-hand__cards[data-count='10'] .jester-hand__card[data-seat='2'] {
+  --deal-wait: calc(
+    var(--delay-deal-hand) + 1 * var(--duration-deal-hand-step)
+  );
+  --deal-from-x: calc(1 * var(--hand-deal-reach));
+  --deal-from-y: var(--hand-deal-lift);
+  --deal-from-turn: -9deg;
 }
-.jester-hand__card:nth-child(1) { --deal-wait: calc(0 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(2) { --deal-wait: calc(1 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(3) { --deal-wait: calc(2 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(4) { --deal-wait: calc(3 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(5) { --deal-wait: calc(4 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(6) { --deal-wait: calc(5 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(7) { --deal-wait: calc(6 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(8) { --deal-wait: calc(7 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(9) { --deal-wait: calc(8 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(10) { --deal-wait: calc(9 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(11) { --deal-wait: calc(10 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(12) { --deal-wait: calc(11 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(13) { --deal-wait: calc(12 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(14) { --deal-wait: calc(13 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(15) { --deal-wait: calc(14 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(16) { --deal-wait: calc(15 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(17) { --deal-wait: calc(16 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(18) { --deal-wait: calc(17 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(19) { --deal-wait: calc(18 * var(--duration-deal-step)); }
-.jester-hand__card:nth-child(20) { --deal-wait: calc(19 * var(--duration-deal-step)); }
+.jester-hand__cards[data-count='10'] .jester-hand__card[data-seat='3'] {
+  --deal-wait: calc(
+    var(--delay-deal-hand) + 8 * var(--duration-deal-hand-step)
+  );
+  --deal-from-x: 0;
+  --deal-from-y: var(--hand-deal-lift);
+  --deal-from-turn: 6deg;
+}
+.jester-hand__cards[data-count='10'] .jester-hand__card[data-seat='4'] {
+  --deal-wait: calc(
+    var(--delay-deal-hand) + 2 * var(--duration-deal-hand-step)
+  );
+  --deal-from-x: calc(-1 * var(--hand-deal-reach));
+  --deal-from-y: var(--hand-deal-lift);
+  --deal-from-turn: -11deg;
+}
+.jester-hand__cards[data-count='10'] .jester-hand__card[data-seat='5'] {
+  --deal-wait: calc(
+    var(--delay-deal-hand) + 3 * var(--duration-deal-hand-step)
+  );
+  --deal-from-x: calc(-2 * var(--hand-deal-reach));
+  --deal-from-y: var(--hand-deal-lift);
+  --deal-from-turn: 8deg;
+}
+.jester-hand__cards[data-count='10'] .jester-hand__card[data-seat='6'] {
+  --deal-wait: calc(
+    var(--delay-deal-hand) + 4 * var(--duration-deal-hand-step)
+  );
+  --deal-from-x: calc(2 * var(--hand-deal-reach));
+  --deal-from-y: calc(-1 * var(--hand-deal-lift));
+  --deal-from-turn: -5deg;
+}
+.jester-hand__cards[data-count='10'] .jester-hand__card[data-seat='7'] {
+  --deal-wait: calc(
+    var(--delay-deal-hand) + 5 * var(--duration-deal-hand-step)
+  );
+  --deal-from-x: calc(1 * var(--hand-deal-reach));
+  --deal-from-y: calc(-1 * var(--hand-deal-lift));
+  --deal-from-turn: 10deg;
+}
+.jester-hand__cards[data-count='10'] .jester-hand__card[data-seat='8'] {
+  --deal-wait: calc(
+    var(--delay-deal-hand) + 9 * var(--duration-deal-hand-step)
+  );
+  --deal-from-x: 0;
+  --deal-from-y: calc(-1 * var(--hand-deal-lift));
+  --deal-from-turn: -7deg;
+}
+.jester-hand__cards[data-count='10'] .jester-hand__card[data-seat='9'] {
+  --deal-wait: calc(
+    var(--delay-deal-hand) + 6 * var(--duration-deal-hand-step)
+  );
+  --deal-from-x: calc(-1 * var(--hand-deal-reach));
+  --deal-from-y: calc(-1 * var(--hand-deal-lift));
+  --deal-from-turn: 4deg;
+}
+.jester-hand__cards[data-count='10'] .jester-hand__card[data-seat='10'] {
+  --deal-wait: calc(
+    var(--delay-deal-hand) + 7 * var(--duration-deal-hand-step)
+  );
+  --deal-from-x: calc(-2 * var(--hand-deal-reach));
+  --deal-from-y: calc(-1 * var(--hand-deal-lift));
+  --deal-from-turn: -9deg;
+}
+
+/* The plain deal, and the order the cards turn over in: both by seat, so the
+   deck sitting in the same list does not shift them. */
+.jester-hand__card[data-seat='1'] { --deal-wait: calc(var(--delay-deal-hand) + 0 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='2'] { --deal-wait: calc(var(--delay-deal-hand) + 1 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='3'] { --deal-wait: calc(var(--delay-deal-hand) + 2 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='4'] { --deal-wait: calc(var(--delay-deal-hand) + 3 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='5'] { --deal-wait: calc(var(--delay-deal-hand) + 4 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='6'] { --deal-wait: calc(var(--delay-deal-hand) + 5 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='7'] { --deal-wait: calc(var(--delay-deal-hand) + 6 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='8'] { --deal-wait: calc(var(--delay-deal-hand) + 7 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='9'] { --deal-wait: calc(var(--delay-deal-hand) + 8 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='10'] { --deal-wait: calc(var(--delay-deal-hand) + 9 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='11'] { --deal-wait: calc(var(--delay-deal-hand) + 10 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='12'] { --deal-wait: calc(var(--delay-deal-hand) + 11 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='13'] { --deal-wait: calc(var(--delay-deal-hand) + 12 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='14'] { --deal-wait: calc(var(--delay-deal-hand) + 13 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='15'] { --deal-wait: calc(var(--delay-deal-hand) + 14 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='16'] { --deal-wait: calc(var(--delay-deal-hand) + 15 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='17'] { --deal-wait: calc(var(--delay-deal-hand) + 16 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='18'] { --deal-wait: calc(var(--delay-deal-hand) + 17 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='19'] { --deal-wait: calc(var(--delay-deal-hand) + 18 * var(--duration-deal-hand-step)); }
+.jester-hand__card[data-seat='20'] { --deal-wait: calc(var(--delay-deal-hand) + 19 * var(--duration-deal-hand-step)); }
+
+.jester-hand__card[data-seat='1'] { --turn-wait: calc(var(--delay-hand-turn) + 0 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='2'] { --turn-wait: calc(var(--delay-hand-turn) + 1 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='3'] { --turn-wait: calc(var(--delay-hand-turn) + 2 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='4'] { --turn-wait: calc(var(--delay-hand-turn) + 3 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='5'] { --turn-wait: calc(var(--delay-hand-turn) + 4 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='6'] { --turn-wait: calc(var(--delay-hand-turn) + 5 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='7'] { --turn-wait: calc(var(--delay-hand-turn) + 6 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='8'] { --turn-wait: calc(var(--delay-hand-turn) + 7 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='9'] { --turn-wait: calc(var(--delay-hand-turn) + 8 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='10'] { --turn-wait: calc(var(--delay-hand-turn) + 9 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='11'] { --turn-wait: calc(var(--delay-hand-turn) + 10 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='12'] { --turn-wait: calc(var(--delay-hand-turn) + 11 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='13'] { --turn-wait: calc(var(--delay-hand-turn) + 12 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='14'] { --turn-wait: calc(var(--delay-hand-turn) + 13 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='15'] { --turn-wait: calc(var(--delay-hand-turn) + 14 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='16'] { --turn-wait: calc(var(--delay-hand-turn) + 15 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='17'] { --turn-wait: calc(var(--delay-hand-turn) + 16 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='18'] { --turn-wait: calc(var(--delay-hand-turn) + 17 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='19'] { --turn-wait: calc(var(--delay-hand-turn) + 18 * var(--duration-hand-turn-step)); }
+.jester-hand__card[data-seat='20'] { --turn-wait: calc(var(--delay-hand-turn) + 19 * var(--duration-hand-turn-step)); }
 
 /* A longer list is dealt smaller rather than off the table. */
 .jester-hand__cards[data-count='11'],
