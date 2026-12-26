@@ -127,7 +127,14 @@ export function DessertResults({
                 </span>
                 <span className="dessert-results__face" data-face="front" aria-hidden={!faceUp}>
                   <span className="dessert-results__name">{faceUp ? team?.name : '—'}</span>
-                  <span className="dessert-results__count">
+                  {/* How many digits the figure has, so the theme can keep
+                      "anime" inside the card: at 76px a three-digit count
+                      pushes the unit off the right edge. Capped at 4 so the
+                      theme needs only four rules. */}
+                  <span
+                    className="dessert-results__count"
+                    data-digits={faceUp ? Math.min(String(counts[teamId] ?? 0).length, 4) : 1}
+                  >
                     <span className="dessert-results__count-value">
                       {faceUp ? counts[teamId] : '?'}
                     </span>

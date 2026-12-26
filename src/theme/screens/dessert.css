@@ -1215,6 +1215,22 @@
   display: flex;
   align-items: baseline;
   gap: calc(10 * var(--step));
+  /* The unit is the thing that gets pushed out, so it is the thing pinned:
+     it never shrinks, and the figure gives way first. */
+  max-width: 100%;
+  min-width: 0;
+}
+/* The figure is set for one digit. Each extra digit steps it down, so a
+   count of 134 reads as big as the card allows and "anime" still sits
+   beside it. Four digits is the floor — nobody counts that many. */
+.dessert-results__count[data-digits='2'] {
+  --font-size-dessert-count: calc(62 * var(--step));
+}
+.dessert-results__count[data-digits='3'] {
+  --font-size-dessert-count: calc(48 * var(--step));
+}
+.dessert-results__count[data-digits='4'] {
+  --font-size-dessert-count: calc(38 * var(--step));
 }
 .dessert-results__count-value {
   font-family: var(--font-display);
@@ -1224,6 +1240,7 @@
   color: var(--card-ink);
 }
 .dessert-results__count-unit {
+  flex: 0 0 auto;
   font-size: var(--font-size-dessert-count-unit);
   font-weight: var(--font-weight-bold);
   color: var(--card-ink-quiet);

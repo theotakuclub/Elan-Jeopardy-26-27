@@ -498,6 +498,7 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-image-count` **(M4)** | `.question-view` | a number | How many pictures the clue carries. A matching question with seven of them is laid out differently from one with a single picture. |
 | `data-answer` **(M4)** | `.question-view` | `text`, `pairs`, `image`, or absent | What shape the revealed answer takes. |
 | `data-saturn` **(M4)** | `.signing` | `"true"` or absent | Saturn is bound to this question, so the banner and the "Saturn unleashed" button are in play. |
+| `data-digits` **(M9)** | `.dessert-results__count` | `1`–`4` | How many digits the revealed count has, capped at 4. The theme steps `--font-size-dessert-count` down with it (76 → 62 → 48 → 38) so "anime" stays inside the card; at the full 76px a three-digit count pushed it off the right edge. |
 | `data-saturn-feeds` **(M4)** | `.signing__team` | `"true"` or absent | This is the team Saturn feeds. |
 | `data-locked` **(M4)** | `.signing__team` | `"true"` or absent | Out of contracts: nothing left to sell. |
 | `data-state` **(M4)** | `.signing__seal` | `left`, `staked`, `burned` | One contract scroll: still held, staked on this question, or spent on an earlier one. |

@@ -1115,3 +1115,17 @@ screen draws it. **352 tests**, `tsc -b --force` and `vite build` green.
 
 Deferred: nothing. The numbers on `Midnight-Award-Saturn.jpg` are the design's
 own worked example, not board data, so they are not chased.
+
+## 2026-12-26 — "anime" stays on the card
+
+The revealed count is set at 76px beside an 18px "anime". One digit fits; a
+three-digit count (134) pushed the unit clean off the card's right edge, and
+two digits sat on the line.
+
+`.dessert-results__count` now carries `data-digits` (1–4, capped), and the
+theme steps the figure down with it — 76, 62, 48, 38 — while the unit is
+pinned `flex: 0 0 auto` so it is the figure that gives way, never the word.
+Component decides nothing visual: it counts characters, the theme picks the
+size. Checked on the Reveal with counts 3, 7, 9, 12, 16, 25, 48 and 134 at
+1920×1080 and 1366×768 — every card holds its own. 352 tests, `tsc -b --force`
+and `vite build` green.
