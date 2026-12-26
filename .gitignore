@@ -6,3 +6,7 @@ dist/
 *.tsbuildinfo
 gala-design-kit.zip
 gala-design-kit.zip:Zone.Identifier
+
+# Screenshot harness: a throwaway copy of index.html that drives the app into a
+# given screen from the URL. Local only, never part of the build.
+__o4.html
