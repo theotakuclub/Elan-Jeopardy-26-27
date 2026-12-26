@@ -29,7 +29,10 @@ interface DessertResultsProps {
   folded: readonly string[];
   /** Team ids, lowest count first. */
   order: readonly string[];
+  /** Every team on the top count: who took the pot. */
   winners: readonly string[];
+  /** Every team on the highest final score: who wins the Gala. */
+  galaWinners: readonly string[];
   /** How many of the order have been shown. */
   revealed: number;
   /** What the settlement paid, once applied. */
@@ -48,6 +51,7 @@ export function DessertResults({
   folded,
   order,
   winners,
+  galaWinners,
   revealed,
   awards,
   pot,
@@ -74,7 +78,8 @@ export function DessertResults({
         bets={bets}
         counts={counts}
         folded={folded}
-        winners={winners}
+        potWinners={winners}
+        galaWinners={galaWinners}
         awards={awards}
         onBack={() => setPayout(false)}
         onEndGala={onEndGala}

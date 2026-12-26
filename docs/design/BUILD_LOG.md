@@ -1438,3 +1438,52 @@ both ways there.
 face-down backs blank, nothing scrolls.
 
 **Deferred.** The Gala winner is item 4, Undo item 5.
+
+---
+
+## 2026-12-26 — Dessert fix 4: the pedestal shows the GALA winner
+
+**What changed.** The payout crowned whoever counted the most anime. That is
+the POT. The Gala goes to whoever is in front once the pot has been paid, and
+the design's own fixture is the case that proves they are different prizes:
+Team 5 takes the pot and Team 3 still wins the night.
+
+- **The rule lives in one selector**, `selectGalaWinners(state)` in
+  `src/engine/dessert.ts`: every team on the highest score, in board order.
+  Beside it `galaPedestal(winners, max = 3)`, because a whole table can
+  finish level and eight cards side by side would be unreadable — three
+  stand up and the rest are counted. `App.tsx` reads it once and hands it to
+  the Winner screen, the tie layout, the footer line and the Thanks curtain
+  (which closes over the same footer, so it needs no change of its own).
+- **Hero card**: *Wins the Gala* / *Shares the Gala*, the team name, a FINAL
+  SCORE caption and the score in gold. No count, no bet, no payout figure.
+  The plinth is there whether the Gala is shared or not, as the design draws
+  it, and `__more` says "and N more on the same score" when the pedestal is
+  capped.
+- **The pot is a chip under the plinth** (`__pot`): a gold coin, "The pot",
+  "Team 5 took it · 13 anime" and "+4,850" — and a green "♦ Took the pot"
+  tag (`__tag`) on that team's standings row. Split: "A and B split it ·
+  N anime each" and "+A each", with the tag on both rows.
+- **Standings**: heading "Final standings · highest score wins the Gala";
+  places are shared on a tie (1, 1, 3); the gold row is now `data-gala`, so
+  every team on the top score gets it and the pot winner does not get it for
+  free. Notes: the pot winner reads "13 anime · bet 1,000", folded teams
+  "Folded · bet returned", everyone else "Paid 1,000 to Team 5".
+
+**Tests** 362 passed, 17 files (**9 new**, written before the engine change):
+the design fixture (pot Team 5, Gala Team 3 on 4,300); two teams level share
+the pedestal; a pot winner who finishes last is not on it; a whole table on
+nothing ties eight ways; negative scores rank like any other; an empty table
+crowns nobody; and `galaPedestal` at one, three, eight and none.
+**Build** green, `index-C38NSVI4.js 375.25 kB`. No inline styles, no raw
+colours in `src/components/`.
+
+**Screens.** `Dessert-Winner.jpg` against the picture: hero Team 3 on 4,300,
+plinth, pot chip, tag on Team 5, gold row on Team 3 alone. A tie was built by
+hand (Team 3 bets 850, so both finish on 4,250) and compared with
+`Dessert-Winner-Tie.jpg`: two crowns, ranks 1, 1, 3, both rows gold, "Team 3
+and Team 5 share the Gala of the Grotesque". The eight-way tie was shot too —
+three champions, "and 5 more on the same score", nothing scrolls.
+
+**Deferred.** Undo is item 5. The design's pot coin carries a pentacle; ours
+is a plain gold disc.

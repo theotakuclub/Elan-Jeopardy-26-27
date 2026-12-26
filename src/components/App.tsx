@@ -16,6 +16,7 @@ import {
   curioHeldBy,
   curiosLocked,
   dessertWinners,
+  selectGalaWinners,
   offerEligible,
   revealOrder,
   saturnBoundTo,
@@ -263,7 +264,10 @@ export function App() {
   const saturnImage = curios.find((c) => c.id === CURIO_SATURN)?.image ?? null;
   const eligible = offerEligible(state);
   const order = revealOrder(state);
+  // Two prizes, two selectors: the pot goes on the count, the Gala on the
+  // final score once the pot has been paid.
   const winners = dessertWinners(state);
+  const galaWinners = selectGalaWinners(state);
   const standing = state.teams.filter((t) => !state.folded.includes(t.id));
   // What is on the table: every standing team's bet added up.
   const pot = standing.reduce((sum, t) => sum + (state.wagers[t.id] ?? 0), 0);
@@ -685,6 +689,7 @@ export function App() {
               folded={state.folded}
               order={order}
               winners={winners}
+              galaWinners={galaWinners}
               revealed={state.dessertRevealed}
               awards={state.dessertResult}
               pot={pot}

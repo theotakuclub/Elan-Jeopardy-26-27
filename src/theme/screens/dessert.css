@@ -1786,7 +1786,7 @@
 }
 .dessert-winner[data-shared='true']
   .dessert-winner__champions:has(> :nth-child(3))
-  .dessert-winner__delta {
+  .dessert-winner__score {
   font-size: var(--font-size-dessert-share-delta-many);
 }
 .dessert-winner[data-shared='true']
@@ -1849,6 +1849,8 @@
 .dessert-winner[data-shared='true'] .dessert-winner__card {
   max-width: var(--dessert-share-width);
   height: var(--dessert-share-height);
+  /* Two cards where one stood: the gilt captions keep their single line. */
+  padding-inline: calc(18 * var(--step));
 }
 .dessert-winner__takes {
   font-size: var(--font-size-dessert-card-note);
@@ -1870,18 +1872,22 @@
   font-size: var(--font-size-dessert-share-name);
 }
 .dessert-winner__line {
+  margin-top: calc(6 * var(--step));
   font-size: var(--font-size-dessert-winner-line);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
   color: var(--card-ink-quiet);
 }
-.dessert-winner__delta {
-  margin-top: calc(6 * var(--step));
+/* The Gala is a SCORE, not a payout: the figure on the pedestal is where
+   the night finished, printed in gold like the rest of the card's gilt. */
+.dessert-winner__score {
   font-family: var(--font-display);
   font-size: var(--font-size-dessert-winner-delta);
   font-weight: var(--font-weight-black);
-  color: var(--payout-win-ink);
+  color: var(--card-ink-gold);
 }
-.dessert-winner[data-shared='true'] .dessert-winner__delta {
+.dessert-winner[data-shared='true'] .dessert-winner__score {
   font-size: var(--font-size-dessert-share-delta);
 }
 .dessert-winner__nobody {
@@ -1913,14 +1919,63 @@
   background: var(--plinth-shade);
   box-shadow: inset 0 calc(3 * var(--step)) 0 var(--felt-frame-hair);
 }
-/* The plinth's dark block is out of flow, so the tie line clears it. */
-.dessert-winner__tie {
-  margin-top: calc(var(--dessert-plinth-shade-height) + 14 * var(--step));
+/* The plinth's dark block is out of flow, so whatever follows clears it. */
+.dessert-winner__more {
+  margin-top: calc(var(--dessert-plinth-shade-height) + 10 * var(--step));
   font-size: var(--font-size-dessert-tie);
   font-weight: var(--font-weight-black);
   letter-spacing: calc(0.16em);
   text-transform: uppercase;
   color: var(--gold-400);
+}
+
+/* The pot: a chip under the pedestal, deliberately smaller than the Gala.
+   Who counted the most anime is a different prize from who won the night,
+   and this screen must never let the two be mistaken for each other. */
+.dessert-winner__pot {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--step));
+  margin-top: calc(var(--dessert-plinth-shade-height) + 16 * var(--step));
+  padding: calc(10 * var(--step)) calc(22 * var(--step));
+  border: var(--border-width) solid var(--felt-chip-edge);
+  border-radius: var(--radius-pill);
+  background: var(--felt-chip-quiet);
+}
+.dessert-winner__more + .dessert-winner__pot {
+  margin-top: calc(12 * var(--step));
+}
+.dessert-winner__pot-coin {
+  flex: 0 0 auto;
+  width: var(--dessert-pot-coin);
+  height: var(--dessert-pot-coin);
+  border-radius: 50%;
+  background: var(--pot-coin-face);
+  box-shadow: var(--pot-coin-ring);
+}
+.dessert-winner__pot-who {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--step));
+  min-width: 0;
+}
+.dessert-winner__pot-label {
+  font-size: var(--font-size-dessert-pot-label);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--gold-400);
+}
+.dessert-winner__pot-line {
+  font-size: var(--font-size-dessert-pot-line);
+  font-weight: var(--font-weight-black);
+  color: var(--ink);
+}
+.dessert-winner__pot-amount {
+  white-space: nowrap;
+  font-size: var(--font-size-dessert-pot-amount);
+  font-weight: var(--font-weight-black);
+  color: var(--payout-up);
 }
 
 /* --- Final standings --------------------------------------------------- */
@@ -1959,7 +2014,8 @@
   border-radius: calc(14 * var(--step));
   background: var(--felt-row);
 }
-.dessert-winner__row[data-winner='true'] {
+/* Gold is the Gala. The pot's winner gets a tag, not a row. */
+.dessert-winner__row[data-gala='true'] {
   border-color: var(--gold-500);
   background: var(--felt-row-win);
 }
@@ -1973,6 +2029,24 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+.dessert-winner__row-head {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--step));
+  min-width: 0;
+}
+.dessert-winner__tag {
+  flex: 0 0 auto;
+  padding: calc(2 * var(--step)) calc(10 * var(--step));
+  border: var(--border-width) solid var(--tag-pot-edge);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  font-size: var(--font-size-dessert-tag);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--tag-pot-ink);
 }
 .dessert-winner__row-name {
   overflow: hidden;

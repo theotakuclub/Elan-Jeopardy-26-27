@@ -107,6 +107,12 @@
   --payout-down: #ff9aa6;
   --payout-level: #cfc4a8;
   --payout-win-ink: #1f7a55;
+  /* The pot's chip under the pedestal, and the tag on its row. Green, so
+     nothing about it can be mistaken for the Gala's gold. */
+  --pot-coin-face: radial-gradient(circle at 34% 30%, #ffe9ab 0%, #e3c06a 42%, #9a6f16 100%);
+  --pot-coin-ring: inset 0 0 0 calc(2 * var(--step)) rgba(255, 240, 184, 0.55);
+  --tag-pot-ink: #9fe0c0;
+  --tag-pot-edge: rgba(159, 224, 192, 0.45);
 
   /* --- The last curtain -------------------------------------------------- */
   --thanks-velvet: repeating-linear-gradient(
@@ -184,6 +190,7 @@
   --dessert-plinth-height: calc(26 * var(--step));
   --dessert-plinth-shade-width: calc(600 * var(--step));
   --dessert-plinth-shade-height: calc(34 * var(--step));
+  --dessert-pot-coin: calc(38 * var(--step));
   --dessert-thanks-rule-width: calc(520 * var(--step));
   --dessert-icon: calc(22 * var(--step));
 
@@ -224,6 +231,10 @@
   --font-size-dessert-row-delta: calc(20 * var(--step));
   --font-size-dessert-row-score: calc(28 * var(--step));
   --font-size-dessert-tie: calc(17 * var(--step));
+  --font-size-dessert-tag: calc(12 * var(--step));
+  --font-size-dessert-pot-label: calc(14 * var(--step));
+  --font-size-dessert-pot-line: calc(20 * var(--step));
+  --font-size-dessert-pot-amount: calc(26 * var(--step));
   --font-size-thanks-eyebrow: calc(20 * var(--step));
   --font-size-thanks-title: calc(190 * var(--step));
   --font-size-thanks-lead: calc(30 * var(--step));

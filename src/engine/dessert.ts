@@ -166,3 +166,39 @@ export function revealOrder(state: GameState): string[] {
     })
     .map((t) => t.id);
 }
+
+/* ------------------------------------------------------------------------ *
+ * Who wins the Gala.
+ *
+ * Two different prizes, settled in one place so nothing can disagree about
+ * them. `dessertWinners` is THE POT: whoever counted the most anime. This is
+ * THE GALA: whoever is in front when the pot has been paid, which may well
+ * be somebody who never took a chip. A team can win the pot and still finish
+ * last; a team can fold at the Offer and still win the night.
+ *
+ * Called after the payout, so the scores it reads are final. The Winner
+ * screen, the tie layout, the footer line and the Thanks curtain all read it
+ * from here.
+ * ------------------------------------------------------------------------ */
+
+/** Every team on the highest score, in board order. A tie means several. */
+export function selectGalaWinners(state: GameState): string[] {
+  if (state.teams.length === 0) return [];
+  const top = Math.max(...state.teams.map((t) => t.score));
+  return state.teams.filter((t) => t.score === top).map((t) => t.id);
+}
+
+/** How many champions will stand on the pedestal before it is crowded out. */
+export const GALA_PEDESTAL_MAX = 3;
+
+/**
+ * The pedestal, when a whole table ties — eight cards side by side would be
+ * unreadable, so three stand up and the rest are counted.
+ */
+export function galaPedestal(
+  winners: readonly string[],
+  max: number = GALA_PEDESTAL_MAX,
+): { shown: string[]; more: number } {
+  if (winners.length <= max) return { shown: [...winners], more: 0 };
+  return { shown: winners.slice(0, max), more: winners.length - max };
+}

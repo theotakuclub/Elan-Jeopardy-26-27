@@ -10,10 +10,12 @@ import {
   dessertStageIndex,
   dessertWinners,
   formatScore,
+  galaPedestal,
   deserializeSave,
   offerEligible,
   reducer,
   revealOrder,
+  selectGalaWinners,
   serializeSave,
   toPersisted,
 } from '../src/engine';
@@ -521,5 +523,91 @@ describe('the six steps of Dessert', () => {
     expect(dessertStageIndex('wager')).toBe(0);
     expect(dessertStageIndex('results')).toBe(DESSERT_STAGES.length - 1);
     expect(dessertStageIndex('jester')).toBeLessThan(dessertStageIndex('counts'));
+  });
+});
+
+/* ------------------------------------------------------------------------ *
+ * Who wins the Gala.
+ *
+ * The pot and the Gala are two different prizes, and the design's own
+ * example is the case that proves it: Team 5 takes the pot and Team 3 still
+ * wins the night. The pedestal belongs to the highest FINAL score.
+ * ------------------------------------------------------------------------ */
+
+/** Eight teams on the scores the design's fixture starts from. */
+function eight(scores: number[]): GameState {
+  const base = createInitialState(8);
+  return { ...base, teams: base.teams.map((t, i) => ({ ...t, score: scores[i] })) };
+}
+
+describe('the Gala winner', () => {
+  it('crowns the highest final score, not whoever took the pot', () => {
+    // The design's fixture, run through our engine.
+    const state = play(
+      eight([3400, 2200, 5100, 900, -600, 4200, 2800, 1500]),
+      {
+        'team-1': 1500, 'team-2': 1000, 'team-3': 800, 'team-4': 500,
+        'team-5': 1000, 'team-6': 2000, 'team-7': 2800, 'team-8': 1000,
+      },
+      ['team-4', 'team-8'],
+      { 'team-1': 9, 'team-2': 6, 'team-3': 11, 'team-5': 13, 'team-6': 4, 'team-7': 10 },
+    );
+    // Team 5 counted the most anime, so the pot is theirs.
+    expect(dessertWinners(state)).toEqual(['team-5']);
+    // Team 3 still finishes the night in front.
+    expect(scoreOf(state, 'team-3')).toBe(4300);
+    expect(scoreOf(state, 'team-5')).toBe(4200);
+    expect(selectGalaWinners(state)).toEqual(['team-3']);
+  });
+
+  it('shares the pedestal when two teams finish level', () => {
+    const state = eight([2075, 1000, 900, 800, 700, 2075, 600, 500]);
+    expect(selectGalaWinners(state)).toEqual(['team-1', 'team-6']);
+  });
+
+  it('leaves the pot winner off the pedestal when they finish last', () => {
+    // Team 4 wins a tiny pot off teams that bet nothing and is still bottom.
+    const state = play(
+      eight([5000, 4000, 3000, 100, 2000, 1800, 1600, 1400]),
+      { 'team-4': 100 },
+      [],
+      { 'team-1': 1, 'team-2': 1, 'team-3': 1, 'team-4': 9, 'team-5': 1, 'team-6': 1, 'team-7': 1, 'team-8': 1 },
+    );
+    expect(dessertWinners(state)).toEqual(['team-4']);
+    expect(selectGalaWinners(state)).not.toContain('team-4');
+    expect(selectGalaWinners(state)).toEqual(['team-1']);
+  });
+
+  it('calls it a tie between everyone when everyone ends on nothing', () => {
+    const state = eight([0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(selectGalaWinners(state)).toHaveLength(8);
+  });
+
+  it('counts negative scores like any other: least bad still wins', () => {
+    const state = eight([-100, -200, -300, -400, -500, -600, -700, -800]);
+    expect(selectGalaWinners(state)).toEqual(['team-1']);
+  });
+
+  it('has nobody to crown at an empty table', () => {
+    expect(selectGalaWinners({ ...createInitialState(8), teams: [] })).toEqual([]);
+  });
+});
+
+describe('the pedestal', () => {
+  it('stands all the winners up while there is room', () => {
+    expect(galaPedestal(['team-1'])).toEqual({ shown: ['team-1'], more: 0 });
+    expect(galaPedestal(['team-1', 'team-2', 'team-3'])).toEqual({
+      shown: ['team-1', 'team-2', 'team-3'],
+      more: 0,
+    });
+  });
+
+  it('shows the first three and counts the rest when everybody ties', () => {
+    const all = ['team-1', 'team-2', 'team-3', 'team-4', 'team-5', 'team-6', 'team-7', 'team-8'];
+    expect(galaPedestal(all)).toEqual({ shown: ['team-1', 'team-2', 'team-3'], more: 5 });
+  });
+
+  it('has nothing to stand up when nobody won', () => {
+    expect(galaPedestal([])).toEqual({ shown: [], more: 0 });
   });
 });
