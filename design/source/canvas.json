@@ -44,13 +44,62 @@
    "x": 2000,
    "y": 4380
   },
+  "Adjust.dc.html": {
+   "h": 1080,
+   "title": "Adjust a score · before midnight",
+   "w": 1920,
+   "x": 4000,
+   "y": 8920
+  },
   "AfterMidnight.dc.html": {
    "h": 1080,
+   "is_interactive": true,
    "title": "After midnight · Main course",
    "w": 1920,
    "x": 2000,
-   "y": 0,
-   "is_interactive": true
+   "y": 0
+  },
+  "Auction-Closed.dc.html": {
+   "h": 1080,
+   "title": "Midnight Auction · closed",
+   "w": 1920,
+   "x": 4000,
+   "y": 10400
+  },
+  "Auction-Curios.dc.html": {
+   "h": 1080,
+   "title": "Midnight Auction · the six curios",
+   "w": 1920,
+   "x": 6000,
+   "y": 10400
+  },
+  "Auction-Lot.dc.html": {
+   "h": 1080,
+   "title": "Midnight Auction · lot on the block",
+   "w": 1920,
+   "x": 0,
+   "y": 10400
+  },
+  "Auction-Sold.dc.html": {
+   "h": 1080,
+   "title": "Midnight Auction · sold",
+   "w": 1920,
+   "x": 2000,
+   "y": 10400
+  },
+  "Award-Match.dc.html": {
+   "h": 1080,
+   "title": "Award points · Match the Following · before midnight",
+   "w": 1920,
+   "x": 8000,
+   "y": 8920
+  },
+  "Award-Parts.dc.html": {
+   "h": 1080,
+   "title": "Award points · answer in parts · before midnight",
+   "w": 1920,
+   "x": 12000,
+   "y": 8920
   },
   "Award.dc.html": {
    "h": 1080,
@@ -58,6 +107,99 @@
    "w": 1920,
    "x": 0,
    "y": 8920
+  },
+  "Crimson-Award.dc.html": {
+   "h": 1080,
+   "title": "Try-out · black + crimson · award sheet",
+   "w": 1920,
+   "x": 6000,
+   "y": 0
+  },
+  "Crimson-Board.dc.html": {
+   "h": 1080,
+   "is_interactive": true,
+   "title": "Try-out · black + crimson · main course board",
+   "w": 1920,
+   "x": 4000,
+   "y": 0
+  },
+  "Curio-Chain.dc.html": {
+   "h": 1080,
+   "is_interactive": true,
+   "title": "Soul Chain · two souls, one chain",
+   "w": 1920,
+   "x": 14000,
+   "y": 11880
+  },
+  "Curio-Chalice.dc.html": {
+   "h": 1080,
+   "is_interactive": true,
+   "title": "Poisoned Chalice · the cup is poured",
+   "w": 1920,
+   "x": 10000,
+   "y": 11880
+  },
+  "Curio-Dance-Complete.dc.html": {
+   "h": 1080,
+   "is_interactive": true,
+   "title": "The Last Dance · all four right",
+   "w": 1920,
+   "x": 22000,
+   "y": 11880
+  },
+  "Curio-Dance-Ended.dc.html": {
+   "h": 1080,
+   "is_interactive": true,
+   "title": "The Last Dance · a wrong answer ends it",
+   "w": 1920,
+   "x": 20000,
+   "y": 11880
+  },
+  "Curio-Dance-Verdict.dc.html": {
+   "h": 1080,
+   "title": "The Last Dance · the verdict",
+   "w": 1920,
+   "x": 18000,
+   "y": 11880
+  },
+  "Curio-Dance.dc.html": {
+   "h": 1080,
+   "title": "The Last Dance · the question",
+   "w": 1920,
+   "x": 16000,
+   "y": 11880
+  },
+  "Curio-Mask.dc.html": {
+   "h": 1080,
+   "is_interactive": true,
+   "title": "Jester's Mask · the mask is worn",
+   "w": 1920,
+   "x": 8000,
+   "y": 11880
+  },
+  "Curio-Use.dc.html": {
+   "h": 1080,
+   "is_interactive": true,
+   "title": "Use a curio · click any curio box to open its window",
+   "w": 1920,
+   "x": 6000,
+   "y": 11880
+  },
+  "Curtain.dc.html": {
+   "h": 1080,
+   "is_interactive": true,
+   "title": "Midnight Auction · curtains open on the main course",
+   "w": 1920,
+   "x": 8000,
+   "y": 10400
+  },
+  "Deal-Saturn.dc.html": {
+   "h": 1080,
+   "is_interactive": true,
+   "title": "Saturn · unleashed before the clue",
+   "w": 1920,
+   "x": 0,
+   "y": 11880
   },
   "Deal.dc.html": {
    "h": 1080,
@@ -67,13 +209,87 @@
    "x": 0,
    "y": 1560
   },
+  "Dessert-Bets.dc.html": {
+   "x": 2000,
+   "y": 13360,
+   "w": 1920,
+   "h": 1080,
+   "title": "Dessert · 1 bets"
+  },
+  "Dessert-Clue.dc.html": {
+   "x": 6000,
+   "y": 13360,
+   "w": 1920,
+   "h": 1080,
+   "title": "Dessert · 3 the clue",
+   "is_interactive": true
+  },
+  "Dessert-Counts.dc.html": {
+   "x": 10000,
+   "y": 13360,
+   "w": 1920,
+   "h": 1080,
+   "title": "Dessert · 5 counts"
+  },
+  "Dessert-Jester.dc.html": {
+   "x": 8000,
+   "y": 13360,
+   "w": 1920,
+   "h": 1080,
+   "title": "Dessert · 4 the jester's final hand",
+   "is_interactive": true
+  },
+  "Dessert-Offer.dc.html": {
+   "x": 4000,
+   "y": 13360,
+   "w": 1920,
+   "h": 1080,
+   "title": "Dessert · 2 the jester's Offer"
+  },
+  "Dessert-Ready.dc.html": {
+   "x": 0,
+   "y": 13360,
+   "w": 1920,
+   "h": 1080,
+   "title": "Board cleared · Serve Dessert"
+  },
+  "Dessert-Reveal.dc.html": {
+   "x": 12000,
+   "y": 13360,
+   "w": 1920,
+   "h": 1080,
+   "title": "Dessert · 6 reveal",
+   "is_interactive": true
+  },
+  "Dessert-Thanks.dc.html": {
+   "x": 16000,
+   "y": 13360,
+   "w": 1920,
+   "h": 1080,
+   "title": "The end · curtains close, thank you",
+   "is_interactive": true
+  },
+  "Dessert-Winner-Tie.dc.html": {
+   "x": 14000,
+   "y": 14660,
+   "w": 1920,
+   "h": 1080,
+   "title": "Dessert · two teams share the Gala (tie on final score)"
+  },
+  "Dessert-Winner.dc.html": {
+   "x": 14000,
+   "y": 13360,
+   "w": 1920,
+   "h": 1080,
+   "title": "Dessert · winner and final standings"
+  },
   "Main.dc.html": {
    "h": 1080,
+   "is_interactive": true,
    "title": "Before midnight · Appetizers",
    "w": 1920,
    "x": 0,
-   "y": 0,
-   "is_interactive": true
+   "y": 0
   },
   "Midnight-A-Audio.dc.html": {
    "h": 1080,
@@ -117,12 +333,54 @@
    "x": 2000,
    "y": 7280
   },
+  "Midnight-Adjust.dc.html": {
+   "h": 1080,
+   "title": "Adjust a score · after midnight",
+   "w": 1920,
+   "x": 6000,
+   "y": 8920
+  },
+  "Midnight-Award-Chalice.dc.html": {
+   "h": 1080,
+   "title": "Poisoned Chalice · fires on the award sheet",
+   "w": 1920,
+   "x": 12000,
+   "y": 11880
+  },
+  "Midnight-Award-Match.dc.html": {
+   "h": 1080,
+   "title": "Award points · Match the Following · after midnight",
+   "w": 1920,
+   "x": 10000,
+   "y": 8920
+  },
+  "Midnight-Award-Parts.dc.html": {
+   "h": 1080,
+   "title": "Award points · answer in parts · after midnight",
+   "w": 1920,
+   "x": 14000,
+   "y": 8920
+  },
+  "Midnight-Award-Saturn.dc.html": {
+   "h": 1080,
+   "title": "Saturn · award sheet, losses fed to the holder",
+   "w": 1920,
+   "x": 4000,
+   "y": 11880
+  },
   "Midnight-Award.dc.html": {
    "h": 1080,
    "title": "Award points · after midnight",
    "w": 1920,
    "x": 2000,
    "y": 8920
+  },
+  "Midnight-OpenSave.dc.html": {
+   "h": 1080,
+   "title": "Open save · confirm · after midnight",
+   "w": 1920,
+   "x": 4000,
+   "y": 16240
   },
   "Midnight-Q-Audio.dc.html": {
    "h": 1080,
@@ -159,12 +417,94 @@
    "x": 8000,
    "y": 5900
   },
+  "Midnight-Q-Saturn.dc.html": {
+   "h": 1080,
+   "title": "Saturn · question screen while it feeds",
+   "w": 1920,
+   "x": 2000,
+   "y": 11880
+  },
   "Midnight-Q-Text.dc.html": {
    "h": 1080,
    "title": "Question · Heavy text · after midnight",
    "w": 1920,
    "x": 2000,
    "y": 5900
+  },
+  "Midnight-Reset.dc.html": {
+   "h": 1080,
+   "title": "Reset game · confirm · after midnight",
+   "w": 1920,
+   "x": 2000,
+   "y": 16240
+  },
+  "Midnight-Resume.dc.html": {
+   "h": 1080,
+   "title": "Resume autosave after a refresh · after midnight",
+   "w": 1920,
+   "x": 6000,
+   "y": 16240
+  },
+  "Midnight-Strikes.dc.html": {
+   "h": 1080,
+   "is_interactive": true,
+   "title": "Midnight Auction · after question 25: the clock strikes twelve, curtains open on the auction",
+   "w": 1920,
+   "x": 10000,
+   "y": 10400
+  },
+  "Midnight-TeamName.dc.html": {
+   "h": 1080,
+   "title": "Edit a team name · autosave chip · after midnight",
+   "w": 1920,
+   "x": 0,
+   "y": 16240
+  },
+  "OpenSave.dc.html": {
+   "h": 1080,
+   "title": "Open save · confirm · before midnight",
+   "w": 1920,
+   "x": 4000,
+   "y": 14940
+  },
+  "Opening-Gate.dc.html": {
+   "h": 1080,
+   "is_interactive": true,
+   "title": "Opening · the castle gate",
+   "w": 1920,
+   "x": 0,
+   "y": -1500
+  },
+  "Opening-Names.dc.html": {
+   "h": 1080,
+   "is_interactive": true,
+   "title": "Opening · name the feasters",
+   "w": 1920,
+   "x": 2000,
+   "y": -1500
+  },
+  "Opening-Open.dc.html": {
+   "h": 1080,
+   "is_interactive": true,
+   "title": "Opening · the gates open onto the board",
+   "w": 1920,
+   "x": 4000,
+   "y": -1500
+  },
+  "Oxblood-Award.dc.html": {
+   "h": 1080,
+   "title": "Try-out · oxblood (between wine and black) · award sheet",
+   "w": 1920,
+   "x": 10000,
+   "y": 0
+  },
+  "Oxblood-Board.dc.html": {
+   "h": 1080,
+   "is_interactive": true,
+   "title": "Try-out · oxblood (between wine and black) · board",
+   "w": 1920,
+   "x": 8000,
+   "y": 0
   },
   "Q-Audio.dc.html": {
    "h": 1080,
@@ -208,336 +548,34 @@
    "x": 2000,
    "y": 3000
   },
-  "Adjust.dc.html": {
-   "x": 4000,
-   "y": 8920,
-   "w": 1920,
-   "h": 1080,
-   "title": "Adjust a score · before midnight"
-  },
-  "Midnight-Adjust.dc.html": {
-   "x": 6000,
-   "y": 8920,
-   "w": 1920,
-   "h": 1080,
-   "title": "Adjust a score · after midnight"
-  },
-  "Auction-Lot.dc.html": {
-   "x": 0,
-   "y": 10400,
-   "w": 1920,
-   "h": 1080,
-   "title": "Midnight Auction · lot on the block"
-  },
-  "Auction-Sold.dc.html": {
-   "x": 2000,
-   "y": 10400,
-   "w": 1920,
-   "h": 1080,
-   "title": "Midnight Auction · sold"
-  },
-  "Auction-Closed.dc.html": {
-   "x": 4000,
-   "y": 10400,
-   "w": 1920,
-   "h": 1080,
-   "title": "Midnight Auction · closed"
-  },
-  "Auction-Curios.dc.html": {
-   "x": 6000,
-   "y": 10400,
-   "w": 1920,
-   "h": 1080,
-   "title": "Midnight Auction · the six curios"
-  },
-  "Curtain.dc.html": {
-   "x": 8000,
-   "y": 10400,
-   "w": 1920,
-   "h": 1080,
-   "title": "Midnight Auction · curtains open on the main course",
-   "is_interactive": true
-  },
-  "Midnight-Strikes.dc.html": {
-   "x": 10000,
-   "y": 10400,
-   "w": 1920,
-   "h": 1080,
-   "title": "Midnight Auction · after question 25: the clock strikes twelve, curtains open on the auction",
-   "is_interactive": true
-  },
-  "Deal-Saturn.dc.html": {
-   "x": 0,
-   "y": 11880,
-   "w": 1920,
-   "h": 1080,
-   "title": "Saturn · unleashed before the clue",
-   "is_interactive": true
-  },
-  "Midnight-Q-Saturn.dc.html": {
-   "x": 2000,
-   "y": 11880,
-   "w": 1920,
-   "h": 1080,
-   "title": "Saturn · question screen while it feeds"
-  },
-  "Midnight-Award-Saturn.dc.html": {
-   "x": 4000,
-   "y": 11880,
-   "w": 1920,
-   "h": 1080,
-   "title": "Saturn · award sheet, losses fed to the holder"
-  },
-  "Dessert-Ready.dc.html": {
-   "x": 0,
-   "y": 13360,
-   "w": 1920,
-   "h": 1080,
-   "title": "Board cleared · Serve Dessert"
-  },
-  "Dessert-Bets.dc.html": {
-   "x": 2000,
-   "y": 13360,
-   "w": 1920,
-   "h": 1080,
-   "title": "Dessert · 1 bets"
-  },
-  "Dessert-Offer.dc.html": {
-   "x": 4000,
-   "y": 13360,
-   "w": 1920,
-   "h": 1080,
-   "title": "Dessert · 2 the jester's Offer"
-  },
-  "Dessert-Clue.dc.html": {
-   "x": 6000,
-   "y": 13360,
-   "w": 1920,
-   "h": 1080,
-   "title": "Dessert · 3 the clue",
-   "is_interactive": true
-  },
-  "Dessert-Counts.dc.html": {
-   "x": 10000,
-   "y": 13360,
-   "w": 1920,
-   "h": 1080,
-   "title": "Dessert · 5 counts"
-  },
-  "Dessert-Reveal.dc.html": {
-   "x": 12000,
-   "y": 13360,
-   "w": 1920,
-   "h": 1080,
-   "title": "Dessert · 6 reveal",
-   "is_interactive": true
-  },
-  "Dessert-Winner.dc.html": {
-   "x": 14000,
-   "y": 13360,
-   "w": 1920,
-   "h": 1080,
-   "title": "Dessert · winner and final standings"
-  },
-  "Dessert-Jester.dc.html": {
-   "x": 8000,
-   "y": 13360,
-   "w": 1920,
-   "h": 1080,
-   "title": "Dessert · 4 the jester's final hand",
-   "is_interactive": true
-  },
-  "Dessert-Thanks.dc.html": {
-   "x": 16000,
-   "y": 13360,
-   "w": 1920,
-   "h": 1080,
-   "title": "The end · curtains close, thank you",
-   "is_interactive": true
-  },
-  "Award-Match.dc.html": {
-   "x": 8000,
-   "y": 8920,
-   "w": 1920,
-   "h": 1080,
-   "title": "Award points · Match the Following · before midnight"
-  },
-  "Midnight-Award-Match.dc.html": {
-   "x": 10000,
-   "y": 8920,
-   "w": 1920,
-   "h": 1080,
-   "title": "Award points · Match the Following · after midnight"
-  },
-  "Award-Parts.dc.html": {
-   "x": 12000,
-   "y": 8920,
-   "w": 1920,
-   "h": 1080,
-   "title": "Award points · answer in parts · before midnight"
-  },
-  "Midnight-Award-Parts.dc.html": {
-   "x": 14000,
-   "y": 8920,
-   "w": 1920,
-   "h": 1080,
-   "title": "Award points · answer in parts · after midnight"
-  },
-  "Curio-Use.dc.html": {
-   "x": 6000,
-   "y": 11880,
-   "w": 1920,
-   "h": 1080,
-   "title": "Use a curio · click any curio box to open its window",
-   "is_interactive": true
-  },
-  "Curio-Mask.dc.html": {
-   "x": 8000,
-   "y": 11880,
-   "w": 1920,
-   "h": 1080,
-   "title": "Jester's Mask · the mask is worn",
-   "is_interactive": true
-  },
-  "Curio-Chalice.dc.html": {
-   "x": 10000,
-   "y": 11880,
-   "w": 1920,
-   "h": 1080,
-   "title": "Poisoned Chalice · the cup is poured",
-   "is_interactive": true
-  },
-  "Midnight-Award-Chalice.dc.html": {
-   "x": 12000,
-   "y": 11880,
-   "w": 1920,
-   "h": 1080,
-   "title": "Poisoned Chalice · fires on the award sheet"
-  },
-  "Curio-Chain.dc.html": {
-   "x": 14000,
-   "y": 11880,
-   "w": 1920,
-   "h": 1080,
-   "title": "Soul Chain · two souls, one chain",
-   "is_interactive": true
-  },
-  "Curio-Dance.dc.html": {
-   "x": 16000,
-   "y": 11880,
-   "w": 1920,
-   "h": 1080,
-   "title": "The Last Dance · the question"
-  },
-  "Curio-Dance-Verdict.dc.html": {
-   "x": 18000,
-   "y": 11880,
-   "w": 1920,
-   "h": 1080,
-   "title": "The Last Dance · the verdict"
-  },
-  "Curio-Dance-Ended.dc.html": {
-   "x": 20000,
-   "y": 11880,
-   "w": 1920,
-   "h": 1080,
-   "title": "The Last Dance · a wrong answer ends it",
-   "is_interactive": true
-  },
-  "Curio-Dance-Complete.dc.html": {
-   "x": 22000,
-   "y": 11880,
-   "w": 1920,
-   "h": 1080,
-   "title": "The Last Dance · all four right",
-   "is_interactive": true
-  },
-  "Opening-Gate.dc.html": {
-   "x": 0,
-   "y": -1500,
-   "w": 1920,
-   "h": 1080,
-   "title": "Opening · the castle gate",
-   "is_interactive": true
-  },
-  "Opening-Names.dc.html": {
-   "x": 2000,
-   "y": -1500,
-   "w": 1920,
-   "h": 1080,
-   "title": "Opening · name the feasters",
-   "is_interactive": true
-  },
-  "Opening-Open.dc.html": {
-   "x": 4000,
-   "y": -1500,
-   "w": 1920,
-   "h": 1080,
-   "title": "Opening · the gates open onto the board",
-   "is_interactive": true
-  },
-  "TeamName.dc.html": {
-   "x": 0,
-   "y": 14940,
-   "w": 1920,
-   "h": 1080,
-   "title": "Edit a team name · autosave chip · before midnight"
-  },
   "Reset.dc.html": {
+   "h": 1080,
+   "title": "Reset game · confirm · before midnight",
+   "w": 1920,
    "x": 2000,
-   "y": 14940,
-   "w": 1920,
-   "h": 1080,
-   "title": "Reset game · confirm · before midnight"
-  },
-  "OpenSave.dc.html": {
-   "x": 4000,
-   "y": 14940,
-   "w": 1920,
-   "h": 1080,
-   "title": "Open save · confirm · before midnight"
+   "y": 14940
   },
   "Resume.dc.html": {
-   "x": 6000,
-   "y": 14940,
-   "w": 1920,
    "h": 1080,
-   "title": "Resume autosave after a refresh · before midnight"
+   "title": "Resume autosave after a refresh · before midnight",
+   "w": 1920,
+   "x": 6000,
+   "y": 14940
   },
-  "Midnight-TeamName.dc.html": {
+  "TeamName.dc.html": {
+   "h": 1080,
+   "title": "Edit a team name · autosave chip · before midnight",
+   "w": 1920,
    "x": 0,
-   "y": 16240,
-   "w": 1920,
-   "h": 1080,
-   "title": "Edit a team name · autosave chip · after midnight"
+   "y": 14940
   },
-  "Midnight-Reset.dc.html": {
-   "x": 2000,
-   "y": 16240,
+  "Deal-Enter.dc.html": {
+   "x": -2000,
+   "y": 1560,
    "w": 1920,
    "h": 1080,
-   "title": "Reset game · confirm · after midnight"
-  },
-  "Midnight-OpenSave.dc.html": {
-   "x": 4000,
-   "y": 16240,
-   "w": 1920,
-   "h": 1080,
-   "title": "Open save · confirm · after midnight"
-  },
-  "Midnight-Resume.dc.html": {
-   "x": 6000,
-   "y": 16240,
-   "w": 1920,
-   "h": 1080,
-   "title": "Resume autosave after a refresh · after midnight"
-  },
-  "Dessert-Winner-Tie.dc.html": {
-   "x": 14000,
-   "y": 14660,
-   "w": 1920,
-   "h": 1080,
-   "title": "Dessert · winners when two teams tie"
+   "title": "Into the Deal · the tile burns open (skippable)",
+   "is_interactive": true
   }
  },
  "createdOnFiles": {
@@ -579,9 +617,17 @@
    "x": 0,
    "y": 4120
   },
+  "auctionTitle": {
+   "kind": "title1",
+   "maxW": 7920,
+   "text": "The Midnight Auction",
+   "w": 240,
+   "x": 0,
+   "y": 10140
+  },
   "awardTitle": {
    "kind": "title1",
-   "maxW": 15920,
+   "maxW": 8000,
    "text": "Scoring: award points sheet and manual score adjust",
    "w": 240,
    "x": 0,
@@ -603,6 +649,29 @@
    "x": 0,
    "y": 1260
   },
+  "dessertTitle": {
+   "x": 0,
+   "y": 13100,
+   "text": "Dessert: the Jester's card table",
+   "kind": "title1",
+   "maxW": 17920
+  },
+  "houseTitle": {
+   "kind": "title1",
+   "maxW": 7920,
+   "text": "Housekeeping: names, saves and reset",
+   "w": 240,
+   "x": 0,
+   "y": 14680
+  },
+  "openTitle": {
+   "kind": "title1",
+   "maxW": 5920,
+   "text": "Opening: the castle gate",
+   "w": 240,
+   "x": 0,
+   "y": -1760
+  },
   "qAfter": {
    "kind": "title1",
    "maxW": 8000,
@@ -619,41 +688,13 @@
    "x": 0,
    "y": 2740
   },
-  "auctionTitle": {
-   "x": 0,
-   "y": 10140,
-   "text": "The Midnight Auction",
-   "kind": "title1",
-   "maxW": 7920
-  },
   "saturnTitle": {
-   "x": 0,
-   "y": 11620,
+   "kind": "title1",
+   "maxW": 8000,
    "text": "Curios in play: the use window, then each curio",
-   "kind": "title1",
-   "maxW": 23920
-  },
-  "dessertTitle": {
-   "x": 0,
-   "y": 13100,
-   "text": "Dessert: the Jester's card table",
-   "kind": "title1",
-   "maxW": 17920
-  },
-  "openTitle": {
-   "kind": "title1",
-   "maxW": 5920,
-   "text": "Opening: the castle gate",
    "w": 240,
    "x": 0,
-   "y": -1760
-  },
-  "houseTitle": {
-   "x": 0,
-   "y": 14680,
-   "text": "Housekeeping: names, saves and reset",
-   "kind": "title1",
-   "maxW": 7920
+   "y": 11620
   }
  },
  "order": [
@@ -662,6 +703,7 @@
   "Opening-Open.dc.html",
   "Main.dc.html",
   "AfterMidnight.dc.html",
+  "Deal-Enter.dc.html",
   "Deal.dc.html",
   "Q-Image.dc.html",
   "A-Image.dc.html",
@@ -730,7 +772,11 @@
   "Midnight-Reset.dc.html",
   "Midnight-OpenSave.dc.html",
   "Midnight-Resume.dc.html",
-  "Dessert-Winner-Tie.dc.html"
+  "Dessert-Winner-Tie.dc.html",
+  "Crimson-Board.dc.html",
+  "Crimson-Award.dc.html",
+  "Oxblood-Board.dc.html",
+  "Oxblood-Award.dc.html"
  ],
  "pages": [],
  "title": "Gala of the Grotesque: The Banquet"

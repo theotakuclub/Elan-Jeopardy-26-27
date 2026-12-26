@@ -478,6 +478,16 @@ Keyframes:
 @keyframes hell-burn{0%{box-shadow:0 0 0 2px #ff7a1a,0 0 24px rgba(255,90,20,0.45),0 0 60px rgba(200,20,10,0.35)}100%{box-shadow:0 0 0 2px #ffb04a,0 0 34px rgba(255,120,30,0.65),0 0 80px rgba(220,30,10,0.5)}}
 ```
 
+## Dessert update (26 Dec): riffle shuffle, deal order, Gala winner
+
+- **Riffle shuffle** (Clue and Jester's hand): 10 face-down cards, 2 passes of 1.2 s (cut to ±56% card width at ±7°, bend to ±12°, drop back interleaved bottom-up over ~0.5 s), then a 6 px tap to square the deck. It starts at 0.3 s and ends at ~3.05 s. Classes `cr-c*` (Clue) and `jr-c*` (Jester). See screens/Dessert-Riffle--steps.jpg.
+- **Deal**: every card starts on top of the deck, face down. The deck's top card disappears as each card leaves (`*-take`).
+  - Clue: A, C, then B, which lands over the deck.
+  - Jester: 1 2 4 5 6 7 9 10, then 3 and 8 in the middle column.
+  - Resting transform is none.
+- **Reveal**: pips live inside `.rv-face`, so they flip with the card.
+- **Winner / Winner-Tie**: the pedestal shows the highest final score (ties share it). The pot winner gets a chip under the pedestal and a "♦ Took the pot" tag in the standings. Per-file keyframe lists below are from the first kit. The new source files are the reference.
+
 ## Dessert-Bets.dc.html
 
 Uses:
