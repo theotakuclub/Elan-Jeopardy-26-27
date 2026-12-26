@@ -12,6 +12,7 @@
  *
  * Structure only: every visual decision belongs in src/theme/.
  */
+import { useEffect, useRef, useState } from 'react';
 import { CONTRACTS_PER_TEAM, formatScore } from '../engine';
 import type { Team } from '../engine';
 import { mediaUrl } from './paths';
@@ -35,6 +36,13 @@ interface SigningPanelProps {
   onBindSaturn?: (() => void) | undefined;
   /** Who holds Saturn, for the button to name. Only read when it can be bound. */
   saturnHolder?: Team | null;
+  /**
+   * Goya's painting, as `curios.json` names it. It is content, not theme:
+   * the same file the curio window and the team bar draw. The component only
+   * puts it on the page; the blending, the mask and the breathing are the
+   * theme's.
+   */
+  saturnImage?: string | null;
   onToggle: (teamId: string) => void;
   onShowClue: () => void;
 }
@@ -48,9 +56,38 @@ export function SigningPanel({
   onUnbindSaturn,
   onBindSaturn,
   saturnHolder = null,
+  saturnImage = null,
   onToggle,
   onShowClue,
 }: SigningPanelProps) {
+  /*
+   * Saturn's slot. It is reserved whenever Saturn is live on THIS screen —
+   * held and unspent, so it can still be bound, or already bound here — and
+   * the banner inside it is simply hidden until it is unleashed. Reserving
+   * it is the whole point: the banner used to be inserted, which pushed the
+   * cards down and the footer off the bottom of the screen.
+   */
+  const unleashed = saturnTeam !== null;
+  const slot = unleashed || Boolean(onBindSaturn);
+  // Hidden or not, the banner names the same team: the holder either way.
+  const saturnName = (saturnTeam ?? saturnHolder)?.name ?? null;
+
+  /*
+   * Whether the host just unleashed it, as opposed to walking back into a
+   * screen where it was already unleashed. The moment is a reaction to what
+   * they did; a reload is not a second unleashing, and the design's own
+   * `.sat-on` cannot tell the two apart. `was` is what Saturn was when this
+   * screen opened, so the step from nothing to a holder can only be seen
+   * within the screen's own life.
+   */
+  const was = useRef(unleashed);
+  const [burst, setBurst] = useState(false);
+  useEffect(() => {
+    if (unleashed && !was.current) setBurst(true);
+    if (!unleashed) setBurst(false);
+    was.current = unleashed;
+  }, [unleashed]);
+
   const names = teams.filter((team) => signed.includes(team.id)).map((team) => team.name);
   const summary =
     names.length === 0
@@ -60,7 +97,11 @@ export function SigningPanel({
         : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} have signed`;
 
   return (
-    <div className="signing" data-saturn={saturnTeam ? 'true' : undefined}>
+    <div
+      className="signing"
+      data-saturn={unleashed ? 'true' : undefined}
+      data-saturn-slot={slot ? 'true' : undefined}
+    >
       {/* The fire along the bottom edge. Muted, looping, decoration only —
           it counts nothing and makes no sound. A still stands in for it
           when the host has asked for less motion. */}
@@ -79,24 +120,52 @@ export function SigningPanel({
         <img className="signing__fire-still" src={mediaUrl('media/theme/fire-still.png')} alt="" />
       </div>
 
-      <div className="signing__sigil" aria-hidden="true">
-        {/*
-         * The contract gets a layer of its own. The two rings are the
-         * sigil's ::before and ::after, and a pseudo-element always paints
-         * over its own element's background — so with the scroll drawn as
-         * that background the pentagram's lines ran straight across it.
-         */}
-        <span className="signing__sigil-scroll" />
-      </div>
-      <h3 className="signing__title">A Deal with the Devil</h3>
+      {/* The sigil and the title are one block so the painting and the
+          shockwave have something to stand behind: the stage is placed
+          against this, not against the whole screen. */}
+      <div className="signing__crest">
+        {slot ? (
+          <div className="signing__saturn-stage" data-burst={burst ? 'true' : undefined} aria-hidden="true">
+            {saturnImage ? (
+              <img className="signing__saturn-ghost" src={mediaUrl(saturnImage)} alt="" />
+            ) : null}
+            <span className="signing__saturn-wave" />
+          </div>
+        ) : null}
 
-      {saturnTeam ? (
-        <p className="signing__saturn">
-          <span className="signing__saturn-label">Saturn devours this question · {saturnTeam.name}</span>
-          <span className="signing__saturn-text">
-            Every point lost on a wrong answer is fed to {saturnTeam.name}.
-          </span>
-        </p>
+        <div className="signing__sigil" aria-hidden="true">
+          {/*
+           * The contract gets a layer of its own. The two rings are the
+           * sigil's ::before and ::after, and a pseudo-element always paints
+           * over its own element's background — so with the scroll drawn as
+           * that background the pentagram's lines ran straight across it.
+           */}
+          <span className="signing__sigil-scroll" />
+        </div>
+        <h3 className="signing__title">A Deal with the Devil</h3>
+      </div>
+
+      {/* Reserved, not inserted. The banner is here whether or not Saturn is
+          unleashed; the theme hides it until it is, so nothing on the screen
+          moves when the host presses the button. */}
+      {slot ? (
+        <div
+          className="signing__saturn-slot"
+          data-unleashed={unleashed ? 'true' : undefined}
+          data-burst={burst ? 'true' : undefined}
+        >
+          <p className="signing__saturn" role="status" aria-hidden={unleashed ? undefined : true}>
+            {saturnImage ? (
+              <img className="signing__saturn-art" src={mediaUrl(saturnImage)} alt="" />
+            ) : null}
+            <span className="signing__saturn-words">
+              <span className="signing__saturn-label">Saturn devours this question · {saturnName}</span>
+              <span className="signing__saturn-text">
+                Every point lost on a wrong answer is fed to {saturnName}.
+              </span>
+            </span>
+          </p>
+        </div>
       ) : null}
 
       <div className="signing__teams">
@@ -116,7 +185,14 @@ export function SigningPanel({
             >
               <span className="signing__top">
                 <span className="signing__name">{team.name}</span>
-                {saturnTeam?.id === team.id ? <span className="signing__feeds">Feeds</span> : null}
+                {saturnTeam?.id === team.id ? (
+                  <span className="signing__feeds">
+                    {saturnImage ? (
+                      <img className="signing__feeds-art" src={mediaUrl(saturnImage)} alt="" />
+                    ) : null}
+                    Feeds
+                  </span>
+                ) : null}
                 <span className="signing__score" data-negative={team.score < 0 ? 'true' : undefined}>
                   {formatScore(team.score)}
                 </span>
@@ -173,26 +249,49 @@ export function SigningPanel({
           <span className="signing__summary-label">Souls bound to this question</span>
           <span className="signing__summary-text">{summary}</span>
         </span>
-        {saturnTeam && onUnbindSaturn ? (
-          <button type="button" className="signing__saturn-undo" onClick={onUnbindSaturn}>
-            <span className="signing__saturn-undo-title">Saturn unleashed</span>
-            <span className="signing__saturn-undo-hint">Tap to take it back</span>
+        {/* One group at the right-hand end, Saturn then the way on. The two
+            Saturn buttons are the same control in its two states and are
+            never both here. */}
+        <div className="signing__actions">
+          {unleashed && onUnbindSaturn ? (
+            <button
+              type="button"
+              className="signing__saturn-undo"
+              aria-pressed={true}
+              onClick={onUnbindSaturn}
+            >
+              {saturnImage ? (
+                <img className="signing__saturn-mark" src={mediaUrl(saturnImage)} alt="" />
+              ) : null}
+              <span className="signing__saturn-undo-words">
+                <span className="signing__saturn-undo-title">Saturn unleashed</span>
+                <span className="signing__saturn-undo-hint">Tap to take it back</span>
+              </span>
+            </button>
+          ) : null}
+          {/* The only way in. Saturn can be bound on no other screen. */}
+          {!unleashed && onBindSaturn ? (
+            <button
+              type="button"
+              className="signing__saturn-bind"
+              aria-pressed={false}
+              onClick={onBindSaturn}
+            >
+              {saturnImage ? (
+                <img className="signing__saturn-mark" src={mediaUrl(saturnImage)} alt="" />
+              ) : null}
+              <span className="signing__saturn-bind-words">
+                <span className="signing__saturn-bind-title">Unleash Saturn</span>
+                <span className="signing__saturn-bind-hint">
+                  {saturnHolder ? `${saturnHolder.name} devours this question` : 'Devours this question'}
+                </span>
+              </span>
+            </button>
+          ) : null}
+          <button type="button" className="signing__show" onClick={onShowClue}>
+            Show question
           </button>
-        ) : null}
-        {/* The only way in. Saturn can be bound on no other screen, so the
-            button lives here, in the slot the unbind button takes once it
-            is bound — the two are never both true. */}
-        {!saturnTeam && onBindSaturn ? (
-          <button type="button" className="signing__saturn-bind" onClick={onBindSaturn}>
-            <span className="signing__saturn-bind-title">Unleash Saturn</span>
-            <span className="signing__saturn-bind-hint">
-              {saturnHolder ? `${saturnHolder.name} devours this question` : 'Devours this question'}
-            </span>
-          </button>
-        ) : null}
-        <button type="button" className="signing__show" onClick={onShowClue}>
-          Show question
-        </button>
+        </div>
       </footer>
     </div>
   );

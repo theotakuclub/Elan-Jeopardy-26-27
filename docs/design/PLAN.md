@@ -758,3 +758,76 @@ where it ENDS — dim and ring and embers invisible, catch hidden, the Deal
 unclipped — and the keyframes say where it began. `useFinishWithoutMotion`
 (already shared by Midnight, the Curtain and the gate) unmounts it on a machine
 with motion off, so reduced motion is an instant cut, exactly as asked.
+
+---
+
+## 19. Saturn on the Deal, redrawn
+
+Three faults, from `Deal-Saturn--off.jpg`, `Deal-Saturn.jpg` and
+`Deal-Saturn--frames.jpg`:
+
+1. The banner is **inserted** between the title and the cards, so unleashing
+   Saturn pushes everything down and the footer falls off the bottom.
+2. The button sits in the middle of the footer with no picture — both it and
+   *Show question* carry `margin-inline-start: auto`, so the first is pushed
+   right and then shoved back to the middle by the second.
+3. Nothing happens when it is unleashed. The screen simply has a banner it
+   did not have before.
+
+**Measured first.** At 1920x1080 with no banner at all, `.signing` is already
+945 tall in a 940 box and the footer's bottom edge is at 1085 of 1080 — the
+Deal overflows by 5px *today*. The slot adds another ~126. So the fit is a
+real constraint, not a formality, and it is fixed here rather than worked
+around.
+
+**1. A slot, not an insertion.** `.signing__saturn-slot`, a fixed
+`--saturn-slot-height` (96px) between the title and the cards, rendered
+whenever Saturn is live on this screen — held and unspent (the bind button is
+offered) or already bound here. The banner lives inside it always and is
+`visibility: hidden` until unleashed, so toggling moves nothing. When nobody
+holds Saturn, or it was spent on another question, there is no slot and the
+Deal is exactly the screen it is today.
+
+`.signing` carries `data-saturn-slot`, which is what lets the screen tighten
+*only* in that state: a smaller sigil and smaller gaps buy the 96px back. The
+ordinary Deal keeps its proportions. Both are measured at 1920x1080 and
+1366x768 — `--step` is uniform, so a screen that fits one fits the other.
+
+**2. A crest, so the ghost has something to stand behind.** The sigil and the
+title move into `.signing__crest`, a positioned wrapper (the design has the
+same one). `.signing__saturn-stage` sits inside it, absolutely placed and
+`pointer-events: none`, holding `__saturn-ghost` (Goya's painting,
+screen-blended, sepia-warm, radial-masked so the edges vanish) and
+`__saturn-wave` (the shockwave). Both are behind the sigil and the title
+(`z-index: 0` against their `1`), and the team cards paint over the stage
+because they come later in the DOM — so the ghost is never over text.
+
+**3. The unleash moment, and why it does not replay.** The design keys the
+animation off `.sat-on`, which is just as true after a reload. A ref in
+`SigningPanel` remembers what Saturn was when the screen opened and notices
+the null → holder step *within this screen's own life*; a reload mounts with
+it already bound and plays nothing. That is `data-burst`, and it adds the
+one-shots: the wave (scale 0.4 → 5, 1.1s), the ghost's fade-in (scale 1.18 →
+1, 1.4s) and the banner's wipe (`clip-path: inset(0 50%)` → `inset(0)`, 0.9s
+at 0.25s). The **resting** look is the finished one — banner visible, ghost
+breathing at its settled opacity, wave gone — so reduced motion lands on the
+unleashed screen with no animation at all, and taking Saturn back is an
+instant change, as asked.
+
+**4. The holder's card** keeps `data-saturn-feeds`; it gains the gold outline
+and warm glow, and `.signing__feeds` gains the painting beside the word.
+Nothing about its signing changes.
+
+**5. The footer** gains `.signing__actions`, a right-hand group holding the
+Saturn button and *Show question* in that order. Both `margin-inline-start:
+auto` rules go; the footer's own `space-between` does the work. The button
+carries the painting, and when unleashed it is the gold gradient with a tick.
+
+**6. The painting is data, not theme.** `media/curios/saturn-devouring-his-son.png`
+is content, named by `curios.json`, exactly like the curio window's picture. It
+arrives as a `saturnImage` prop and is rendered as an `<img>` the theme then
+blends, masks and animates. Copying it into `src/theme/media/` would have put a
+piece of the question data in the theme, which rule 3 forbids.
+
+**No reducer change.** `USE_CURIO` / `UNUSE_CURIO` bind and unbind Saturn
+exactly as they do today; this milestone is the screen around them.

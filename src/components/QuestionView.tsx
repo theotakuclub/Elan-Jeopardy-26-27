@@ -69,6 +69,8 @@ interface QuestionViewProps {
   onBindSaturn?: (() => void) | undefined;
   /** Who holds Saturn, for the bind button to name. */
   saturnHolder?: Team | null;
+  /** Goya's painting, as `curios.json` names it. Content, not theme. */
+  saturnImage?: string | null;
   revealed: boolean;
   awarded: boolean;
   /** Teams and contract counts, for the signing stage. */
@@ -96,6 +98,7 @@ export function QuestionView({
   onUnbindSaturn,
   onBindSaturn,
   saturnHolder,
+  saturnImage,
   revealed,
   awarded,
   teams,
@@ -202,6 +205,7 @@ export function QuestionView({
             onUnbindSaturn={onUnbindSaturn}
             onBindSaturn={onBindSaturn}
             saturnHolder={saturnHolder ?? null}
+            saturnImage={saturnImage ?? null}
             onToggle={onToggleSignature}
             onShowClue={onShowClue}
           />

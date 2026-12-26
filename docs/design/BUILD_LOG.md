@@ -1241,3 +1241,67 @@ every radius, colour, delay and easing still lives in `src/theme/`. Written up
 in PLAN.md section 18.
 
 **Deferred:** nothing.
+
+## 2026-12-26 — Saturn gets a slot, a moment and a glow
+
+**Milestone:** the Deal redrawn against `Deal-Saturn--off.jpg`,
+`Deal-Saturn.jpg` and `Deal-Saturn--frames.jpg`.
+
+**What was wrong.** The banner was *inserted* between the title and the cards,
+so unleashing Saturn pushed everything down and the footer off the screen. The
+button sat in the middle of the footer with no picture. And nothing happened
+when it was unleashed — the screen simply had a banner it did not have before.
+
+**Measured first, and found a fourth fault.** With no banner at all, `.signing`
+was 945 tall in a 940 box and the footer's bottom edge was at 1085 of 1080: the
+Deal already overflowed, before Saturn was ever in it.
+
+**What changed.**
+- `.signing__saturn-slot`, a reserved 96px that is there whether or not Saturn
+  is unleashed. The banner inside it is only made visible, so toggling moves
+  nothing. No slot at all when nobody holds Saturn.
+- `.signing[data-saturn-slot]` tightens the sigil (260 → 180) and the gaps
+  (30 → 18, crest 30 → 6) to pay for the slot, and only in that state. The
+  base padding went 20 → 6, which is what fixed the pre-existing overflow.
+- `.signing__crest` wraps the sigil and the title so `.signing__saturn-stage`
+  (the ghost and the shockwave) has something to be placed against, behind
+  both and behind the cards.
+- The moment plays on `data-burst`, which `SigningPanel` sets only when the
+  host presses the button: a ref remembers what Saturn was when the screen
+  opened, so a reload — which mounts already bound — plays nothing. The
+  design's `.sat-on` could not do this; it is just as true after a refresh.
+- The holder's card gets the gold outline and glow; the *Feeds* badge gets the
+  painting; the footer gets `.signing__actions` and the two Saturn buttons get
+  the painting and their own look.
+- The painting is **content**, named by `curios.json` and passed in as
+  `saturnImage` — the same file the curio window draws. Copying it into
+  `src/theme/media/` would have put question data in the theme.
+
+**No reducer change**, so there was no engine test to write first:
+`USE_CURIO` / `UNUSE_CURIO` bind and unbind exactly as before.
+
+**Tests:** 353 passing, 17 files. `tsc -b --force` clean, `vite build` green.
+0 inline styles, 0 hex literals and 0 theme-media references in
+`src/components/`.
+
+**Fit, measured in all four states.** At 1920x1080 and at 1366x768, held and
+unleashed and with nobody holding: `.signing` scrollHeight equals its client
+height, the footer's bottom edge is exactly the viewport's, and the page does
+not scroll. Nothing is cut.
+
+**Screenshots compared:** `sat-off` against `Deal-Saturn--off.jpg` (empty slot,
+dark gold-edged button beside *Show question*), `sat-on` against
+`Deal-Saturn.jpg` (ghost, banner, gold holder card, gold button with its tick),
+`sat-burst-100` / `-400` / `-700` / `-1000` / `-1400` / `-2000` against the
+strip (wave out of the sigil with no banner; the ghost arriving; the banner
+wiping open from its middle; settled). `sat-back` is pixel-for-pixel the
+off state again, with the cards on exactly the same line — the layout never
+jumped. Also `sat-night` (same in the Main Course), `sat-nocontracts` (the
+holder out of contracts still reads *Both burned · Nothing left to sell*),
+`sat-none`, and `sat-off-1366` / `sat-on-1366`.
+
+**Noted, not changed:** a long team name on the holder's card takes an
+ellipsis to make room for the *Feeds* badge — "Zero Requi…". The design's own
+badge costs the same width; its teams are called "Team 1".
+
+**Deferred:** nothing.

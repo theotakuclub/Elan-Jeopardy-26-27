@@ -247,6 +247,10 @@ export function App() {
   // only screen that can bind it.
   const saturnHolder =
     state.teams.find((t) => t.id === holderOf(state, CURIO_SATURN)) ?? null;
+  // Goya's painting, as the data names it. The Deal draws it three times —
+  // the ghost behind the sigil, the banner and the holder's badge — and the
+  // component never names a file.
+  const saturnImage = curios.find((c) => c.id === CURIO_SATURN)?.image ?? null;
   const eligible = offerEligible(state);
   const order = revealOrder(state);
   const winners = dessertWinners(state);
@@ -571,6 +575,7 @@ export function App() {
               : undefined
           }
           saturnHolder={saturnHolder}
+          saturnImage={saturnImage}
           revealed={open.revealed}
           awarded={open.awarded}
           teams={state.teams}

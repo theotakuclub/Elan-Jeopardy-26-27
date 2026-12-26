@@ -181,9 +181,7 @@
 .gramophone__replay,
 .scoring-panel__verdict-button,
 .scoring-panel__part,
-.adjust__quick-button,
-.signing__saturn-undo,
-.signing__saturn-bind {
+.adjust__quick-button {
   font-family: var(--font-sans);
   font-weight: var(--font-weight-bold);
   color: var(--gold-text);
@@ -196,9 +194,7 @@
 .gramophone__replay:hover:not(:disabled),
 .scoring-panel__verdict-button:hover:not(:disabled),
 .scoring-panel__part:hover:not(:disabled),
-.adjust__quick-button:hover:not(:disabled),
-.signing__saturn-undo:hover:not(:disabled),
-.signing__saturn-bind:hover:not(:disabled) {
+.adjust__quick-button:hover:not(:disabled) {
   background: var(--surface-raised);
   border-color: var(--gold);
 }

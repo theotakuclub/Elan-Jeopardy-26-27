@@ -184,6 +184,36 @@
   --duration-hell-spin: 120s;
   --duration-hell-spin-rev: 80s;
   --duration-hell-burn: 1.6s;
+
+  /* --- Saturn on the Deal (Deal-Saturn--frames.jpg) -----------------------
+     The slot is RESERVED, so unleashing Saturn never moves the cards or the
+     footer. Everything below is the design's own figure, scaled by --step. */
+  --saturn-slot-height: calc(96 * var(--step));
+  --saturn-banner-radius: calc(18 * var(--step));
+  --saturn-art-width: calc(62 * var(--step));
+  --saturn-art-height: calc(76 * var(--step));
+  --saturn-mark-width: calc(40 * var(--step));
+  --saturn-mark-height: calc(50 * var(--step));
+  --saturn-feeds-art: calc(22 * var(--step));
+  --saturn-stage-width: calc(1100 * var(--step));
+  --saturn-stage-height: calc(640 * var(--step));
+  --saturn-stage-top: calc(-40 * var(--step));
+  --saturn-wave-size: calc(220 * var(--step));
+  --saturn-wave-top: calc(170 * var(--step));
+  --font-size-saturn-title: calc(20 * var(--step));
+  --duration-saturn-wave: 1.1s;
+  --duration-saturn-ghost: 1.4s;
+  --duration-saturn-wipe: 0.9s;
+  --delay-saturn-wipe: 0.25s;
+  --duration-saturn-breathe: 6s;
+  --duration-saturn-pulse: 3.2s;
+  --easing-saturn-wave: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --easing-saturn-wipe: cubic-bezier(0.2, 0.8, 0.3, 1);
+  /* The ghost rests where its breathing starts and ends, so a reload and a
+     browser with motion switched off both land on the settled picture. */
+  --saturn-ghost-rest: 0.46;
+  --saturn-ghost-dip: 0.32;
+  --saturn-ghost-still: 0.3;
   --duration-gramophone-bar: 0.9s;
   --duration-gramophone-note: 4.2s;
 
@@ -423,6 +453,43 @@
 
   --surface-saturn-banner: linear-gradient(160deg, rgba(90, 30, 10, 0.75) 0%, rgba(20, 4, 4, 0.9) 100%);
   --glow-saturn-banner: 0 0 calc(26 * var(--step)) rgba(255, 150, 40, 0.25);
+  /* The redrawn banner: gold-edged, lit from the middle, over a warm ribbon
+     that darkens at both ends. */
+  --surface-saturn-ribbon: linear-gradient(
+    100deg,
+    rgba(36, 12, 6, 0.96) 0%,
+    rgba(74, 26, 10, 0.94) 50%,
+    rgba(36, 12, 6, 0.96) 100%
+  );
+  --border-saturn-banner: #e8c56e;
+  --shadow-saturn-banner: 0 calc(10 * var(--step)) calc(30 * var(--step)) rgba(0, 0, 0, 0.6);
+  --glow-saturn-banner-lit:
+    0 0 calc(38 * var(--step)) rgba(232, 170, 80, 0.45),
+    0 calc(10 * var(--step)) calc(30 * var(--step)) rgba(0, 0, 0, 0.6);
+  /* Goya's painting as a ghost: screen-blended, sepia-warm, and masked so
+     its edges dissolve instead of showing a rectangle. */
+  --saturn-ghost-filter: sepia(0.6) saturate(1.4) brightness(0.9) contrast(1.15);
+  --saturn-ghost-mask: radial-gradient(ellipse 46% 52% at 50% 46%, #000 30%, transparent 75%);
+  /* The shockwave off the sigil. */
+  --border-saturn-wave: calc(3 * var(--step)) solid rgba(255, 214, 130, 0.9);
+  --glow-saturn-wave:
+    0 0 calc(40 * var(--step)) rgba(255, 170, 70, 0.6),
+    inset 0 0 calc(40 * var(--step)) rgba(255, 170, 70, 0.4);
+  /* The holder's card, and the button in its two states. */
+  --outline-saturn-holder: #e8c56e;
+  --glow-saturn-holder:
+    0 0 calc(30 * var(--step)) rgba(232, 170, 80, 0.35),
+    0 calc(10 * var(--step)) calc(24 * var(--step)) rgba(0, 0, 0, 0.7);
+  --surface-saturn-bind: #1c0a06;
+  --ink-saturn-bind: #ffe3a0;
+  --ink-saturn-bind-hint: #e0b98a;
+  --glow-saturn-bind: 0 0 calc(22 * var(--step)) rgba(230, 160, 60, 0.25);
+  --surface-saturn-undo: linear-gradient(160deg, #f3d27a 0%, #d9a94a 50%, #9a6a1a 100%);
+  --border-saturn-undo: #fff0b8;
+  --ink-saturn-undo: #2a0d06;
+  --ink-saturn-undo-hint: #4a2a08;
+  --glow-saturn-undo: 0 0 calc(26 * var(--step)) rgba(240, 190, 90, 0.45);
+  --glow-saturn-live: drop-shadow(0 0 calc(14 * var(--step)) rgba(230, 185, 90, 0.6));
 
   --border-signing-card: #4e1512;
   --shadow-signing-card:
