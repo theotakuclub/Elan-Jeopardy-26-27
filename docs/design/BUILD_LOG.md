@@ -1305,3 +1305,50 @@ ellipsis to make room for the *Feeds* badge — "Zero Requi…". The design's ow
 badge costs the same width; its teams are called "Team 1".
 
 **Deferred:** nothing.
+
+---
+
+## 2026-12-26 — Dessert fix 1: the frame matches the pictures
+
+**What changed.** The chrome around every Dessert screen, against the new kit.
+
+- **Home is gone** from the Dessert header (`FinalView`, and the dead
+  `.final-view__done` rules in `skin.css` and `parts/buttons.css`). It is not
+  on every phase of the app — only the two full-screen overlays carry one — so
+  by the brief's own test it comes off. `← Board` still leaves without marking
+  Dessert played; **End the Gala** still marks it.
+- **The header floats on the felt.** `parts/dialogs.css` bars the top of an
+  overlay; the Dessert header now turns that background, rule and shadow off,
+  as every picture draws it.
+- **The inner panel is gone.** The bets sheet inherited a bottom sheet's gold
+  top edge, rounded shoulders and shadow, which drew a panel around the cards
+  under the title. The counts sheet already cleared them; the bets sheet does
+  now too.
+- **The current step is gold.** `.app-root button:disabled` was dimming it —
+  the step the host is on is disabled because it is not a target — so the
+  `now` pill sets `opacity: 1`.
+- **The jester's cards** centre their title and leave the corners to the pip
+  and the `−1`, as `Dessert-Jester.jpg` draws them; the grid centres in the
+  room between subtitle and footer instead of hugging the subtitle.
+- **The reveal** centres the pot and the cards together as one block, rings
+  the current leader (`data-leader`, new) and drops the "Folded, and
+  untouched" line, which the picture does not draw.
+- **The pot** is now the drawing from the kit: `src/theme/media/pot-chips.svg`,
+  eleven engraved sigil chips lifted out of `Dessert-Clue.dc.html`, in place of
+  three flat CSS circles. The `--chip-*` tokens went with them.
+- **Bets copy**: "In debt · may bet up to 1,000", the words the picture uses.
+
+**Tests.** 353 pass (17 files) — no engine change. **Build** green.
+
+**Screens.** `Dessert-Ready`, `-Bets`, `-Offer`, `-Clue`, `-Jester`, `-Counts`,
+`-Reveal`, `-Winner` all shot at 1920×1080 through Playwright, with the design's
+own example table (`?plain=1` in the harness), and held against
+`design/screens/Dessert-*.jpg`. Nothing scrolls on any of them.
+
+**Kept on purpose, and flagged to Tanish.** The clue's **Scoring rule** chip
+(the picture draws three rule chips, not four, but it is the only way to see
+`final.answer.text`), and a face-down reveal card saying **NEXT / LAST** rather
+than the team name (the picture prints the name; the order is lowest count
+first, so the name would hand the room the ranking before a card turns).
+
+**Deferred.** The winner screen's content is item 4; the riffle is item 2.

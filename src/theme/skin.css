@@ -114,7 +114,6 @@ input::placeholder { color: var(--color-placeholder); }
 
 /* Primary buttons: Home, Show answer, Submit */
 .question-view__done,
-.final-view__done,
 .question-view__reveal-button,
 .final-view__reveal-button,
 .scoring-panel__submit {
@@ -122,12 +121,10 @@ input::placeholder { color: var(--color-placeholder); }
   color: var(--color-on-accent);
 }
 .question-view__done:hover,
-.final-view__done:hover,
 .question-view__reveal-button:hover,
 .final-view__reveal-button:hover,
 .scoring-panel__submit:hover { background: var(--color-accent-hover); }
 .question-view__done:focus-visible,
-.final-view__done:focus-visible,
 .question-view__reveal-button:focus-visible,
 .final-view__reveal-button:focus-visible,
 .scoring-panel__submit:focus-visible { outline-color: var(--color-focus); }

@@ -94,19 +94,7 @@
   --count-placeholder: rgba(243, 234, 214, 0.45);
   --secret-focus: 0 0 0 calc(3 * var(--step)) rgba(227, 192, 106, 0.55);
 
-  /* --- The pot: a stack of chips --------------------------------------- */
-  --chip-gold: radial-gradient(circle at 34% 30%, #fff6c8 0%, #e6c25e 46%, #8a6210 100%);
-  --chip-copper: radial-gradient(circle at 34% 30%, #ffe4d8 0%, #e2a389 46%, #8a4a3a 100%);
-  --chip-silver-disc: radial-gradient(
-    circle closest-side at 50% 50%,
-    #ffffff 0%,
-    #cdd2da 46%,
-    #6b717a 99%,
-    transparent 100%
-  );
-  --chip-rim-gold: #8a6210;
-  --chip-rim-copper: #5a2a1e;
-  --chip-shadow: 0 calc(4 * var(--step)) calc(5 * var(--step)) rgba(0, 0, 0, 0.55);
+  /* --- The pot: a pile of engraved chips, drawn in media/pot-chips.svg -- */
   --pot-glow-low: drop-shadow(0 0 calc(14 * var(--step)) rgba(227, 192, 106, 0.35));
   --pot-glow-high: drop-shadow(0 0 calc(34 * var(--step)) rgba(255, 214, 120, 0.7));
 
@@ -173,8 +161,8 @@
   --dessert-hand-width: calc(250 * var(--step));
   --dessert-hand-height: calc(170 * var(--step));
   --dessert-reveal-size: calc(250 * var(--step));
-  --dessert-pot-size: calc(130 * var(--step));
-  --dessert-chip-size: calc(70 * var(--step));
+  --dessert-pot-width: calc(280 * var(--step));
+  --dessert-pot-size: calc(140 * var(--step));
   --dessert-crown-width: calc(150 * var(--step));
   --dessert-crown-height: calc(110 * var(--step));
   --dessert-winner-width: calc(520 * var(--step));

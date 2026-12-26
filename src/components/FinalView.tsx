@@ -51,7 +51,6 @@ interface FinalViewProps {
   /** What Undo would take back, or null when there is nothing to take back. */
   undoLabel: string | null;
   onBack: () => void;
-  onDone: () => void;
   onReveal: () => void;
   onShowJester: () => void;
   onStepBack: (step: DessertStage) => void;
@@ -69,7 +68,6 @@ export function FinalView({
   results,
   undoLabel,
   onBack,
-  onDone,
   onReveal,
   onShowJester,
   onStepBack,
@@ -102,14 +100,6 @@ export function FinalView({
             onClick={onBack}
           >
             ← Board
-          </button>
-          <button
-            type="button"
-            className="final-view__done"
-            aria-label="Leave Dessert and mark it played"
-            onClick={onDone}
-          >
-            Home
           </button>
         </div>
 

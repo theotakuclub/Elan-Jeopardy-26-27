@@ -114,7 +114,6 @@
 .question-view__close,
 .final-view__close,
 .question-view__done,
-.final-view__done,
 .confirm-dialog__cancel,
 .confirm-dialog__aside,
 .scoring-panel__cancel,
@@ -132,7 +131,6 @@
 .question-view__close:hover:not(:disabled),
 .final-view__close:hover:not(:disabled),
 .question-view__done:hover:not(:disabled),
-.final-view__done:hover:not(:disabled),
 .confirm-dialog__cancel:hover:not(:disabled),
 .confirm-dialog__aside:hover:not(:disabled),
 .scoring-panel__cancel:hover:not(:disabled),
@@ -398,9 +396,8 @@
   border-color: var(--gold-500);
 }
 
-/* --- ghost: Board, Home, Undo, Back, and the curtain's way out ---------- */
+/* --- ghost: Board, Undo, Back, and the curtain’s way out --------------- */
 .final-view__close,
-.final-view__done,
 .final-view__undo,
 .final-view__reveal-button,
 .scoring-panel[data-mode='wager'] .scoring-panel__cancel,
@@ -424,7 +421,6 @@
   color: var(--ink);
 }
 .final-view__close:hover:not(:disabled),
-.final-view__done:hover:not(:disabled),
 .final-view__undo:hover:not(:disabled),
 .final-view__reveal-button:hover:not(:disabled),
 .scoring-panel[data-mode='wager'] .scoring-panel__cancel:hover:not(:disabled),
@@ -448,6 +444,10 @@
   color: var(--gold-400);
 }
 .final-view__step[data-state='now'] .final-view__step-button {
+  /* The step the host is on is not a target, so the markup disables it —
+     but the picture draws it as the brightest thing in the bar, so it does
+     not wear the dimmed look every other disabled button wears. */
+  opacity: 1;
   border-color: var(--gold-100);
   background: linear-gradient(160deg, var(--gold-300), var(--gold-500));
   color: var(--ink-on-gold);

@@ -118,6 +118,7 @@ export function DessertResults({
               data-revealed={faceUp ? 'true' : 'false'}
               data-queue={faceUp ? undefined : queue}
               data-winner={faceUp && isWinner ? 'true' : undefined}
+              data-leader={faceUp && teamId === leaderId ? 'true' : undefined}
             >
               <span className="dessert-results__turn">
                 <span className="dessert-results__face" data-face="back" aria-hidden={faceUp}>
@@ -147,12 +148,6 @@ export function DessertResults({
           );
         })}
       </ol>
-
-      {folded.length > 0 ? (
-        <p className="dessert-results__folded">
-          Folded, and untouched: {folded.map((id) => byId.get(id)?.name ?? id).join(', ')}
-        </p>
-      ) : null}
 
       <footer className="dessert-results__footer">
         <div className="dessert-results__note">

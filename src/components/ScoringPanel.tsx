@@ -120,7 +120,7 @@ export function ScoringPanel({ teams, context, wagers, onSubmitWagers }: Scoring
                 <span className="scoring-panel__limit">
                   {team.score > 0
                     ? `Up to ${formatScore(team.score)}`
-                    : `Out of points · may bet up to ${formatScore(DESSERT_BROKE_MAX_BET)}`}
+                    : `In debt · may bet up to ${formatScore(DESSERT_BROKE_MAX_BET)}`}
                 </span>
               </div>
             );

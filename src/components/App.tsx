@@ -683,7 +683,6 @@ export function App() {
             />
           }
           onBack={() => dispatch({ type: 'CLOSE_VIEW' })}
-          onDone={() => dispatch({ type: 'CLOSE_VIEW_AND_MARK_USED' })}
           onReveal={() => dispatch({ type: 'REVEAL_ANSWER' })}
           onShowJester={() => dispatch({ type: 'SHOW_JESTER_HAND' })}
           onStepBack={(step) => dispatch({ type: 'GO_TO_DESSERT_STEP', step })}

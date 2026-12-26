@@ -831,3 +831,156 @@ piece of the question data in the theme, which rule 3 forbids.
 
 **No reducer change.** `USE_CURIO` / `UNUSE_CURIO` bind and unbind Saturn
 exactly as they do today; this milestone is the screen around them.
+
+## 20. The Dessert fix pass
+
+Five numbered items, one commit each, in the order the brief gives them. The
+new kit (`4207d8d`) is the reference; where it argues with the old
+`DESIGN_BUILD_GUIDE.md`, the new files win, because they were drawn after it.
+
+### The fixture
+
+The design's example table, run through OUR engine, is the fixture for both
+the tests and the screenshots:
+
+| | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 |
+|---|---|---|---|---|---|---|---|---|
+| score | 3,400 | 2,200 | 5,100 | 900 | −600 | 4,200 | 2,800 | 1,500 |
+| bet | 1,500 | 1,000 | 800 | 500 | 1,000 | 2,000 | 2,800 | 1,000 |
+| | | | | *folded* | | | | *folded* |
+| count | 9 | 6 | 11 | — | **13** | 4 | 10 | — |
+| final | 2,400 | 1,200 | **4,300** | 900 | 4,200 | 3,200 | 1,800 | 1,500 |
+
+Team 5 takes the pot (+4,800 — our engine's per-pair rule, not the design's
+flat +4,000) and Team 3 still wins the Gala on 4,300, which is the number the
+design's hero card draws. Team 5 is capped at 1,000 because it is in the red
+(`DESSERT_BROKE_MAX_BET`), so it collects at most 1,000 from each loser.
+
+### 1. Layout
+
+The chrome, in `src/theme/screens/dessert.css` and `FinalView`:
+
+- **Home goes.** It is not on every phase — only the two full-screen overlays
+  carry it — so by the brief's own test it comes off Dessert. `← Board` still
+  leaves without marking Dessert played; **End the Gala** still marks it.
+- **The inner panel goes.** `.scoring-panel__sheet` inherits `border-top`,
+  `border-radius` and `box-shadow` from `parts/dialogs.css`; the two Dessert
+  sheets turn all three off, so the cards sit straight on the felt.
+- **The body centres.** `.final-view__body` becomes `justify-content: center`
+  and each panel's card area centres in what is left between heading and
+  footer, as every picture draws it.
+- **The step pill.** `[data-state='now']` becomes the filled gold pill with
+  dark ink; `done` and `ahead` are outlined, differing only in ink.
+- **The jester's card** is restacked: the name centred in the middle of the
+  card, the number with its suit under it in the top-left, `−1` bottom-right.
+- **The reveal** loses the "Folded, and untouched" line, which the picture
+  does not draw.
+- **The pot chips** are redrawn as the kit's engraved metal chips — gold,
+  silver and bronze with sigils — as three SVG files under `src/theme/media/`
+  layered by CSS. Today they are three flat CSS circles.
+- **Bets copy**: "In debt · may bet up to 1,000", the words the picture uses.
+
+One visible difference is kept on purpose and flagged: the clue's **Scoring
+rule** chip. The picture draws three rule chips and no fourth; the chip is the
+only way to see `final.answer.text`, so removing it would hide data the host
+may need. Also kept: a face-down reveal card shows **NEXT / LAST** and not the
+team name. The picture prints the name, but the order is lowest count first,
+so printing it hands the room the whole ranking before a single card turns.
+
+### 2. The riffle
+
+One component, `src/components/RiffleDeck.tsx`, structure only: ten
+`.riffle__card`s, each holding a `.riffle__take`, inside a `.riffle` that
+carries `data-size="full" | "half"`. Every value is in
+`src/theme/parts/riffle.css` and `tokens/dessert.css`.
+
+The keyframes are generated from `design/source/Dessert-Jester.dc.html`'s own
+`jr-k0…jr-k9` and written into the CSS as static rules, with each px turned
+into `calc(N * var(--step))` so the deck scales with the room. Card k rests at
+`translate(0.5k px, −1.4k px)` with `z-index: k + 1`; the animation starts at
+0.3 s, runs 2.75 s, and is two mirrored passes — cut to ±140 px at ±7°, bend
+to ±12°, then the cards drop back one at a time from the bottom up — followed
+by a 6 px tap.
+
+The deal follows the riffle: every dealt card's keyframe start is the deck's
+position, so `--deal-wait` gains `--deal-start: 3.05s`, and as each card
+leaves, the deck's top `.riffle__take` fades (0.12 s) so the deck empties.
+
+- **Clue**: the deck is half size and sits where card B lands; order A, C, B.
+- **Jester**: the deck is full size in the middle of the grid; order
+  1 2 4 5 6 7 9 10, then 3 and 8. The cards turn face up afterwards, in list
+  order.
+
+Nothing about the data moves: the deal order is a per-seat animation delay and
+the lists keep the order `final.json` gives them.
+
+**Skip and replay.** A `Skip ›` pill (the Deal's, reused) sets the screen's
+`data-deal="done"`, which switches every one of these animations off; the
+resting style is the dealt, face-up table, so reduced motion and a reload land
+there too. Whether the deal plays at all is UI state in `App`: dispatching a
+**forward** Dessert action arms it, and `UNDO` or a step-bar jump back
+disarms it, so an undo shows the finished screen and only moving forward
+replays. It is passed down as `animate`.
+
+### 3. The reveal's pips
+
+`.dessert-results__row::before/::after` draw the corner number and the two
+suits on the grid cell, outside the turning wrapper, which is why they hang in
+the air while the card turns. They move to
+`.dessert-results__face[data-face='front']::before/::after`, inside the face
+that already has `backface-visibility: hidden` within a `preserve-3d` wrapper.
+The `--seat-suit` and `--seat-ink` variables inherit, so nothing in the
+component changes, and the opacity toggles go: the back face hides them.
+
+A Playwright check (`tests/e2e/reveal-pips.spec.ts`) pauses the flip at 50 %
+of its timeline and asserts every pip's box sits inside its card's box.
+
+### 4. The Gala winner
+
+New pure selector in `src/engine/dessert.ts`:
+
+```ts
+selectGalaWinners(state): string[]   // every team on the highest FINAL score
+```
+
+It reads `state.teams`, nothing else, so it is right whenever it is asked —
+before the payout it names the leader, after it the champion. `dessertWinners`
+stays what it is: who took the pot.
+
+`DessertWinner` is rebuilt around it. The pedestal carries the Gala winners
+("Wins the Gala" / "Shares the Gala", the name, "Final score", the score) on
+one shared plinth; the pot is the chip beneath it ("Team 5 took it · 13 anime
++4,800", or "…split it · N anime each +A each") and a green "♦ Took the pot"
+tag in the standings. The standings are sorted by final score, ties share a
+place (1, 1, 3), every team on the top score gets the gold row, and the
+heading reads "Final standings · highest score wins the Gala". The footer and
+the Thanks curtain say "<Team> wins the Gala of the Grotesque" or "<A> and <B>
+share …", both from the same selector.
+
+More than three tied: the pedestal shows the first three in board order and
+"and N more".
+
+### 5. Undo, one step at a time
+
+Dessert is the exception to `history.ts`'s rule that navigation is not
+recorded, because at the jester's table the step IS the move. `undoEntry`
+gains `CLOSE_OFFER`, `SHOW_JESTER_HAND`, `SHOW_COUNTS`, `GO_TO_DESSERT_STEP`,
+`EDIT_WAGERS` and `REVEAL_NEXT`, each with its own plain-words label. Bets and
+counts stay one entry each, because the host fills a whole sheet and submits
+it once.
+
+**The payout moves to the payout.** Today "Settle the pot" dispatches
+`SET_COUNTS` + `APPLY_DESSERT` together: the scores move before the first card
+turns, and the winner screen is local component state no Undo can reach. So:
+
+- `SET_COUNTS` takes the host to the reveal, applying nothing;
+- turning cards is `REVEAL_NEXT`, one entry each;
+- **The house pays out →** dispatches `APPLY_DESSERT`, which moves the scores
+  and, because `dessertResult` is no longer null, shows the winner screen;
+- Undo on the winner screen takes the payout back: the reveal, every card
+  still turned, every score as it was. **Back to the reveal** dispatches the
+  same `UNDO`.
+- One more Undo hides the last card.
+
+Reducer tests walk the whole Dessert and undo it step by step, asserting each
+state equals the snapshot one step earlier.

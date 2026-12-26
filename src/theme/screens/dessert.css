@@ -105,6 +105,12 @@
   gap: var(--space-4);
   height: var(--dessert-header-height);
   padding: 0 var(--dessert-header-pad);
+  /* parts/dialogs.css bars the top of an overlay. Dessert's header is not a
+     bar: every picture floats Board, the step chips and Undo straight on
+     the cloth, with nothing ruled under them. */
+  background: none;
+  border-bottom: none;
+  box-shadow: none;
 }
 .final-view__exits {
   display: flex;
@@ -626,6 +632,12 @@
   min-height: 0;
   max-height: none;
   background: none;
+  /* parts/dialogs.css gives every sheet a gold top edge, rounded shoulders
+     and a shadow — a bottom sheet's chrome. On the felt that drew a panel
+     around the cards, and the design has them sitting straight on the
+     cloth, so all three come off. */
+  border: none;
+  border-radius: 0;
   box-shadow: none;
   pointer-events: auto;
 }
@@ -877,11 +889,20 @@
   margin: 0;
   flex-shrink: 0;
 }
+.dessert-results__pot {
+  margin-top: auto;
+}
 .final-view__pot-chips,
 .dessert-results__pot-chips {
-  position: relative;
-  width: calc(170 * var(--step));
+  /* The pile itself is one drawing: media/pot-chips.svg, lifted out of the
+     design so the sigils, the metals and the way the chips lie are the ones
+     that were drawn rather than an approximation in gradients. */
+  width: var(--dessert-pot-width);
   height: var(--dessert-pot-size);
+  background-image: url('../media/pot-chips.svg');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
   animation: dessert-pot-glow 3.4s ease-in-out infinite;
   filter: var(--pot-glow-low);
 }
@@ -893,42 +914,6 @@
   50% {
     filter: var(--pot-glow-high);
   }
-}
-.final-view__pot-chips::before,
-.final-view__pot-chips::after,
-.dessert-results__pot-chips::before,
-.dessert-results__pot-chips::after {
-  content: '';
-  position: absolute;
-  width: var(--dessert-chip-size);
-  height: var(--dessert-chip-size);
-  border-radius: 50%;
-  box-shadow: var(--chip-shadow);
-}
-.final-view__pot-chips::before,
-.dessert-results__pot-chips::before {
-  left: calc(14 * var(--step));
-  top: calc(44 * var(--step));
-  background: var(--chip-gold);
-  border: calc(6 * var(--step)) dashed var(--chip-rim-gold);
-  transform: rotate(-17deg);
-}
-.final-view__pot-chips::after,
-.dessert-results__pot-chips::after {
-  right: calc(14 * var(--step));
-  top: calc(40 * var(--step));
-  background: var(--chip-copper);
-  border: calc(6 * var(--step)) dashed var(--chip-rim-copper);
-  transform: rotate(23deg);
-}
-/* The chip on top of the stack, drawn on the element itself. It has to be a
-   closest-side disc: a plain radial-gradient paints the whole box. */
-.final-view__pot-chips,
-.dessert-results__pot-chips {
-  background-image: var(--chip-silver-disc);
-  background-repeat: no-repeat;
-  background-position: center calc(14 * var(--step));
-  background-size: var(--dessert-chip-size) var(--dessert-chip-size);
 }
 
 .final-view__pot-label,
@@ -1035,11 +1020,11 @@
   grid-template-columns: repeat(5, var(--dessert-hand-width));
   grid-auto-rows: var(--dessert-hand-height);
   justify-content: center;
-  align-content: start;
+  align-content: center;
   column-gap: calc(26 * var(--step));
   row-gap: calc(22 * var(--step));
   margin: 0;
-  padding: calc(18 * var(--step)) var(--dessert-page-pad) 0;
+  padding: calc(18 * var(--step)) var(--dessert-page-pad);
   list-style: none;
   perspective: var(--thanks-perspective);
 }
@@ -1105,9 +1090,13 @@
   -webkit-backface-visibility: hidden;
 }
 .jester-hand__face[data-face='front'] {
+  /* Dessert-Jester.jpg centres the title on the card and leaves the corners
+     to the pip and the cost, so the padding is even and the text is centred
+     both ways rather than set against the left edge. */
+  align-items: center;
   justify-content: center;
-  padding: calc(14 * var(--step)) calc(18 * var(--step)) calc(12 * var(--step))
-    calc(44 * var(--step));
+  padding: calc(34 * var(--step)) calc(30 * var(--step));
+  text-align: center;
 }
 /* The back is the same mount the Reveal's cards use, so one deck is drawn
    on this table and not two. */
@@ -1286,7 +1275,10 @@
    ========================================================================== */
 
 .dessert-results__list {
-  flex: 1;
+  /* The pot and the cards are one block, centred in the room between the
+     heading and the footer — the two `auto` margins do the centring, and the
+     list gives way rather than growing. */
+  flex: 0 1 auto;
   min-height: 0;
   /* Flex, not a column grid: the design draws six cards, and the game seats
      EIGHT. Eight at the drawn size is 2,154 design px against 1,760 of room,
@@ -1296,7 +1288,7 @@
   justify-content: center;
   align-items: center;
   gap: calc(22 * var(--step));
-  margin: 0;
+  margin: 0 0 auto;
   padding: calc(14 * var(--step)) var(--dessert-page-pad) 0;
   list-style: none;
 }
@@ -1387,6 +1379,9 @@
   inset: 0;
   justify-content: center;
 }
+/* The card leading the room so far wears the gold ring, as the picture
+   draws it. The last card turned is the winner, so the ring ends on them. */
+.dessert-results__row[data-leader='true'] .dessert-results__face[data-face='front'],
 .dessert-results__row[data-winner='true'] .dessert-results__face[data-face='front'] {
   border-color: var(--gold-500);
   box-shadow: var(--card-lit);
@@ -1468,15 +1463,6 @@
   opacity: 1;
 }
 
-.dessert-results__folded {
-  flex-shrink: 0;
-  margin: calc(18 * var(--step)) 0 0;
-  padding: 0 var(--dessert-page-pad);
-  text-align: center;
-  font-size: var(--font-size-dessert-card-note);
-  font-weight: var(--font-weight-bold);
-  color: var(--ink-muted);
-}
 
 /* ==========================================================================
    11. THE PAYOUT — Dessert-Winner and Dessert-Winner-Tie
