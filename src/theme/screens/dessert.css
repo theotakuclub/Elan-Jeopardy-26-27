@@ -365,6 +365,7 @@
 .scoring-panel[data-mode='counts'] .scoring-panel__row::before,
 .offer__team::before,
 .jester-hand__face[data-face='front']::before,
+.dessert-results__face[data-face='front']::before,
 .dessert-winner__card::before {
   content: attr(data-seat) '\A' var(--seat-suit);
   position: absolute;
@@ -382,6 +383,7 @@
 .scoring-panel[data-mode='counts'] .scoring-panel__row::after,
 .offer__team::after,
 .jester-hand__face[data-face='front']::after,
+.dessert-results__face[data-face='front']::after,
 .dessert-winner__card::after {
   content: var(--seat-suit);
   position: absolute;
@@ -1629,42 +1631,11 @@
   font-weight: var(--font-weight-bold);
   color: var(--card-ink-quiet);
 }
-/* The corner pips belong to the row, which knows the seat; they are hidden
-   while the card is face down so the back stays blank. */
-.dessert-results__row::after {
-  content: var(--seat-suit);
-  position: absolute;
-  right: calc(14 * var(--step));
-  bottom: calc(10 * var(--step));
-  z-index: 1;
-  line-height: 1;
-  font-family: var(--font-clue);
-  font-size: var(--font-size-dessert-pip);
-  color: var(--seat-ink);
-  opacity: 0;
-  transform: rotate(180deg);
-}
-.dessert-results__row[data-revealed='true']::after {
-  opacity: 1;
-}
-.dessert-results__row::before {
-  content: attr(data-seat) '\A' var(--seat-suit);
-  position: absolute;
-  left: calc(14 * var(--step));
-  top: calc(12 * var(--step));
-  z-index: 1;
-  white-space: pre;
-  text-align: center;
-  line-height: 1;
-  font-family: var(--font-clue);
-  font-size: var(--font-size-dessert-pip);
-  font-weight: var(--font-weight-bold);
-  color: var(--seat-ink);
-  opacity: 0;
-}
-.dessert-results__row[data-revealed='true']::before {
-  opacity: 1;
-}
+/* The corner pips are printed on the front FACE, with the rest of the card,
+   by the shared corner rule above. They used to hang off the row — the grid
+   cell — so they stood still while the card turned and were still there,
+   floating over a face-down back, at every angle in between. Nothing on this
+   card is positioned against the cell any more. */
 
 
 /* ==========================================================================

@@ -126,7 +126,15 @@ export function DessertResults({
                     {queue === 'next' ? 'Next' : queue === 'last' ? 'Last' : ''}
                   </span>
                 </span>
-                <span className="dessert-results__face" data-face="front" aria-hidden={!faceUp}>
+                {/* The seat is on the FACE as well as the row: the corner pips are
+                    drawn from it, and they have to be children of the face so
+                    they turn with the card instead of floating over it. */}
+                <span
+                  className="dessert-results__face"
+                  data-face="front"
+                  data-seat={seats.get(teamId)}
+                  aria-hidden={!faceUp}
+                >
                   <span className="dessert-results__name">{faceUp ? team?.name : '—'}</span>
                   {/* How many digits the figure has, so the theme can keep
                       "anime" inside the card: at 76px a three-digit count

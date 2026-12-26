@@ -1407,3 +1407,34 @@ turn at identity, the deck empty and the pot at full opacity.
 **Deferred.** The reveal's pips are item 3, the Gala winner item 4, Undo item 5.
 The placeholder prompts and jester names are longer than the real ones, so the
 text overruns the card on both screens — that is the parked content, not layout.
+
+---
+
+## 2026-12-26 — Dessert fix 3: the pips turn with the card
+
+**What changed.** The reveal card's corner pips — the seat number over its
+suit at the top left, the same suit upside down at the bottom right — were
+drawn by `.dessert-results__row::before` / `::after`. The row is the grid
+cell, not the card, so they stood still while the card rotated behind them:
+at every angle in between, a face-down back with a corner pip floating over
+it, and nothing to hide them but an opacity toggle on `data-revealed`.
+
+They are children of the card's front face now. `.dessert-results__face[data-face='front']`
+joins the shared corner rule the rest of the Dessert's cards already use, and
+the component puts `data-seat` on the face as well as the row so the rule can
+read it. The face already had `backface-visibility: hidden` inside a
+`preserve-3d` wrapper, so the pips turn, and vanish, with the card. The
+opacity toggles are gone — a face-down card simply has no front face showing.
+
+**Tests** 353 passed, 17 files. **Build** green, `index-BS1G6kGr.css 373.63 kB`.
+New browser check `tests/e2e/reveal-pips.spec.ts` (`npm run test:e2e`): it
+seeds a save, walks to the reveal, turns a card, **pauses the flip at 50%**
+and asserts (a) the row draws no pips and the face draws both, and (b) all
+twelve pip boxes — measured through CDP, since a pseudo-element has no DOM
+node — sit inside their card's box. Checked against the old code: it fails
+both ways there.
+
+**Screens** `Dessert-Reveal.jpg` at 1920×1080: pips on the turned cards, the
+face-down backs blank, nothing scrolls.
+
+**Deferred.** The Gala winner is item 4, Undo item 5.
