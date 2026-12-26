@@ -14,7 +14,7 @@
  */
 import { useState } from 'react';
 import { awardsFor, formatScore, remainingCount } from '../engine';
-import type { Award, ScoringPlan, Settlement, Team, Verdict } from '../engine';
+import type { Award, EffectName, ScoringPlan, Settlement, Team, Verdict } from '../engine';
 import { numberWordCapitalised } from './words';
 
 interface VerdictPanelProps {
@@ -130,11 +130,31 @@ export function VerdictPanel({
   const left = remainingCount(plan, verdicts);
   const nameOf = (id: string | null) => teams.find((t) => t.id === id)?.name ?? null;
 
+  /*
+   * Saturn, read both ways. The settlement marks the holder AND every team
+   * whose loss filled the pot, so the sheet can name the direction on each
+   * row: the holder is told where the points came from, the teams that lost
+   * are told where theirs went.
+   */
+  const saturnId = settlement.context.saturnTeamId;
+  const saturnFedNames =
+    saturnId === null
+      ? []
+      : teams
+          .filter((t) => t.id !== saturnId && (settlement.effects[t.id] ?? []).includes('saturn'))
+          .map((t) => t.name);
+  const devoured = saturnId !== null && saturnFedNames.length > 0;
+
+
   // The design reads the sheet out as a sentence: who moves, by how much, and
   // what is still owed. A list of teams beats a count of them.
   const moved = teams
     .filter((team) => (preview.get(team.id) ?? 0) !== 0)
-    .map((team) => `${team.name} ${withSign(preview.get(team.id) ?? 0)}`);
+    .map(
+      (team) =>
+        `${team.name} ${withSign(preview.get(team.id) ?? 0)}` +
+        (devoured && team.id === saturnId ? ' (devoured)' : ''),
+    );
   const scoredLine = moved.length === 0 ? 'Nobody is scored yet.' : `${moved.join(' · ')}.`;
   const matchesLine =
     plan.kind === 'count'
@@ -144,7 +164,26 @@ export function VerdictPanel({
 
   const signedNames = teams.filter((t) => signed.includes(t.id)).map((t) => t.name);
   const chaliceName = nameOf(settlement.context.chaliceTargetId);
-  const saturnName = nameOf(settlement.context.saturnTeamId);
+  const saturnName = nameOf(saturnId);
+
+  /*
+   * What one chip says. Saturn is the only effect whose wording depends on
+   * which side of it the row is: "Devoured from …" on the holder's row,
+   * "Fed to …" on the rows it ate. A holder with nothing to eat keeps the
+   * plain label — Saturn was bound, it simply found no losses.
+   */
+  const effectLabel = (teamId: string, name: EffectName, delta: number): string => {
+    if (name === 'chalice') {
+      return `${EFFECT_LABELS[name]} · ${formatScore(delta * 2)} → ${formatScore(delta)}`;
+    }
+    if (name === 'saturn') {
+      if (teamId === saturnId) {
+        return devoured ? `Devoured from ${saturnFedNames.join(', ')}` : EFFECT_LABELS[name];
+      }
+      return saturnName ? `Fed to ${saturnName}` : EFFECT_LABELS[name];
+    }
+    return EFFECT_LABELS[name];
+  };
 
   // A question that does not simply pay its value says so beside its name,
   // the way the design writes it: "Pokémon · 1,000 · four parts, 250 each".
@@ -318,9 +357,7 @@ export function VerdictPanel({
                     <span className="scoring-panel__effects">
                       {applied.map((name) => (
                         <span className="scoring-panel__effect" key={name} data-effect={name}>
-                          {name === 'chalice'
-                            ? `${EFFECT_LABELS[name]} · ${formatScore(delta * 2)} → ${formatScore(delta)}`
-                            : EFFECT_LABELS[name]}
+                          {effectLabel(team.id, name, delta)}
                         </span>
                       ))}
                     </span>

@@ -60,6 +60,10 @@ interface QuestionViewProps {
   saturnTeam?: Team | null;
   /** Take Saturn back off this question, while nothing has been scored. */
   onUnbindSaturn?: (() => void) | undefined;
+  /** Bind Saturn to this question. Absent unless it is held and unspent. */
+  onBindSaturn?: (() => void) | undefined;
+  /** Who holds Saturn, for the bind button to name. */
+  saturnHolder?: Team | null;
   revealed: boolean;
   awarded: boolean;
   /** Teams and contract counts, for the signing stage. */
@@ -84,6 +88,8 @@ export function QuestionView({
   saturnBound,
   saturnTeam,
   onUnbindSaturn,
+  onBindSaturn,
+  saturnHolder,
   revealed,
   awarded,
   teams,
@@ -187,6 +193,8 @@ export function QuestionView({
             value={question.value}
             saturnTeam={saturnBound ? (saturnTeam ?? null) : null}
             onUnbindSaturn={onUnbindSaturn}
+            onBindSaturn={onBindSaturn}
+            saturnHolder={saturnHolder ?? null}
             onToggle={onToggleSignature}
             onShowClue={onShowClue}
           />

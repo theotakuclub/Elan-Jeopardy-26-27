@@ -631,3 +631,45 @@ the plan says so rather than the code quietly disagreeing with it.
    the grids give was three lines of CSS; narrowing the schema would have
    pulled in Zod, the JSON schema, SCHEMA.md, the dummy data and the README.
    Reach for the schema only when the extra cases are genuinely nonsense.
+
+## 17. Saturn: the one path that was never drawn
+
+Saturn Devouring His Son was built everywhere except the one place a host
+reaches for it. The engine binds it (`saturnCell`, `USE_CURIO`), settles it
+(`effects.ts` hands every other team's losses to the holder), persists it and
+unbinds it; the Deal screen draws the banner and the "Feeds" chip; the clue
+screen draws the pill; the award sheet names it in the header. What is missing
+is a way to *bind* it, and the names on the award sheet.
+
+**Why it is unreachable.** Saturn may only be bound from a signing stage —
+`App.tsx` offers `canUse: signingOpen && !locked`, and `state.ts` refuses the
+action outright from anywhere else, because binding it is a bet on a question
+nobody has seen. The only entry to a curio's window is its chip on the
+TeamBar, and `.question-view` is `position: fixed; inset: 0`. The Deal screen
+covers the only door to the room it must be used from.
+
+The design does not settle it either: `Deal.jpg`'s footer carries only *Show
+question*, and `Deal-Saturn.jpg` shows Saturn already bound. The button is not
+drawn anywhere, so its words are a ruling, not a reading. The host has chosen
+**"Unleash Saturn"**, so that pressing it turns it into the *"Saturn unleashed ·
+Tap to take it back"* button that already exists, and that it shows **whenever
+Saturn is held and unspent** rather than waiting for a signature.
+
+**1. The bind button.** `SigningPanel` gains `saturnOffer` and `onBindSaturn`,
+rendered in the footer slot the unbind button already occupies — the two are
+the same control in its two states. New class `.signing__saturn-bind`, built
+on `.signing__saturn-undo`'s shape. `App.tsx` dispatches the existing
+`USE_CURIO`; the engine does not change for this.
+
+**2. Who fed whom.** `effects.ts` marks only the holder today, so a team that
+lost into the pot gets no chip and the holder's reads a bare "Saturn".
+`Midnight-Award-Saturn.jpg` wants *"Devoured from Teams 4, 5"* on the holder
+and *"Fed to Team 1"* on each team that paid. The engine marks the feeders as
+well — a change to `settle`, so the test comes first — and `VerdictPanel`
+writes the two wordings and appends *"(devoured)"* to the holder's figure in
+the summary line.
+
+**What is NOT in scope.** The numbers are already right and are not touched:
+Saturn still takes what the others finally lost, after contracts and the
+Chalice, and still does not spare them. This milestone adds a door and two
+labels.

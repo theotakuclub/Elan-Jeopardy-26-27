@@ -1069,3 +1069,49 @@ point of it. The actions row is lifted above it with `position: relative;
 z-index: 1`, so "Next lot" (and "Undo sale" beside it) sit in full gold while
 everything else stays down. Checked on lot one of the auction at 1920×1080
 against the dimmed shot. 350 tests, `tsc -b --force` and `vite build` green.
+
+## 2026-12-26 — Saturn gets a way in, and the sheet says which way it fed
+
+Saturn was built everywhere but the one place it had to be pressed. The
+reducer takes `USE_CURIO` only from a question's signing stage, the banner,
+the question pill, the unbind button and the award note all existed — and the
+only control that dispatched it was the curio chip in the team bar, which
+`.question-view { position: fixed; inset: 0 }` covers the moment a question is
+open. So the path was closed: nothing on screen could bind it.
+
+The design never drew the button. `Deal.jpg`'s footer carries only *Show
+question*, and `Deal-Saturn.jpg` shows Saturn already bound. Raised with the
+host rather than invented: the copy is **"Unleash Saturn"**, and it is shown
+whenever Saturn is held and unspent (not only when the holder is about to
+sign).
+
+`.signing__saturn-bind` takes the footer slot `.signing__saturn-undo` takes,
+with the same shape and the same secondary skin — the two are never both
+there, so the footer's balance does not move when Saturn is let loose. Its
+title carries `media/saturn.svg` as a mask, so the button reads as the curio
+and not as a second way to show the question.
+
+The second half is the award sheet. `settle()` marked only the holder, so a
+team that lost 600 had no way to tell an ordinary wrong answer from one that
+was handed away. The test came first (`tests/effects.test.ts`): every team
+whose loss fills the pot is now marked `saturn` too, nobody is marked when
+there is nothing to devour, and the holder's own loss does not feed itself.
+`VerdictPanel` reads the direction off that: **"Devoured from Shadow Hokage,
+Crimson Fang"** on the holder's row, **"Fed to Zero Requiem"** on the rows it
+ate, and `(devoured)` after the holder's figure in the footer sentence —
+`Midnight-Award-Saturn.jpg`'s three lines.
+
+That chip is the only one carrying team names rather than a fixed label, and
+at eight teams it ran past the card and clipped the figure. `__outcome` now
+wraps and the saturn chip may take a second line, so the figure drops under it
+instead of off the edge. Measured with the sheet open and two teams wrong:
+`478/478` at 1366×768 and `669/669` at 1920×1080 — no scroll either way.
+
+Checked against `Deal.jpg`, `Deal-Saturn.jpg`, `Midnight-Q-Saturn.jpg` and
+`Midnight-Award-Saturn.jpg` at 1920×1080: pressing the button raises the
+banner, marks the holder's card *Feeds*, swaps the footer to *Saturn
+unleashed*, carries the pill onto the clue, and pays out the way the award
+screen draws it. **352 tests**, `tsc -b --force` and `vite build` green.
+
+Deferred: nothing. The numbers on `Midnight-Award-Saturn.jpg` are the design's
+own worked example, not board data, so they are not chased.

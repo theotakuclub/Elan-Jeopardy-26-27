@@ -195,6 +195,10 @@ export function App() {
 
   const signingOpen = open?.kind === 'question' && open.stage === 'signing';
   const locked = curiosLocked(state);
+  // Who bought Saturn, if anyone. Read by the signing footer, which is the
+  // only screen that can bind it.
+  const saturnHolder =
+    state.teams.find((t) => t.id === holderOf(state, CURIO_SATURN)) ?? null;
   const eligible = offerEligible(state);
   const order = revealOrder(state);
   const winners = dessertWinners(state);
@@ -500,6 +504,16 @@ export function App() {
               ? () => dispatch({ type: 'UNUSE_CURIO', curioId: CURIO_SATURN })
               : undefined
           }
+          onBindSaturn={
+            // Shown whenever Saturn is held and unspent, on the host's
+            // ruling: the signing stage is the only place the reducer will
+            // take it, and the curio chip in the team bar is unreachable
+            // while a question covers the screen.
+            saturnHolder && !state.holdings[CURIO_SATURN]?.used && !locked
+              ? () => dispatch({ type: 'USE_CURIO', curioId: CURIO_SATURN })
+              : undefined
+          }
+          saturnHolder={saturnHolder}
           revealed={open.revealed}
           awarded={open.awarded}
           teams={state.teams}

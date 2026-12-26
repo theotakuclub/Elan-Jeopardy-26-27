@@ -163,12 +163,21 @@ export function settleAwards(
     // Everything the OTHER teams lost on this cell, the holder takes. They
     // still lose it — Saturn does not spare them, it feeds on them.
     let pot = 0;
+    const fed: string[] = [];
     for (const [teamId, amount] of amounts) {
-      if (teamId !== saturnTeam && amount < 0) pot += -amount;
+      if (teamId !== saturnTeam && amount < 0) {
+        pot += -amount;
+        fed.push(teamId);
+      }
     }
     if (pot > 0) {
       amounts.set(saturnTeam, (amounts.get(saturnTeam) ?? 0) + pot);
       mark(saturnTeam, 'saturn');
+      // The teams that filled the pot are marked as well. Without this the
+      // sheet can say where the points arrived but not where they came from,
+      // and a team that lost 600 has no way to tell an ordinary wrong answer
+      // from one that was handed to the holder.
+      for (const teamId of fed) mark(teamId, 'saturn');
     }
   }
 

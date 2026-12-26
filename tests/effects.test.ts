@@ -117,6 +117,48 @@ describe('each effect on its own', () => {
     expect(amountFor(awards, 'team-2')).toBe(-200);
     expect(amountFor(awards, 'team-3')).toBe(-200);
     expect(effects['team-1']).toEqual(['saturn']);
+    // The teams whose losses filled the pot are marked too, so the sheet can
+    // say where each team's points went instead of only where they arrived.
+    expect(effects['team-2']).toEqual(['saturn']);
+    expect(effects['team-3']).toEqual(['saturn']);
+    // A team that did not lose fed nothing, so it is not marked.
+    expect(effects['team-4']).toBeUndefined();
+  });
+
+  it('Saturn: marks nobody when there is nothing to devour', () => {
+    let state = give(rich(), CURIO_SATURN, 'team-1');
+    state = reducer(state, { type: 'OPEN_QUESTION', categoryId: CAT, questionId: Q });
+    state = reducer(state, { type: 'USE_CURIO', curioId: CURIO_SATURN });
+    state = reducer(state, { type: 'SHOW_CLUE' });
+    const { awards, effects } = settleAwards(
+      state,
+      KEY,
+      [{ teamId: 'team-4', amount: 200 }],
+      { 'team-4': RIGHT },
+    );
+    expect(amountFor(awards, 'team-1')).toBe(0);
+    expect(effects['team-1']).toBeUndefined();
+    expect(effects['team-4']).toBeUndefined();
+  });
+
+  it('Saturn: the holder\'s own loss does not feed itself', () => {
+    let state = give(rich(), CURIO_SATURN, 'team-1');
+    state = reducer(state, { type: 'OPEN_QUESTION', categoryId: CAT, questionId: Q });
+    state = reducer(state, { type: 'USE_CURIO', curioId: CURIO_SATURN });
+    state = reducer(state, { type: 'SHOW_CLUE' });
+    const { awards, effects } = settleAwards(
+      state,
+      KEY,
+      [
+        { teamId: 'team-1', amount: -200 },
+        { teamId: 'team-2', amount: -200 },
+      ],
+      { 'team-1': WRONG, 'team-2': WRONG },
+    );
+    // -200 of its own, +200 devoured from team-2.
+    expect(amountFor(awards, 'team-1')).toBe(0);
+    expect(effects['team-1']).toEqual(['saturn']);
+    expect(effects['team-2']).toEqual(['saturn']);
   });
 
   it('Saturn: collects doubled losses from contracts too', () => {

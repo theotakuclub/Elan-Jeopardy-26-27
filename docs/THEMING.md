@@ -280,6 +280,7 @@ There is no Dessert button on the board. Dessert is reached from the
 | `.signing__sign` | "Sign the contract" / "Signed in blood" / "Nothing left to sell". |
 | `.signing__footer` / `__summary` / `__summary-label` / `__summary-text` | "Souls bound to this question" and the sentence under it. |
 | `.signing__saturn-undo` / `__saturn-undo-title` / `__saturn-undo-hint` | "Saturn unleashed · Tap to take it back". Shown only while nothing has been scored on the cell. |
+| `.signing__saturn-bind` / `__saturn-bind-title` / `__saturn-bind-hint` **(M9)** | "Unleash Saturn · <holder> devours this question". Takes the same footer slot and the same shape as `__saturn-undo` — the two are never both present. The title carries Saturn's mask (`media/saturn.svg`) on its `::before`. Shown whenever Saturn is held, unspent and the board is not locked; this is the only screen that can bind it. |
 | `.signing__show` | "Show question" — the gold button that ends the stage. |
 
 ### The gramophone (audio clues) — **M4**
@@ -340,6 +341,7 @@ Two things worth knowing before you read those rows:
 | `.scoring-panel__limit` **(M4)** | Under a Dessert bet box: what this team may stake, worded as `betProblem()` would refuse it. |
 | `.scoring-panel__left` / `__left-label` / `__left-count` **(M4)** | On a matching question: how many matches are still to be handed out. Carries `data-left`. |
 | `.scoring-panel__pips` / `.scoring-panel__pip` **(M4)** | That count, drawn. Each pip carries `data-state` — `left` or `given`. |
+| `.scoring-panel__effect[data-effect='saturn']` **(M9)** | The one chip whose text is team names rather than a fixed label, so the one chip allowed to wrap to a second line. `.scoring-panel__outcome` wraps with it, dropping the figure onto its own line rather than clipping it. |
 | `.scoring-panel__notes` / `.scoring-panel__note` **(M4)** | What is in force on this question, above the rows. Each note carries `data-effect` — `contract`, `chalice` or `saturn`. |
 | `.scoring-panel__count-got` / `__count-of` **(M4)** | The two halves of the running "5 / 7". `__count-value` carries `data-some` once the count is above zero. |
 | `.scoring-panel__outcome` **(M4)** | The right-hand end of a row: the chips, then the delta. |
@@ -466,7 +468,7 @@ look like. **If you drop one from your CSS, that state stops being visible.**
 | `data-contracts-left` **(added)** | `.team-card`, `.signing__team` | `0`, `1`, `2` | How many contracts the team has left. `0` is the hook for showing a team as spent. |
 | `data-curio` **(added)** | `.team-card`, `.auction__team` | a curio id, or absent | The curio this team holds. |
 | `data-curio-used` **(added)** | `.team-card` | `"true"` / `"false"` | Whether the held curio has been spent. |
-| `data-effects` **(added)** | `.scoring-panel__row` | space-separated: `contract`, `life-orb`, `chalice`, `saturn` | Which effects changed this team's award. Several can apply at once, so this is a list, not one value. |
+| `data-effects` **(added)** | `.scoring-panel__row` | space-separated: `contract`, `life-orb`, `chalice`, `saturn` | Which effects changed this team's award. Several can apply at once, so this is a list, not one value. **(M9)** `saturn` is now set on BOTH sides: the holder's row and every row whose loss fed it. The chip says which — "Devoured from …" on the holder, "Fed to …" on the rows it ate. |
 | `data-effect` **(added)** | `.scoring-panel__effect` | one of the four above | Which effect this marker names. |
 | `data-chalice-target` **(added)** | `.app` (the team id), `.team-card` (`"true"`) | | The team the Poisoned Chalice is aimed at. |
 | `data-dance-partner` **(added)** | `.team-card` | `"true"` or absent | This team was taken onto the floor by the Last Dance. |

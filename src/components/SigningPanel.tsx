@@ -27,6 +27,14 @@ interface SigningPanelProps {
   saturnTeam?: Team | null;
   /** Take Saturn back off this question. Absent when it cannot be taken back. */
   onUnbindSaturn?: (() => void) | undefined;
+  /**
+   * Bind Saturn to this question. Absent unless its holder still has it
+   * unspent and the board can still take it: the signing stage is the only
+   * moment it can be bound, because the teams must decide before the clue.
+   */
+  onBindSaturn?: (() => void) | undefined;
+  /** Who holds Saturn, for the button to name. Only read when it can be bound. */
+  saturnHolder?: Team | null;
   onToggle: (teamId: string) => void;
   onShowClue: () => void;
 }
@@ -38,6 +46,8 @@ export function SigningPanel({
   value,
   saturnTeam = null,
   onUnbindSaturn,
+  onBindSaturn,
+  saturnHolder = null,
   onToggle,
   onShowClue,
 }: SigningPanelProps) {
@@ -167,6 +177,17 @@ export function SigningPanel({
           <button type="button" className="signing__saturn-undo" onClick={onUnbindSaturn}>
             <span className="signing__saturn-undo-title">Saturn unleashed</span>
             <span className="signing__saturn-undo-hint">Tap to take it back</span>
+          </button>
+        ) : null}
+        {/* The only way in. Saturn can be bound on no other screen, so the
+            button lives here, in the slot the unbind button takes once it
+            is bound — the two are never both true. */}
+        {!saturnTeam && onBindSaturn ? (
+          <button type="button" className="signing__saturn-bind" onClick={onBindSaturn}>
+            <span className="signing__saturn-bind-title">Unleash Saturn</span>
+            <span className="signing__saturn-bind-hint">
+              {saturnHolder ? `${saturnHolder.name} devours this question` : 'Devours this question'}
+            </span>
           </button>
         ) : null}
         <button type="button" className="signing__show" onClick={onShowClue}>

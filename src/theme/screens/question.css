@@ -1338,6 +1338,10 @@
   -webkit-mask: url('../media/arrow-right.svg') center / contain no-repeat;
   mask: url('../media/arrow-right.svg') center / contain no-repeat;
 }
+/* The bind button takes the same slot and the same shape as the unbind
+   button: the two are never both in the footer, so the footer's balance
+   does not change when Saturn is let loose. */
+.signing__saturn-bind,
 .signing__saturn-undo {
   display: flex;
   flex-direction: column;
@@ -1350,17 +1354,32 @@
   padding: 0 calc(26 * var(--step));
   border-radius: var(--radius-lg);
 }
+.signing__saturn-bind-title,
 .signing__saturn-undo-title {
   font-family: var(--font-display);
   font-size: calc(20 * var(--step));
   font-weight: var(--font-weight-black);
   letter-spacing: 0.04em;
 }
+.signing__saturn-bind-hint,
 .signing__saturn-undo-hint {
   font-family: var(--font-sans);
   font-size: var(--font-size-hint);
   font-weight: var(--font-weight-regular);
   opacity: 0.8;
+}
+/* Saturn's own mark on the title, so the button reads as the curio and not
+   as a second way to show the question. */
+.signing__saturn-bind-title::before {
+  content: '';
+  display: inline-block;
+  width: calc(22 * var(--step));
+  height: calc(22 * var(--step));
+  margin-inline-end: calc(10 * var(--step));
+  vertical-align: calc(-3 * var(--step));
+  background: currentColor;
+  -webkit-mask: url('../media/saturn.svg') center / contain no-repeat;
+  mask: url('../media/saturn.svg') center / contain no-repeat;
 }
 
 /* ==========================================================================
@@ -1649,17 +1668,23 @@
   justify-content: space-between;
   gap: var(--space-2);
   min-height: var(--award-outcome-height);
+  /* Saturn's chip names every team it ate, so it can outgrow the row. The
+     figure is the one thing that must never be clipped: let the chip take
+     a second line and push the delta under it instead. */
+  flex-wrap: wrap;
 }
 .scoring-panel__effects {
   display: flex;
   flex-wrap: wrap;
   gap: calc(6 * var(--step));
+  min-width: 0;
 }
 .scoring-panel__effect {
   display: inline-flex;
   align-items: center;
   gap: calc(6 * var(--step));
-  height: var(--award-effect-height);
+  min-height: var(--award-effect-height);
+  max-width: 100%;
   padding: 0 var(--gap-panel) 0 calc(6 * var(--step));
   border: var(--step) solid var(--border-chip);
   border-radius: var(--radius-pill);
@@ -1685,6 +1710,14 @@
 }
 .scoring-panel__effect[data-effect='chalice'] { --icon: url('../media/chalice.svg'); }
 .scoring-panel__effect[data-effect='saturn'] { --icon: url('../media/saturn.svg'); }
+/* The only chip that carries team names rather than a fixed label, so the
+   only one allowed to run to a second line. */
+.scoring-panel__effect[data-effect='saturn'] {
+  white-space: normal;
+  padding-block: calc(4 * var(--step));
+  line-height: 1.25;
+  text-align: start;
+}
 .scoring-panel__effect[data-effect='life-orb'] { --icon: url('../media/orb.svg'); }
 
 .scoring-panel[data-mode='binary'] .scoring-panel__delta,
