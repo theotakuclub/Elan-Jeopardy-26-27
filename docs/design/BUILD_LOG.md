@@ -1038,3 +1038,20 @@ the theme's structural files.
 **Deferred.** The sports-trivia 1000 also carries seven pictures and now draws
 as boxes by default. The host has said that category is temporary, so it was
 left alone rather than tuned.
+
+## 2026-12-26 — The contract lies on the sigil, not under it
+
+The summoning circle on the Deal screen drew the scroll as one layer of
+`.signing__sigil`'s own `background`, with the turning ring on `::before` and
+the pentagram on `::after`. An element's background is painted before its
+pseudo-elements, so both rings and all five of the star's lines were drawn
+across the parchment.
+
+Moving the scroll into a child span is half the fix: `::after` is the
+element's *last* child and still paints over an ordinary one. The span carries
+`z-index: 1`, which puts it above both.
+
+`.signing__sigil-scroll` is the one new class; `--sigil-scroll-width` is
+unchanged and still sizes it. Checked on the Deal screen at 1920×1080: the
+parchment is clean and the rings still turn behind it. 350 tests,
+`tsc -b --force` and `vite build` green.

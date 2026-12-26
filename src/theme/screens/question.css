@@ -1025,9 +1025,7 @@
   flex-shrink: 0;
   width: var(--sigil-size);
   height: var(--sigil-size);
-  background:
-    url('../media/contract-scroll.png') center / var(--sigil-scroll-width) auto no-repeat,
-    var(--hell-sigil-glow) center / 72% 72% no-repeat;
+  background: var(--hell-sigil-glow) center / 72% 72% no-repeat;
   filter: var(--glow-sigil);
   animation: hell-float var(--duration-hell-float) ease-in-out infinite;
 }
@@ -1046,6 +1044,18 @@
 .signing__sigil::after {
   background-image: url('../media/sigil-star.svg');
   animation: hell-spin-rev var(--duration-hell-spin-rev) linear infinite;
+}
+/* The contract lies ON the sigil. It was the element's own background, and
+   an element's background is painted before its pseudo-elements, so both
+   rings and the star's five lines were drawn across the parchment. Being a
+   child is not enough on its own either: ::after is the element's LAST
+   child and would still paint over it. The z-index is what settles it. */
+.signing__sigil-scroll {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: url('../media/contract-scroll.png') center / var(--sigil-scroll-width) auto
+    no-repeat;
 }
 @keyframes hell-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes hell-spin-rev { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }

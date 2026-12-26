@@ -267,7 +267,8 @@ There is no Dessert button on the board. Dessert is reached from the
 | --- | --- |
 | `.signing` | The whole stage. Carries `data-saturn` when Saturn is bound here. |
 | `.signing__fire` / `__fire-video` / `__fire-still` | The hellfire at the foot of the screen. The `<video>` plays muted and looping; the still is what shows when video cannot play, and under reduced motion. |
-| `.signing__sigil` | The summoning circle behind the title. |
+| `.signing__sigil` | The summoning circle behind the title. Its two turning rings are `::before` and `::after`; the glow is its own background. |
+| `.signing__sigil-scroll` **(added)** | The contract lying on the circle. A child rather than one more background layer, with a `z-index` above both rings: an element's background paints before its pseudo-elements, and `::after` is its last child, so drawn either of those ways the star's five lines ran straight across the parchment. |
 | `.signing__title` | "A Deal with the Devil". |
 | `.signing__saturn` / `__saturn-label` / `__saturn-text` | The banner that names Saturn's holder and what it does. |
 | `.signing__teams` | The grid of eight cards. |

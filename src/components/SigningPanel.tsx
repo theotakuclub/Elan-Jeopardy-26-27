@@ -69,7 +69,15 @@ export function SigningPanel({
         <img className="signing__fire-still" src={mediaUrl('media/theme/fire-still.png')} alt="" />
       </div>
 
-      <div className="signing__sigil" aria-hidden="true" />
+      <div className="signing__sigil" aria-hidden="true">
+        {/*
+         * The contract gets a layer of its own. The two rings are the
+         * sigil's ::before and ::after, and a pseudo-element always paints
+         * over its own element's background — so with the scroll drawn as
+         * that background the pentagram's lines ran straight across it.
+         */}
+        <span className="signing__sigil-scroll" />
+      </div>
       <h3 className="signing__title">A Deal with the Devil</h3>
 
       {saturnTeam ? (
