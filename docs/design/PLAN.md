@@ -1002,3 +1002,93 @@ detail. Three things came out differently from the plan above:
 3. **The Thanks curtain needed no change.** `Dessert-Thanks.dc.html` draws the
    payout screen behind a closing curtain and names no winner of its own, so
    the Gala rule reaches it through the footer it closes over.
+
+---
+
+## 21. Rias Gremory Pics (27 Dec)
+
+A real category to replace the slot-6 placeholder, plus the first **picture
+category title** on the board. `AGENT_HANDOFF.md` in the repo root carries the
+user's own brief; this is the plan for it. Everything dropped in the root is
+raw input and none of it stays there.
+
+### What arrived
+
+`rias-gremory-pics.json`, `rias-gremory-pics.jpeg` (the title picture), and
+thirteen loose PNGs. Mapped to the questions:
+
+| Question | Value | Pictures |
+| --- | --- | --- |
+| rg-1 rebus | 200 | **seven pieces**, not two rebuses: `Redo` `OF` `healer` spell *Redo of Healer*; `Nuke` `IT` `Ash` `E` spell *Nukitashi* |
+| rg-2 DxD references | 400 | `400_ans_img.png` (Drago M-ball / Gon Soku) and `400_answer.png` (Zatouji), shown with the ANSWER only |
+| rg-3 relationship map | 600 | `600_Question.png` (blanks) is the clue, `600_answer.png` (filled) is the answer |
+| rg-4, rg-5 | 800, 1000 | text only |
+
+`clockwork.png` and `Zafkiel.png` are the decoration beside the 1000 heading.
+The handoff says to leave them out and the Zafkiel still carries no bullet
+labels, so it would add nothing to the answer either. Left out, and reported.
+
+**The handoff is wrong about one file.** It says `answer-combined.png` "comes
+with this handoff" — it does not. The two source pictures are here, so the
+combined one is **made** with `ffmpeg` (already on the machine; no package to
+install), scaled to a common height and `hstack`ed.
+
+### A. The engine: scoring by a tally (its own commit, tests first)
+
+rg-5 pays **100 for each distinct effect named, up to 12**, so a right answer
+can pay **1200 on a 1000 question**. Wrong still costs the full −1000. The
+file already uses `answer.count: { points, max }`.
+
+The plan kind is called **`tally`**, not `count`: `count` already means the
+matching questions' *shared pool of N equal parts scaled from the value*, and
+these are the opposite on all three — a fixed figure each, no pool, not scaled.
+The JSON keeps the user's field name, `answer.count`; the mapping is written
+down in `SCHEMA.md` so the two names cannot drift apart.
+
+| | `count` (Match the Following) | `tally` (new) |
+| --- | --- | --- |
+| worth | `value × correct / parts` | `points × correct` |
+| ceiling | the question's value | `points × max`, which may exceed the value |
+| pool | shared across teams | per team |
+
+Changed together, in one commit: `src/engine/schema.ts`,
+`schema/category.schema.json`, `docs/SCHEMA.md` (a *Counting answers* section
+beside `answer.parts`), `src/engine/scoring.ts`, `VerdictPanel.tsx`,
+`src/theme/` for `data-mode="tally"`, and the tests. Validation: `count`
+cannot be combined with `pairs` or `parts`, and — unlike `parts` — it does
+**not** have to add up to `value`.
+
+Tests: `points × correct`; 12 pays 1200 over a 1000 value; Wrong pays −1000;
+a signed team on 12 gets 2400 through `settleAwards()`; clamping at 0 and at
+`max`; the schema refusing `count` with `parts` and with `pairs`.
+
+### B. The category on the board (its own commit)
+
+`rias-gremory-pics.json` into `public/data/categories/`, the pictures into
+`public/media/images/rias-gremory-pics/<value>/`, and slot 6 of `board.json`
+swapped from `famous-firsts-in-space.json` to it. The placeholder file stays
+on disk, off the board. rg-1 is rewritten for seven numbered pieces and its
+`answer.text` says which pieces spell which anime.
+
+### C. The category title as a picture (its own commit)
+
+`CategorySchema` gains **`titleImage`**: a relative path, optional, with the
+category's own `name` as its alt text — exactly the shape `curios.json`
+already uses for a lot's picture. The board header renders the picture in
+place of the words; `name` stays required and is still what the question
+view's eyebrow, the aria-labels and the scoring sheet read, so nothing that
+is spoken or announced depends on a picture loading.
+
+Theme: `.board__category-image` inside `.board__category`, sized from a new
+token. **How it sits in that wide, short bar is a question for the user** —
+the picture is a square close-up, so filling the bar crops it to a band
+across her eyes, and fitting it whole leaves felt either side. Build one,
+show both, ask.
+
+### D. Checks
+
+`npm test`, `npm run build`, then the board and all five cells with their
+answers at **1920×1080 and 1366×768**: three prompts run 460–600 characters
+and rg-5's answer is longer still, so the clue and the revealed answer are
+checked for overflow rather than assumed. Report, never shorten, the user's
+text. On rg-5, 12 for one team must pay 1200 and Wrong for another −1000.
