@@ -161,6 +161,53 @@
                   "minLength": 1
                 }
               }
+            },
+            "parts": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 8,
+              "description": "The question's points split across named pieces; the host ticks the ones each team got. The parts must add up to the question's value, and their labels must be unique. Cannot be combined with pairs or count.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label",
+                  "points"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "What the host sees on the button. A word or two."
+                  },
+                  "points": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "description": "What that part is worth."
+                  }
+                }
+              }
+            },
+            "count": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "points",
+                "max"
+              ],
+              "description": "The question pays a fixed figure for each distinct right thing a team named, up to max, and the host enters a number per team. Unlike parts it need NOT add up to the question's value - points x max may deliberately be more. Unlike a matching question's pairs there is no pool shared between teams. Cannot be combined with pairs or parts.",
+              "properties": {
+                "points": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "description": "What each distinct right one is worth."
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "The highest number the host can enter."
+                }
+              }
             }
           },
           "anyOf": [

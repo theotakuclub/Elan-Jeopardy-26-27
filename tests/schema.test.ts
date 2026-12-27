@@ -628,3 +628,56 @@ describe('galleryGroups', () => {
     expect(galleryGroups([])).toEqual([]);
   });
 });
+
+describe('answer count (the tally)', () => {
+  const withCount = (count: unknown, value = 1000) => {
+    const cat = validCategory();
+    cat.questions[0] = validQuestion({ value, answer: { text: 'Twelve bullets', count } });
+    return validateCategory('categories/count.json', cat);
+  };
+
+  it('accepts a tally that pays more than the question is worth', () => {
+    // 12 x 100 = 1200 on a 1000 question. Deliberate: the bonus bullets.
+    expect(withCount({ points: 100, max: 12 }).ok).toBe(true);
+  });
+
+  it('accepts a tally that pays less than the question is worth', () => {
+    // Unlike parts, a tally has nothing to add up to.
+    expect(withCount({ points: 50, max: 4 }).ok).toBe(true);
+  });
+
+  it('rejects points of nothing, or a max below one', () => {
+    expect(withCount({ points: 0, max: 12 }).ok).toBe(false);
+    expect(withCount({ points: 100, max: 0 }).ok).toBe(false);
+    expect(withCount({ points: 100.5, max: 12 }).ok).toBe(false);
+  });
+
+  it('rejects a question scored by both a tally and parts', () => {
+    const cat = validCategory();
+    cat.questions[0] = validQuestion({
+      value: 400,
+      answer: {
+        text: 'Both',
+        count: { points: 100, max: 4 },
+        parts: [
+          { label: 'A', points: 200 },
+          { label: 'B', points: 200 },
+        ],
+      },
+    });
+    const result = validateCategory('categories/both.json', cat);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.issues.some((i) => i.problem.includes('one way'))).toBe(true);
+  });
+
+  it('rejects a question scored by both a tally and pairs', () => {
+    const cat = validCategory();
+    cat.questions[0] = validQuestion({
+      value: 400,
+      answer: { text: 'Both', count: { points: 100, max: 4 }, pairs: [['1', 'A']] },
+    });
+    const result = validateCategory('categories/both.json', cat);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.issues.some((i) => i.problem.includes('one way'))).toBe(true);
+  });
+});

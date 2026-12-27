@@ -73,6 +73,22 @@ export const AnswerPartSchema = z
   })
   .strict();
 
+/**
+ * A question scored by COUNTING how many distinct right things a team named:
+ * a fixed figure for each, up to a ceiling. Unlike `parts`, the ceiling does
+ * not have to be the question's value — a question may deliberately pay a
+ * bonus above it — and unlike a matching question's pairs, there is no pool
+ * shared between the teams: each team's tally is its own.
+ */
+export const AnswerCountSchema = z
+  .object({
+    /** What each distinct right one is worth. */
+    points: z.number().int().positive(),
+    /** The highest number the host can enter. */
+    max: z.number().int().min(1),
+  })
+  .strict();
+
 export const AnswerSchema = z
   .object({
     /** The answer in words. Optional only when `pairs` shows it instead. */
@@ -90,6 +106,12 @@ export const AnswerSchema = z
      * must add up to the question's `value`.
      */
     parts: z.array(AnswerPartSchema).min(2).max(MAX_ANSWER_PARTS).optional(),
+    /**
+     * The question pays a fixed figure for each distinct right thing named,
+     * up to `max`. The host enters a number per team rather than ticking
+     * anything. See `AnswerCountSchema`.
+     */
+    count: AnswerCountSchema.optional(),
   })
   .strict();
 
@@ -247,6 +269,21 @@ function checkQuestionShape(q: z.infer<typeof QuestionObject>, ctx: z.Refinement
     });
   }
 
+  // One way of scoring to a question. `count` pays a fixed figure for each
+  // right thing named; `parts` splits the value across named pieces; `pairs`
+  // divides it between the matches. Two of them would be two different sums
+  // for one answer. (pairs with parts is caught above, with its own wording.)
+  if (q.answer?.count) {
+    const other = q.answer.parts ? 'parts' : q.answer.pairs ? 'pairs' : null;
+    if (other) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['answer', 'count'],
+        message: `a question is scored one way: count and ${other} cannot both apply`,
+      });
+    }
+  }
+
   const pairs = q.answer?.pairs;
   if (!q.answer?.text && !pairs) {
     ctx.addIssue({ code: 'custom', path: ['answer', 'text'], message: 'an answer needs text, pairs, or both' });
@@ -384,6 +421,7 @@ export const BoardManifestSchema = z
 export type LabelStyle = z.infer<typeof LabelStyleSchema>;
 export type MatchGroupData = z.infer<typeof MatchGroupSchema>;
 export type AnswerPartData = z.infer<typeof AnswerPartSchema>;
+export type AnswerCountData = z.infer<typeof AnswerCountSchema>;
 export type MatchData = z.infer<typeof MatchSchema>;
 export type MediaImageData = z.infer<typeof MediaImageSchema>;
 export type MediaAudioData = z.infer<typeof MediaAudioSchema>;

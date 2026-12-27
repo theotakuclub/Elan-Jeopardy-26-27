@@ -74,6 +74,7 @@ ascend — whatever you write is what the cell shows.
 | `answer.text` | string | no* | Revealed by "Show answer". Required unless `answer.pairs` is given. |
 | `answer.pairs` | [string, string][] | no* | The answer to a matching question — see below. |
 | `answer.parts` | object[] | no | The question's points split across named parts — see below. |
+| `answer.count` | object | no | A fixed figure for each distinct right thing named — see below. |
 | `answer.image` | MediaImage | no | Optional picture shown beside the revealed answer. |
 | `notes` | string | no | Host-only. Never rendered anywhere. |
 | `dailyDouble` | boolean | no | Accepted and preserved, but the game does not act on it yet. |
@@ -339,6 +340,43 @@ The parts **must add up to the question's `value`**, and their labels must be
 unique; both are checked at load. A question cannot carry both `pairs` and
 `parts` — a matching question already splits its value equally across its
 pairs, so the host enters a count instead.
+
+### Counting answers (`answer.count`)
+
+Some questions ask for *as many as you can*: "state the effects of any 10 of
+Zafkiel's 12 bullets — 100 points for each distinct correct effect". The host
+does not tick anything; they enter **how many** the team got, and the question
+says what one is worth:
+
+```json
+"answer": {
+  "text": "1 Aleph: speeds up the target's time · 2 Bet: slows the target's time · …",
+  "count": { "points": 100, "max": 12 }
+}
+```
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `points` | integer > 0 | yes | What each distinct right one is worth. |
+| `max` | integer ≥ 1 | yes | The highest number the host can enter. |
+
+It **does not have to add up to `value`**, and that is the point of it: above,
+twelve at 100 pays **1,200 on a 1,000 question**, because two of the bullets
+are manga-only and naming them is a bonus. A **wrong** answer still costs the
+whole `value`, not `points`.
+
+A question is scored **one way**: `count` cannot be combined with `pairs` or
+`parts`, and that is checked at load.
+
+> **`count` is not a matching question's count.** They both take a number from
+> the host and they are opposites in every other way. The engine calls this
+> plan **`tally`** so the two cannot be confused in code:
+>
+> | | matching (`pairs`) | `count` → the `tally` plan |
+> | --- | --- | --- |
+> | one is worth | `value × correct / pairs` | `points`, flat |
+> | the most a team can take | the question's `value` | `points × max`, which may be more |
+> | the pool | shared: the matches run out | none: every team may name them all |
 
 ### An answer with a picture
 

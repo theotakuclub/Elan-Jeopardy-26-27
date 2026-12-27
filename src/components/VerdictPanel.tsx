@@ -2,15 +2,21 @@
  * Scoring a board question. The host says who got what; the question's own
  * value decides the arithmetic, so there is nothing to type.
  *
- * Three shapes, chosen by the engine's scoringPlan:
+ * Four shapes, chosen by the engine's scoringPlan:
  *   binary — Right (one team only) and Wrong (any number)
  *   count  — how many of N equal parts each team got, plus Wrong
  *   parts  — which named parts each team got, plus Wrong
+ *   tally  — how many distinct right things each team named, plus Wrong
+ *
+ * `count` and `tally` look alike and behave oppositely: a count is scaled
+ * from the question's value out of one pool shared by every team, a tally
+ * pays a fixed figure per team with no pool and a ceiling that may be ABOVE
+ * the question's value. So the stepper is written twice rather than shared.
  *
  * NOTHING is applied until the host presses Submit. It reuses the scoring
  * sheet's markup, so it looks like the rest of the game. Everything specific
- * to a board question is under data-mode binary / count / parts, which leaves
- * Dessert's own wager and counts sheets alone.
+ * to a board question is under data-mode binary / count / parts / tally,
+ * which leaves Dessert's own wager and counts sheets alone.
  */
 import { useState } from 'react';
 import { awardsFor, formatScore, remainingCount } from '../engine';
@@ -103,6 +109,16 @@ export function VerdictPanel({
     set(teamId, clamped === 0 ? undefined : { kind: 'count', correct: clamped });
   };
 
+  /**
+   * A tally has no pool: every team may name all twelve bullets, so this is
+   * clamped only by the question's own ceiling.
+   */
+  const setTally = (teamId: string, correct: number) => {
+    if (plan.kind !== 'tally') return;
+    const clamped = Math.max(0, Math.min(plan.max, correct));
+    set(teamId, clamped === 0 ? undefined : { kind: 'tally', correct: clamped });
+  };
+
   const togglePart = (teamId: string, label: string) => {
     const current = verdicts[teamId];
     const labels = current?.kind === 'parts' ? [...current.labels] : [];
@@ -115,6 +131,10 @@ export function VerdictPanel({
   const countOf = (teamId: string) => {
     const v = verdicts[teamId];
     return v?.kind === 'count' ? v.correct : 0;
+  };
+  const tallyOf = (teamId: string) => {
+    const v = verdicts[teamId];
+    return v?.kind === 'tally' ? v.correct : 0;
   };
   const hasPart = (teamId: string, label: string) => {
     const v = verdicts[teamId];
@@ -195,6 +215,9 @@ export function VerdictPanel({
     // 800/7, 1000/7 — so the line could only ever print a figure no team
     // would be awarded. Dropped on the host's ruling; the per-team counts
     // and deltas already say what each match was worth.
+    if (plan.kind === 'tally') {
+      return ` · ${formatScore(plan.points)} each, up to ${plan.max}`;
+    }
     if (plan.kind !== 'parts') return '';
     const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
     const n = plan.parts.length;
@@ -318,6 +341,36 @@ export function VerdictPanel({
                         aria-label={`One more correct for ${team.name}`}
                         disabled={isWrong || left === 0}
                         onClick={() => setCount(team.id, countOf(team.id) + 1)}
+                      >
+                        +
+                      </button>
+                    </span>
+                  ) : null}
+
+                  {plan.kind === 'tally' ? (
+                    <span className="scoring-panel__count">
+                      <button
+                        type="button"
+                        className="scoring-panel__count-step"
+                        aria-label={`One fewer for ${team.name}`}
+                        disabled={isWrong || tallyOf(team.id) === 0}
+                        onClick={() => setTally(team.id, tallyOf(team.id) - 1)}
+                      >
+                        −
+                      </button>
+                      <span
+                        className="scoring-panel__count-value"
+                        data-some={tallyOf(team.id) > 0 ? 'true' : undefined}
+                      >
+                        <span className="scoring-panel__count-got">{tallyOf(team.id)}</span>
+                        <span className="scoring-panel__count-of">/ {plan.max}</span>
+                      </span>
+                      <button
+                        type="button"
+                        className="scoring-panel__count-step"
+                        aria-label={`One more for ${team.name}`}
+                        disabled={isWrong || tallyOf(team.id) === plan.max}
+                        onClick={() => setTally(team.id, tallyOf(team.id) + 1)}
                       >
                         +
                       </button>

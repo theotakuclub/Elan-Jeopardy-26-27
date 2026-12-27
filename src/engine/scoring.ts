@@ -3,7 +3,7 @@
  * decision into points. Nothing here is ever called on its own — only from an
  * AWARD_POINTS or AWARD_FINAL action the host triggered by pressing Submit.
  */
-import type { AnswerPartData } from './schema';
+import type { AnswerCountData, AnswerPartData } from './schema';
 import type { Team } from './types';
 
 /** One signed adjustment for one team. */
@@ -68,11 +68,23 @@ export function formatScore(score: number): string {
  *            each team got right
  *   parts  — named parts worth different amounts; the host ticks the ones
  *            each team got
+ *   tally  — a fixed figure for each distinct right thing named, up to a
+ *            ceiling; the host enters a number per team
+ *
+ * `count` and `tally` both take a number from the host and are otherwise
+ * opposites, which is why they are two plans and not one:
+ *
+ *   |        | count (matching)        | tally                        |
+ *   |--------|-------------------------|------------------------------|
+ *   | worth  | value x correct / parts | points x correct             |
+ *   | top    | the question's value    | may be ABOVE it, deliberately|
+ *   | pool   | shared across teams     | each team's own              |
  */
 export type ScoringPlan =
   | { kind: 'binary' }
   | { kind: 'count'; parts: number }
-  | { kind: 'parts'; parts: readonly AnswerPartData[] };
+  | { kind: 'parts'; parts: readonly AnswerPartData[] }
+  | { kind: 'tally'; points: number; max: number };
 
 /** Just enough of a question to decide how it is scored. */
 export interface ScorableQuestion {
@@ -80,10 +92,13 @@ export interface ScorableQuestion {
   answer: {
     pairs?: ReadonlyArray<readonly [string, string]> | undefined;
     parts?: readonly AnswerPartData[] | undefined;
+    count?: AnswerCountData | undefined;
   };
 }
 
 export function scoringPlan(question: ScorableQuestion): ScoringPlan {
+  const tally = question.answer.count;
+  if (tally) return { kind: 'tally', points: tally.points, max: tally.max };
   const parts = question.answer.parts;
   if (parts?.length) return { kind: 'parts', parts };
   const pairs = question.answer.pairs;
@@ -97,6 +112,8 @@ export type Verdict =
   | { kind: 'wrong' }
   /** count plans: how many of the parts this team got right. */
   | { kind: 'count'; correct: number }
+  /** tally plans: how many distinct right things this team named. */
+  | { kind: 'tally'; correct: number }
   /** parts plans: the labels of the parts this team got right. */
   | { kind: 'parts'; labels: readonly string[] };
 
@@ -123,6 +140,13 @@ export function verdictAmount(plan: ScoringPlan, value: number, verdict: Verdict
       const wanted = new Set(verdict.labels);
       return plan.parts.reduce((sum, part) => (wanted.has(part.label) ? sum + part.points : sum), 0);
     }
+    case 'tally': {
+      if (plan.kind !== 'tally') return 0;
+      // Not scaled from the value and not capped by it: the ceiling is the
+      // question's own, and it may be above what the cell is worth.
+      const correct = Math.max(0, Math.min(plan.max, Math.trunc(verdict.correct)));
+      return plan.points * correct;
+    }
   }
 }
 
@@ -148,7 +172,8 @@ export function awardsFor(
  * How many of a matching question's matches the host has handed out so far.
  * Each match is claimed by at most one team, so the counts across every team
  * share one pool: a 7-match question can pay out 7 matches in total, however
- * they are split.
+ * they are split. A tally is NOT in the pool — every team may name all twelve
+ * bullets — so only `count` verdicts are added up here.
  */
 export function allottedCount(verdicts: Readonly<Record<string, Verdict | undefined>>): number {
   let total = 0;

@@ -201,3 +201,80 @@ describe('the matches are one shared pool', () => {
     expect(remainingCount(PARTS, {})).toBe(0);
   });
 });
+
+/* ------------------------------------------------------------------------ *
+ * Scoring by a tally.
+ *
+ * "Name the effects of any 10 of Zafkiel's 12 bullets. You get 100 points for
+ * each distinct correct effect." That is NOT the matching questions' count:
+ * nothing is scaled from the value, there is no shared pool between teams,
+ * and the ceiling is above the question's value on purpose — the Third and
+ * Fifth Bullets are manga-only, so naming 11 or 12 is a bonus.
+ * ------------------------------------------------------------------------ */
+
+const TALLY: ScoringPlan = { kind: 'tally', points: 100, max: 12 };
+
+describe('a tally question', () => {
+  it('is the plan a question with answer.count gets', () => {
+    expect(scoringPlan({ value: 1000, answer: { count: { points: 100, max: 12 } } })).toEqual(TALLY);
+  });
+
+  it('pays the fixed figure for each one named', () => {
+    expect(verdictAmount(TALLY, 1000, { kind: 'tally', correct: 0 })).toBe(0);
+    expect(verdictAmount(TALLY, 1000, { kind: 'tally', correct: 1 })).toBe(100);
+    expect(verdictAmount(TALLY, 1000, { kind: 'tally', correct: 10 })).toBe(1000);
+  });
+
+  it('pays OVER the question value for the bonus bullets', () => {
+    expect(verdictAmount(TALLY, 1000, { kind: 'tally', correct: 11 })).toBe(1100);
+    expect(verdictAmount(TALLY, 1000, { kind: 'tally', correct: 12 })).toBe(1200);
+  });
+
+  it('stops at max, and at nothing', () => {
+    expect(verdictAmount(TALLY, 1000, { kind: 'tally', correct: 99 })).toBe(1200);
+    expect(verdictAmount(TALLY, 1000, { kind: 'tally', correct: -4 })).toBe(0);
+    expect(verdictAmount(TALLY, 1000, { kind: 'tally', correct: 3.8 })).toBe(300);
+  });
+
+  it('still costs the whole question for a wrong answer, not 100', () => {
+    expect(verdictAmount(TALLY, 1000, { kind: 'wrong' })).toBe(-1000);
+  });
+
+  it('is right off a plan that is not a tally, and a tally off another verdict', () => {
+    expect(verdictAmount(BINARY, 400, { kind: 'tally', correct: 5 })).toBe(0);
+    expect(verdictAmount(TALLY, 1000, { kind: 'count', correct: 5 })).toBe(0);
+  });
+
+  it('gives each team its own tally: there is no pool to share', () => {
+    expect(remainingCount(TALLY, { 'team-1': { kind: 'tally', correct: 12 } })).toBe(0);
+    expect(allottedCount({ 'team-1': { kind: 'tally', correct: 12 } })).toBe(0);
+    expect(
+      awardsFor(TALLY, 1000, {
+        'team-1': { kind: 'tally', correct: 12 },
+        'team-2': { kind: 'tally', correct: 10 },
+        'team-3': { kind: 'wrong' },
+      }),
+    ).toEqual([
+      { teamId: 'team-1', amount: 1200 },
+      { teamId: 'team-2', amount: 1000 },
+      { teamId: 'team-3', amount: -1000 },
+    ]);
+  });
+
+  it('doubles for a team that signed, bonus and all', () => {
+    // rg-5 is the 1000 on this category; signing doubles whatever it pays.
+    let state = reducer(createInitialState(), {
+      type: 'OPEN_QUESTION',
+      categoryId: 'rias-gremory-pics',
+      questionId: 'rg-5',
+    });
+    state = reducer(state, { type: 'TOGGLE_SIGNATURE', teamId: 'team-1' });
+    state = reducer(state, { type: 'SHOW_CLUE' });
+    state = reducer(state, {
+      type: 'AWARD_POINTS',
+      awards: awardsFor(TALLY, 1000, { 'team-1': { kind: 'tally', correct: 12 } }),
+      verdicts: { 'team-1': { kind: 'tally', correct: 12 } },
+    });
+    expect(state.teams[0].score).toBe(2400);
+  });
+});

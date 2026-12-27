@@ -1599,17 +1599,20 @@
 }
 
 /* ==========================================================================
-   THE AWARD SHEET — binary, count and parts. Scoped so Dessert's own
-   wager and counts sheets (M6) are untouched.
+   THE AWARD SHEET — binary, count, parts and tally. Scoped so Dessert's own
+   wager and counts sheets (M6) are untouched. A tally wears the count's
+   stepper: it reads the same to the host, however differently it pays.
    ========================================================================== */
 .scoring-panel[data-mode='binary'],
 .scoring-panel[data-mode='count'],
-.scoring-panel[data-mode='parts'] {
+.scoring-panel[data-mode='parts'],
+.scoring-panel[data-mode='tally'] {
   background: var(--backdrop-sheet);
 }
 .scoring-panel[data-mode='binary'] .scoring-panel__sheet,
 .scoring-panel[data-mode='count'] .scoring-panel__sheet,
-.scoring-panel[data-mode='parts'] .scoring-panel__sheet {
+.scoring-panel[data-mode='parts'] .scoring-panel__sheet,
+.scoring-panel[data-mode='tally'] .scoring-panel__sheet {
   display: flex;
   flex-direction: column;
   gap: var(--sheet-gap);
@@ -1620,7 +1623,8 @@
 
 .scoring-panel[data-mode='binary'] .scoring-panel__header,
 .scoring-panel[data-mode='count'] .scoring-panel__header,
-.scoring-panel[data-mode='parts'] .scoring-panel__header {
+.scoring-panel[data-mode='parts'] .scoring-panel__header,
+.scoring-panel[data-mode='tally'] .scoring-panel__header {
   align-items: baseline;
   gap: calc(22 * var(--step));
   padding: 0;
@@ -1628,7 +1632,8 @@
 }
 .scoring-panel[data-mode='binary'] .scoring-panel__title,
 .scoring-panel[data-mode='count'] .scoring-panel__title,
-.scoring-panel[data-mode='parts'] .scoring-panel__title {
+.scoring-panel[data-mode='parts'] .scoring-panel__title,
+.scoring-panel[data-mode='tally'] .scoring-panel__title {
   font-family: var(--font-display);
   font-size: var(--font-size-sheet-title);
   font-weight: var(--font-weight-black);
@@ -1636,7 +1641,8 @@
 }
 .scoring-panel[data-mode='binary'] .scoring-panel__context,
 .scoring-panel[data-mode='count'] .scoring-panel__context,
-.scoring-panel[data-mode='parts'] .scoring-panel__context {
+.scoring-panel[data-mode='parts'] .scoring-panel__context,
+.scoring-panel[data-mode='tally'] .scoring-panel__context {
   font-size: var(--font-size-sheet-context);
   font-weight: var(--font-weight-semibold);
   color: var(--ink-muted);
@@ -1725,13 +1731,15 @@
 /* --- The rows ------------------------------------------------------------ */
 .scoring-panel[data-mode='binary'] .scoring-panel__rows,
 .scoring-panel[data-mode='count'] .scoring-panel__rows,
-.scoring-panel[data-mode='parts'] .scoring-panel__rows {
+.scoring-panel[data-mode='parts'] .scoring-panel__rows,
+.scoring-panel[data-mode='tally'] .scoring-panel__rows {
   padding: 0;
   gap: var(--space-4);
 }
 .scoring-panel[data-mode='binary'] .scoring-panel__row,
 .scoring-panel[data-mode='count'] .scoring-panel__row,
-.scoring-panel[data-mode='parts'] .scoring-panel__row {
+.scoring-panel[data-mode='parts'] .scoring-panel__row,
+.scoring-panel[data-mode='tally'] .scoring-panel__row {
   gap: calc(14 * var(--step));
   padding: var(--award-row-pad-block) var(--award-row-pad-inline);
   border: var(--border-width) solid var(--border-award-row);
@@ -1768,7 +1776,8 @@
 }
 .scoring-panel[data-mode='binary'] .scoring-panel__score,
 .scoring-panel[data-mode='count'] .scoring-panel__score,
-.scoring-panel[data-mode='parts'] .scoring-panel__score {
+.scoring-panel[data-mode='parts'] .scoring-panel__score,
+.scoring-panel[data-mode='tally'] .scoring-panel__score {
   font-family: var(--font-display);
   font-size: var(--font-size-award-score);
   font-weight: var(--font-weight-black);
@@ -1778,7 +1787,8 @@
 
 .scoring-panel[data-mode='binary'] .scoring-panel__verdict,
 .scoring-panel[data-mode='count'] .scoring-panel__verdict,
-.scoring-panel[data-mode='parts'] .scoring-panel__verdict {
+.scoring-panel[data-mode='parts'] .scoring-panel__verdict,
+.scoring-panel[data-mode='tally'] .scoring-panel__verdict {
   flex-wrap: nowrap;
   gap: var(--gap-panel);
 }
@@ -1841,7 +1851,9 @@
 }
 .scoring-panel__part[data-selected='true'] .scoring-panel__part-points { opacity: 0.8; }
 
-/* How many of the matches this team got, out of the shared pool. */
+/* The stepper. Under data-mode="count" it is how many of the matches this
+   team got out of the shared pool; under data-mode="tally" it is how many
+   distinct right things this team named, with no pool and its own ceiling. */
 .scoring-panel__count-step {
   flex-shrink: 0;
   min-width: calc(44 * var(--step));
@@ -1938,7 +1950,8 @@
 
 .scoring-panel[data-mode='binary'] .scoring-panel__delta,
 .scoring-panel[data-mode='count'] .scoring-panel__delta,
-.scoring-panel[data-mode='parts'] .scoring-panel__delta {
+.scoring-panel[data-mode='parts'] .scoring-panel__delta,
+.scoring-panel[data-mode='tally'] .scoring-panel__delta {
   margin-inline-start: auto;
   font-family: var(--font-display);
   font-size: var(--font-size-award-delta);
@@ -1949,31 +1962,36 @@
    is written in the same gold as a win. */
 .scoring-panel[data-mode='binary'] .scoring-panel__delta[data-negative='true'],
 .scoring-panel[data-mode='count'] .scoring-panel__delta[data-negative='true'],
-.scoring-panel[data-mode='parts'] .scoring-panel__delta[data-negative='true'] {
+.scoring-panel[data-mode='parts'] .scoring-panel__delta[data-negative='true'],
+.scoring-panel[data-mode='tally'] .scoring-panel__delta[data-negative='true'] {
   color: var(--negative);
 }
 
 /* --- The footer ----------------------------------------------------------- */
 .scoring-panel[data-mode='binary'] .scoring-panel__footer,
 .scoring-panel[data-mode='count'] .scoring-panel__footer,
-.scoring-panel[data-mode='parts'] .scoring-panel__footer {
+.scoring-panel[data-mode='parts'] .scoring-panel__footer,
+.scoring-panel[data-mode='tally'] .scoring-panel__footer {
   padding: var(--space-4) 0 0;
   border-top: var(--border-width) solid var(--border-award-row);
 }
 .scoring-panel[data-mode='binary'] .scoring-panel__summary,
 .scoring-panel[data-mode='count'] .scoring-panel__summary,
-.scoring-panel[data-mode='parts'] .scoring-panel__summary {
+.scoring-panel[data-mode='parts'] .scoring-panel__summary,
+.scoring-panel[data-mode='tally'] .scoring-panel__summary {
   font-size: var(--font-size-sheet-summary);
   color: var(--ink);
 }
 .scoring-panel[data-mode='binary'] .scoring-panel__cancel,
 .scoring-panel[data-mode='count'] .scoring-panel__cancel,
-.scoring-panel[data-mode='parts'] .scoring-panel__cancel {
+.scoring-panel[data-mode='parts'] .scoring-panel__cancel,
+.scoring-panel[data-mode='tally'] .scoring-panel__cancel {
   min-height: var(--question-control-height);
 }
 .scoring-panel[data-mode='binary'] .scoring-panel__submit,
 .scoring-panel[data-mode='count'] .scoring-panel__submit,
-.scoring-panel[data-mode='parts'] .scoring-panel__submit {
+.scoring-panel[data-mode='parts'] .scoring-panel__submit,
+.scoring-panel[data-mode='tally'] .scoring-panel__submit {
   min-height: var(--award-submit-height);
   padding: 0 calc(34 * var(--step));
   font-size: var(--font-size-award-submit);
@@ -1984,7 +2002,8 @@
 }
 .scoring-panel[data-mode='binary'] .scoring-panel__submit::before,
 .scoring-panel[data-mode='count'] .scoring-panel__submit::before,
-.scoring-panel[data-mode='parts'] .scoring-panel__submit::before {
+.scoring-panel[data-mode='parts'] .scoring-panel__submit::before,
+.scoring-panel[data-mode='tally'] .scoring-panel__submit::before {
   content: '';
   width: calc(22 * var(--step));
   height: calc(22 * var(--step));
