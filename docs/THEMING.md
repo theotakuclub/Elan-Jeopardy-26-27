@@ -245,7 +245,7 @@ There is no Dessert button on the board. Dessert is reached from the
 | `.question-view__answer` | Answer box. Carries `data-revealed`. |
 | `.question-view__reveal-button` | "Show answer". |
 | `.question-view__answer-label` / `.question-view__answer-text` | "Answer" label and the answer. |
-| `.question-view__answer-image` **(added)** | Optional picture beside a revealed answer (`answer.image` in the schema). |
+| `.question-view__answer-image` **(added)** | Optional picture beside a revealed answer (`answer.image` in the schema). **Not rendered** when the clue itself is a single picture: there the answer's picture takes the clue's frame while the answer is showing — the blank map becomes the filled map, same place, same size — and hiding the answer puts the clue back. |
 | `.question-view__pairs` **(added)** | A matching question's revealed answer, as the pairs themselves. Carries `data-kind`, `data-image-layout` and `data-count`. |
 | `.question-view__pair` **(added)** | One pair: left side, arrow, right side. |
 | `.question-view__pair-side` **(added)** | One side of a pair. Carries `data-kind` and `data-role`. |
@@ -256,6 +256,8 @@ There is no Dessert button on the board. Dessert is reached from the
 | `.question-view__prompt-line` **(M4)** | One paragraph of the clue. Carries `data-role` — `setup` for the lead paragraphs, `ask` for the last one, which the design sets heavier. |
 | `.question-view__answer-aside` **(M4)** | A trailing parenthetical lifted out of `answer.text` — "(Season 4)", "(Hōrai lotus pond)" — set a size down beside the name. Presentation only: the string in the data is split, never rewritten. |
 | `.question-view__answer-detail` **(M4)** | Whatever `answer.text` carries after a middle dot (`Galarian Stunfisk · Mimicry: …`), set as running words under the name. |
+| `.question-view__answer-list` **(Dec 27)** | An `answer.text` written as **three or more** middle-dot-separated items — twelve bullet effects, six characters, four numbered answers. A column grid of equals, not a headline and a note. Carries `data-items` (how many) and `data-item-length` (`short` names or `long` sentences), which choose how narrow a column may be. |
+| `.question-view__answer-item` **(Dec 27)** | One item of that list. |
 | `.question-view__contracts` **(M4)** | Footer strip naming who signed. Carries `data-count`. |
 | `.question-view__contracts-label` / `.question-view__contracts-none` **(M4)** | "Contracts signed", and the "None on this question" stand-in. |
 | `.question-view__contract-chip` **(M4)** | One signatory's name, with its scroll. |
@@ -590,7 +592,7 @@ on (`--duration-gates`).
 | Revealed pairs | `--answer-max-width-pairs` (`none`: once revealed, the pairs run the full width of the clue area; before that the box keeps the standard `--answer-max-width`), `--pair-chrome-width`, `--pair-min-width-mixed`, `--pair-min-width-images`, `--pair-min-width-text`, `--pair-image-height`, `--pair-image-width`, `--gap-pairs`, `--gap-pair`, `--font-size-pair`, `--font-size-pair-arrow` — all **added** |
 | Matching options | `--match-max-width`, `--match-label-width`, `--gap-match-row`, `--gap-match-column`, `--gap-match-label`, `--font-size-match` — all **added** |
 | Dense gallery | `--gallery-columns-dense`, `--gallery-image-height-dense` — both **added** |
-| Sizing & layout | `--board-columns`, `--board-rows`, `--board-category-min-height`, `--team-columns`, `--scoring-columns`, `--control-height`, `--control-height-small`, `--image-height`, `--image-aspect`, `--gallery-columns`, `--gallery-image-height`, `--gallery-aspect`, `--image-number-size`, `--audio-max-width`, `--prompt-max-width`, `--answer-max-width`, `--answer-min-height`, `--custom-input-min-width`, `--sheet-max-height`, `--answer-image-height` **(added)**, `--screen-max-width` **(added)**, `--confirm-max-width` **(added)** |
+| Sizing & layout | `--board-columns`, `--board-rows`, `--board-category-min-height`, `--team-columns`, `--scoring-columns`, `--control-height`, `--control-height-small`, `--image-height`, `--image-aspect`, `--gallery-columns`, `--gallery-image-height`, `--gallery-aspect`, `--image-number-size`, `--audio-max-width`, `--prompt-max-width`, `--answer-max-width`, `--answer-min-height`, `--custom-input-min-width`, `--sheet-max-height`, `--answer-image-height` **(added)**, `--answer-list-column` / `--answer-list-column-long` **(Dec 27)**, `--screen-max-width` **(added)**, `--confirm-max-width` **(added)** |
 | Borders & radius | `--border-width`, `--border-width-strong`, `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-xl`, `--radius-pill`, `--focus-ring-width`, `--focus-ring-offset` |
 | Shadows | `--shadow-card`, `--shadow-overlay-bar`, `--shadow-sheet` |
 | Motion | `--duration-fast`, `--duration-base`, `--easing` |

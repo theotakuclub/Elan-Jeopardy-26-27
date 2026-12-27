@@ -33,20 +33,46 @@ const BESIDE_PROMPT_CHARS = 64;
 const ANSWER_ASIDE = /^(.*\S)\s*(\([^()]*\))$/;
 
 /**
+ * An answer the data writes as a list — six characters, twelve bullets, seven
+ * host cities — rather than one name with a note hanging off it. Both are
+ * written with middle dots, so the count is what tells them apart: two parts
+ * are a name and its explanation, three or more are a list.
+ */
+const ANSWER_LIST_MIN = 3;
+
+/**
+ * Past this many characters a list item is a sentence rather than a name,
+ * and the theme gives the list wider columns. A layout fact about the words,
+ * like BESIDE_PROMPT_CHARS above it.
+ */
+const ANSWER_ITEM_CHARS = 28;
+
+/**
  * How the design composes an answer: the name in display type, then whatever
  * the data hangs off it in quieter words — a parenthetical, and anything
  * after a middle dot ("Galarian Stunfisk · Mimicry: it changes its type…").
+ * Past two parts that reading breaks down, and the answer is set as a list
+ * of equals instead; the first of twelve bullets is not the answer.
  *
  * This only SPLITS the string the data already carries; it never rewrites a
  * word of it, and a plain answer comes back as a title and nothing else.
  */
-function answerParts(text: string): { title: string; aside: string | null; detail: string | null } {
+type AnswerShape =
+  | { kind: 'name'; title: string; aside: string | null; detail: string | null }
+  | { kind: 'list'; items: string[] };
+
+function answerParts(text: string): AnswerShape {
+  const parts = text
+    .split(' · ')
+    .map((part) => part.trim())
+    .filter((part) => part !== '');
+  if (parts.length >= ANSWER_LIST_MIN) return { kind: 'list', items: parts };
   const cut = text.indexOf(' · ');
   const head = cut === -1 ? text : text.slice(0, cut);
   const detail = cut === -1 ? null : text.slice(cut + 3).trim() || null;
   const match = ANSWER_ASIDE.exec(head.trim());
-  if (match) return { title: match[1], aside: match[2], detail };
-  return { title: head.trim(), aside: null, detail };
+  if (match) return { kind: 'name', title: match[1], aside: match[2], detail };
+  return { kind: 'name', title: head.trim(), aside: null, detail };
 }
 
 interface QuestionViewProps {
@@ -113,7 +139,16 @@ export function QuestionView({
   onShowClue,
   onEditSigning,
 }: QuestionViewProps) {
-  const images = question.media?.images ?? [];
+  const clueImages = question.media?.images ?? [];
+  /**
+   * A picture that answers a picture — the filled-in map under the blank one
+   * — belongs in the frame the clue was in, at the size the room could read
+   * the clue at, not shrunk into the answer plaque beneath it. So when a
+   * one-picture clue has a picture for an answer, the reveal swaps them in
+   * place; hiding the answer puts the clue back.
+   */
+  const answerInFrame = revealed && question.answer.image != null && clueImages.length === 1;
+  const images = answerInFrame && question.answer.image ? [question.answer.image] : clueImages;
   const answer = question.answer.text ? answerParts(question.answer.text) : null;
   const pairs = resolvePairs(question);
   const audio = question.media?.audio;
@@ -240,14 +275,31 @@ export function QuestionView({
             {pairs.length > 0 ? 'Answer · one point per correct match' : 'Answer'}
           </p>
           {pairs.length > 0 ? <MatchPairs pairs={pairs} block="question-view" layout={question.imageLayout} /> : null}
-          {answer ? (
+          {answer?.kind === 'list' ? (
+            <ul
+              className="question-view__answer-list"
+              data-items={answer.items.length}
+              data-item-length={
+                Math.max(...answer.items.map((item) => item.length)) > ANSWER_ITEM_CHARS ? 'long' : 'short'
+              }
+            >
+              {answer.items.map((item) => (
+                <li className="question-view__answer-item" key={item}>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {answer?.kind === 'name' ? (
             <p className="question-view__answer-text">
               {answer.title}
               {answer.aside ? <span className="question-view__answer-aside">{answer.aside}</span> : null}
             </p>
           ) : null}
-          {answer?.detail ? <p className="question-view__answer-detail">{answer.detail}</p> : null}
-          {question.answer.image ? (
+          {answer?.kind === 'name' && answer.detail ? (
+            <p className="question-view__answer-detail">{answer.detail}</p>
+          ) : null}
+          {question.answer.image && !answerInFrame ? (
             <img
               className="question-view__answer-image"
               src={mediaUrl(question.answer.image.src)}

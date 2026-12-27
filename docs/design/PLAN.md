@@ -1092,3 +1092,44 @@ answers at **1920×1080 and 1366×768**: three prompts run 460–600 characters
 and rg-5's answer is longer still, so the clue and the revealed answer are
 checked for overflow rather than assumed. Report, never shorten, the user's
 text. On rg-5, 12 for one team must pay 1200 and Wrong for another −1000.
+
+### E. What step D found, and the three fixes it asks for
+
+All five cells open, every picture loads, no console error, nothing scrolls
+at 1920×1080. Three things are wrong on the revealed answers, and none of
+them is the user's text — the data is left word for word as it arrived.
+
+**1. A list answer is read as a headline.** `answerParts()` in
+`QuestionView.tsx` splits an answer at its *first* middle dot and sets the
+head in display type with the remainder as quiet running words. That is the
+design's "Galarian Stunfisk · Mimicry: it changes its type…" case. But six
+of the questions on the board write a **list** with the same separator, and
+on those the first item is blown up as if it were the answer: rg-3 shows
+`Tsukiko Tachibana` at 40px with five more names beneath it, and rg-5 shows
+one of twelve bullets as the title and the other eleven as a paragraph the
+host has to read out of prose.
+
+The rule gets one more case: **three or more items is a list**, rendered as
+`<ul class="question-view__answer-list">` with every item at one size in a
+column grid. Two items stay exactly as they are, so the design's own
+title-and-explanation answers (`icr-1`, `pkmn-2`, `rg-2`, `rg-4`) do not
+move. It also tidies `icr-3`, `icr-4`, `pkmn-1`, `pkmn-5` and `st-5`.
+
+**2. A picture answer beside a picture clue is 268px wide.**
+`--answer-image-height` is `14vh`, which is right for a small token under a
+text clue but not for rg-3, whose answer *is* a filled-in relationship map
+with twelve labels on it. Where the clue is a single picture and the answer
+carries one too, the answer picture **takes the clue's frame** when the host
+reveals it: the blank map becomes the filled map in place, at the same size,
+and the duplicate in the answer card goes. Hiding the answer puts the clue
+back. The only other question that has both is `pt-3`, dummy content with
+the same flag twice.
+
+**3. The answer picture breaks its card.** On rg-2 the card is squeezed to
+413px and the image inside it is a fixed 302px that cannot shrink, so it
+hangs 15px below the gold border. `min-height: 0` lets it give way; nothing
+else changes.
+
+Also rewritten: rg-1's `answer.text`, which is mine, not the user's — it was
+written with middle dots between the rebus pieces, so the split cut it
+mid-phrase. It becomes name-first with the pieces as a parenthetical.

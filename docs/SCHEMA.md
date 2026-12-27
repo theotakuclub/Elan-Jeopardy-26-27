@@ -79,7 +79,7 @@ ascend — whatever you write is what the cell shows.
 | `imageLayout` | `"box"` \| `"tall"` | no | How a gallery is arranged. Defaults to `"box"`. See below. |
 | `media.audio` | MediaAudio | no | `{ src, autoplay? }`. |
 | `answer` | object | yes | `{ text?, image?, pairs? }` — needs `text`, `pairs`, or both. |
-| `answer.text` | string | no* | Revealed by "Show answer". Required unless `answer.pairs` is given. |
+| `answer.text` | string | no* | Revealed by "Show answer". Required unless `answer.pairs` is given. A middle dot (` · `) splits it: **one** dot gives a name and the note hanging off it (`Galarian Stunfisk · Mimicry: it changes its type…`), **two or more** make a list of equals, set at one size down a column grid (`1 Aleph: … · 2 Bet: … · 3 Gimmel: …`). A trailing parenthetical rides beside the name, smaller. Nothing is rewritten — only split. |
 | `answer.pairs` | [string, string][] | no* | The answer to a matching question — see below. |
 | `answer.parts` | object[] | no | The question's points split across named parts — see below. |
 | `answer.count` | object | no | A fixed figure for each distinct right thing named — see below. |

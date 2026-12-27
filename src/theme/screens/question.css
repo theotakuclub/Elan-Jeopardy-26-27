@@ -152,6 +152,12 @@
 .question-view[data-layout='stack'] .question-view__answer {
   width: fit-content;
 }
+/* A list of answers is not a plaque: its grid has to be told how much room
+   it may take, or `auto-fit` collapses to one column and twelve bullets run
+   straight out of the card. */
+.question-view[data-layout='stack'] .question-view__answer:has(.question-view__answer-list) {
+  width: 100%;
+}
 
 /* --- beside: one picture, the instruction standing next to it ------------ */
 .question-view[data-layout='beside'] .question-view__body,
@@ -580,8 +586,40 @@
   line-height: 1.45;
   color: var(--ink-answer);
 }
+/* A list answer — three or more things the data separates with middle dots.
+   They are equals, so none of them is set as the headline: one size, one
+   face, down a column grid that takes a second or third column when the
+   card is wide enough for one. Names take narrow columns; sentences, like
+   Zafkiel's twelve bullets, take wide ones. */
+.question-view__answer-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--answer-list-column), 1fr));
+  gap: calc(4 * var(--step)) calc(40 * var(--step));
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+.question-view__answer-list[data-item-length='long'] {
+  --answer-list-column: var(--answer-list-column-long);
+}
+.question-view__answer-item {
+  font-family: var(--font-clue);
+  font-size: calc(30 * var(--step));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.35;
+  color: var(--ink-answer);
+}
+.question-view__answer-list[data-item-length='long'] .question-view__answer-item {
+  font-size: calc(26 * var(--step));
+}
 .question-view__answer-image {
   border-radius: var(--clue-badge-radius);
+  /* A flex item cannot shrink below its own height unless it is told it may,
+     and a card squeezed by a long clue above it then hangs its picture out
+     past the gold border. `contain` keeps the shape while it gives way. */
+  min-height: 0;
 }
 
 /* A matching answer is the pairs themselves: the card steps out of the way. */

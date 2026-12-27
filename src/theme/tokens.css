@@ -280,6 +280,10 @@
   --answer-min-height: calc(80 * var(--step));
   --answer-image-height: clamp(4rem, 14vh, 10rem);
   --answer-image-height-text: clamp(5rem, 28vh, 20rem);
+  /* The narrowest a column of a list answer may be before the grid drops to
+     fewer columns: names stand in narrow ones, sentences need the wide. */
+  --answer-list-column: calc(300 * var(--step));
+  --answer-list-column-long: calc(560 * var(--step));
   --custom-input-min-width: calc(80 * var(--step));
   --sheet-max-height: 92%;
   --screen-max-width: calc(900 * var(--step));
