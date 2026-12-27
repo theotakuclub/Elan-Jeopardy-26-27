@@ -278,18 +278,20 @@ describe('a whole Gala of the Grotesque', () => {
     /* =========================== MAIN COURSE =========================== */
 
     // Saturn: bound before the clue is shown, it takes everything the other
-    // teams lose on that tile — a doubled contract loss included.
+    // teams lose on that tile — a doubled contract loss included. The tile is
+    // the tally question, where a WRONG answer still costs the whole 1000:
+    // the bonus ceiling is on the way up only.
     state = reducer(state, {
       type: 'OPEN_QUESTION',
-      categoryId: 'famous-firsts-in-space',
-      questionId: 'fs-5',
+      categoryId: 'rias-gremory-pics',
+      questionId: 'rg-5',
     });
     state = reducer(state, { type: 'USE_CURIO', curioId: CURIO_SATURN });
-    expect(state.saturnCell).toBe(cellKey('famous-firsts-in-space', 'fs-5'));
+    expect(state.saturnCell).toBe(cellKey('rias-gremory-pics', 'rg-5'));
     state = reducer(state, { type: 'TOGGLE_SIGNATURE', teamId: 'team-7' });
     state = reducer(state, { type: 'SHOW_CLUE' });
     state = reducer(state, { type: 'OPEN_SCORING' });
-    const saturnTile = question('famous-firsts-in-space', 'fs-5');
+    const saturnTile = question('rias-gremory-pics', 'rg-5');
     const saturnVerdicts: Record<string, Verdict> = { 'team-7': wrong, 'team-8': wrong };
     state = reducer(state, {
       type: 'AWARD_POINTS',

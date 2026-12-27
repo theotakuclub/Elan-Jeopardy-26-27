@@ -1,0 +1,104 @@
+{
+  "id": "rias-gremory-pics",
+  "name": "Rias Gremory Pics",
+  "questions": [
+    {
+      "id": "rg-1",
+      "value": 200,
+      "type": "image",
+      "prompt": "Rebus: read the pictures out loud and name the two anime.",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/rias-gremory-pics/200/Redo.png",
+            "alt": "A redo arrow, curving clockwise"
+          },
+          {
+            "src": "media/images/rias-gremory-pics/200/OF.png",
+            "alt": "The blue \"OF\" logo"
+          },
+          {
+            "src": "media/images/rias-gremory-pics/200/healer.png",
+            "alt": "A young doctor in a white coat, pushing his glasses up"
+          },
+          {
+            "src": "media/images/rias-gremory-pics/200/Nuke.png",
+            "alt": "A cartoon atomic bomb"
+          },
+          {
+            "src": "media/images/rias-gremory-pics/200/IT.png",
+            "alt": "The poster for Stephen King’s IT: a red balloon"
+          },
+          {
+            "src": "media/images/rias-gremory-pics/200/Ash.png",
+            "alt": "Ash Ketchum at sunset"
+          },
+          {
+            "src": "media/images/rias-gremory-pics/200/E.png",
+            "alt": "The letter E"
+          }
+        ]
+      },
+      "answer": {
+        "text": "Pictures 1–3 (redo · of · healer) spell Redo of Healer · pictures 4–7 (nuke · it · Ash · E) spell Nukitashi"
+      }
+    },
+    {
+      "id": "rg-2",
+      "value": 400,
+      "type": "text",
+      "prompt": "BEYOND THE FOURTH WALL\n\nHigh School DxD isn't just about Devils, Angels and Dragons. Hidden throughout its story are references and parodies of other famous anime franchises! Identify all the anime series that are referenced in High School DxD and justify where/how they were referenced. There are multiple references to uncover.\n\nYour options: Bleach · Naruto · One Piece · Dragon Ball · Fullmetal Alchemist · Gintama · Death Note · Attack on Titan · Pokemon · Hunter x Hunter · Neon Genesis Evangelion · Cowboy Bebop",
+      "answer": {
+        "text": "Dragon Ball · Pokémon",
+        "image": {
+          "src": "media/images/rias-gremory-pics/400/answer-combined.png",
+          "alt": "Left: the Drago M-ball shelf and Issei on Gon Soku. Right: Zatouji, the Familiar Master"
+        }
+      }
+    },
+    {
+      "id": "rg-3",
+      "value": 600,
+      "type": "image",
+      "prompt": "It's All Relative\n\nComplete the relationship map by identifying the missing characters. Use the relationship descriptions and arrows as clues.",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/rias-gremory-pics/600/600_Question.png",
+            "alt": "The Domestic Girlfriend relationship map, with six character slots left blank"
+          }
+        ]
+      },
+      "answer": {
+        "text": "Tsukiko Tachibana · Akihito Fujii · Jun Fuji · Miu Ashihara · Alex Matsukawa · Shu Hagiwara",
+        "image": {
+          "src": "media/images/rias-gremory-pics/600/600_answer.png",
+          "alt": "The completed relationship map"
+        }
+      }
+    },
+    {
+      "id": "rg-4",
+      "value": 800,
+      "type": "text",
+      "prompt": "A Tale of Two Possibilities\n\nGuess the Anime from the following clues:\n• The protagonist is most commonly seen wearing a white shirt.\n• At least one of the protagonist's siblings harbours romantic feelings for him. The exact number of siblings is not important.\n• The protagonist finds himself entangled in complicated romantic situations involving multiple girls.\n• The anime belongs to the ecchi genre lol\n• The protagonist is a virgin.\n• The protagonist's name consists of two words, one of which begins with the letter K.\n\nAlso, what would the answer be if the protagonist were not a virgin?",
+      "answer": {
+        "text": "Virgin: Kiss x Sis (Keita Suminoe) · Not a virgin: Yosuga no Sora (Haruka Kasugano)"
+      }
+    },
+    {
+      "id": "rg-5",
+      "value": 1000,
+      "type": "text",
+      "prompt": "THE CLOCKMAKER'S NIGHTMARE\n\nJoel Gear from Dr. Stone is attempting to build a clock inspired by Zafkiel, Kurumi Tokisaki's Angel from Date A Live. However, there's one tiny problem: he's managed to recreate the clock, but has forgotten the powers associated with its twelve bullets!\n\nHelp Joel complete his masterpiece by stating the effects of any 10 of Zafkiel's 12 bullets. You get 100 points for each distinct correct effect you mention.",
+      "answer": {
+        "text": "1 Aleph: speeds up the target's time · 2 Bet: slows the target's time · 3 Gimmel: speeds up internal time, ageing the target · 4 Dalet: rewinds the target's time · 5 Hei: shows a glimpse of the future · 6 Vav: sends the target's mind into its past self · 7 Zayin: freezes the target's time · 8 Het: makes a clone from the target's past · 9 Tet: shares senses across time · 10 Yud: shows an object's past · 11 Yud Aleph: sends the target to the future · 12 Yud Bet: sends the target to the past",
+        "count": {
+          "points": 100,
+          "max": 12
+        }
+      },
+      "notes": "Host enters how many distinct effects the team got right: +100 each, up to 12. Naming 11 or 12 is a bonus (the Third and Fifth Bullets are only shown in the manga), so the most a team can win is 1200. A wrong answer is −1000."
+    }
+  ]
+}

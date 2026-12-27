@@ -248,8 +248,10 @@ describe('the shipped dummy data', () => {
   });
 
   it('covers every question type', () => {
+    // Every category file that ships, not just the ten on the board: a
+    // placeholder taken off the board is still an example to write against.
     const types = new Set<string>();
-    for (const file of manifest.categories) {
+    for (const file of readdirSync(join(DATA, 'categories')).filter((f) => f.endsWith('.json'))) {
       const raw = JSON.parse(readFileSync(join(DATA, 'categories', file), 'utf8')) as {
         questions: Array<{ type: string }>;
       };
