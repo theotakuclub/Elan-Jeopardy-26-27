@@ -531,6 +531,25 @@ Everything is file-based. There is no admin screen and no database.
 To **edit** a category, change its file and reload. To **remove** one, take it
 out of `board.json` (you can leave the file on disk).
 
+### A picture for the category title
+
+A category can head its column with a picture instead of its name. Drop the
+file into `public/media/images/`, then add `titleImage` beside `name`:
+
+```json
+{
+  "id": "indian-rivers",
+  "name": "Indian Rivers",
+  "titleImage": "media/images/indian-rivers/title.jpeg",
+  "questions": [ "…" ]
+}
+```
+
+The picture is fitted whole inside the header bar, so a square one is fine.
+`name` is still required: it is the picture's alt text, and it is what the
+question screen and every screen reader say — nothing that is spoken depends
+on a picture loading.
+
 > Keep question `id`s stable. "Used" cells are remembered by
 > `category-id:question-id`, so renaming an id makes the app forget that cell
 > was played.

@@ -1,6 +1,7 @@
 {
   "id": "rias-gremory-pics",
   "name": "Rias Gremory Pics",
+  "titleImage": "media/images/rias-gremory-pics/title.jpeg",
   "questions": [
     {
       "id": "rg-1",

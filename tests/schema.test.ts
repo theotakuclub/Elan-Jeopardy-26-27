@@ -52,6 +52,27 @@ describe('a valid category file', () => {
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.category.values).toEqual([200, 400, 600, 800, 1000]);
   });
+
+  it('may head its column with a picture, and still needs its name for the alt text', () => {
+    const withPicture = { ...validCategory(), titleImage: 'media/images/world-capitals/title.jpeg' };
+    const result = validateCategory('categories/world-capitals.json', withPicture);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.category.titleImage).toBe('media/images/world-capitals/title.jpeg');
+      expect(result.category.name).toBe('World Capitals');
+    }
+  });
+
+  it('has no picture unless one is written', () => {
+    const result = validateCategory('categories/world-capitals.json', validCategory());
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.category.titleImage).toBeNull();
+  });
+
+  it('refuses an absolute URL for the title picture, like every other source', () => {
+    const away = { ...validCategory(), titleImage: 'https://example.com/title.jpeg' };
+    expect(validateCategory('categories/world-capitals.json', away).ok).toBe(false);
+  });
 });
 
 describe('the wrong number of questions', () => {

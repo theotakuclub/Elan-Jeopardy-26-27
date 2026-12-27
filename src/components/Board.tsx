@@ -9,6 +9,7 @@
  */
 import type { Category, GameState } from '../engine';
 import { formatScore, isUsed } from '../engine';
+import { mediaUrl } from './paths';
 
 /**
  * Where a tile was on screen when it was pressed, in CSS pixels: its centre
@@ -49,7 +50,20 @@ export function Board({ categories, state, onOpen, onRestore }: BoardProps) {
 function BoardColumn({ category, state, onOpen, onRestore }: { category: Category } & Omit<BoardProps, 'categories'>) {
   return (
     <>
-      <h2 className="board__category">{category.name}</h2>
+      {/* A category may head its column with a picture instead of its name.
+          The name is the picture's alt text, so the column still announces
+          itself when the picture is missing or the host is on a reader. */}
+      <h2 className="board__category" data-picture={category.titleImage ? 'true' : undefined}>
+        {category.titleImage ? (
+          <img
+            className="board__category-image"
+            src={mediaUrl(category.titleImage)}
+            alt={category.name}
+          />
+        ) : (
+          category.name
+        )}
+      </h2>
       {category.questions.map((question) => {
         const used = isUsed(state, category.id, question.id);
         const value = formatScore(question.value);

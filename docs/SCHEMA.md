@@ -41,6 +41,7 @@ Machine-readable copies of this document live in `schema/`:
 {
   "id": "world-capitals",
   "name": "World Capitals",
+  "titleImage": "media/images/world-capitals/title.jpeg",
   "questions": [ /* exactly 5 */ ]
 }
 ```
@@ -49,7 +50,14 @@ Machine-readable copies of this document live in `schema/`:
 | --- | --- | --- | --- |
 | `id` | slug | yes | Lowercase letters, digits, single dashes. Unique across all categories. Conventionally matches the file name. |
 | `name` | string | yes | Shown in the board header. The theme upper-cases it; write it normally. |
+| `titleImage` | path | no | A picture to head the column **instead of** the name. Relative to `public/`, like every other `src`. |
 | `questions` | Question[] | yes | **Exactly 5** (`QUESTIONS_PER_CATEGORY`). Board order, top to bottom. |
+
+`name` stays required even with a `titleImage`: it is the picture's alt text,
+and it is what the question screen's eyebrow, the scoring sheet and every
+aria-label say. Nothing that is read aloud or read out by a screen reader
+depends on a picture loading. The board fits the picture whole inside the
+header bar, so a square one is fine; it is not cropped.
 
 **Point values are per category.** One category can run 100–500 and the next
 200–1000. Nothing in the app assumes they match. Values do not even have to

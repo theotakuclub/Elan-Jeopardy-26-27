@@ -331,6 +331,13 @@ export const CategorySchema = z
   .object({
     id: slug,
     name: z.string().min(1),
+    /**
+     * A picture to use as the board header in place of the words. The
+     * category's `name` is its alt text, so the name stays required and
+     * everything that is spoken or announced — the question view's eyebrow,
+     * the board's aria-labels, the scoring sheet — still reads it.
+     */
+    titleImage: relativePath.optional(),
     questions: z
       .array(QuestionSchema)
       .length(QUESTIONS_PER_CATEGORY, `a category must have exactly ${QUESTIONS_PER_CATEGORY} questions`),

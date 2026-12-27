@@ -207,7 +207,8 @@ There is no Dessert button on the board. Dessert is reached from the
 | Class | Element |
 | --- | --- |
 | `.board` | The 10 × 5 grid. Markup is grouped per category (header, then its five cells) because the grid flows by column. |
-| `.board__category` | A category header. |
+| `.board__category` | A category header. Carries `data-picture="true"` when the category writes a `titleImage` and the header shows a picture instead of its name. |
+| `.board__category-image` **(Dec 27)** | That picture, fitted whole inside the header bar. Its `alt` is the category's `name`, which stays required. |
 | `.board__cell` | One clickable point value. The perspective box for the turn below. |
 | `.board__cell--used` | Modifier on a used cell, alongside `data-used="true"`. |
 | `.board__cell-turn` **(added)** | The card that turns over. `data-used="true"` on the cell rotates it 180°. |

@@ -17,7 +17,12 @@
     "name": {
       "type": "string",
       "minLength": 1,
-      "description": "Shown in the board header, upper-cased by the theme."
+      "description": "Shown in the board header, upper-cased by the theme. Still required when titleImage is given: it is the picture's alt text and what every spoken label reads."
+    },
+    "titleImage": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A picture to use as the board header in place of the words. Relative to /public, no leading slash. The category's name is its alt text."
     },
     "questions": {
       "type": "array",

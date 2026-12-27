@@ -172,6 +172,28 @@
 
 /* A plate is a card with two faces. Playing it turns the card over; pressing
    it again turns it back, so a mis-marked plate is never lost. */
+/* A category may head its column with a picture instead of its name. The
+   header bar is wide and short and the picture need not be: filling the bar
+   crops a square portrait to a band across the eyes, so the picture is
+   fitted whole inside the bar instead and the felt shows either side, the
+   way the nine written headers leave felt around their words. Switching to
+   `cover` here is the other reading, if the picture is wide enough to take
+   it. The padding goes, or the picture would sit in a frame the other nine
+   columns do not have. */
+.board__category[data-picture='true'] {
+  padding: 0;
+  overflow: hidden;
+}
+.board__category-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  /* The felt is dark and these are bright stills: take the edge off so the
+     picture sits in the board rather than on top of it. */
+  filter: saturate(0.92) brightness(0.88);
+}
+
 .board__cell {
   position: relative;
   min-width: 0;

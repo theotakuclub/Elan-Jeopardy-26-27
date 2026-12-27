@@ -8,11 +8,17 @@ import type { CategoryData, QuestionData } from './schema';
 export class Category {
   readonly id: string;
   readonly name: string;
+  /**
+   * A picture to head the column with instead of the words, if the category
+   * carries one. `name` is its alt text and stays the spoken label.
+   */
+  readonly titleImage: string | null;
   readonly questions: readonly QuestionData[];
 
   constructor(data: CategoryData) {
     this.id = data.id;
     this.name = data.name;
+    this.titleImage = data.titleImage ?? null;
     this.questions = Object.freeze([...data.questions]);
     Object.freeze(this);
   }
