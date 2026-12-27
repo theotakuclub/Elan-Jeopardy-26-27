@@ -1544,3 +1544,72 @@ nothing scrolls.
 differs from ours on purpose (their pot pays +4,000, ours +4,850 under the
 per-pair rule), so the figures on screen will not match the pictures digit
 for digit — the layout and the rule do.
+
+---
+
+## 2026-12-27 — Rias Gremory Pics: a tally, a category, a picture title
+
+Four commits, from the user's dropped `AGENT_HANDOFF.md` and category file.
+Plan first: PLAN.md §21, written and committed before a line of code.
+
+**`97c55c9` engine: score a question by a tally of what was named.** rg-5
+pays 100 a bullet up to 12, so a right answer can pay **1,200 on a 1,000
+question**, and a wrong one still costs the whole 1,000. `answer.count:
+{ points, max }` in the schema becomes a `tally` scoring plan — deliberately
+not `count`, which scales one shared pool out of the question's value. The
+two sit side by side in `scoring.ts` with a table saying which is which.
+Zod, `schema/category.schema.json`, SCHEMA.md, `VerdictPanel` and
+`data-mode="tally"` in the theme moved together. While there: `answer.parts`
+had never been mirrored into the JSON schema. It is now. **Tests** 381 (13
+new): the arithmetic, the 1,200, the −1,000, a signed team on 12 taking
+2,400 through `settleAwards`, clamping at both ends, and the schema refusing
+`count` beside `parts` or `pairs`.
+
+**`fbf9b18` data: Rias Gremory Pics takes slot 6 of the board.** The category
+file, its pictures under `public/media/images/rias-gremory-pics/<value>/`,
+and `board.json` slot 6 swapped off `famous-firsts-in-space.json` (left on
+disk, off the board). rg-1 arrived as **seven separate rebus pieces** rather
+than one picture, so it is a seven-picture gallery in reading order. rg-2's
+`answer-combined.png` was **not** in the handoff: it is the two supplied
+stills joined with ffmpeg (installed already — nothing was added). The
+`fullGame` test's Saturn tile moved to `rg-5`, and "covers every question
+type" now reads every file in `categories/` rather than only the ten on the
+board.
+
+**`7a2bec1` board: a category may head its column with a picture.**
+`titleImage` on a category file. `name` stays required as its alt text and
+as what every spoken label reads. **Open question answered by building it:**
+the picture is a square portrait and the header bar is wide and short, so
+`cover` cropped it to a band across her eyes; it is fitted whole instead,
+felt either side, which sits with the nine written headers. One word of CSS
+if the user wants the crop. **Tests** 384 (3 new).
+
+**`d46e77a` question: an answer that is a list is read as a list.** Found by
+looking at all ten clue/answer screens rather than trusting that they fit.
+Three fixes, none of them to the user's words:
+
+| What was wrong | What it does now |
+| --- | --- |
+| `answerParts` split at the first ` · ` and set the head in display type, so the first of twelve bullets read as the answer | Three or more items is a list: one size, a column grid of equals. Two parts unchanged, so the design's own title-and-note answers do not move |
+| rg-3's filled relationship map was 268px wide in the answer plaque | A picture answering a single-picture clue takes the clue's frame; hiding the answer puts the clue back |
+| rg-2's answer picture hung below its gold border when the card was squeezed | `min-height: 0` lets it give way |
+
+rg-1's answer text is reworded — mine, not the user's: it had middle dots
+between the rebus pieces, so the split cut it mid-phrase.
+
+**Checks.** `npx vitest run` 384 passed, 17 files. `npm run build` green.
+`npx playwright test` green. The board and all five cells, clue and answer,
+driven in the browser at **1920×1080 and 1366×768**: nothing scrolls, nothing
+is cut, every picture loads, no console error and no failed request. rg-4's
+`•` bullets and line breaks show at both sizes. On rg-5 the real sheet reads
+"100 each, up to 12"; 12 for Team 1 previewed and paid **+1,200** and Wrong
+for Team 2 **−1,000**, stored in `results` as `{kind:'tally',correct:12}` and
+`{kind:'wrong'}`.
+
+**Deferred / reported, not changed.** rg-2's answer picture is the one tight
+spot: the clue above it runs 460 characters, so the picture ends up 627×224
+at 1920×1080 and 447×159 at 1366×768 — whole and inside its card, but the
+subtitles in the stills are small. `clockwork.png` and `Zafkiel.png` were
+left out as the handoff says. The dropped source files are still loose in the
+repo root: removing them was refused as a destructive action, so they are the
+user's to delete.
