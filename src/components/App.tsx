@@ -877,6 +877,18 @@ export function App() {
             dispatch({ type: 'CLOSE_RESET_CONFIRM' });
           }}
           onConfirm={() => {
+            /*
+             * A remembered file the browser never let us back into belongs
+             * to the game that just ended. The new banquet should open with
+             * a clean "Autosave to file…", not with last night's offer to
+             * reconnect, so the paused chip is forgotten along with the
+             * scores. A file we ARE writing to is kept: the host chose it
+             * for tonight, and the reset is written to it like any other
+             * change.
+             */
+            if (sync.status.kind === 'paused') {
+              void sync.stop().catch((err: unknown) => setLoadProblem((err as Error).message));
+            }
             dispatch({ type: 'RESET_GAME', toGate: resetToGate });
             setResetToGate(false);
           }}

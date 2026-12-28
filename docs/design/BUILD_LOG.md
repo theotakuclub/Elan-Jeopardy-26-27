@@ -1745,3 +1745,24 @@ the joined still beneath. The 400's sheet reads "200 each, up to 2" and pays
 
 Shots: the four `rg-2-*` and `rg-5-*` files in
 `docs/design/compare/rias-gremory/`, reshot at both sizes.
+
+## 2026-12-28 (fourth) — A reset forgets a paused autosave
+
+"This button should reset when we reset game" — the *Autosave paused ·
+reconnect* chip. It is offered when a file from a previous sitting is
+remembered but the browser will not write to it until the host clicks. Reset
+cleared the scores, the tiles and the save in localStorage and left that
+offer standing, so a new game opened wearing the last one's file.
+
+`Reset everything` now calls `sync.stop()` when the status is `paused`: the
+handle is dropped from IndexedDB and the chip goes back to *Autosave to
+file…*. A **live** autosave is deliberately kept — the host picked that file
+for tonight, and the reset is written to it like any other change.
+
+**Checks.** 394 tests, build green. The paused state itself cannot be reached
+in a headless browser: it needs a real file-permission prompt. So it was
+driven with a stubbed `showSaveFilePicker` — picking a file gives
+*Autosaving · saved*, which survives a reset as intended; widening the guard
+to every connected state for one run showed the chip return to *Autosave to
+file…* after the reset, which is the branch the paused case takes. The guard
+itself is one readable line.

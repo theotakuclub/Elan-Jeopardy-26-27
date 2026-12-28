@@ -109,7 +109,7 @@ cells rather than trusting the file, so editing them by hand changes nothing.
 | **Undo** | On the Dessert steps and the curio screens: takes back the last thing that moved a score — and inside Dessert, the last STEP, down to a single card turned over. It says what it will take back. |
 | **Autosave to file…** | Pick a file once; from then on every change writes itself to it. |
 | **Open save…** | Open an existing save, after showing you what is in it, and keep writing to that same file. |
-| **Reset game** | Clears everything, after a confirmation that offers **Download a backup** first. Tick *Start again from the castle gate* in that confirmation to return to the opening ceremony; leave it unticked to land straight on a fresh board. |
+| **Reset game** | Clears everything, after a confirmation that offers **Download a backup** first. Tick *Start again from the castle gate* in that confirmation to return to the opening ceremony; leave it unticked to land straight on a fresh board. A paused autosave is forgotten with it. |
 
 ### Undo
 
@@ -817,3 +817,9 @@ names are asked for again, and the ceremony can be played to a new audience.
 Unticked (the default), it clears onto a fresh Appetizers board with the gates
 already open, which is what you want between two heats of the same event.
 Either way every score, used cell, contract, curio and Dessert bet is gone.
+
+A reset also drops a **paused** autosave — a file from a previous sitting
+that the browser never let the page back into — so the new game opens with a
+clean *Autosave to file…* rather than last night's offer to reconnect. A file
+the game is actually writing to is kept: you picked it for tonight, and the
+reset is written to it like any other change.
