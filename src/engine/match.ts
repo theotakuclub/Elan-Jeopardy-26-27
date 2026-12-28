@@ -156,21 +156,42 @@ function isAlphaLabel(label: string): boolean {
 }
 
 /**
- * The gallery split into its numbered and lettered sets, numbers first.
+ * The gallery split into its sets.
  *
- * Labelling is unchanged: a picture wears its own `label` if it has one, and
- * otherwise its position in the WHOLE array, so the badges a host sees and
- * the labels `answer.pairs` names stay exactly what they were. All one kind
- * — the usual case — comes back as a single group, and the theme lays it out
- * as one grid.
+ * Two ways in. If the data NAMES the sets — `group` on the pictures — those
+ * are the sets, in the order they first appear: a rebus spells one word with
+ * pictures 1 to 3 and the next with 4 to 7, and no amount of looking at the
+ * badges could have told them apart, because both runs are numbered.
+ * Otherwise the old reading stands: numbers in one set and letters in the
+ * other, numbers first.
+ *
+ * Labelling is unchanged either way: a picture wears its own `label` if it
+ * has one, and otherwise its position in the WHOLE array, so the badges a
+ * host sees and the labels `answer.pairs` names stay exactly what they were.
+ * All one kind — the usual case — comes back as a single group, and the theme
+ * lays it out as one grid.
  */
 export function galleryGroups(images: readonly MediaImageData[]): GalleryGroup[] {
-  const numeric: GalleryImage[] = [];
-  const alpha: GalleryImage[] = [];
-  images.forEach((image, i) => {
-    const label = image.label ?? numericLabel(i);
-    (isAlphaLabel(label) ? alpha : numeric).push({ label, image });
-  });
+  const badged = images.map((image, i) => ({ label: image.label ?? numericLabel(i), image }));
+  if (images.some((image) => image.group != null)) {
+    const byKey = new Map<string, GalleryImage[]>();
+    badged.forEach((item, i) => {
+      // A picture left out of every named set is its own set, so it is drawn
+      // on its own line rather than quietly joining the one before it.
+      const key = item.image.group ?? `ungrouped-${i}`;
+      const run = byKey.get(key);
+      if (run) run.push(item);
+      else byKey.set(key, [item]);
+    });
+    return [...byKey.values()].map((run) => ({
+      // A set is lettered only if every badge in it is a letter; anything
+      // else reads as the numbered kind, which is what the theme assumes.
+      labels: run.every((item) => isAlphaLabel(item.label)) ? 'alpha' : 'numeric',
+      images: run,
+    }));
+  }
+  const numeric = badged.filter((item) => !isAlphaLabel(item.label));
+  const alpha = badged.filter((item) => isAlphaLabel(item.label));
   const groups: GalleryGroup[] = [];
   if (numeric.length) groups.push({ labels: 'numeric', images: numeric });
   if (alpha.length) groups.push({ labels: 'alpha', images: alpha });

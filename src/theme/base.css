@@ -119,10 +119,11 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 }
 .question-view__media--gallery .question-view__image-number { display: flex; }
 
-/* One set of pictures that share a kind of badge. Numbers take their own
-   row or rows and letters theirs, with a clear gap between the two, so 1
-   sits above A rather than A landing beside 6. A gallery of one kind — the
-   usual case — is a single group and reads as one grid. */
+/* One set of pictures: the ones that share a kind of badge, or the ones the
+   data put together. Numbers take their own row or rows and letters theirs,
+   with a clear gap between the two, so 1 sits above A rather than A landing
+   beside 6 — and a rebus's two words take a line each. A gallery of one kind
+   — the usual case — is a single group and reads as one grid. */
 .question-view__gallery-group {
   /* Only as tall as its boxes need: the leftover goes outside the groups,
      not into the gap between them. */
@@ -146,6 +147,11 @@ img.question-view__image-frame { display: block; object-fit: contain; }
    boxes come out the same size and the numbers line up over the letters. */
 .question-view__media--gallery[data-groups="1"] { --gallery-groups: 1; }
 .question-view__media--gallery[data-groups="2"] { --gallery-groups: 2; }
+/* A clue may also name its sets — a rebus breaks where its words do — so
+   there can be more than the two the labels imply. Each line still takes its
+   share of the height, which is all `--gallery-groups` is for. */
+.question-view__media--gallery[data-groups="3"] { --gallery-groups: 3; }
+.question-view__media--gallery[data-groups="4"] { --gallery-groups: 4; }
 
 .question-view__gallery-group[data-count="1"] { --gallery-columns: 1; --gallery-rows: 1; }
 .question-view__gallery-group[data-count="2"] { --gallery-columns: 2; --gallery-rows: 1; }

@@ -2,9 +2,11 @@
  * A clue's pictures.
  *
  * One picture is drawn full size. Two or more switch on gallery mode and are
- * badged 1, 2, 3… so teams can match them — and if a second set carries its
- * own "A", "B", "C" labels, the two sets are drawn as two groups rather than
- * one run, so 1 sits above A instead of A landing beside 6.
+ * badged 1, 2, 3… so teams can match them — and where the clue is made of
+ * sets rather than one run, the sets are drawn on their own lines: a second
+ * set carrying its own "A", "B", "C" labels, so 1 sits above A instead of A
+ * landing beside 6, or the sets the data names with `group`, so a rebus
+ * breaks where its words do.
  *
  * Which shape the boxes take is the question's own business: `imageLayout`
  * comes through as `data-image-layout`, and the theme does the rest. The
@@ -49,10 +51,12 @@ export function Gallery({ images, layout, children }: GalleryProps) {
       data-groups={isGallery ? groups.length : undefined}
     >
       {isGallery
-        ? groups.map((group) => (
+        ? groups.map((group, g) => (
             <div
               className="question-view__gallery-group"
-              key={group.labels}
+              /* Two sets of a rebus are both numbered, so the label style is
+                 no longer a name that tells one from the other. */
+              key={g}
               data-labels={group.labels}
               data-count={group.images.length}
             >

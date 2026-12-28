@@ -41,6 +41,14 @@ const ANSWER_ASIDE = /^(.*\S)\s*(\([^()]*\))$/;
 const ANSWER_LIST_MIN = 3;
 
 /**
+ * Unless the question pays per item. A question scored by a tally — 100 for
+ * each anime a team names, 100 for each bullet — has no headline answer: the
+ * host reads its parts as a checklist to score it, and two of them are two
+ * equals, not a name with a note hanging off it.
+ */
+const ANSWER_LIST_MIN_COUNTED = 2;
+
+/**
  * Past this many characters a list item is a sentence rather than a name,
  * and the theme gives the list wider columns. A layout fact about the words,
  * like BESIDE_PROMPT_CHARS above it.
@@ -61,12 +69,12 @@ type AnswerShape =
   | { kind: 'name'; title: string; aside: string | null; detail: string | null }
   | { kind: 'list'; items: string[] };
 
-function answerParts(text: string): AnswerShape {
+function answerParts(text: string, listMin: number = ANSWER_LIST_MIN): AnswerShape {
   const parts = text
     .split(' · ')
     .map((part) => part.trim())
     .filter((part) => part !== '');
-  if (parts.length >= ANSWER_LIST_MIN) return { kind: 'list', items: parts };
+  if (parts.length >= listMin) return { kind: 'list', items: parts };
   const cut = text.indexOf(' · ');
   const head = cut === -1 ? text : text.slice(0, cut);
   const detail = cut === -1 ? null : text.slice(cut + 3).trim() || null;
@@ -149,7 +157,12 @@ export function QuestionView({
    */
   const answerInFrame = revealed && question.answer.image != null && clueImages.length === 1;
   const images = answerInFrame && question.answer.image ? [question.answer.image] : clueImages;
-  const answer = question.answer.text ? answerParts(question.answer.text) : null;
+  const answer = question.answer.text
+    ? answerParts(
+        question.answer.text,
+        question.answer.count ? ANSWER_LIST_MIN_COUNTED : ANSWER_LIST_MIN,
+      )
+    : null;
   const pairs = resolvePairs(question);
   const audio = question.media?.audio;
   const promptLength = question.prompt?.length ?? 0;

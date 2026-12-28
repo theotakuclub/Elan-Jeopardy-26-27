@@ -68,6 +68,12 @@
           "minLength": 1,
           "maxLength": 3,
           "description": "What the badge on this picture reads. Defaults to its position (1, 2, 3...). Use \"A\", \"B\", \"C\" to letter a second group of pictures to match against the first."
+        },
+        "group": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Which set of pictures this one belongs to. Pictures sharing a key are drawn on their own line, the sets in the order they first appear \u2014 a rebus whose first pictures spell one word and whose next spell another. The key is never shown, and badges still number through the whole list."
         }
       }
     },

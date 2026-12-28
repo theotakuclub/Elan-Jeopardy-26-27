@@ -44,6 +44,17 @@ export const MediaImageSchema = z
      * two sets of pictures to match against each other.
      */
     label: z.string().min(1).max(3).optional(),
+    /**
+     * Which set of pictures this one belongs to. Pictures that share a key
+     * are drawn on their own line, the sets in the order they first appear —
+     * a rebus whose first three pictures spell one word and whose next four
+     * spell another says so here. The key is never shown; it only groups.
+     *
+     * Badges do not move: a picture still wears its own `label`, or its
+     * position in the whole array, so `answer.pairs` points where it did.
+     * Leave it off and the gallery splits the old way, numbers then letters.
+     */
+    group: z.string().min(1).max(24).optional(),
   })
   .strict();
 

@@ -160,6 +160,29 @@ describe('media must match the declared type', () => {
     expect(validateCategory('categories/ok.json', ok).ok).toBe(true);
   });
 
+  it('accepts pictures that name the set they belong to', () => {
+    const ok = validCategory();
+    ok.questions[0] = validQuestion({
+      type: 'image',
+      media: {
+        images: [
+          { src: 'media/images/a.svg', alt: 'A', group: 'one' },
+          { src: 'media/images/b.svg', alt: 'B', group: 'two' },
+        ],
+      },
+    });
+    expect(validateCategory('categories/ok.json', ok).ok).toBe(true);
+  });
+
+  it('rejects an empty set name', () => {
+    const broken = validCategory();
+    broken.questions[0] = validQuestion({
+      type: 'image',
+      media: { images: [{ src: 'media/images/a.svg', alt: 'A', group: '' }] },
+    });
+    expect(validateCategory('categories/broken.json', broken).ok).toBe(false);
+  });
+
   it('rejects an absolute URL as a media source', () => {
     const broken = validCategory();
     broken.questions[0] = validQuestion({
@@ -649,6 +672,52 @@ describe('galleryGroups', () => {
 
   it('has nothing to group when there are no pictures', () => {
     expect(galleryGroups([])).toEqual([]);
+  });
+
+  it('draws the sets the data names, in the order they first appear', () => {
+    // A rebus: three pictures spell one word and four spell the next, and
+    // both sets are numbered, so nothing about the labels could tell them
+    // apart.
+    const grouped = (src: string, group: string) => ({ ...img(src), group });
+    const groups = galleryGroups([
+      grouped('redo.png', 'one'),
+      grouped('of.png', 'one'),
+      grouped('healer.png', 'one'),
+      grouped('nuke.png', 'two'),
+      grouped('it.png', 'two'),
+      grouped('ash.png', 'two'),
+      grouped('e.png', 'two'),
+    ]);
+    expect(groups).toHaveLength(2);
+    expect(groups.map((g) => g.images.length)).toEqual([3, 4]);
+    expect(groups.map((g) => g.labels)).toEqual(['numeric', 'numeric']);
+  });
+
+  it('keeps numbering a named set by its place in the whole array', () => {
+    const grouped = (src: string, group: string) => ({ ...img(src), group });
+    const groups = galleryGroups([
+      grouped('a.png', 'one'),
+      grouped('b.png', 'one'),
+      grouped('c.png', 'two'),
+      grouped('d.png', 'two'),
+    ]);
+    expect(groups[0].images.map((i) => i.label)).toEqual(['1', '2']);
+    expect(groups[1].images.map((i) => i.label)).toEqual(['3', '4']);
+  });
+
+  it('letters a named set that wears letters', () => {
+    const groups = galleryGroups([
+      { ...img('a.png'), group: 'pictures' },
+      { ...img('x.png', 'A'), group: 'letters' },
+      { ...img('y.png', 'B'), group: 'letters' },
+    ]);
+    expect(groups.map((g) => g.labels)).toEqual(['numeric', 'alpha']);
+  });
+
+  it('leaves a gallery nobody grouped exactly as it was', () => {
+    const groups = galleryGroups([img('a.png'), img('x.png', 'A'), img('b.png')]);
+    expect(groups.map((g) => g.labels)).toEqual(['numeric', 'alpha']);
+    expect(groups[0].images.map((i) => i.label)).toEqual(['1', '3']);
   });
 });
 

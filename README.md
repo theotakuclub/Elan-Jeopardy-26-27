@@ -311,6 +311,13 @@ own value does the arithmetic:
   the question has.
 - **I Can't Read** — the answer is worth different amounts per part, so each
   part is a button. Tick the ones a team got and it gains their total.
+- **A question that pays per answer** — "100 for each distinct correct
+  effect", or a rebus worth 100 an anime. Set **how many** each team named
+  with the −/+ buttons; the sheet's subtitle states the rate and the ceiling.
+  Unlike the matches above there is no shared pool — every team may name them
+  all — and the ceiling may deliberately sit **above** the question's value
+  (twelve of Zafkiel's bullets pay 1,200 on the 1,000). **Wrong** still costs
+  the question's full value.
 
 Each row shows what that team will gain or lose before you commit, and nothing
 changes until **Submit scores**. Scores may go negative. `Esc` closes the sheet
@@ -602,6 +609,21 @@ set a `label` — `"A"`, `"B"`, `"C"`… — and its badges letter instead of
 numbering, so the answer can read `1 D · 2 F · 3 B`. Under `"box"` the
 numbered pictures take their own row or rows and the lettered ones sit
 underneath, same size and same number of columns, so 1 lines up above A.
+
+To break a gallery into **lines of your own** — a rebus whose first three
+pictures spell one anime and whose next four spell another — give each
+picture a `group`. Pictures sharing a key take a line to themselves, the
+sets in the order they first appear, and the badges still number straight
+through, so the answer can say "pictures 1–3" and mean it:
+
+```json
+"images": [
+  { "group": "first",  "src": "media/images/rg/200/Redo.png", "alt": "A redo arrow" },
+  { "group": "first",  "src": "media/images/rg/200/OF.png",   "alt": "The blue \"OF\" logo" },
+  { "group": "second", "src": "media/images/rg/200/Nuke.png", "alt": "A cartoon bomb" },
+  { "group": "second", "src": "media/images/rg/200/E.png",    "alt": "The letter E" }
+]
+```
 
 For a **matching question**, use `match` instead of cramming the options into
 the prompt. It is built from labelled groups, and one shape covers every case.

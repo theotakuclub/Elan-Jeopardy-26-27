@@ -11,38 +11,50 @@
       "media": {
         "images": [
           {
+            "group": "first",
             "src": "media/images/rias-gremory-pics/200/Redo.png",
             "alt": "A redo arrow, curving clockwise"
           },
           {
+            "group": "first",
             "src": "media/images/rias-gremory-pics/200/OF.png",
             "alt": "The blue \"OF\" logo"
           },
           {
+            "group": "first",
             "src": "media/images/rias-gremory-pics/200/healer.png",
             "alt": "A young doctor in a white coat, pushing his glasses up"
           },
           {
+            "group": "second",
             "src": "media/images/rias-gremory-pics/200/Nuke.png",
             "alt": "A cartoon atomic bomb"
           },
           {
+            "group": "second",
             "src": "media/images/rias-gremory-pics/200/IT.png",
             "alt": "The poster for Stephen King’s IT: a red balloon"
           },
           {
+            "group": "second",
             "src": "media/images/rias-gremory-pics/200/Ash.png",
             "alt": "Ash Ketchum at sunset"
           },
           {
+            "group": "second",
             "src": "media/images/rias-gremory-pics/200/E.png",
             "alt": "The letter E"
           }
         ]
       },
       "answer": {
-        "text": "Redo of Healer (pictures 1–3: redo + of + healer) · Nukitashi (pictures 4–7: nuke + it + Ash + E)"
-      }
+        "text": "Redo of Healer (pictures 1–3: redo + of + healer) · Nukitashi (pictures 4–7: nuke + it + Ash + E)",
+        "count": {
+          "points": 100,
+          "max": 2
+        }
+      },
+      "notes": "Two anime, 100 each: the host enters how many a team named. Both is the full 200. A wrong answer is −200."
     },
     {
       "id": "rg-2",

@@ -94,6 +94,7 @@ ascend — whatever you write is what the cell shows.
 | `src` | string | yes | Relative path under `public/`, e.g. `media/images/eagle.png`. No leading `/`, no `http://`. |
 | `alt` | string | yes | What the picture shows. Required — it is also the fallback if the file is missing. |
 | `label` | string | no | What the badge reads. Defaults to the picture's position (1, 2, 3…). Set `"A"`, `"B"`, `"C"`… to letter a second group, so one question can show two sets of pictures to match against each other. |
+| `group` | string | no | Which set this picture belongs to. Pictures sharing a key are drawn on their own line, the sets in the order they first appear. The key is never shown — it only groups. Badges do not move: a picture still wears its `label`, or its position in the **whole** list. |
 
 ### MediaAudio
 
@@ -301,6 +302,27 @@ second set of pictures explicit `label`s and the same pairing falls out.
 }
 ```
 
+### Pictures that belong together (`group`)
+
+A rebus spells one word with its first pictures and the next with the rest,
+and both runs are numbered — nothing about the badges could tell them apart.
+Name the sets and each takes a line of its own:
+
+```json
+"media": {
+  "images": [
+    { "group": "first", "src": "media/images/rg/200/Redo.png", "alt": "A redo arrow" },
+    { "group": "first", "src": "media/images/rg/200/OF.png", "alt": "The blue \"OF\" logo" },
+    { "group": "second", "src": "media/images/rg/200/Nuke.png", "alt": "A cartoon bomb" },
+    { "group": "second", "src": "media/images/rg/200/E.png", "alt": "The letter E" }
+  ]
+}
+```
+
+The badges still run 1, 2, 3, 4 straight through, so the answer can say
+"pictures 1–2" and mean it. Leave `group` off every picture and the old
+split stands: numbers on one line, letters on the next.
+
 ### The answer to a matching question (`answer.pairs`)
 
 Rather than reciting "1 D · 2 F · 3 B", a matching question states its answer
@@ -367,6 +389,12 @@ says what one is worth:
 | --- | --- | --- | --- |
 | `points` | integer > 0 | yes | What each distinct right one is worth. |
 | `max` | integer ≥ 1 | yes | The highest number the host can enter. |
+
+It may also be the plain way to say *this question has two answers*: the
+rebus above is a 200 whose `count` is `{ "points": 100, "max": 2 }`, so each
+anime a team names is worth 100 and both are the full 200. When a question
+carries `count` its answer text is set as a **list** from two items up, not
+as a name with a note after it — the host reads it as a checklist to score.
 
 It **does not have to add up to `value`**, and that is the point of it: above,
 twelve at 100 pays **1,200 on a 1,000 question**, because two of the bullets
