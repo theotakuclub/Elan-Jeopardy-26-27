@@ -1133,3 +1133,54 @@ else changes.
 Also rewritten: rg-1's `answer.text`, which is mine, not the user's — it was
 written with middle dots between the rebus pieces, so the split cut it
 mid-phrase. It becomes name-first with the pieces as a parenthetical.
+
+### F. The rebus reads as two words, and pays for each of them
+
+The user, looking at the built 200: *"In this 1,2,3 is one anime and 4,5,6
+is another. So arrange them in two lines and give 100 for each answer."*
+
+Two changes, one to the picture row and one to the scoring, plus the fact
+that the answer is now two equals rather than a name and a note.
+
+**The count.** The second word is spelled by **four** pictures, not three —
+4 nuke + 5 it + 6 Ash + 7 E is *Nukitashi*, and the user's own answer text
+says "pictures 4–7". So the two lines are **1–3** and **4–7**; the user's
+"4,5,6" is read as "the rest". Worth saying out loud rather than silently
+dropping picture 7 out of the second line.
+
+**1. A clue may say which pictures belong together.** A gallery is already
+drawn as groups — but only ever the two the *labels* imply, numbers above
+letters (`galleryGroups` in `src/engine/match.ts`). A rebus has no letters;
+its two sets are both numbered, and nothing in the data can say where one
+word ends and the next begins.
+
+So `media.images[]` gains an optional **`group`**: a free key, and pictures
+that share it are drawn on their own line, groups in the order they first
+appear. Numbering does not move — a picture still wears its own `label` or
+its position in the whole array, so 1–7 stay 1–7 and any `answer.pairs`
+still points where it did. When **no** picture carries a `group` the old
+numbers-then-letters split runs exactly as before, so every other question
+on the board is untouched.
+
+The theme already stacks groups and divides the height budget between them
+(`data-groups` on `.question-view__media--gallery`); it only knows `1` and
+`2`, so `3` and `4` get rules too rather than leaving `--gallery-groups`
+undefined if a later question wants three lines.
+
+**2. Two answers, 100 each.** `rg-1` gets `answer.count: { points: 100,
+max: 2 }` — the tally plan built for rg-5. The host enters how many of the
+two anime a team named; each is 100, both are the question's full 200, and
+a wrong answer still costs the whole 200. No engine change: the plan, the
+sheet and the re-scoring path are the ones already in place.
+
+**3. A tally's answer is a list.** `answerParts()` calls two middle-dotted
+parts a name and its explanation, and three or more a list of equals. On a
+question that pays per item, two parts **are** two equals — the host has to
+read them as a checklist to score it. So on a question carrying
+`answer.count` the list rule starts at two. Only rg-1 is affected today;
+rg-5's twelve were already a list.
+
+Checks: `npm test` (new engine cases for the explicit grouping and for the
+schema field), `npm run build`, then the real board at 1920×1080 and
+1366×768 — the two lines, the boxes the same size on both, and the sheet
+paying +200 for 2, +100 for 1 and −200 for Wrong.

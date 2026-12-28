@@ -1613,3 +1613,52 @@ subtitles in the stills are small. `clockwork.png` and `Zafkiel.png` were
 left out as the handoff says. The dropped source files are still loose in the
 repo root: removing them was refused as a destructive action, so they are the
 user's to delete.
+
+## 2026-12-28 — The rebus reads as two words, and pays for each
+
+The user, looking at the built 200: *"In this 1,2,3 is one anime and 4,5,6 is
+another. So arrange them in two lines and give 100 for each answer."* Planned
+in `PLAN.md` §21.F before any code, as the brief asks.
+
+The second word is spelled by **four** pictures, not three — 4 nuke + 5 it +
+6 Ash + 7 E is *Nukitashi*, which the user's own answer text already says as
+"pictures 4–7". So the lines are 1–3 and 4–7, and "4,5,6" is read as "the
+rest". Called out rather than silently dropping picture 7.
+
+**`data: a clue may say which pictures belong together`.** `media.images[]`
+gains an optional **`group`** — a free key; pictures sharing it are drawn on
+their own line, the sets in the order they first appear. Until now a gallery
+was only ever split by what the *labels* implied, numbers above letters, and
+a rebus has no letters: both its words are numbered. Badges do not move —
+a picture still wears its own `label` or its position in the whole array —
+so `answer.pairs` still points where it did, and a gallery with no `group`
+anywhere splits exactly as before. Zod + `schema/category.schema.json` +
+`docs/SCHEMA.md` + `README.md` together, per the house rule. Five new tests
+written first (two schema, three for `galleryGroups`), red before green.
+
+Also in it: `.question-view__gallery-group`'s React key was the label style,
+which is no longer unique now two sets can both be numbered; and the theme
+learned `data-groups="3"` and `"4"` so a later three-line clue does not leave
+`--gallery-groups` undefined.
+
+**`data: the rebus pays 100 an anime`.** `rg-1` gets `answer.count: {points:
+100, max: 2}` — the tally plan built for rg-5, no engine change. And because
+a question that pays per item has no headline answer, `answerParts()` starts
+its list rule at **two** items when `answer.count` is present: rg-1's two
+anime now read side by side as equals instead of one name with the other as
+a note. Only rg-1 is affected; rg-5's twelve were already a list.
+
+`playwright.config.ts` gained `--bypass-lock`: Vite 8 refuses a second dev
+process for the same project whatever port it asks for, so the browser checks
+could not run with the app open in front of you.
+
+**Checks.** `npx vitest run` **390 passed, 17 files**. `npm run build` green.
+`npx playwright test` green. In the real app at **1920×1080 and 1366×768**:
+the two lines, boxes the same size on both, nothing scrolls, nothing cut.
+`mtf-1`–`mtf-3` reshot to confirm the numbers-over-letters split is untouched.
+On the real sheet — subtitle "Rias Gremory Pics · 200 · 100 each, up to 2" —
+2 for Team 1 paid **+200**, 1 for Team 2 **+100**, Wrong for Team 3 **−200**,
+stored in `results` as two `tally` verdicts and a `wrong`.
+
+Shots in `docs/design/compare/rias-gremory/`: `rg-1-*` reshot at both sizes,
+plus `rg-1-scoring--1920.jpg`.
