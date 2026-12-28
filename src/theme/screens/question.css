@@ -1870,7 +1870,12 @@
   border-color: var(--surface-verdict-wrong);
 }
 .scoring-panel__part {
-  flex: 1 1 calc(130 * var(--step));
+  /* Every box on the row the same width, Wrong included: from a 130px basis
+     the four answers grew to 182 each and left Wrong 84, too narrow for its
+     own label, which then spilled over the card's edge. Sharing the row
+     five ways makes each box smaller and all of them equal. A label too
+     long to fit still cannot be squeezed — the row wraps instead. */
+  flex: 1 1 0;
   font-size: calc(16 * var(--step));
   font-weight: var(--font-weight-bold);
   white-space: nowrap;
@@ -1901,7 +1906,11 @@
 }
 .scoring-panel__count-value {
   display: inline-flex;
-  align-items: baseline;
+  /* Centred, not baseline-aligned. A baseline-aligned flex line hangs its
+     items from the TOP of the line box however tall the box is, which left
+     the figure riding high in a 56px box with a gap under it while the − +
+     and Wrong beside it sat dead centre. */
+  align-items: center;
   justify-content: center;
   gap: var(--space-1);
   min-width: var(--count-value-box);
@@ -1910,6 +1919,10 @@
   border: var(--border-width) solid var(--border-award-row);
   border-radius: var(--radius-lg);
   background: var(--surface-panel);
+  /* The same gold as the buttons either side. Left to inherit, the figure
+     came out in the row's dark ink and was the one thing on the sheet that
+     did not belong to it. */
+  color: var(--gold-text);
 }
 .scoring-panel__count-value[data-some='true'] {
   background: var(--gold-fill);
@@ -1920,10 +1933,14 @@
   font-family: var(--font-display);
   font-size: var(--count-got-size);
   font-weight: var(--font-weight-black);
+  /* Tight boxes, so centring the two of them centres what you can see of
+     them rather than the leading above and below. */
+  line-height: 1;
 }
 .scoring-panel__count-of {
   font-size: var(--count-of-size);
   font-weight: var(--font-weight-bold);
+  line-height: 1;
   opacity: 0.7;
 }
 

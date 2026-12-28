@@ -294,7 +294,9 @@
   --award-pip-size: calc(12 * var(--step));
   --award-submit-height: calc(62 * var(--step));
   --font-size-award-submit: calc(21 * var(--step));
-  --count-got-size: calc(26 * var(--step));
+  /* The figure is the same size as the team's score at the head of the row
+     and the − + beside it: one size for every number on the sheet. */
+  --count-got-size: calc(22 * var(--step));
   --count-of-size: calc(16 * var(--step));
   --count-value-box: calc(76 * var(--step));
 
