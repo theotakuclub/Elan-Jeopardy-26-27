@@ -1,4 +1,4 @@
-# Rias Gremory Pics, as built (27 Dec; rg-1 reshot 28 Dec)
+# Rias Gremory Pics, as built (27 Dec; rg-1 and both sheets reshot 28 Dec)
 
 No design picture exists for this category — it is content the user added
 after the design pass, so these are the built screens alone, shot at both
@@ -12,8 +12,8 @@ sizes the hall might run at. Nothing scrolls at either, and no screen is cut.
 | `rg-3-clue` / `rg-3-answer` | The blank relationship map, then the filled one **in the same frame** with the six names beside it. |
 | `rg-4-clue` / `rg-4-answer` | The `•` bullets and line breaks, both sizes. |
 | `rg-5-clue` / `rg-5-answer` | The longest clue and twelve bullet effects as a two-column list. |
-| `rg-5-scoring--1920.jpg` | The sheet reading "100 each, up to 12": 12 pays **+1,200**, Wrong costs **−1,000**. |
-| `rg-1-scoring--1920.jpg` | The sheet reading "100 each, up to 2": 2 pays **+200**, 1 pays **+100**, Wrong costs **−200**. |
+| `rg-5-scoring--1920.jpg` | The sheet reading "100 each, up to 12", with the twelve shared across the table: seven to one team (**+700**), the last five to another (**+500**), and every other **+** dimmed. All twelve to one team still pays **+1,200**; Wrong still costs **−1,000**. |
+| `rg-1-scoring--1920.jpg` | The sheet reading "100 each, up to 2": one anime each to two teams (**+100** apiece), a third Wrong at **−200**. The two are a shared pool, so the pips read "0 of 2". |
 
 Known tight spot: rg-2's answer picture. The clue above it is long, so the
 picture lands at 627×224 (1920) and 447×159 (1366) — whole and inside its

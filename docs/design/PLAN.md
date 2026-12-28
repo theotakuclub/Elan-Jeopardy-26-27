@@ -1184,3 +1184,34 @@ Checks: `npm test` (new engine cases for the explicit grouping and for the
 schema field), `npm run build`, then the real board at 1920×1080 and
 1366×768 — the two lines, the boxes the same size on both, and the sheet
 paying +200 for 2, +100 for 1 and −200 for Wrong.
+
+### G. Three things the host saw on the real sheets (28 Dec)
+
+**1. The figure in the stepper was the one thing on the sheet that did not
+belong to it.** Dark ink where every control around it is gold, and riding
+high in its box: `align-items: baseline` hangs a flex line's items from the
+TOP of the line box however tall it is, so the "0 / 2" sat with a gap under
+it while − + and Wrong sat dead centre. Centred, gold, and the figure
+dropped from 26 to 22 — the size of the team's score at the head of the same
+row and of the − + beside it. One size for every number on the sheet.
+
+**2. Pokémon's 1000 starved its own Wrong button.** Four part buttons with a
+`flex: 1 1 130px` basis grew to 182 each and left Wrong 84, narrower than
+its own label, which then spilled over the card's edge. The row is shared
+five ways instead (`flex: 1 1 0`): every box 163 at 1920 and 116 at 1366, all
+equal, Wrong included. A label too long to fit still cannot be squeezed —
+the row wraps rather than clipping.
+
+**3. The twelve bullets were not shared.** Each team was capped at 12 but the
+table was not: 12 + 12 + 5 = 29 bullets could be handed out. The host's
+ruling, asked before building: **share them**, exactly as a matching
+question's matches are shared. So `allottedCount` counts tally verdicts and
+`remainingCount` reads the tally's ceiling; the sheet clamps a team against
+what the rest of the table has taken, the + stops when the pool is empty,
+and the header grows the pip strip it already draws for matches ("Answers
+left · 7 of 12").
+
+This reverses the rule the handoff wrote down ("no shared pool — each team's
+tally is its own"), which is why it was put to the user before any code. It
+also pools **rg-1**: the rebus's two anime are two, so one each between two
+teams is the furthest they go.

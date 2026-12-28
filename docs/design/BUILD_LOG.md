@@ -1662,3 +1662,48 @@ stored in `results` as two `tally` verdicts and a `wrong`.
 
 Shots in `docs/design/compare/rias-gremory/`: `rg-1-*` reshot at both sizes,
 plus `rg-1-scoring--1920.jpg`.
+
+## 2026-12-28 (later) — Three notes from the host, on the real sheets
+
+Planned in `PLAN.md` §21.G. All three came from the host driving the built
+sheets rather than from a design picture.
+
+**`scoring: the figure in the stepper joins the row it is in`.** "The 0 is
+looking out of place. Make it Uniform." It was dark ink among gold controls,
+and it rode high in its box: `align-items: baseline` hangs a flex line's
+items from the top of the line box however tall it is, so the figure sat
+with a gap beneath it while − + and Wrong sat centred. Now centred, gold
+(`--gold-text`, the step buttons' own colour), and 22 rather than 26 — the
+size of the team's score at the head of the same row. Checked in both looks
+and in the filled (gold) state.
+
+**`scoring: every box on a parts row is one size`.** "For pokemon 1000 make
+the boxes for the answers smaller so that each of the box is uniform." The
+four part buttons had a `flex: 1 1 130px` basis, grew to 182.5 each and left
+Wrong at its 84px minimum — narrower than its own label, which spilled over
+the card's edge. Shared five ways instead (`flex: 1 1 0`): **162.8 each at
+1920, 115.7 at 1366**, Wrong included, nothing clipped. `icr-4`'s three parts
+come out 206 each. A label too long to fit still cannot be squeezed; the row
+wraps instead.
+
+**`scoring: the twelve bullets are one pool`.** "There is no check for
+ensuring only 12 points are given." True of the table, not the team: each
+team stopped at 12, but 12 + 12 + 5 = 29 could be handed out. Put to the
+host before any code, because the handoff had written the opposite rule
+down ("no shared pool — each team's tally is its own"); the ruling was to
+share them, as a matching question's matches are shared. `allottedCount`
+counts tally verdicts, `remainingCount` reads the tally's ceiling, the sheet
+clamps a team against what the rest of the table has taken, the **+** stops
+when the pool is empty, and the header grows the pip strip it already draws
+for matches. One test rewritten, red before green. It pools **rg-1** too:
+the rebus has two anime, so two teams with one each is as far as it goes —
+which is how it read when driven.
+
+**Checks.** `npx vitest run` **391 passed, 17 files**; `npm run build` green;
+`npx playwright test` green. Driven in the real app: rg-5 with 7 + 5 →
+**+700 / +500** and "No answers left to hand out", a 13th refused; rg-1 with
+one anime each → **+100 / +100**; mtf-1's 6 matches still hand out 6 and
+refuse the 7th; pkmn-5 and icr-4 measured at 1920 and 1366.
+
+Shots: `docs/design/compare/scoring-sheet/` (new) and two reshot sheets in
+`docs/design/compare/rias-gremory/`.
