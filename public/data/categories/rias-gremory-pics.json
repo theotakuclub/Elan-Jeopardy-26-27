@@ -54,7 +54,7 @@
           "max": 2
         }
       },
-      "notes": "Two anime, 100 each: the host enters how many a team named. Both is the full 200. A wrong answer is −200."
+      "notes": "Two anime, 100 each: the host enters how many a team named, and the two are shared across the table. Both is the full 200. A wrong answer is −200."
     },
     {
       "id": "rg-2",
@@ -111,7 +111,7 @@
           "max": 12
         }
       },
-      "notes": "Host enters how many distinct effects the team got right: +100 each, up to 12. Naming 11 or 12 is a bonus (the Third and Fifth Bullets are only shown in the manga), so the most a team can win is 1200. A wrong answer is −1000."
+      "notes": "Host enters how many distinct effects the team got right: +100 each, and the twelve are shared across the table — hand out all twelve and nobody else can be raised. Naming 11 or 12 is a bonus (the Third and Fifth Bullets are only shown in the manga), so the most one team can win is 1200. A wrong answer is −1000."
     }
   ]
 }

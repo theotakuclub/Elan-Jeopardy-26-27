@@ -412,7 +412,12 @@ A question is scored **one way**: `count` cannot be combined with `pairs` or
 > | --- | --- | --- |
 > | one is worth | `value × correct / pairs` | `points`, flat |
 > | the most a team can take | the question's `value` | `points × max`, which may be more |
-> | the pool | shared: the matches run out | none: every team may name them all |
+> | the pool | shared: the matches run out | shared: the answers run out too |
+>
+> Both pool their ceiling across the table, because the things being counted
+> exist once: twelve bullets are twelve bullets however many teams are
+> playing. Give one team all twelve and the sheet will not let anybody else
+> be raised.
 
 ### An answer with a picture
 

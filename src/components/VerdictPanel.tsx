@@ -92,7 +92,7 @@ export function VerdictPanel({
   const allottedExcept = (teamId: string) => {
     let total = 0;
     for (const [id, v] of Object.entries(verdicts)) {
-      if (id !== teamId && v?.kind === 'count') total += v.correct;
+      if (id !== teamId && (v?.kind === 'count' || v?.kind === 'tally')) total += v.correct;
     }
     return total;
   };
@@ -100,7 +100,7 @@ export function VerdictPanel({
   /**
    * The matches are one shared pool: a 7-match question hands out 7 matches in
    * total however they are split, so a team can only be raised while matches
-   * are still free.
+   * are still free. A tally works the same way just below.
    */
   const setCount = (teamId: string, correct: number) => {
     if (plan.kind !== 'count') return;
@@ -110,12 +110,14 @@ export function VerdictPanel({
   };
 
   /**
-   * A tally has no pool: every team may name all twelve bullets, so this is
-   * clamped only by the question's own ceiling.
+   * A tally shares its ceiling across the table, exactly as the matches do:
+   * Zafkiel has twelve bullets however many teams are playing, so what the
+   * rest of the table has already been given is off the board for this one.
    */
   const setTally = (teamId: string, correct: number) => {
     if (plan.kind !== 'tally') return;
-    const clamped = Math.max(0, Math.min(plan.max, correct));
+    const others = allottedExcept(teamId);
+    const clamped = Math.max(0, Math.min(plan.max - others, correct));
     set(teamId, clamped === 0 ? undefined : { kind: 'tally', correct: clamped });
   };
 
@@ -148,6 +150,8 @@ export function VerdictPanel({
   const settlement = settle(awards, verdicts);
   const preview = new Map(settlement.awards.map((a) => [a.teamId, a.amount]));
   const left = remainingCount(plan, verdicts);
+  /** How many there are to hand out at all, on the two plans that pool them. */
+  const pool = plan.kind === 'count' ? plan.parts : plan.kind === 'tally' ? plan.max : null;
   const nameOf = (id: string | null) => teams.find((t) => t.id === id)?.name ?? null;
 
   /*
@@ -179,7 +183,9 @@ export function VerdictPanel({
   const matchesLine =
     plan.kind === 'count'
       ? ` ${numberWordCapitalised(left)} ${left === 1 ? 'match' : 'matches'} left to hand out.`
-      : '';
+      : plan.kind === 'tally'
+        ? ` ${numberWordCapitalised(left)} ${left === 1 ? 'answer' : 'answers'} left to hand out.`
+        : '';
   const summary = `${scoredLine}${matchesLine} Nothing changes until you press Submit.`;
 
   const signedNames = teams.filter((t) => signed.includes(t.id)).map((t) => t.name);
@@ -245,16 +251,20 @@ export function VerdictPanel({
             {partsNote}
           </span>
 
-          {plan.kind === 'count' ? (
+          {/* What is still free to hand out, for the two plans that share a
+              pool: matches on a matching question, answers on a tally. */}
+          {pool !== null ? (
             <span className="scoring-panel__left" data-left={left}>
-              <span className="scoring-panel__left-label">Matches left</span>
+              <span className="scoring-panel__left-label">
+                {plan.kind === 'count' ? 'Matches left' : 'Answers left'}
+              </span>
               <span className="scoring-panel__pips" aria-hidden="true">
-                {Array.from({ length: plan.parts }, (_, i) => (
+                {Array.from({ length: pool }, (_, i) => (
                   <span className="scoring-panel__pip" key={i} data-state={i < left ? 'left' : 'given'} />
                 ))}
               </span>
               <span className="scoring-panel__left-count">
-                {left} of {plan.parts}
+                {left} of {pool}
               </span>
             </span>
           ) : null}
@@ -369,7 +379,7 @@ export function VerdictPanel({
                         type="button"
                         className="scoring-panel__count-step"
                         aria-label={`One more for ${team.name}`}
-                        disabled={isWrong || tallyOf(team.id) === plan.max}
+                        disabled={isWrong || left === 0}
                         onClick={() => setTally(team.id, tallyOf(team.id) + 1)}
                       >
                         +

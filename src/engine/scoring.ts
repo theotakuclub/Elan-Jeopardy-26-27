@@ -78,7 +78,9 @@ export function formatScore(score: number): string {
  *   |--------|-------------------------|------------------------------|
  *   | worth  | value x correct / parts | points x correct             |
  *   | top    | the question's value    | may be ABOVE it, deliberately|
- *   | pool   | shared across teams     | each team's own              |
+ *
+ * Both share their ceiling across the table: there are only so many matches
+ * to make and so many bullets to name.
  */
 export type ScoringPlan =
   | { kind: 'binary' }
@@ -169,25 +171,31 @@ export function awardsFor(
 }
 
 /**
- * How many of a matching question's matches the host has handed out so far.
- * Each match is claimed by at most one team, so the counts across every team
- * share one pool: a 7-match question can pay out 7 matches in total, however
- * they are split. A tally is NOT in the pool — every team may name all twelve
- * bullets — so only `count` verdicts are added up here.
+ * How many of a question's answers the host has handed out so far.
+ *
+ * Both plans that take a number share one pool, and for the same reason:
+ * the things being counted exist once. A 7-match question can pay out 7
+ * matches in total however they are split, and Zafkiel has twelve bullets
+ * however many teams are at the table — give one team all twelve and there
+ * is nothing left for anybody else. (The tally used to be per team. The
+ * host's ruling on seeing the sheet: there has to be a check.)
  */
 export function allottedCount(verdicts: Readonly<Record<string, Verdict | undefined>>): number {
   let total = 0;
   for (const verdict of Object.values(verdicts)) {
-    if (verdict?.kind === 'count') total += Math.max(0, Math.trunc(verdict.correct));
+    if (verdict?.kind === 'count' || verdict?.kind === 'tally') {
+      total += Math.max(0, Math.trunc(verdict.correct));
+    }
   }
   return total;
 }
 
-/** How many matches are still free to hand out. Never negative. */
+/** How many answers are still free to hand out. Never negative. */
 export function remainingCount(
   plan: ScoringPlan,
   verdicts: Readonly<Record<string, Verdict | undefined>>,
 ): number {
-  if (plan.kind !== 'count') return 0;
-  return Math.max(0, plan.parts - allottedCount(verdicts));
+  const pool = plan.kind === 'count' ? plan.parts : plan.kind === 'tally' ? plan.max : null;
+  if (pool === null) return 0;
+  return Math.max(0, pool - allottedCount(verdicts));
 }

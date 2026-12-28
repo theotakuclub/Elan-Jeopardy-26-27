@@ -245,9 +245,28 @@ describe('a tally question', () => {
     expect(verdictAmount(TALLY, 1000, { kind: 'count', correct: 5 })).toBe(0);
   });
 
-  it('gives each team its own tally: there is no pool to share', () => {
+  it('shares its ceiling across the table: twelve bullets exist once', () => {
+    expect(remainingCount(TALLY, {})).toBe(12);
+    expect(allottedCount({ 'team-1': { kind: 'tally', correct: 5 } })).toBe(5);
+    expect(
+      remainingCount(TALLY, {
+        'team-1': { kind: 'tally', correct: 5 },
+        'team-2': { kind: 'tally', correct: 4 },
+        'team-3': { kind: 'wrong' },
+      }),
+    ).toBe(3);
     expect(remainingCount(TALLY, { 'team-1': { kind: 'tally', correct: 12 } })).toBe(0);
-    expect(allottedCount({ 'team-1': { kind: 'tally', correct: 12 } })).toBe(0);
+    // Never below zero, however the figures got there.
+    expect(
+      remainingCount(TALLY, {
+        'team-1': { kind: 'tally', correct: 9 },
+        'team-2': { kind: 'tally', correct: 9 },
+      }),
+    ).toBe(0);
+  });
+
+  it('still only does the arithmetic: the sheet is what holds the pool', () => {
+    // The engine pays what the host decided, exactly as it does for matches.
     expect(
       awardsFor(TALLY, 1000, {
         'team-1': { kind: 'tally', correct: 12 },

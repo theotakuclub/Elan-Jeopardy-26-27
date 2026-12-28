@@ -314,10 +314,11 @@ own value does the arithmetic:
 - **A question that pays per answer** — "100 for each distinct correct
   effect", or a rebus worth 100 an anime. Set **how many** each team named
   with the −/+ buttons; the sheet's subtitle states the rate and the ceiling.
-  Unlike the matches above there is no shared pool — every team may name them
-  all — and the ceiling may deliberately sit **above** the question's value
-  (twelve of Zafkiel's bullets pay 1,200 on the 1,000). **Wrong** still costs
-  the question's full value.
+  Like the matches above they are **one shared pool** — twelve bullets are
+  twelve bullets however many teams are playing — so the header counts down
+  what is left and the **+** stops when they are gone. The ceiling may
+  deliberately sit **above** the question's value (all twelve of Zafkiel's
+  bullets pay 1,200 on the 1,000). **Wrong** still costs the full value.
 
 Each row shows what that team will gain or lose before you commit, and nothing
 changes until **Submit scores**. Scores may go negative. `Esc` closes the sheet
