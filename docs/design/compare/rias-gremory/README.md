@@ -6,7 +6,7 @@ sizes the hall might run at. Nothing scrolls at either, and no screen is cut.
 
 | File | What it shows |
 | --- | --- |
-| `board--1920.jpg` / `board--1366.jpg` | Slot 6 with its picture title, fitted whole in the header bar. |
+| `board--1920.jpg` / `board--1366.jpg` | Slot 6 with its picture title, fitted whole in the header bar. The picture itself was swapped on 28 Dec for the one the user sent (`rias_gremory.jpeg`, 736×736). |
 | `rg-1-clue` / `rg-1-answer` | The seven rebus pieces on **two lines** — 1–3 spell one anime, 4–7 the next — and the two answers side by side as equals. |
 | `rg-2-clue` / `rg-2-answer` | A 460-character clue and the two joined stills. |
 | `rg-3-clue` / `rg-3-answer` | The blank relationship map, then the filled one **in the same frame** with the six names beside it. |
