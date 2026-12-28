@@ -1215,3 +1215,37 @@ This reverses the rule the handoff wrote down ("no shared pool — each team's
 tally is its own"), which is why it was put to the user before any code. It
 also pools **rg-1**: the rebus's two anime are two, so one each between two
 teams is the furthest they go.
+
+### H. The 1000 gets its pictures, the 400 gets its second answer (28 Dec)
+
+Three notes from the host, one of which needed a new idea.
+
+**1. The 400 ans images go.** They were the two stills I joined into
+`answer-combined.png`; the join is what the question shows.
+
+**2. `clockwork.png` and `Zafkiel.png` go into the 1000** — the handoff had
+said to leave them out. The clue names them both in its first sentence (Joel
+Gear at his bench, Zafkiel's clock face), so they sit under the words.
+
+That works on the clue and breaks on the answer: the media row takes what
+the words leave, and a 600-character clue over twelve bullet effects leaves
+about 100px — stamps smaller than their own number badges.
+
+The two pictures are not the puzzle, though. Nothing refers to "picture 1";
+they set the scene. That is a fact about the content, so it goes in the data:
+**`imageRole: "clue" | "illustration"`** on the question, beside the
+`imageLayout` it already carries. An illustration wears no badge and stands
+down while the answer is up. A clue picture — every other picture on the
+board — behaves exactly as before, because the answer talks about it.
+
+**3. The 400's answer is two answers.** "Both dragon ball and Pokemon are the
+answer", and the sheet was setting Dragon Ball as the headline with Pokémon
+as its footnote. That is `answerParts` reading two middle-dotted parts as a
+name and a note, which is right for "Galarian Stunfisk · Mimicry: …" and
+wrong here. The fix is the same one the rebus got: the question says it has
+two answers — `count: {points: 200, max: 2}` — and a counted answer is set
+as a list of equals from two items up.
+
+It is also a scoring change, so it is flagged to the user: the host can now
+give one reference without the other (200), and the two are a shared pool.
+Both references still pay the full 400 and a wrong answer still costs it.

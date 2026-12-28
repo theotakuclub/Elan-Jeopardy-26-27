@@ -1707,3 +1707,41 @@ refuse the 7th; pkmn-5 and icr-4 measured at 1920 and 1366.
 
 Shots: `docs/design/compare/scoring-sheet/` (new) and two reshot sheets in
 `docs/design/compare/rias-gremory/`.
+
+## 2026-12-28 (third pass) — The 1000's pictures, the 400's second answer
+
+Planned in `PLAN.md` §21.H.
+
+**`data: the 1000 shows the clock and the clockmaker`.** `clockwork.png` and
+`Zafkiel.png`, left out by the handoff, are in: `public/media/images/
+rias-gremory-pics/1000/`. The clue names them both in its first sentence.
+The 400's two loose originals are deleted — `answer-combined.png` is what the
+question shows.
+
+**`question: a picture may illustrate rather than pose`.** Adding them broke
+the answer: the media row takes what the words leave, and a 600-character
+clue over twelve bullets left ~100px — stamps smaller than their badges. New
+question field **`imageRole: "clue" | "illustration"`** (default `clue`,
+sibling of `imageLayout`): an illustration carries no badge and stands down
+while the answer is up. Zod + `schema/category.schema.json` + `SCHEMA.md` +
+`README.md` + `THEMING.md` together; three tests written first. Every other
+picture on the board is a clue picture and is untouched.
+
+**`data: the 400 has two answers, not an answer and a footnote`.** "Both
+dragon ball and Pokemon are the answer." It was `answerParts` reading two
+middle-dotted parts as a name and its note — right for the design's own
+answers, wrong here. `rg-2` now carries `count: {points: 200, max: 2}`, so
+the two read as equals and the host can award one reference without the
+other. **Reported to the user as a scoring change**, since it was not asked
+for: 2 of 2 is still the full 400, Wrong is still −400, and the two are a
+shared pool like every other counted question.
+
+**Checks.** 394 tests (3 new), build green. In the real app at 1920×1080 and
+1366×768: rg-5's clue shows both stills at ~330px and ~250px, its answer
+shows the twelve bullets with the stills stood down, nothing scrolls at
+either size; rg-2's answer reads "Dragon Ball" and "Pokémon" at one size with
+the joined still beneath. The 400's sheet reads "200 each, up to 2" and pays
++200 / +200 for one reference each.
+
+Shots: the four `rg-2-*` and `rg-5-*` files in
+`docs/design/compare/rias-gremory/`, reshot at both sizes.
