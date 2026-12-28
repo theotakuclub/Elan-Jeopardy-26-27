@@ -8,7 +8,10 @@
  * installed. Run them with `npm run test:e2e`.
  *
  * The dev server is started for us and shut down afterwards, on a port of
- * its own so a server already running on 5173 or 5176 is left alone.
+ * its own so a server already running on 5173 or 5176 is left alone. Vite
+ * also refuses a second dev process for the same project whatever port it
+ * asks for, which would make these checks unrunnable with the app open in
+ * front of you — hence `--bypass-lock`. The port is still ours alone.
  */
 import { defineConfig, devices } from '@playwright/test';
 
@@ -30,7 +33,7 @@ export default defineConfig({
     viewport: { width: 1920, height: 1080 },
   },
   webServer: {
-    command: `npm run dev -- --port ${PORT} --strictPort`,
+    command: `npm run dev -- --port ${PORT} --strictPort --bypass-lock`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
     timeout: 60_000,
