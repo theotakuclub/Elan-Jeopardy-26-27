@@ -805,6 +805,21 @@ Open the question again (or any question) and award the correction: typing
 `-400` for a team that should not have had it puts it back. Nothing is locked.
 If a cell was greyed out by mistake, click it to restore it.
 
+### Showing it to someone who is not at this machine
+
+`npm run dev` only answers to this computer. To put it in front of the
+committee, tunnel it — `ngrok http 5173`, or Cloudflare's quick tunnel — and
+send the link. Vite refuses a request whose hostname it does not know, so
+the tunnel providers are already named in `vite.config.ts`
+(`server.allowedHosts`); a new tunnel URL from the same provider works
+without editing anything. Another provider needs its domain added to that
+list.
+
+Two things to know. The link is open to anyone who has it while the tunnel
+is up — `ngrok http 5173 --basic-auth user:password` puts a password on it.
+And a tunnelled dev server is the slowest way to see the site: for a review,
+`npm run build && npm run preview` serves the real thing.
+
 ### Scores survived a reset I did not want
 
 "Reset game" asks for confirmation first and cannot be undone. If you are
