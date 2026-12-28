@@ -252,6 +252,14 @@
           ],
           "default": "box",
           "description": "How a gallery of pictures is arranged. \"box\" (the default) gives every picture the same landscape box and shows it whole; \"tall\" stands portrait cards in one row and lets the picture fill them."
+        },
+        "imageRole": {
+          "enum": [
+            "clue",
+            "illustration"
+          ],
+          "default": "clue",
+          "description": "What the pictures are for. \"clue\" (the default) means they pose the question: they are badged 1, 2, 3 and stay on screen while the answer is read. \"illustration\" means they only set the scene: no badges, and they stand down when the answer is up rather than being squeezed by a long one."
         }
       },
       "allOf": [

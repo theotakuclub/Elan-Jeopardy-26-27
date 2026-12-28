@@ -611,6 +611,11 @@ numbering, so the answer can read `1 D · 2 F · 3 B`. Under `"box"` the
 numbered pictures take their own row or rows and the lettered ones sit
 underneath, same size and same number of columns, so 1 lines up above A.
 
+If the pictures only **set the scene** — a character's face beside a question
+about him, rather than something the teams have to read — say so with
+`"imageRole": "illustration"` on the question. They lose their number badges
+and step aside when the answer is shown, so a long answer gets the room.
+
 To break a gallery into **lines of your own** — a rebus whose first three
 pictures spell one anime and whose next four spell another — give each
 picture a `group`. Pictures sharing a key take a line to themselves, the

@@ -634,6 +634,41 @@ describe('imageLayout', () => {
   });
 });
 
+describe('what a question\'s pictures are for', () => {
+  it('poses the puzzle unless the question says otherwise', () => {
+    const cat = validCategory();
+    cat.questions[0] = validQuestion({
+      type: 'image',
+      media: { images: [{ src: 'media/images/a.svg', alt: 'A' }] },
+    });
+    const result = validateCategory('categories/ok.json', cat);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.category.questions[0].imageRole).toBe('clue');
+  });
+
+  it('may say its pictures only illustrate it', () => {
+    const cat = validCategory();
+    cat.questions[0] = validQuestion({
+      type: 'image',
+      imageRole: 'illustration',
+      media: { images: [{ src: 'media/images/a.svg', alt: 'A' }] },
+    });
+    const result = validateCategory('categories/ok.json', cat);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.category.questions[0].imageRole).toBe('illustration');
+  });
+
+  it('refuses a role nobody has drawn', () => {
+    const cat = validCategory();
+    cat.questions[0] = validQuestion({
+      type: 'image',
+      imageRole: 'decoration',
+      media: { images: [{ src: 'media/images/a.svg', alt: 'A' }] },
+    });
+    expect(validateCategory('categories/broken.json', cat).ok).toBe(false);
+  });
+});
+
 describe('galleryGroups', () => {
   const img = (src: string, label?: string) => ({ src, alt: src, ...(label ? { label } : {}) });
 

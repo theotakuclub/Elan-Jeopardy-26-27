@@ -211,6 +211,21 @@ export const MatchSchema = z
 export const ImageLayoutSchema = z.enum(['box', 'tall']);
 export type ImageLayout = z.infer<typeof ImageLayoutSchema>;
 
+/**
+ * What a question's pictures are FOR.
+ *
+ *   clue          they pose the puzzle: the rebus pieces, the faces to match,
+ *                 the map with the blanks. They are badged, and they stay on
+ *                 screen while the answer is read, because the answer talks
+ *                 about them.
+ *   illustration  they only set the scene — Joel at his workbench, Zafkiel's
+ *                 clock face. Nothing refers to them by number, so they are
+ *                 not badged, and they stand down when the answer is up
+ *                 rather than being squeezed into stamps by a long one.
+ */
+export const ImageRoleSchema = z.enum(['clue', 'illustration']);
+export type ImageRole = z.infer<typeof ImageRoleSchema>;
+
 const QuestionObject = z
   .object({
     id: slug,
@@ -228,6 +243,8 @@ const QuestionObject = z
      * written per question rather than guessed from the files.
      */
     imageLayout: ImageLayoutSchema.default('box'),
+    /** Whether the pictures pose the question or only illustrate it. */
+    imageRole: ImageRoleSchema.default('clue'),
     answer: AnswerSchema,
     notes: z.string().optional(),
     /** Supported by the schema but not acted on yet. */

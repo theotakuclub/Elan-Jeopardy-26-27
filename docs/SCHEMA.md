@@ -85,6 +85,7 @@ ascend — whatever you write is what the cell shows.
 | `answer.count` | object | no | A fixed figure for each distinct right thing named — see below. |
 | `answer.image` | MediaImage | no | Optional picture shown beside the revealed answer. |
 | `notes` | string | no | Host-only. Never rendered anywhere. |
+| `imageRole` | `"clue"` \| `"illustration"` | no | What the pictures are **for**. Default `clue`. See below. |
 | `dailyDouble` | boolean | no | Accepted and preserved, but the game does not act on it yet. |
 
 ### MediaImage
@@ -299,6 +300,28 @@ second set of pictures explicit `label`s and the same pairing falls out.
     { "src": "media/images/mtf/200/character-a.jpeg", "alt": "Character A", "label": "A" },
     { "src": "media/images/mtf/200/character-b.jpeg", "alt": "Character B", "label": "B" }
   ]
+}
+```
+
+### Pictures that only illustrate (`imageRole`)
+
+Most pictures **are** the question: the rebus pieces, the faces to match, the
+map with the blanks. They are badged 1, 2, 3… and they stay on screen while
+the answer is read, because the answer talks about them. That is `"clue"`,
+and it is the default.
+
+Some only set the scene — Joel at his workbench, Zafkiel's clock face beside
+a question about Zafkiel's bullets. Nothing refers to them by number, so they
+are not badged; and because the media row takes only what the words leave, a
+twelve-line answer would otherwise squeeze them into stamps smaller than
+their own badges. Say so and they stand down while the answer is up:
+
+```json
+{
+  "type": "image",
+  "imageRole": "illustration",
+  "prompt": "THE CLOCKMAKER'S NIGHTMARE…",
+  "media": { "images": [ … ] }
 }
 ```
 

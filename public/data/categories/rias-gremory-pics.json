@@ -63,11 +63,16 @@
       "prompt": "BEYOND THE FOURTH WALL\n\nHigh School DxD isn't just about Devils, Angels and Dragons. Hidden throughout its story are references and parodies of other famous anime franchises! Identify all the anime series that are referenced in High School DxD and justify where/how they were referenced. There are multiple references to uncover.\n\nYour options: Bleach · Naruto · One Piece · Dragon Ball · Fullmetal Alchemist · Gintama · Death Note · Attack on Titan · Pokemon · Hunter x Hunter · Neon Genesis Evangelion · Cowboy Bebop",
       "answer": {
         "text": "Dragon Ball · Pokémon",
+        "count": {
+          "points": 200,
+          "max": 2
+        },
         "image": {
           "src": "media/images/rias-gremory-pics/400/answer-combined.png",
           "alt": "Left: the Drago M-ball shelf and Issei on Gon Soku. Right: Zatouji, the Familiar Master"
         }
-      }
+      },
+      "notes": "Two references, 200 each: the host enters how many a team named, and the two are shared across the table. Both is the full 400. A wrong answer is −400."
     },
     {
       "id": "rg-3",
@@ -102,8 +107,21 @@
     {
       "id": "rg-5",
       "value": 1000,
-      "type": "text",
+      "type": "image",
+      "imageRole": "illustration",
       "prompt": "THE CLOCKMAKER'S NIGHTMARE\n\nJoel Gear from Dr. Stone is attempting to build a clock inspired by Zafkiel, Kurumi Tokisaki's Angel from Date A Live. However, there's one tiny problem: he's managed to recreate the clock, but has forgotten the powers associated with its twelve bullets!\n\nHelp Joel complete his masterpiece by stating the effects of any 10 of Zafkiel's 12 bullets. You get 100 points for each distinct correct effect you mention.",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/rias-gremory-pics/1000/clockwork.png",
+            "alt": "Joel Gear of Dr. Stone, loupe down, working on a watch"
+          },
+          {
+            "src": "media/images/rias-gremory-pics/1000/Zafkiel.png",
+            "alt": "Zafkiel: Kurumi Tokisaki before her vast clock face"
+          }
+        ]
+      },
       "answer": {
         "text": "1 Aleph: speeds up the target's time · 2 Bet: slows the target's time · 3 Gimmel: speeds up internal time, ageing the target · 4 Dalet: rewinds the target's time · 5 Hei: shows a glimpse of the future · 6 Vav: sends the target's mind into its past self · 7 Zayin: freezes the target's time · 8 Het: makes a clone from the target's past · 9 Tet: shares senses across time · 10 Yud: shows an object's past · 11 Yud Aleph: sends the target to the future · 12 Yud Bet: sends the target to the past",
         "count": {

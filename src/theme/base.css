@@ -119,6 +119,14 @@ img.question-view__image-frame { display: block; object-fit: contain; }
 }
 .question-view__media--gallery .question-view__image-number { display: flex; }
 
+/* Pictures that only illustrate the clue — Joel at his workbench, Zafkiel's
+   clock face — carry no badge, because nothing in the question or its answer
+   refers to them by number. And they stand down once the answer is up: the
+   media row takes what the words leave, and a twelve-line answer leaves
+   enough for a stamp smaller than the badge it used to wear. */
+.question-view__media[data-image-role="illustration"] .question-view__image-number { display: none; }
+.question-view[data-revealed="true"] .question-view__media[data-image-role="illustration"] { display: none; }
+
 /* One set of pictures: the ones that share a kind of badge, or the ones the
    data put together. Numbers take their own row or rows and letters theirs,
    with a clear gap between the two, so 1 sits above A rather than A landing
