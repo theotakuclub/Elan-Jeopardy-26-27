@@ -13,11 +13,24 @@
  * Structure only: every visual decision belongs in src/theme/.
  */
 import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { CONTRACTS_PER_TEAM, formatScore } from '../engine';
 import type { Team } from '../engine';
 import { mediaUrl } from './paths';
 
 interface SigningPanelProps {
+  /**
+   * The rules of the Deal, written out down the left. The practice round
+   * explains them; the Banquet, where everyone has already heard the
+   * speech, does not.
+   */
+  rules?: ReactNode;
+  /**
+   * Draw it calmly: no fire along the bottom edge. The practice Deal is a
+   * lesson about contracts, not a moment, and the video would be playing
+   * over somebody reading.
+   */
+  calm?: boolean;
   teams: Team[];
   /** Team ids that have signed on this question. */
   signed: readonly string[];
@@ -48,6 +61,8 @@ interface SigningPanelProps {
 }
 
 export function SigningPanel({
+  rules,
+  calm = false,
   teams,
   signed,
   left,
@@ -91,7 +106,10 @@ export function SigningPanel({
   const names = teams.filter((team) => signed.includes(team.id)).map((team) => team.name);
   const summary =
     names.length === 0
-      ? 'No souls bound yet'
+      ? // The practice is being read by someone who has never signed one.
+        calm
+        ? 'No one yet. Signing is optional.'
+        : 'No souls bound yet'
       : names.length === 1
         ? `${names[0]} has signed`
         : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} have signed`;
@@ -101,10 +119,14 @@ export function SigningPanel({
       className="signing"
       data-saturn={unleashed ? 'true' : undefined}
       data-saturn-slot={slot ? 'true' : undefined}
+      data-calm={calm ? 'true' : undefined}
+      data-rules={rules ? 'true' : undefined}
     >
       {/* The fire along the bottom edge. Muted, looping, decoration only —
           it counts nothing and makes no sound. A still stands in for it
-          when the host has asked for less motion. */}
+          when the host has asked for less motion, and it is left out of
+          the practice altogether. */}
+      {calm ? null : (
       <div className="signing__fire" aria-hidden="true">
         <video
           className="signing__fire-video"
@@ -119,6 +141,7 @@ export function SigningPanel({
         </video>
         <img className="signing__fire-still" src={mediaUrl('media/theme/fire-still.png')} alt="" />
       </div>
+      )}
 
       {/* The sigil and the title are one block so the painting and the
           shockwave have something to stand behind: the stage is placed
@@ -167,6 +190,8 @@ export function SigningPanel({
           </p>
         </div>
       ) : null}
+
+      {rules ? <div className="signing__rules">{rules}</div> : null}
 
       <div className="signing__teams">
         {teams.map((team) => {
@@ -246,7 +271,9 @@ export function SigningPanel({
 
       <footer className="signing__footer">
         <span className="signing__summary">
-          <span className="signing__summary-label">Souls bound to this question</span>
+          <span className="signing__summary-label">
+            {calm ? 'Signed for this question' : 'Souls bound to this question'}
+          </span>
           <span className="signing__summary-text">{summary}</span>
         </span>
         {/* One group at the right-hand end, Saturn then the way on. The two

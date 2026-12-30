@@ -10,6 +10,7 @@
  * The component only reports which one the clue calls for; the theme does
  * the placing.
  */
+import type { ReactNode } from 'react';
 import { LONG_PROMPT_CHARS, resolvePairs } from '../engine';
 import type { Category, QuestionData, Team } from '../engine';
 import { Gallery } from './Gallery';
@@ -120,6 +121,21 @@ interface QuestionViewProps {
   onToggleSignature: (teamId: string) => void;
   onShowClue: () => void;
   onEditSigning: () => void;
+  /**
+   * A band between the header and the content. The practice round puts its
+   * coach there; the Banquet puts nothing there at all. A slot, so this
+   * component never has to know what practice is.
+   */
+  banner?: ReactNode;
+  /**
+   * One more control at the right-hand end of the footer, beside Show
+   * answer. The practice's "Done · next tile" lives here.
+   */
+  footerAction?: ReactNode;
+  /** The four rules the practice Deal explains, down the left of the signing stage. */
+  dealRules?: ReactNode;
+  /** Draw the Deal calmly: no fire, no embers. The practice does. */
+  calm?: boolean;
 }
 
 export function QuestionView({
@@ -146,6 +162,10 @@ export function QuestionView({
   onToggleSignature,
   onShowClue,
   onEditSigning,
+  banner,
+  footerAction,
+  dealRules,
+  calm = false,
 }: QuestionViewProps) {
   const clueImages = question.media?.images ?? [];
   /**
@@ -200,6 +220,8 @@ export function QuestionView({
       data-prompt-length={promptLength > LONG_PROMPT_CHARS ? 'long' : 'short'}
       data-revealed={revealed ? 'true' : 'false'}
       data-answer={pairs.length > 0 ? 'pairs' : undefined}
+      data-practice={banner ? 'true' : undefined}
+      data-calm={calm ? 'true' : undefined}
       role="dialog"
       aria-modal="true"
       aria-labelledby="question-heading"
@@ -242,9 +264,13 @@ export function QuestionView({
         </div>
       </header>
 
+      {banner}
+
       <div className="question-view__body">
         {stage === 'signing' ? (
           <SigningPanel
+            rules={dealRules}
+            calm={calm}
             teams={teams}
             signed={signed}
             left={contractsLeft}
@@ -360,6 +386,8 @@ export function QuestionView({
           >
             {revealed ? 'Hide answer' : 'Show answer'}
           </button>
+
+          {footerAction}
         </footer>
       )}
     </section>

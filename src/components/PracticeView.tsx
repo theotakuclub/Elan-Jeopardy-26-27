@@ -34,6 +34,8 @@ import { BASE_URL } from './paths';
 import { ErrorScreen } from './ErrorScreen';
 import { LoadingScreen } from './LoadingScreen';
 import { PracticeBoard } from './PracticeBoard';
+import { PracticeCoachBand } from './PracticeCoachBand';
+import { PracticeDealRules } from './PracticeDealRules';
 import { QuestionView } from './QuestionView';
 import { VerdictPanel } from './VerdictPanel';
 import { TeamBar } from './TeamBar';
@@ -103,6 +105,14 @@ export function PracticeView({ teams, onLeave }: PracticeViewProps) {
 
   const signed = open ? (state.signatures[cellKey(open.categoryId, open.questionId)] ?? []) : [];
 
+  /**
+   * Is this the last tile nobody has tried? Then the button that closes it
+   * finishes the practice, and says so. Counted the same way the board
+   * counts, so the two can never disagree.
+   */
+  const lastUntried =
+    open != null && tried >= total - 1 && !state.used[cellKey(open.categoryId, open.questionId)];
+
   return (
     <div className="practice-root" data-look="day">
       <PracticeBoard
@@ -132,6 +142,21 @@ export function PracticeView({ teams, onLeave }: PracticeViewProps) {
           category={openCategory}
           question={openQuestion}
           stage={open.stage}
+          calm
+          dealRules={<PracticeDealRules />}
+          banner={
+            <PracticeCoachBand
+              question={openQuestion}
+              stage={open.stage === 'signing' ? 'deal' : open.revealed ? 'answer' : 'clue'}
+            />
+          }
+          footerAction={
+            open.revealed ? (
+              <button type="button" className="practice__done" onClick={() => dispatch({ type: 'CLOSE_VIEW_AND_MARK_USED' })}>
+                {lastUntried ? 'Finish practice ✓' : 'Done · next tile →'}
+              </button>
+            ) : undefined
+          }
           saturnBound={false}
           revealed={open.revealed}
           awarded={open.awarded}

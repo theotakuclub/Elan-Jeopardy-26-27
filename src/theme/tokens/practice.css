@@ -105,3 +105,38 @@
   --coach-surface: linear-gradient(90deg, #2b0707 0%, #3a0c09 100%);
   --coach-border: #7a2a18;
 }
+
+/* --- The practice Deal: rules down the left, teams to their right ------- */
+:root {
+  --deal-rules-width: calc(540 * var(--step));
+  --deal-rules-gap: calc(40 * var(--step));
+  --deal-rules-radius: calc(18 * var(--step));
+  --deal-rules-pad-block: calc(26 * var(--step));
+  --deal-rules-pad-inline: calc(30 * var(--step));
+  --deal-rules-label-size: calc(14 * var(--step));
+  --deal-rule-gap: calc(18 * var(--step));
+  --deal-rule-number: calc(40 * var(--step));
+  --deal-rule-number-size: calc(19 * var(--step));
+  --deal-rule-title-size: calc(23 * var(--step));
+  --deal-rule-text-size: calc(18 * var(--step));
+  --practice-done-height: calc(66 * var(--step));
+  --practice-done-size: calc(22 * var(--step));
+}
+
+[data-look='hell'] {
+  --deal-rules-surface: linear-gradient(160deg, #241010 0%, #140707 100%);
+  --deal-rules-border: #6e1a14;
+  --deal-rules-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
+  --deal-rules-label-ink: #e08a5a;
+  --deal-rule-ring: #ff8a3a;
+  --deal-rule-number-ink: #ffcf8a;
+  --deal-rule-title-ink: #fff1d6;
+  --deal-rule-text-ink: #e0c3a8;
+}
+
+/* --- The calm Deal's crest: a row, not a tower ------------------------- */
+:root {
+  --deal-calm-sigil: calc(132 * var(--step));
+  --deal-calm-title-size: calc(60 * var(--step));
+  --deal-calm-crest-gap: calc(22 * var(--step));
+}

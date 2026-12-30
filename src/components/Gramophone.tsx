@@ -42,12 +42,20 @@ export function Gramophone({ src, autoplay, label = 'Now playing' }: GramophoneP
   const [playing, setPlaying] = useState(false);
   const [at, setAt] = useState(0);
   const [length, setLength] = useState(0);
+  /**
+   * The file is not there. It happens on purpose in the practice round,
+   * whose two clips are somebody's music and are left for the club to add,
+   * and by accident when a path is mistyped. Either way the host is told
+   * which file is missing and the screen carries on working.
+   */
+  const [missing, setMissing] = useState(false);
 
   // A new clip is a new record: forget where the last one had got to.
   useEffect(() => {
     setPlaying(false);
     setAt(0);
     setLength(0);
+    setMissing(false);
   }, [src]);
 
   const toggle = () => {
@@ -72,7 +80,16 @@ export function Gramophone({ src, autoplay, label = 'Now playing' }: GramophoneP
 
       <span className="gramophone__label">{label}</span>
 
-      <div className="gramophone__transport" data-playing={playing ? 'true' : 'false'}>
+      <div
+        className="gramophone__transport"
+        data-playing={playing ? 'true' : 'false'}
+        data-missing={missing ? 'true' : undefined}
+      >
+        {missing ? (
+          <p className="gramophone__missing" role="status">
+            Clip not added yet: public/{src}
+          </p>
+        ) : null}
         <div className="gramophone__wave" aria-hidden="true">
           {Array.from({ length: BARS }, (_, i) => (
             <span className="gramophone__bar" key={i} />
@@ -124,6 +141,7 @@ export function Gramophone({ src, autoplay, label = 'Now playing' }: GramophoneP
           onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)}
           onLoadedMetadata={(e) => setLength(e.currentTarget.duration)}
           onDurationChange={(e) => setLength(e.currentTarget.duration)}
+          onError={() => setMissing(true)}
         />
       </div>
     </>

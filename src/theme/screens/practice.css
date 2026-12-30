@@ -504,3 +504,229 @@
   font-size: calc(17 * var(--step));
   color: var(--ink-muted);
 }
+
+/* ==========================================================================
+   The coach band, over a practice question and over its Deal
+   ========================================================================== */
+.coach {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--coach-gap);
+  height: var(--coach-height);
+  padding: 0 var(--coach-pad-inline);
+  background: var(--coach-surface);
+  border-bottom: calc(2 * var(--step)) solid var(--coach-border);
+}
+.coach__stamp {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  height: var(--coach-stamp-height);
+  padding: 0 var(--coach-stamp-pad);
+  border: var(--border-width) solid var(--coach-ink);
+  border-radius: var(--coach-stamp-radius);
+  color: var(--coach-ink);
+  font-size: var(--coach-stamp-size);
+  font-weight: 800;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+}
+.coach__label {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: var(--coach-label-size);
+  font-weight: 800;
+  letter-spacing: var(--letter-spacing-caps);
+  color: var(--coach-ink);
+}
+.coach__label::before {
+  content: '';
+  flex-shrink: 0;
+  width: var(--coach-icon);
+  height: var(--coach-icon);
+  background: currentColor;
+  -webkit-mask: url('../media/bulb.svg') center / contain no-repeat;
+  mask: url('../media/bulb.svg') center / contain no-repeat;
+}
+.coach__divider {
+  flex-shrink: 0;
+  width: var(--border-width);
+  height: var(--coach-divider-height);
+  background: var(--coach-divider);
+}
+.coach__text {
+  font-size: var(--coach-text-size);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--coach-text-ink);
+}
+
+/* The screen is a grid of header / content / footer; with a band there are
+   four rows, not three. Said here rather than in question.css, because the
+   Banquet has no fourth row to make room for. */
+.question-view[data-practice='true'] {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+/* ==========================================================================
+   The practice Deal: the same screen, calmer, with the rules written out
+   ========================================================================== */
+.signing[data-calm='true'] {
+  /* No fire to stand clear of, and a lesson to fit instead. */
+  gap: var(--space-5);
+  padding-bottom: 0;
+}
+
+/* The Banquet's Deal is a moment and stands its sigil a full 260 high with
+   the title beneath. The practice's is a page of instructions with eight
+   cards beside it: the same crest, laid on its side and made small enough
+   that the lesson fits under it. */
+.signing[data-calm='true'] .signing__crest {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: var(--deal-calm-crest-gap);
+}
+.signing[data-calm='true'] .signing__sigil {
+  width: var(--deal-calm-sigil);
+  height: var(--deal-calm-sigil);
+}
+.signing[data-calm='true'] .signing__title {
+  margin: 0;
+  font-size: var(--deal-calm-title-size);
+}
+.signing[data-rules='true'] {
+  display: grid;
+  grid-template-columns: var(--deal-rules-width) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  column-gap: var(--deal-rules-gap);
+  align-content: center;
+  justify-items: stretch;
+}
+.signing[data-rules='true'] .signing__crest {
+  grid-column: 1 / -1;
+}
+.signing[data-rules='true'] .signing__rules {
+  grid-column: 1;
+  align-self: center;
+  padding: var(--deal-rules-pad-block) var(--deal-rules-pad-inline);
+  border: var(--border-width) solid var(--deal-rules-border);
+  border-radius: var(--deal-rules-radius);
+  background: var(--deal-rules-surface);
+  box-shadow: var(--deal-rules-shadow);
+}
+.signing[data-rules='true'] .signing__teams {
+  grid-column: 2;
+  max-width: none;
+  align-content: center;
+}
+.signing[data-rules='true'] .signing__footer {
+  grid-column: 1 / -1;
+}
+
+.signing__rules-label {
+  margin: 0 0 var(--deal-rule-gap);
+  font-size: var(--deal-rules-label-size);
+  font-weight: 800;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--deal-rules-label-ink);
+}
+.signing__rules-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--deal-rule-gap);
+}
+.signing__rule {
+  display: grid;
+  grid-template-columns: var(--deal-rule-number) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+.signing__rule-number {
+  width: var(--deal-rule-number);
+  height: var(--deal-rule-number);
+  border: var(--border-width) solid var(--deal-rule-ring);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: var(--deal-rule-number-size);
+  font-weight: var(--font-weight-black);
+  color: var(--deal-rule-number-ink);
+}
+.signing__rule-words {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--step));
+}
+.signing__rule-title {
+  font-family: var(--font-display);
+  font-size: var(--deal-rule-title-size);
+  font-weight: 800;
+  color: var(--deal-rule-title-ink);
+}
+.signing__rule-text {
+  font-size: var(--deal-rule-text-size);
+  font-weight: 600;
+  color: var(--deal-rule-text-ink);
+}
+
+/* ==========================================================================
+   Done · next tile — the practice's own way on, beside Show answer
+   ========================================================================== */
+/* Hide answer and Done are one pair at the right-hand end, as the kit draws
+   them: the footer's space-between would otherwise strand Hide in the
+   middle of the room. */
+.question-view[data-practice='true'] .question-view__reveal-button {
+  margin-left: auto;
+}
+
+.practice__done {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--practice-done-height);
+  padding: 0 calc(34 * var(--step));
+  white-space: nowrap;
+  border: none;
+  border-radius: var(--practice-tile-radius);
+  background: var(--gold-fill);
+  box-shadow: var(--shadow-button);
+  color: var(--ink-on-gold);
+  font-family: var(--font-display);
+  font-size: var(--practice-done-size);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-title);
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   A clip that is not there yet
+   ========================================================================== */
+.gramophone__transport[data-missing='true'] .gramophone__wave,
+.gramophone__transport[data-missing='true'] .gramophone__controls {
+  /* The transport is a lie without a file behind it: no play button, no
+     meter, no waveform pretending to be a song. */
+  display: none;
+}
+.gramophone__missing {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) dashed var(--gold);
+  border-radius: var(--practice-hint-radius);
+  background: var(--practice-hint-surface);
+  color: var(--practice-hint-ink);
+  font-family: var(--font-mono);
+  font-size: calc(19 * var(--step));
+  font-weight: var(--font-weight-bold);
+}

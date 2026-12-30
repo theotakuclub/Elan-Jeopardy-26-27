@@ -12,7 +12,7 @@
  * dashed line goes are all the theme's business.
  */
 import type { Category, GameState } from '../engine';
-import { cellKey, practiceKind, practiceKindName } from '../engine';
+import { cellKey, formatScore, practiceKind, practiceKindName } from '../engine';
 
 /** One of the five numbered steps in the right-hand panel. */
 interface Step {
@@ -95,6 +95,9 @@ export function PracticeBoard({
               {category.questions.map((question) => {
                 const played = state.used[cellKey(category.id, question.id)] === true;
                 const kindName = practiceKindName(question);
+                // One spelling of the figure, so what is read out and what
+                // is on screen are the same thing.
+                const value = formatScore(question.value);
                 return (
                   <button
                     type="button"
@@ -104,12 +107,12 @@ export function PracticeBoard({
                     data-kind={practiceKind(question)}
                     aria-label={
                       played
-                        ? `${category.name}, ${question.value}, ${kindName}, played. Press to try it again`
-                        : `${category.name}, ${question.value}, ${kindName}`
+                        ? `${category.name}, ${value}, ${kindName}, played. Press to try it again`
+                        : `${category.name}, ${value}, ${kindName}`
                     }
                     onClick={() => onOpen(category.id, question.id)}
                   >
-                    <span className="practice__tile-value">{question.value.toLocaleString('en-US')}</span>
+                    <span className="practice__tile-value">{value}</span>
                     <span className="practice__tile-tag">{kindName}</span>
                     {played ? <span className="practice__tile-played">✓ Played</span> : null}
                   </button>
