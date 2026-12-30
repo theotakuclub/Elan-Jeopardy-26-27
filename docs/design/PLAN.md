@@ -1332,3 +1332,116 @@ the boxes in a *gallery*, it is documented as ignored for one picture, and
 `npm test`, `npm run build`, then all five clues and all five answers at
 1920×1080 and 1366×768: nothing cropped, nothing scrolling, the panel's own
 lettering legible.
+
+## 23. How to Play — a practice round (30 Dec)
+
+### What arrived
+
+`how-to-play-addon.zip`: a brief, twelve new design screens with their
+`.dc.html` sources, an updated `Main.dc.html` (one added element — a gold
+"How to play" pill with `margin-right: auto`, so it sits at the left of the
+board header), an updated `canvas.json`, and ten simple SVGs. All copied in;
+the kit is reference and is never imported.
+
+`Tutorial.dc.html` is the whole flow in one file: a board view, a Deal view
+and a question view, switched by a `view` field, with `used` and `sig` maps
+and a `Q` list carrying every tile's two coach lines. That script is the
+specification for this feature, and the twenty coach lines come from it
+verbatim.
+
+### The shape of it
+
+A practice round is a **second game**, played with the same engine, that
+nobody is allowed to remember. Everything follows from that:
+
+- **Its own reducer.** `PracticeView` mounts `useReducer(reducer, …)` of its
+  own, seeded by a new pure `createPracticeState(teams, tutorial)`. Leaving
+  unmounts the component, and the state is gone — there is no "throw it away"
+  code to get wrong. Restart is the same seed again.
+- **No persistence, by construction.** The autosave and the localStorage
+  mirror live in `useGame`, which the practice never calls. Nothing in the
+  practice path can reach `saveState`, so nothing can leak into the real
+  save. The test proves it rather than trusting it.
+- **No phase, no Midnight, no curios.** The practice state is seeded with
+  `holdings: {}`, `auctionClosed: false` and every score 0, so `gamePhase()`
+  reads `appetizers` for it whatever the real game is doing. The real
+  Midnight counter is `completedCount(realState)` and is untouched.
+- **The same actions.** `OPEN_QUESTION`, `TOGGLE_SIGNATURE`, `SHOW_CLUE`,
+  `REVEAL_ANSWER`, `AWARD_POINTS`, `CLOSE_VIEW_AND_MARK_USED` — the practice
+  dispatches exactly what the real board dispatches, into its own store. No
+  new reducer actions, and no "practice" branch anywhere in the engine.
+
+### T1 · The practice content (its own commit)
+
+`public/data/tutorial.json`: two categories of five, in the question shape
+the real categories use, plus `coach: { question, answer }` per question.
+
+- `TutorialQuestionSchema = QuestionObject.extend({ coach: … })` in
+  `schema.ts`, beside `FinalQuestionSchema`, which already extends the same
+  object the same way. `TutorialSchema` wraps two categories of five.
+- `loadTutorial()` in `loader.ts`, called **only** when How to play opens, so
+  a broken `tutorial.json` cannot keep the Gala off the board. Its issues
+  render in the practice screen with the same `LoadIssue` list the real
+  loader produces.
+- Ten SVGs copied to `public/media/tutorial/`. The two clips
+  (`practice-opening.mp3`, `practice-piano.mp3`) are the club's to add: the
+  Gramophone already falls back when a file is missing, and the practice
+  shows `Clip not added yet: public/media/tutorial/<file>`.
+- `schema/tutorial.schema.json`, `docs/SCHEMA.md`, the README, and a test
+  that the shipped file passes.
+
+### T2 · The practice state (its own commit)
+
+`createPracticeState(teams, tutorial)` — pure, engine-side, tested first.
+The isolation test the brief asks for: snapshot the real state, run a whole
+practice (open, sign, show, reveal, award, mark played, restart, leave), and
+assert the real state is deep-equal to the snapshot and `saveState` was never
+called with a practice state.
+
+### T3 · The button and the practice board (its own commit)
+
+- A gold **How to play** button at the left of the board header, shown only
+  while `phase === 'appetizers'`, as `Main.jpg` draws it.
+- `PracticeView`: header (Back to the Banquet · How to Play · "Practice round
+  · nothing counts" · Restart practice), two columns of five tiles carrying a
+  value, a type icon and a type tag, the five-step panel with its "N of 10
+  tried", the dashed hint that becomes "You are ready for the feast.", and a
+  team bar of practice scores and contracts. A played tile is dashed, faded
+  and marked "✓ Played", and clicking it plays it again.
+
+### T4 · The Deal and the questions (its own commit)
+
+- `PracticeCoachBand` between the header and the content: a "Practice" stamp,
+  a bulb with the type name — or "How it is scored" once the answer shows, or
+  "Every question starts here" on the Deal — and the coach line for the
+  stage. `data-coach-stage="deal|clue|answer"`.
+- The questions are the **real** `QuestionView`, so practice shows exactly
+  what the night will look like. It gains one optional `banner` slot between
+  its header and body; the band goes in there.
+- The Deal is the real `SigningPanel` with a `practice` flag: no fire video,
+  no embers, no entry animation, and the four numbered rules the design draws
+  down the left. Same signing action, same contract rule.
+- Award points opens the real scoring sheet against the practice scores, so
+  teams see a contract double.
+
+### T5 · Checks, shots and docs (its own commit)
+
+`npm test`, `npm run build`, a Playwright run that opens How to play, plays
+one tile of each type and checks the coach band changes when the answer
+shows, screenshots of every practice screen at 1920×1080 into
+`docs/design/compare/tutorial/`, then `SCREEN_INDEX.md`, `THEMING.md` and the
+README.
+
+### Two things in the kit that contradict the house
+
+Raised rather than decided:
+
+1. **"· pays ×2"**. `Tutorial.dc.html` line 514 puts "Team 3 · pays ×2" on
+   the signed-contract chips in the question footer. That label was taken out
+   of the real game on the host's instruction. The practice uses the real
+   footer, so it will read without it, and the practice would be teaching a
+   label the night does not show.
+2. **"Teams buzz on BuzzIn.live."** Step 3 of the five names an outside
+   service. It is only copy, and it is the first mention of it anywhere in
+   the project; it is kept as written, since the host knows what the room
+   will be using.

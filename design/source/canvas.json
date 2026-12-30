@@ -576,6 +576,102 @@
    "h": 1080,
    "title": "Into the Deal · the tile burns open (skippable)",
    "is_interactive": true
+  },
+  "Tutorial.dc.html": {
+   "x": 0,
+   "y": -4700,
+   "w": 1920,
+   "h": 1080,
+   "title": "How to play · practice board (the whole flow is clickable)",
+   "is_interactive": true
+  },
+  "Tutorial-Deal.dc.html": {
+   "x": 2000,
+   "y": -4700,
+   "w": 1920,
+   "h": 1080,
+   "title": "How to play · the Deal, simple version",
+   "is_interactive": true
+  },
+  "Tutorial-Q-Words.dc.html": {
+   "x": 4000,
+   "y": -4700,
+   "w": 1920,
+   "h": 1080,
+   "title": "How to play · words question",
+   "is_interactive": true
+  },
+  "Tutorial-Q-Song.dc.html": {
+   "x": 6000,
+   "y": -4700,
+   "w": 1920,
+   "h": 1080,
+   "title": "How to play · song question",
+   "is_interactive": true
+  },
+  "Tutorial-A-Parts.dc.html": {
+   "x": 8000,
+   "y": -4700,
+   "w": 1920,
+   "h": 1080,
+   "title": "How to play · three parts, answer shown",
+   "is_interactive": true
+  },
+  "Tutorial-Q-Match.dc.html": {
+   "x": 10000,
+   "y": -4700,
+   "w": 1920,
+   "h": 1080,
+   "title": "How to play · match up",
+   "is_interactive": true
+  },
+  "Tutorial-Q-Picture.dc.html": {
+   "x": 0,
+   "y": -3400,
+   "w": 1920,
+   "h": 1080,
+   "title": "How to play · picture question",
+   "is_interactive": true
+  },
+  "Tutorial-Q-PictureClue.dc.html": {
+   "x": 2000,
+   "y": -3400,
+   "w": 1920,
+   "h": 1080,
+   "title": "How to play · picture + clue",
+   "is_interactive": true
+  },
+  "Tutorial-Q-PictureSet.dc.html": {
+   "x": 4000,
+   "y": -3400,
+   "w": 1920,
+   "h": 1080,
+   "title": "How to play · picture set",
+   "is_interactive": true
+  },
+  "Tutorial-A-MatchPictures.dc.html": {
+   "x": 6000,
+   "y": -3400,
+   "w": 1920,
+   "h": 1080,
+   "title": "How to play · match pictures, answer shown",
+   "is_interactive": true
+  },
+  "Tutorial-Q-PictureSong.dc.html": {
+   "x": 8000,
+   "y": -3400,
+   "w": 1920,
+   "h": 1080,
+   "title": "How to play · picture + song",
+   "is_interactive": true
+  },
+  "Tutorial-Done.dc.html": {
+   "x": 10000,
+   "y": -3400,
+   "w": 1920,
+   "h": 1080,
+   "title": "How to play · every tile tried",
+   "is_interactive": true
   }
  },
  "createdOnFiles": {
@@ -776,7 +872,19 @@
   "Crimson-Board.dc.html",
   "Crimson-Award.dc.html",
   "Oxblood-Board.dc.html",
-  "Oxblood-Award.dc.html"
+  "Oxblood-Award.dc.html",
+  "Tutorial.dc.html",
+  "Tutorial-Deal.dc.html",
+  "Tutorial-Q-Words.dc.html",
+  "Tutorial-Q-Song.dc.html",
+  "Tutorial-A-Parts.dc.html",
+  "Tutorial-Q-Match.dc.html",
+  "Tutorial-Q-Picture.dc.html",
+  "Tutorial-Q-PictureClue.dc.html",
+  "Tutorial-Q-PictureSet.dc.html",
+  "Tutorial-A-MatchPictures.dc.html",
+  "Tutorial-Q-PictureSong.dc.html",
+  "Tutorial-Done.dc.html"
  ],
  "pages": [],
  "title": "Gala of the Grotesque: The Banquet"
