@@ -13,6 +13,7 @@ export * from './dessert';
 export * from './effects';
 export * from './progress';
 export * from './phase';
+export * from './practice';
 export * from './state';
 export * from './types';
 export * from './loader';
