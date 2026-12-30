@@ -259,7 +259,12 @@ export function QuestionView({
           />
         ) : (
         <>
-        <Gallery images={images} layout={question.imageLayout} role={question.imageRole}>
+        <Gallery
+          images={images}
+          layout={question.imageLayout}
+          role={question.imageRole}
+          fit={question.imageFit}
+        >
           {audio ? (
             <div className="question-view__audio">
               <Gramophone src={audio.src} autoplay={audio.autoplay} />

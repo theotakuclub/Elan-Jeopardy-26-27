@@ -260,6 +260,14 @@
           ],
           "default": "clue",
           "description": "What the pictures are for. \"clue\" (the default) means they pose the question: they are badged 1, 2, 3 and stay on screen while the answer is read. \"illustration\" means they only set the scene: no badges, and they stand down when the answer is up rather than being squeezed by a long one."
+        },
+        "imageFit": {
+          "enum": [
+            "frame",
+            "whole"
+          ],
+          "default": "frame",
+          "description": "How one picture meets the frame the design draws for it. \"frame\" (the default) fills the clue's wide gold window and is cropped to fit, which is what a photograph wants. \"whole\" shows the picture entire, in its own proportions, as large as the screen allows, for a page of manga that a crop would destroy. Only a clue with a single picture uses this."
         }
       },
       "allOf": [

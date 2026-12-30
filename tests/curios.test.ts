@@ -40,10 +40,10 @@ function give(state: GameState, curioId: string, teamId: string): GameState {
 }
 
 const DANCES: QuestionData[] = [
-  { id: 'dance-1', value: 500, type: 'text', imageLayout: 'box', imageRole: 'clue', prompt: 'One?', answer: { text: 'A' } },
-  { id: 'dance-2', value: 500, type: 'text', imageLayout: 'box', imageRole: 'clue', prompt: 'Two?', answer: { text: 'B' } },
-  { id: 'dance-3', value: 500, type: 'text', imageLayout: 'box', imageRole: 'clue', prompt: 'Three?', answer: { text: 'C' } },
-  { id: 'dance-4', value: 500, type: 'text', imageLayout: 'box', imageRole: 'clue', prompt: 'Four?', answer: { text: 'D' } },
+  { id: 'dance-1', value: 500, type: 'text', imageLayout: 'box', imageRole: 'clue', imageFit: 'frame', prompt: 'One?', answer: { text: 'A' } },
+  { id: 'dance-2', value: 500, type: 'text', imageLayout: 'box', imageRole: 'clue', imageFit: 'frame', prompt: 'Two?', answer: { text: 'B' } },
+  { id: 'dance-3', value: 500, type: 'text', imageLayout: 'box', imageRole: 'clue', imageFit: 'frame', prompt: 'Three?', answer: { text: 'C' } },
+  { id: 'dance-4', value: 500, type: 'text', imageLayout: 'box', imageRole: 'clue', imageFit: 'frame', prompt: 'Four?', answer: { text: 'D' } },
 ];
 const DANCE_IDS = DANCES.map((q) => q.id);
 

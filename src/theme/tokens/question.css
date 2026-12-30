@@ -91,6 +91,11 @@
   --clue-image-width-revealed: calc(907 * var(--step));
   --clue-image-radius: calc(18 * var(--step));
   --clue-image-border: calc(3 * var(--step));
+  /* A picture shown whole keeps its own proportions, so only a ceiling can
+     be set: the tallest a manga page may stand between the caption and the
+     footer bar, and the shorter ceiling it drops to once the answer is up. */
+  --clue-panel-height: calc(716 * var(--step));
+  --clue-panel-height-revealed: calc(520 * var(--step));
 
   /* --- The gallery, numbered --------------------------------------------- */
   --clue-gallery-height: calc(270 * var(--step));

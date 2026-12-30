@@ -226,6 +226,22 @@ export type ImageLayout = z.infer<typeof ImageLayoutSchema>;
 export const ImageRoleSchema = z.enum(['clue', 'illustration']);
 export type ImageRole = z.infer<typeof ImageRoleSchema>;
 
+/**
+ * How one picture meets the frame the design draws for it.
+ *
+ *   frame  it fills the clue's gold window and is cropped to fit, which is
+ *          what a photograph wants: a Geoguessr street view, a still from an
+ *          episode. The window is a wide one, and the picture was shot wide.
+ *   whole  it is shown entire, in its own proportions, as large as the screen
+ *          allows. A page of manga is 1080 by 1858 and a crop to the window
+ *          leaves a mouth; the panel IS the question, so none of it may go.
+ *
+ * Only a clue with a single picture asks this — a gallery already shows its
+ * pictures whole, and `imageLayout` says what shape its boxes take.
+ */
+export const ImageFitSchema = z.enum(['frame', 'whole']);
+export type ImageFit = z.infer<typeof ImageFitSchema>;
+
 const QuestionObject = z
   .object({
     id: slug,
@@ -245,6 +261,8 @@ const QuestionObject = z
     imageLayout: ImageLayoutSchema.default('box'),
     /** Whether the pictures pose the question or only illustrate it. */
     imageRole: ImageRoleSchema.default('clue'),
+    /** Whether one picture is cropped to the design's frame or shown whole. */
+    imageFit: ImageFitSchema.default('frame'),
     answer: AnswerSchema,
     notes: z.string().optional(),
     /** Supported by the schema but not acted on yet. */

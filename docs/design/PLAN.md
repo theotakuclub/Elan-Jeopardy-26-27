@@ -1249,3 +1249,86 @@ as a list of equals from two items up.
 It is also a scoring change, so it is flagged to the user: the host can now
 give one reference without the other (200), and the two are a shared pool.
 Both references still pay the full 400 and a wrong answer still costs it.
+
+## 22. Manga and Manhwa Panels (30 Dec)
+
+### What arrived
+
+Five panels named by their point value (`200_pts.png` … `1000_pts.png`), the
+category file, and a handoff. The naming makes the mapping exact, so nothing
+in step 1 is a guess:
+
+| Question | Series | Panel | Shape |
+| --- | --- | --- | --- |
+| mmp-1 · 200 | The Greatest Estate Developer | 1080×1858 | portrait, 0.58 |
+| mmp-2 · 400 | Chainsaw Man | 973×1621 | portrait, 0.60 |
+| mmp-3 · 600 | Berserk | 720×1141 | portrait, 0.63 |
+| mmp-4 · 800 | Mashle | 900×620 | landscape, 1.45 |
+| mmp-5 · 1000 | Tower of God | 882×857 | square, 1.03 |
+
+The category takes **slot 7**, where `wordplay.json` was standing in. The
+placeholder file stays in `public/data/categories/`; it just leaves the board.
+
+### A. The board test follows the board
+
+`tests/fullGame.test.ts` plays the real shipped data, and five of its tiles
+were `wordplay:wp-1..5`. That column is no longer on the board, so the test
+fails at load. The new column is scored the same way (plain binary, the same
+five values), so the ids move and not one expected figure changes.
+
+### B. A panel is not a photograph
+
+This is the real work, and it is the handoff's own requirement: "make sure
+each one fits the clue screen at 1920×1080 without being cropped".
+
+One picture in the stack layout is drawn in a fixed gold frame —
+`--clue-image-width` × `--clue-image-height`, 1187×680, `object-fit: cover`.
+That is a 1.75 landscape window, and it is right for what has been in it so
+far: Geoguessr street views, a Pokémon still. It crops anything else. Shot as
+it stands, the 200 panel is a mouth: 1858 pixels of page reduced to a 680-tall
+band through the middle. The 1000 would lose 41% of its height, and even the
+landscape 800 loses 17% top and bottom.
+
+Three ways out, and only one of them is right:
+
+1. **Make `contain` the default for one picture.** Smallest diff, worst idea:
+   it changes every single-picture screen already signed off against the
+   design kit, and letterboxes a 4:3 photo inside a 1.75 frame.
+2. **Lengthen the prompts past 64 characters** so the layout flips to
+   `beside`, which already contains rather than crops. That is rewriting the
+   host's words to steer the CSS, and the frame there is smaller anyway.
+3. **Let the question say which it wants.** The crop is right for a photograph
+   and wrong for a page of art; which one a picture is, is a fact about the
+   content, so it belongs in the data — the same argument that produced
+   `imageRole` two days ago.
+
+So: **`imageFit: "frame" | "whole"`** on the question, default `"frame"`,
+which is exactly today's behaviour. `"whole"` shows the picture entire, in its
+own proportions, as large as the clue screen allows. All five panels ask for
+`"whole"`; nothing else on the board does, so no screen that has been approved
+moves by a pixel.
+
+`imageLayout` is not reused for this. Its two values are about the shape of
+the boxes in a *gallery*, it is documented as ignored for one picture, and
+"tall" would be a lie on a 900×620 panel.
+
+### C. What changes
+
+- **Engine** — `ImageFitSchema` beside `ImageRoleSchema`; `imageFit` on the
+  question, defaulting to `frame`. Tests first, as the house rule says.
+- **Component** — `Gallery` passes it through as `data-image-fit`, set only
+  when it is not the default, exactly as `data-image-role` is. The component
+  still places nothing.
+- **Theme** — one rule in `screens/question.css` for the single stack picture
+  under `[data-image-fit="whole"]`: own proportions, `object-fit: contain`,
+  capped by a new `--clue-panel-height` (and a shorter cap once the answer is
+  up, mirroring the revealed frame). The gold edge, radius and shadow stay.
+- **Data** — the five questions carry `"imageFit": "whole"`. `prompt`, `alt`
+  and `answer` are untouched, as the handoff asks.
+- **Docs** — `SCHEMA.md`, `schema/category.schema.json`, `THEMING.md`.
+
+### D. Checks
+
+`npm test`, `npm run build`, then all five clues and all five answers at
+1920×1080 and 1366×768: nothing cropped, nothing scrolling, the panel's own
+lettering legible.

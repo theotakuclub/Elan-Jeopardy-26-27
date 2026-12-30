@@ -86,6 +86,7 @@ ascend — whatever you write is what the cell shows.
 | `answer.image` | MediaImage | no | Optional picture shown beside the revealed answer. |
 | `notes` | string | no | Host-only. Never rendered anywhere. |
 | `imageRole` | `"clue"` \| `"illustration"` | no | What the pictures are **for**. Default `clue`. See below. |
+| `imageFit` | `"frame"` \| `"whole"` | no | How **one** picture meets its frame. Default `frame`. See below. |
 | `dailyDouble` | boolean | no | Accepted and preserved, but the game does not act on it yet. |
 
 ### MediaImage
@@ -324,6 +325,33 @@ their own badges. Say so and they stand down while the answer is up:
   "media": { "images": [ … ] }
 }
 ```
+
+### A picture shown whole (`imageFit`)
+
+A clue with one picture is drawn in a wide gold window and cropped to fill
+it, which is what a photograph wants: a Geoguessr street view, a still from
+an episode. Both were shot wide, and the crop is what the design kit draws.
+That is `"frame"`, and it is the default.
+
+A page of manga is not wide. The Greatest Estate Developer panel is 1080 by
+1858, and the window keeps a band through its middle and throws the rest
+away — on screen, a mouth. The panel *is* the question, so say so and it is
+shown entire, in its own proportions, as large as the clue screen allows:
+
+```json
+{
+  "type": "image",
+  "imageFit": "whole",
+  "prompt": "Guess the Manhwa.",
+  "media": { "images": [ { "src": "…/200_pts.png", "alt": "A manhwa panel" } ] }
+}
+```
+
+The gold edge, the radius and the shadow are the same; they are cut to the
+picture instead of the picture being cut to them. A picture smaller than the
+room available is left at its own size rather than blown up. Only a clue with
+a single picture asks this — a gallery already shows its pictures whole, and
+`imageLayout` says what shape its boxes take.
 
 ### Pictures that belong together (`group`)
 

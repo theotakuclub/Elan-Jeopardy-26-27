@@ -18,7 +18,7 @@
  */
 import type { ReactNode } from 'react';
 import { galleryGroups, numericLabel } from '../engine';
-import type { ImageLayout, ImageRole, MediaImageData } from '../engine';
+import type { ImageFit, ImageLayout, ImageRole, MediaImageData } from '../engine';
 import { mediaUrl } from './paths';
 
 function Figure({ label, image }: { label: string; image: MediaImageData }) {
@@ -41,11 +41,17 @@ interface GalleryProps {
    * through as a data attribute; what it means on screen is the theme's.
    */
   role?: ImageRole;
+  /**
+   * Whether a single picture is cropped to the design's frame or shown
+   * whole. Passed through as a data attribute; a gallery ignores it, since
+   * its boxes already show their pictures entire.
+   */
+  fit?: ImageFit;
   /** The audio block, when the clue has one: it shares the media row. */
   children?: ReactNode;
 }
 
-export function Gallery({ images, layout, role = 'clue', children }: GalleryProps) {
+export function Gallery({ images, layout, role = 'clue', fit = 'frame', children }: GalleryProps) {
   const isGallery = images.length > 1;
   const groups = isGallery ? galleryGroups(images) : [];
   return (
@@ -54,6 +60,7 @@ export function Gallery({ images, layout, role = 'clue', children }: GalleryProp
       data-image-count={images.length || undefined}
       data-image-layout={isGallery ? layout : undefined}
       data-image-role={role === 'clue' ? undefined : role}
+      data-image-fit={isGallery || fit === 'frame' ? undefined : fit}
       data-groups={isGallery ? groups.length : undefined}
     >
       {isGallery

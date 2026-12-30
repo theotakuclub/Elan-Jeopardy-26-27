@@ -361,6 +361,29 @@
   height: var(--clue-image-height-revealed);
 }
 
+/* ...unless the question says the picture is to be shown whole. A page of
+   manga is taller than it is wide, and the window above would keep a band
+   through its middle and throw the rest away. Here the picture governs: its
+   own proportions, bounded by the room the clue screen has. The gold edge
+   stays — it is the same frame, cut to the picture instead of the picture
+   cut to it. */
+.question-view[data-layout='stack']
+  .question-view__media[data-image-fit='whole']:not(.question-view__media--gallery)
+  img.question-view__image-frame {
+  width: auto;
+  height: auto;
+  max-width: min(100%, var(--clue-image-width));
+  max-height: var(--clue-panel-height);
+  object-fit: contain;
+}
+.question-view[data-revealed='true'][data-layout='stack']
+  .question-view__media[data-image-fit='whole']:not(.question-view__media--gallery)
+  img.question-view__image-frame {
+  width: auto;
+  height: auto;
+  max-height: var(--clue-panel-height-revealed);
+}
+
 /* One picture, beside the words: a lit frame the picture sits inside. */
 .question-view[data-layout='beside'] .question-view__image {
   display: flex;

@@ -586,6 +586,18 @@ on a picture loading.
 `alt` is required — it describes the picture and is what shows if the file is
 missing.
 
+**One image** fills a wide gold window and is cropped to fit it — which is
+what a photograph wants, since it was shot wide. A page of manga was not: the
+window would keep a band through the middle and throw the rest away. Say
+`"imageFit": "whole"` on the question and the picture is shown entire, in its
+own proportions, as large as the screen allows, inside the same gold edge. A
+picture smaller than the room available is left at its own size rather than
+blown up.
+
+```json
+"imageFit": "whole"
+```
+
 **Several images** (up to 16) switch on gallery mode automatically: they are
 laid out in a grid and numbered 1, 2, 3… so teams can match them. From eight
 pictures up they are laid out denser so two rows still fit one screen.

@@ -669,6 +669,41 @@ describe('what a question\'s pictures are for', () => {
   });
 });
 
+describe('how a single picture meets its frame', () => {
+  it('is cropped to the design\'s frame unless the question says otherwise', () => {
+    const cat = validCategory();
+    cat.questions[0] = validQuestion({
+      type: 'image',
+      media: { images: [{ src: 'media/images/a.svg', alt: 'A' }] },
+    });
+    const result = validateCategory('categories/ok.json', cat);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.category.questions[0].imageFit).toBe('frame');
+  });
+
+  it('may ask to be shown whole, for a page of art rather than a photograph', () => {
+    const cat = validCategory();
+    cat.questions[0] = validQuestion({
+      type: 'image',
+      imageFit: 'whole',
+      media: { images: [{ src: 'media/images/a.svg', alt: 'A' }] },
+    });
+    const result = validateCategory('categories/ok.json', cat);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.category.questions[0].imageFit).toBe('whole');
+  });
+
+  it('refuses a fit nobody has drawn', () => {
+    const cat = validCategory();
+    cat.questions[0] = validQuestion({
+      type: 'image',
+      imageFit: 'stretch',
+      media: { images: [{ src: 'media/images/a.svg', alt: 'A' }] },
+    });
+    expect(validateCategory('categories/broken.json', cat).ok).toBe(false);
+  });
+});
+
 describe('galleryGroups', () => {
   const img = (src: string, label?: string) => ({ src, alt: src, ...(label ? { label } : {}) });
 
