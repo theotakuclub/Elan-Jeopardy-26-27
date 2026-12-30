@@ -8,13 +8,15 @@ hard-coded in the app. Three kinds of file:
 | `public/data/board.json` | The manifest: which category files to load, in left-to-right order. |
 | `public/data/categories/<category-id>.json` | One category: a name and exactly **5** questions. |
 | `public/data/final.json` | The single Dessert (final round) question. |
+| `public/data/tutorial.json` | The practice round behind **How to play**. Loaded on its own. |
 
 All of it is validated with Zod when the page loads (`src/engine/schema.ts`). If
 anything is wrong you get a readable error screen naming the file, the field and
 the problem — never a blank page.
 
 Machine-readable copies of this document live in `schema/`:
-`category.schema.json`, `final.schema.json`, `board.schema.json`.
+`category.schema.json`, `final.schema.json`, `board.schema.json`,
+`curios.schema.json`, `last-dance.schema.json`, `tutorial.schema.json`.
 
 ---
 
@@ -602,17 +604,81 @@ contracts or curios.
 
 ---
 
+## `tutorial.json`
+
+The practice round behind **How to play**, which the host can open from the
+Appetizers board so the room learns the game before it starts. Two columns of
+five — ten tiles, covering every kind of question the night can show.
+
+A practice question is an **ordinary question**: the same shape, rendered by
+the same components, because the whole point is that players see exactly what
+the night will look like. One thing is added. `coach` is the pair of lines the
+practice band shows over the tile:
+
+```json
+{
+  "categories": [
+    {
+      "id": "starter-course",
+      "name": "Starter Course",
+      "questions": [
+        {
+          "id": "sc-1",
+          "value": 200,
+          "type": "text",
+          "prompt": "Ash Ketchum's very first Pokémon refuses to ride in its Poké Ball…",
+          "answer": { "text": "Pikachu" },
+          "coach": {
+            "question": "A plain question. The host reads it out, teams buzz in…",
+            "answer": "One team can be right: +200. Every team that answers wrong: −200…"
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `categories` | array | yes | Exactly **2** columns. |
+| `categories[].id` | slug | yes | Unique across the two. |
+| `categories[].name` | string | yes | The column header on the practice board. |
+| `categories[].questions` | array | yes | Exactly **5**, the ordinary question shape. |
+| `…questions[].coach.question` | string | no | Shown while the clue is up: what this kind of question asks. |
+| `…questions[].coach.answer` | string | no | Shown once the answer is up: how this kind of question is scored. |
+
+`coach` is optional — a question with nothing to explain simply has none, and
+the band falls back to the type name alone.
+
+**It is loaded on its own.** `loadTutorial()` is a separate call from
+`loadContent()`, made the first time the host opens How to play. A
+`tutorial.json` that will not parse shows its problem inside the practice
+screen and nowhere else: the Gala still opens, the board still plays. That is
+deliberate, and there is a test for it.
+
+**Its pictures and clips** live in `public/media/tutorial/`. The ten pictures
+ship with the repo. The two clips — `practice-opening.mp3` and
+`practice-piano.mp3` — are the club's to add; until they are there the player
+says so in place of the clip, and nothing else breaks.
+
+**Nothing it does is remembered.** The practice is played in a second game
+state that is never written to localStorage or the autosave file. See the
+README's host guide.
+
+---
+
 ## Changing the shape
 
 The question shape is defined in four places. Change them in the same commit or
 they drift apart:
 
 1. `src/engine/schema.ts` — the Zod schema (what actually runs)
-2. `schema/category.schema.json`, `schema/curios.schema.json` and `schema/last-dance.schema.json` — editor validation
+2. `schema/category.schema.json`, `schema/curios.schema.json`, `schema/last-dance.schema.json` and `schema/tutorial.schema.json` — editor validation
 3. `docs/SCHEMA.md` — this file
 4. `public/data/**` — the data itself
 
 `npm test` checks the shipped data against the Zod schema (`tests/data.test.ts`
 reads every file `board.json` names, plus `final.json`, `curios.json` and
-`last-dance.json`), so a
+`last-dance.json`; `tests/tutorial.test.ts` reads `tutorial.json`), so a
 mismatch between 1 and 4 fails the suite.

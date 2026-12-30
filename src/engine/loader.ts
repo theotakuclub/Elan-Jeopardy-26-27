@@ -6,9 +6,9 @@
  */
 import { z } from 'zod';
 import { Category } from './Category';
-import { BOARD_MANIFEST_PATH, CATEGORY_DIR, CURIOS_PATH, FINAL_PATH, LAST_DANCE_PATH } from './constants';
-import { BoardManifestSchema, CategorySchema, CuriosFileSchema, FinalQuestionSchema, LastDanceFileSchema } from './schema';
-import type { CurioData, FinalQuestionData, QuestionData } from './schema';
+import { BOARD_MANIFEST_PATH, CATEGORY_DIR, CURIOS_PATH, FINAL_PATH, LAST_DANCE_PATH, TUTORIAL_PATH } from './constants';
+import { BoardManifestSchema, CategorySchema, CuriosFileSchema, FinalQuestionSchema, LastDanceFileSchema, TutorialSchema } from './schema';
+import type { CurioData, FinalQuestionData, QuestionData, TutorialData } from './schema';
 import type { GameContent } from './types';
 
 /** One readable problem: which file, which field, what is wrong. */
@@ -79,6 +79,13 @@ export function validateLastDance(file: string, raw: unknown): { ok: true; quest
   const result = LastDanceFileSchema.safeParse(raw);
   if (!result.success) return { ok: false, issues: issuesFromZodError(file, result.error) };
   return { ok: true, questions: result.data.questions };
+}
+
+/** Validate one already-parsed tutorial.json. Never throws. */
+export function validateTutorial(file: string, raw: unknown): { ok: true; tutorial: TutorialData } | { ok: false; issues: LoadIssue[] } {
+  const result = TutorialSchema.safeParse(raw);
+  if (!result.success) return { ok: false, issues: issuesFromZodError(file, result.error) };
+  return { ok: true, tutorial: result.data };
 }
 
 export type FetchLike = (url: string) => Promise<Response>;
@@ -194,4 +201,23 @@ export async function loadContent(options: LoadOptions = {}): Promise<GameConten
 
   if (issues.length > 0) throw new ContentLoadError(issues);
   return { categories, final: final as FinalQuestionData, curios, danceQuestions };
+}
+
+/**
+ * Load the practice round, on its own.
+ *
+ * Separate from loadContent on purpose: the Gala must open even when the
+ * lesson is broken. Whatever is wrong with tutorial.json is reported inside
+ * How to play and nowhere else.
+ */
+export async function loadTutorial(options: LoadOptions = {}): Promise<TutorialData> {
+  const fetchFn = options.fetch ?? ((url: string) => fetch(url));
+  const base = options.base ?? '/';
+
+  const raw = await readJson(fetchFn, join(base, TUTORIAL_PATH), TUTORIAL_PATH);
+  if (!raw.ok) throw new ContentLoadError(raw.issues);
+
+  const validated = validateTutorial(TUTORIAL_PATH, raw.data);
+  if (!validated.ok) throw new ContentLoadError(validated.issues);
+  return validated.tutorial;
 }

@@ -18,6 +18,7 @@ import {
   MAX_IMAGES_PER_QUESTION,
   MAX_MATCH_ROWS,
   QUESTIONS_PER_CATEGORY,
+  TUTORIAL_CATEGORIES,
 } from './constants';
 import { alphaLabel, numericLabel } from './match';
 
@@ -465,6 +466,71 @@ export const LastDanceFileSchema = z
     });
   });
 
+/**
+ * tutorial.json: the practice round the host can open from the Appetizers
+ * board, so players learn the Banquet before it starts.
+ *
+ * A practice question is an ordinary question — the real components render
+ * it, which is the point: players see exactly what the night will look like
+ * — with one thing added. `coach` is the pair of lines the practice band
+ * shows over it: what this kind of question asks while the clue is up, and
+ * how it is scored once the answer is. It is optional, because a question
+ * without one simply has nothing to explain.
+ */
+export const TutorialQuestionSchema = QuestionObject.extend({
+  coach: z
+    .object({
+      /** Shown while the clue is up: what this kind of question asks. */
+      question: z.string().min(1),
+      /** Shown once the answer is up: how this kind of question is scored. */
+      answer: z.string().min(1),
+    })
+    .strict()
+    .optional(),
+}).superRefine(checkQuestionShape);
+
+/** One of the practice round's two columns. Five questions, like a real one. */
+export const TutorialCategorySchema = z
+  .object({
+    id: slug,
+    name: z.string().min(1),
+    questions: z
+      .array(TutorialQuestionSchema)
+      .length(QUESTIONS_PER_CATEGORY, `a practice column must have exactly ${QUESTIONS_PER_CATEGORY} questions`),
+  })
+  .strict();
+
+/**
+ * The practice board: two columns, ten tiles, every question type the real
+ * game can show. Two columns rather than ten, because it is a lesson and not
+ * a game — the board is drawn beside the five steps that explain it.
+ */
+export const TutorialSchema = z
+  .object({
+    categories: z.array(TutorialCategorySchema).length(TUTORIAL_CATEGORIES),
+  })
+  .strict()
+  .superRefine((file, ctx) => {
+    const seen = new Set<string>();
+    file.categories.forEach((category, c) => {
+      if (seen.has(category.id)) {
+        ctx.addIssue({ code: 'custom', path: ['categories', c, 'id'], message: `two practice columns share the id "${category.id}"` });
+      }
+      seen.add(category.id);
+      const ids = new Set<string>();
+      category.questions.forEach((question, q) => {
+        if (ids.has(question.id)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['categories', c, 'questions', q, 'id'],
+            message: `duplicate question id "${question.id}" in this practice column`,
+          });
+        }
+        ids.add(question.id);
+      });
+    });
+  });
+
 export const BoardManifestSchema = z
   .object({
     categories: z.array(z.string().min(1)).min(1),
@@ -481,5 +547,8 @@ export type MediaAudioData = z.infer<typeof MediaAudioSchema>;
 export type QuestionData = z.infer<typeof QuestionSchema>;
 export type CategoryData = z.infer<typeof CategorySchema>;
 export type FinalQuestionData = z.infer<typeof FinalQuestionSchema>;
+export type TutorialQuestionData = z.infer<typeof TutorialQuestionSchema>;
+export type TutorialCategoryData = z.infer<typeof TutorialCategorySchema>;
+export type TutorialData = z.infer<typeof TutorialSchema>;
 export type BoardManifestData = z.infer<typeof BoardManifestSchema>;
 export type QuestionType = z.infer<typeof QuestionTypeSchema>;

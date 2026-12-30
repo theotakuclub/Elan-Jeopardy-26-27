@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://elan-jeopardy.local/schema/tutorial.schema.json",
+  "title": "The practice round",
+  "description": "How to play: two columns of five, opened from the Appetizers board so players learn the Banquet before it starts. The question shape from category.schema.json, plus the two coach lines the practice band shows over each one. Loaded on its own, never with the board: a lesson that will not parse must not keep the Gala off the screen.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "categories"
+  ],
+  "properties": {
+    "categories": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "The practice board's two columns. Two, not ten: it stands beside the five steps that explain it.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "questions"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "https://elan-jeopardy.local/schema/category.schema.json#/$defs/slug"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The column header on the practice board."
+          },
+          "questions": {
+            "type": "array",
+            "minItems": 5,
+            "maxItems": 5,
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "https://elan-jeopardy.local/schema/category.schema.json#/$defs/question"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "coach": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "question",
+                        "answer"
+                      ],
+                      "description": "What the practice band says over this tile. Optional: a question with nothing to explain simply has none.",
+                      "properties": {
+                        "question": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Shown while the clue is up: what this kind of question asks of the teams."
+                        },
+                        "answer": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Shown once the answer is up: how this kind of question is scored."
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,297 @@
+{
+  "categories": [
+    {
+      "id": "starter-course",
+      "name": "Starter Course",
+      "questions": [
+        {
+          "id": "sc-1",
+          "value": 200,
+          "type": "text",
+          "prompt": "Ash Ketchum's very first Pokémon refuses to ride in its Poké Ball and rides on his shoulder instead. Name that Pokémon.",
+          "answer": {
+            "text": "Pikachu"
+          },
+          "coach": {
+            "question": "A plain question. The host reads it out, teams buzz in on BuzzIn.live, and the host picks who answers.",
+            "answer": "One team can be right: +200. Every team that answers wrong: −200. Signed a contract? Double it: +400 or −400."
+          }
+        },
+        {
+          "id": "sc-2",
+          "value": 400,
+          "type": "audio",
+          "prompt": "Listen to the opening. Name the anime.",
+          "media": {
+            "audio": {
+              "src": "media/tutorial/practice-opening.mp3"
+            }
+          },
+          "answer": {
+            "text": "Demon Slayer · the clip is \"Gurenge\" by LiSA"
+          },
+          "coach": {
+            "question": "A music question. The host plays the clip and can replay it. Name the anime it comes from.",
+            "answer": "Scored like words: +400 for the right answer, −400 for each wrong one."
+          }
+        },
+        {
+          "id": "sc-3",
+          "value": 600,
+          "type": "text",
+          "prompt": "Name the Straw Hat Pirates' captain, their swordsman and their cook.",
+          "answer": {
+            "text": "Monkey D. Luffy · Roronoa Zoro · Sanji",
+            "parts": [
+              {
+                "label": "Captain: Monkey D. Luffy",
+                "points": 200
+              },
+              {
+                "label": "Swordsman: Roronoa Zoro",
+                "points": 200
+              },
+              {
+                "label": "Cook: Sanji",
+                "points": 200
+              }
+            ]
+          },
+          "coach": {
+            "question": "Three answers in one. Each part is worth 200, so a team can score part of it.",
+            "answer": "Each part you get pays 200: two of three is +400. Answered and got none? That is Wrong: −600."
+          }
+        },
+        {
+          "id": "sc-4",
+          "value": 800,
+          "type": "text",
+          "prompt": "Match each numbered character to the lettered anime they come from.",
+          "match": {
+            "groups": [
+              {
+                "labels": "numeric",
+                "items": [
+                  "Levi Ackerman",
+                  "Satoru Gojo",
+                  "Spike Spiegel",
+                  "Kakashi Hatake"
+                ]
+              },
+              {
+                "labels": "alpha",
+                "items": [
+                  "Naruto",
+                  "Cowboy Bebop",
+                  "Attack on Titan",
+                  "Jujutsu Kaisen"
+                ]
+              }
+            ]
+          },
+          "answer": {
+            "pairs": [
+              [
+                "1",
+                "C"
+              ],
+              [
+                "2",
+                "D"
+              ],
+              [
+                "3",
+                "B"
+              ],
+              [
+                "4",
+                "A"
+              ]
+            ]
+          },
+          "coach": {
+            "question": "Match each number on the left to a letter on the right. Four pairs, 200 each.",
+            "answer": "The host enters how many pairs each team got: 200 a pair. There are only four, so teams share them out."
+          }
+        },
+        {
+          "id": "sc-5",
+          "value": 1000,
+          "type": "text",
+          "prompt": "In Spirited Away, a greedy witch with a huge head runs the bathhouse and takes away Chihiro's name. What is the witch called?",
+          "answer": {
+            "text": "Yubaba"
+          },
+          "coach": {
+            "question": "Bigger number, harder question. A wrong answer costs just as much: −1,000.",
+            "answer": "This is where contracts matter most. Signed and right: +2,000. Signed and wrong: −2,000."
+          }
+        }
+      ]
+    },
+    {
+      "id": "picture-platter",
+      "name": "Picture Platter",
+      "questions": [
+        {
+          "id": "pp-1",
+          "value": 200,
+          "type": "image",
+          "prompt": "Name the sports anime this ball is the star of.",
+          "media": {
+            "images": [
+              {
+                "src": "media/tutorial/volleyball.svg",
+                "alt": "A yellow and blue volleyball"
+              }
+            ]
+          },
+          "answer": {
+            "text": "Haikyu!!"
+          },
+          "coach": {
+            "question": "A picture question. Look closely, then buzz in.",
+            "answer": "Scored like words: +200 right, −200 wrong."
+          }
+        },
+        {
+          "id": "pp-2",
+          "value": 400,
+          "type": "image",
+          "prompt": "A death god drops this notebook into the human world, and he cannot get enough apples. Name the anime.",
+          "media": {
+            "images": [
+              {
+                "src": "media/tutorial/notebook-apple.svg",
+                "alt": "A black notebook with a red apple resting on it"
+              }
+            ]
+          },
+          "answer": {
+            "text": "Death Note"
+          },
+          "coach": {
+            "question": "A picture with a written clue. Use both.",
+            "answer": "+400 right, −400 wrong. The picture and the clue point at one answer."
+          }
+        },
+        {
+          "id": "pp-3",
+          "value": 600,
+          "type": "image",
+          "prompt": "Three pictures, one anime. Name it.",
+          "media": {
+            "images": [
+              {
+                "src": "media/tutorial/broom.svg",
+                "alt": "A wooden broom"
+              },
+              {
+                "src": "media/tutorial/red-bow.svg",
+                "alt": "A red hair bow"
+              },
+              {
+                "src": "media/tutorial/black-cat.svg",
+                "alt": "A small black cat"
+              }
+            ]
+          },
+          "answer": {
+            "text": "Kiki's Delivery Service"
+          },
+          "coach": {
+            "question": "Numbered pictures, one answer. Every picture is a hint to the same anime.",
+            "answer": "One answer for the whole set: +600 right, −600 wrong."
+          }
+        },
+        {
+          "id": "pp-4",
+          "value": 800,
+          "type": "image",
+          "prompt": "Match each numbered picture to the lettered anime it belongs to.",
+          "media": {
+            "images": [
+              {
+                "src": "media/tutorial/football.svg",
+                "alt": "A football"
+              },
+              {
+                "src": "media/tutorial/basketball.svg",
+                "alt": "A basketball"
+              },
+              {
+                "src": "media/tutorial/boxing-glove.svg",
+                "alt": "A red boxing glove"
+              },
+              {
+                "src": "media/tutorial/tennis-racket.svg",
+                "alt": "A tennis racket and ball"
+              }
+            ]
+          },
+          "match": {
+            "groups": [
+              {
+                "labels": "alpha",
+                "items": [
+                  "Hajime no Ippo",
+                  "The Prince of Tennis",
+                  "Blue Lock",
+                  "Kuroko's Basketball"
+                ]
+              }
+            ]
+          },
+          "answer": {
+            "pairs": [
+              [
+                "1",
+                "C"
+              ],
+              [
+                "2",
+                "D"
+              ],
+              [
+                "3",
+                "A"
+              ],
+              [
+                "4",
+                "B"
+              ]
+            ]
+          },
+          "coach": {
+            "question": "Match each numbered picture to a lettered anime. Four pairs, 200 each.",
+            "answer": "200 for every pair a team got, shared out like the other match question."
+          }
+        },
+        {
+          "id": "pp-5",
+          "value": 1000,
+          "type": "image_audio",
+          "prompt": "Listen to the clip. The piano is your hint. Name the anime.",
+          "media": {
+            "images": [
+              {
+                "src": "media/tutorial/piano.svg",
+                "alt": "An upright piano"
+              }
+            ],
+            "audio": {
+              "src": "media/tutorial/practice-piano.mp3"
+            }
+          },
+          "answer": {
+            "text": "Your Lie in April"
+          },
+          "coach": {
+            "question": "A picture and a clip together. The host plays the clip; the picture is your extra hint.",
+            "answer": "+1,000 right, −1,000 wrong. Last tile: the practice is done after this one."
+          }
+        }
+      ]
+    }
+  ]
+}

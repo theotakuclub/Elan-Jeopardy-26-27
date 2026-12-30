@@ -107,6 +107,7 @@ cells rather than trusting the file, so editing them by hand changes nothing.
 | A team's name | Click it to rename. Enter saves, Esc puts the old name back. |
 | Click a team's **score** | Opens a box to correct that team by hand — quick ±100/200/500 buttons, or type any amount. |
 | **Undo** | On the Dessert steps and the curio screens: takes back the last thing that moved a score — and inside Dessert, the last STEP, down to a single card turned over. It says what it will take back. |
+| **How to play** | On the Appetizers board only. Opens a practice round so the room can learn the game before it starts — see below. |
 | **Autosave to file…** | Pick a file once; from then on every change writes itself to it. |
 | **Open save…** | Open an existing save, after showing you what is in it, and keep writing to that same file. |
 | **Reset game** | Clears everything, after a confirmation that offers **Download a backup** first. Tick *Start again from the castle gate* in that confirmation to return to the opening ceremony; leave it unticked to land straight on a fresh board. A paused autosave is forgotten with it. |
@@ -705,6 +706,39 @@ For **both** an image and audio, use `"type": "image_audio"` and supply both.
 
 The full format, with a worked example of every type and a table for every
 field, is in **[docs/SCHEMA.md](docs/SCHEMA.md)**.
+
+### How to play: the practice round
+
+A gold **How to play** button sits at the left of the board header while the
+Appetizers are on. It opens a practice board: two columns of five, covering
+every kind of question the night can show, with a band over each one
+explaining what it asks and how it is scored.
+
+**Nothing in it counts.** The practice is a second game, played with the same
+engine in its own memory. Scores, contracts and played tiles belong to it
+alone, and they are never written to localStorage or to your autosave file.
+Leaving throws them away; **Restart practice** starts them over. The real
+board, its scores, its Undo history and the Midnight counter are untouched
+whatever happens in there — there is a test that proves it.
+
+The button is gone from Midnight onwards: by then the room has played.
+
+**The two practice clips are yours to add.** The practice uses two sound
+files that the repo does not ship, because they are somebody's music:
+
+| File | What it should be |
+| --- | --- |
+| `public/media/tutorial/practice-opening.mp3` | The *Demon Slayer* opening, "Gurenge" by LiSA. Starter Course 400. |
+| `public/media/tutorial/practice-piano.mp3` | The piano from *Your Lie in April*. Picture Platter 1,000. |
+
+Drop them in with exactly those names and they play. Until then the practice
+says *Clip not added yet: public/media/tutorial/practice-opening.mp3* in place
+of the player, and everything else on the board works as normal. A few seconds
+is plenty; nobody is scoring it.
+
+To change the practice questions themselves, edit `public/data/tutorial.json`
+— the same question shape as a real category, plus the two `coach` lines. See
+`docs/SCHEMA.md`.
 
 ### Placeholder media
 

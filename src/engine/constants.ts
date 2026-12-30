@@ -91,6 +91,13 @@ export const LIFE_ORB_COST = 200;
 export const CURIO_LAST_DANCE = 'the-last-dance';
 export const CURIO_SOUL_CHAIN = 'soul-chain';
 export const LAST_DANCE_PATH = `${DATA_ROOT}/last-dance.json`;
+
+/**
+ * The practice round. Deliberately NOT loaded with the rest: How to play is
+ * a lesson, and a lesson that will not parse must never keep the Gala off
+ * the board. It is fetched the first time the host opens it.
+ */
+export const TUTORIAL_PATH = `${DATA_ROOT}/tutorial.json`;
 /** What one dance question is worth, to both teams at once. */
 export const LAST_DANCE_VALUE = 500;
 /**
@@ -104,6 +111,12 @@ export const DANCE_KEY_PREFIX = 'dance:';
  * started with exactly four.
  */
 export const DANCE_QUESTIONS = 4;
+
+/**
+ * Columns on the practice board. Two, not ten: How to play is a lesson, and
+ * the board stands beside the five steps that explain it.
+ */
+export const TUTORIAL_CATEGORIES = 2;
 
 /* ------------------------------------------------------------------------ *
  * Dessert — the Gala's Final Jeopardy.
