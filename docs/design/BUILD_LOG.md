@@ -1800,3 +1800,66 @@ deliberate, and noted in the compare README.
 
 Shots: `docs/design/compare/manga-and-manhwa/` — ten clue/answer files at
 1920, five clues at 1366, the board at both.
+
+---
+
+## 2026-12-30 (later) — How to Play: a practice round the Banquet never sees
+
+Commits `346ac98` (the kit and the plan), `cbabd66` (the data), `3d927cc`
+(the state), `6f98d89` (the way in and the board), `af96a44` (the coach band
+and the calm Deal), and this one (the checks and the docs).
+
+**The whole point is that nothing counts.** A gold *How to play* sits at the
+left of the Appetizers header, appetizers only, and opens a second game: its
+own `useReducer` over `createPracticeState(teams)` — tonight's team names,
+every score 0, two contracts each, no curios. It is never written to
+`localStorage` and never to the autosave file, it never touches the real
+history, phase or Midnight counter, and leaving throws it away. `Back to the
+Banquet` returns to the real board exactly as it was. The proof is a test,
+not a promise: `tests/practice.test.ts` snapshots the real state, plays every
+tile with signatures and awards, leaves, and asserts the real state is
+deep-equal and that nothing was saved.
+
+**Ten questions as data, loaded on their own.** `public/data/tutorial.json`
+is two columns of five in the real question shape, plus **one** added
+optional field — `coach: { question, answer }`, the two lines the band
+speaks. It has its own Zod schema, its own `schema/tutorial.schema.json`, its
+own section in SCHEMA.md, and `loadTutorial()` is deliberately separate from
+`loadContent()`: a broken lesson breaks **only** How to play, and the ten
+real categories still load. Three tests hold that line.
+
+**The real components do the work.** The practice shows the same
+`QuestionView`, the same `SigningPanel`, the same `VerdictPanel` — so a team
+sees contracts doubling against practice scores. Four small slots were added
+rather than a second set of screens: `banner`, `footerAction`, `dealRules`
+and `calm`. `calm` is the quiet Deal of `Tutorial-Deal.jpg` — the same
+signing and the same contract rule with no fire video, no embers and no
+entry animation.
+
+**Three things the screen told us and the kit did not.** The coach band
+landed on top of the question body, because `.question-view` is a three-row
+grid — `[data-practice]` makes it four. *Hide answer* was stranded mid-footer
+by `space-between` with three children — the reveal button now takes
+`margin-left: auto`. And the practice Deal overflowed 1080: the 260px crest
+and title ate 352px and clipped the rules card, so the crest lies on its side
+at 132px with a 60px title. Re-measured: crest 242→374, rules 478→852, teams
+468→863, footer 956→1080, nothing overlapping.
+
+**Two clips are the club's to add.** `practice-opening.mp3` and
+`practice-piano.mp3` in `public/media/tutorial/`. Until they land the
+gramophone draws a dashed box reading *Clip not added yet:
+public/media/tutorial/practice-opening.mp3* and nothing breaks. The README
+says where they go.
+
+**Checks.** 416 tests (20 new: 11 schema and loader, 9 practice state and
+tile kinds), build green, and `tests/e2e/practice.spec.ts` — 7 Playwright
+tests, which click How to play, play one tile of each type, and assert the
+coach band's text and `data-coach-stage` change when the answer shows.
+All ten tiles were then driven by hand through Deal → clue → answer at
+1920×1080: 30 screens, every one `page 1080/1080`, every coach line correct
+and different between clue and answer. Signing and awarding in practice took
+Team 1 to 400 in the practice bar, and after leaving, the real board read its
+original scores while `localStorage` still held `score: 0`.
+
+Shots: `docs/design/compare/tutorial/` — 24 files at 1920, with a README
+naming the five places the build deliberately differs from the kit.

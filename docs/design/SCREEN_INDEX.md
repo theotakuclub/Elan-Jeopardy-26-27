@@ -153,3 +153,40 @@ Animated screens play once on arrival unless noted. "Interactive" means the desi
 | `Midnight-Reset.dc.html` | Reset game · confirm · after midnight | [picture](../../design/screens/Midnight-Reset.jpg) |  |
 | `Midnight-OpenSave.dc.html` | Open save · confirm · after midnight | [picture](../../design/screens/Midnight-OpenSave.jpg) |  |
 | `Midnight-Resume.dc.html` | Resume autosave after a refresh · after midnight | [picture](../../design/screens/Midnight-Resume.jpg) |  |
+
+## How to Play: the practice round
+
+Opened from a gold button at the left of the Appetizers board header, and
+gone from Midnight onwards. `Tutorial.dc.html` is the whole flow in one file
+— board, Deal and question, switched by a `view` field — and the ten pairs
+of coach lines in its script are the practice's content, now in
+`public/data/tutorial.json`. The other `Tutorial-*` files are that same page
+opened in one state each, so every one has a picture of its own.
+
+| Screen | What it shows | Picture | Animation strip |
+|---|---|---|---|
+| `Tutorial.dc.html` (interactive) | How to play · the practice board, whole flow clickable | [picture](../../design/screens/Tutorial.jpg) | [click-through](../../design/screens/Tutorial-click-through.jpg) |
+| `Tutorial-Done.dc.html` (interactive) | How to play · every tile tried | [picture](../../design/screens/Tutorial-Done.jpg) |  |
+| `Tutorial-Deal.dc.html` (interactive) | How to play · the Deal, simple version | [picture](../../design/screens/Tutorial-Deal.jpg) |  |
+| `Tutorial-Q-Words.dc.html` (interactive) | How to play · a words question | [picture](../../design/screens/Tutorial-Q-Words.jpg) |  |
+| `Tutorial-Q-Song.dc.html` (interactive) | How to play · a music question | [picture](../../design/screens/Tutorial-Q-Song.jpg) |  |
+| `Tutorial-Q-Match.dc.html` (interactive) | How to play · match up | [picture](../../design/screens/Tutorial-Q-Match.jpg) |  |
+| `Tutorial-Q-Picture.dc.html` (interactive) | How to play · a picture question | [picture](../../design/screens/Tutorial-Q-Picture.jpg) |  |
+| `Tutorial-Q-PictureClue.dc.html` (interactive) | How to play · picture + clue | [picture](../../design/screens/Tutorial-Q-PictureClue.jpg) |  |
+| `Tutorial-Q-PictureSet.dc.html` (interactive) | How to play · a picture set | [picture](../../design/screens/Tutorial-Q-PictureSet.jpg) |  |
+| `Tutorial-Q-PictureSong.dc.html` (interactive) | How to play · picture + song | [picture](../../design/screens/Tutorial-Q-PictureSong.jpg) |  |
+| `Tutorial-A-Parts.dc.html` (interactive) | How to play · three parts, answer shown | [picture](../../design/screens/Tutorial-A-Parts.jpg) |  |
+| `Tutorial-A-MatchPictures.dc.html` (interactive) | How to play · match pictures, answer shown | [picture](../../design/screens/Tutorial-A-MatchPictures.jpg) |  |
+
+What was built from them is shot in `compare/tutorial/`: the board at the
+start and with every tile tried, the Deal, and all ten clues and answers.
+
+Two notes on what was not copied:
+
+- The kit's question footer labels a signed team **"· pays ×2"**. That label
+  was taken out of the real game on the host's instruction, and the practice
+  uses the real footer, so it reads without one. Teaching a label the night
+  does not show would be worse than teaching nothing.
+- The practice Deal's team cards carry each team's **score**, which the kit
+  draws without. They are the real Deal's cards, and the brief asks that the
+  practice show exactly what the night will look like.
