@@ -66,6 +66,7 @@ import { ThanksCurtain } from './ThanksCurtain';
 import { OfferPanel } from './OfferPanel';
 import { FinalView } from './FinalView';
 import { LoadingScreen } from './LoadingScreen';
+import { PracticeView } from './PracticeView';
 import { QuestionView } from './QuestionView';
 import { ScoringPanel } from './ScoringPanel';
 import { VerdictPanel } from './VerdictPanel';
@@ -145,6 +146,14 @@ export function App() {
    * Deliberately not game state: a reload is not a second entrance.
    */
   const [enterFrom, setEnterFrom] = useState<TileOrigin | null>(null);
+
+  /**
+   * Is How to play open? A flag and not a phase: the practice is a second
+   * game played beside this one, and this is the only thing the Banquet
+   * knows about it. Closing it unmounts the practice, which is how the
+   * practice is thrown away.
+   */
+  const [practice, setPractice] = useState(false);
   // The element the four numbers above are published on, for the theme.
   const appRoot = useRef<HTMLDivElement | null>(null);
 
@@ -490,6 +499,16 @@ export function App() {
       .catch((err: unknown) => setLoadProblem((err as Error).message));
   };
 
+  /**
+   * How to play takes the screen. It is rendered instead of the board, not
+   * over it, so nothing underneath can be clicked or tabbed into by mistake
+   * — and because this component stays mounted, the Banquet is still
+   * exactly where it was when the practice is left.
+   */
+  if (practice) {
+    return <PracticeView teams={state.teams} onLeave={() => setPractice(false)} />;
+  }
+
   const scoringContext =
     open?.kind === 'final'
       ? `Dessert · ${final.category}`
@@ -504,7 +523,17 @@ export function App() {
       data-look={phase === 'appetizers' ? 'day' : 'night'}
       data-phase={phase}
     >
-      <BoardHeader course={courseName}>
+      <BoardHeader
+        course={courseName}
+        /* Only while the Appetizers are on: by Midnight the room has played. */
+        lead={
+          phase === 'appetizers' ? (
+            <button type="button" className="how-to-play-button" onClick={() => setPractice(true)}>
+              How to play
+            </button>
+          ) : undefined
+        }
+      >
         <SaveStatus sync={sync} onProblem={setLoadProblem} onOpenSave={pickSave} />
         <button type="button" className="reset-button" onClick={() => dispatch({ type: 'OPEN_RESET_CONFIRM' })}>
           Reset game

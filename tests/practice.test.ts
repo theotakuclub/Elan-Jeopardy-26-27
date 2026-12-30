@@ -20,6 +20,8 @@ import {
   createPracticeState,
   gamePhase,
   practiceCategories,
+  practiceKind,
+  practiceKindName,
   reducer,
   saveState,
   scoringPlan,
@@ -163,5 +165,24 @@ describe('the Banquet while the practice is played', () => {
     expect(contractsLeft(practice, 'team-1')).toBe(CONTRACTS_PER_TEAM - 1);
     expect(real.teams.map((t) => contractsLeft(real, t.id))).toEqual(realLeftBefore);
     expect(practice.signatures[cellKey(starter.id, starter.questions[0].id)]).toEqual(['team-1', 'team-5']);
+  });
+});
+
+describe('what a practice tile calls itself', () => {
+  it('reads the kind off the question, so a tile cannot mislabel itself', () => {
+    const [starter, platter] = practiceCategories(tutorial);
+    expect(starter.questions.map(practiceKind)).toEqual([
+      'words', 'song', 'parts', 'match', 'words-hard',
+    ]);
+    expect(platter.questions.map(practiceKind)).toEqual([
+      'picture', 'picture-clue', 'picture-set', 'match-pictures', 'picture-song',
+    ]);
+  });
+
+  it('names all ten differently: ten tiles, ten lessons', () => {
+    const names = practiceCategories(tutorial).flatMap((c) => c.questions.map(practiceKindName));
+    expect(new Set(names).size).toBe(10);
+    expect(names).toContain('Words · hard');
+    expect(names).toContain('Picture + song');
   });
 });

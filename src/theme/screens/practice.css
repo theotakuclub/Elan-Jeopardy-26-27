@@ -1,0 +1,506 @@
+/* ==========================================================================
+   HOW TO PLAY — the practice board, and the coach band over its questions.
+
+   Picture: design/screens/Tutorial.jpg (the board), Tutorial-Done.jpg (every
+   tile tried), Tutorial-Deal.jpg and the Tutorial-Q-*.jpg family.
+
+   The practice borrows the Banquet's palette wholesale: the same gold, the
+   same ivory, the same tiles, the same team bar. That is deliberate — a
+   lesson drawn in some other colour would be teaching the wrong room. What
+   is drawn here is only what the real board has no equivalent of: two
+   columns standing beside a lesson, a tile that says what kind of question
+   it is, and the band that coaches over a clue.
+   ========================================================================== */
+
+/* ==========================================================================
+   The shell: header, board + lesson, team bar.
+   ========================================================================== */
+.practice-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--surface-page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+.practice {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.practice__header {
+  position: relative;
+  flex-shrink: 0;
+  height: var(--practice-header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 calc(28 * var(--step));
+  background: var(--surface-bar);
+  border-bottom: var(--border-width) solid var(--border-soft);
+}
+
+/* The title sits dead centre of the band, not between its two buttons:
+   "Back to the Banquet" and "Restart practice" are different widths. */
+.practice__brand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+.practice__title {
+  margin: 0;
+  padding: 0 calc(6 * var(--step));
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-black);
+  font-size: var(--practice-title-size);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-title);
+  white-space: nowrap;
+  /* The same shimmering gold as the Banquet's own name, so the practice
+     is plainly the same house. */
+  background-image: var(--title-fill);
+  background-size: 300% 100%;
+  background-position: 50% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: var(--title-glow-near) var(--title-glow-far);
+  animation:
+    banquet-shimmer var(--duration-shimmer) ease-in-out infinite,
+    banquet-glow var(--duration-shimmer) ease-in-out infinite;
+}
+.practice__subtitle {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--practice-brand-gap);
+}
+.practice__subtitle-text {
+  font-family: var(--font-display);
+  font-size: var(--practice-subtitle-size);
+  font-weight: 800;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.practice__rule {
+  width: var(--practice-rule-width);
+  height: var(--border-width);
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.practice__rule[data-side='end'] {
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+/* ==========================================================================
+   The board and the lesson, side by side
+   ========================================================================== */
+.practice__main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--practice-board-width) minmax(0, 1fr);
+  gap: var(--practice-main-gap);
+  padding: var(--practice-main-pad-block) var(--practice-main-pad-inline)
+    calc(14 * var(--step));
+}
+
+.practice__columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--practice-column-gap);
+}
+.practice__column {
+  display: grid;
+  grid-template-rows: var(--practice-category-height) repeat(5, minmax(0, 1fr));
+  gap: var(--practice-tile-gap);
+  min-height: 0;
+}
+.practice__category {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 var(--gap-panel);
+  text-align: center;
+  border-radius: var(--practice-tile-radius);
+  background: var(--surface-category);
+  box-shadow: var(--shadow-tile-inset);
+  color: var(--ink-category);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--practice-category-size);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+}
+
+/* --- A tile: its value, and what kind of question it is ----------------- */
+.practice__tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0;
+  border: var(--border-width) solid var(--border-tile);
+  border-radius: var(--practice-tile-radius);
+  background: var(--surface-tile);
+  box-shadow: var(--shadow-tile);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--easing),
+    box-shadow var(--duration-fast) var(--easing);
+}
+.practice__tile:hover {
+  background: var(--surface-tile-hover);
+  box-shadow: var(--shadow-tile-hover);
+}
+.practice__tile-value {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-black);
+  font-size: var(--practice-tile-value-size);
+  line-height: 1;
+  color: var(--ink-tile);
+}
+.practice__tile-tag {
+  display: flex;
+  align-items: center;
+  gap: var(--practice-tile-tag-gap);
+  font-size: var(--practice-tile-tag-size);
+  font-weight: 800;
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+/* The kind's mark, drawn by the theme as a mask so it takes the ink. */
+.practice__tile-tag::before {
+  content: '';
+  flex-shrink: 0;
+  width: var(--practice-tile-icon);
+  height: var(--practice-tile-icon);
+  background: var(--gold);
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.practice__tile[data-kind='words'],
+.practice__tile[data-kind='words-hard'] { --icon: url('../media/tile-words.svg'); }
+.practice__tile[data-kind='song'] { --icon: url('../media/tile-song.svg'); }
+.practice__tile[data-kind='parts'] { --icon: url('../media/tile-parts.svg'); }
+.practice__tile[data-kind='match'] { --icon: url('../media/tile-match.svg'); }
+.practice__tile[data-kind='picture'] { --icon: url('../media/tile-picture.svg'); }
+.practice__tile[data-kind='picture-clue'] { --icon: url('../media/tile-picture-clue.svg'); }
+.practice__tile[data-kind='picture-set'] { --icon: url('../media/tile-picture-set.svg'); }
+.practice__tile[data-kind='match-pictures'] { --icon: url('../media/tile-match-pictures.svg'); }
+.practice__tile[data-kind='picture-song'] { --icon: url('../media/tile-picture-song.svg'); }
+
+/* --- Played: faded and hatched, but still an invitation ----------------- */
+.practice__tile[data-played='true'] {
+  border-style: dashed;
+  border-color: var(--border-dashed);
+  background: repeating-linear-gradient(
+      135deg,
+      var(--tile-back-stripes) 0 calc(6 * var(--step)),
+      transparent calc(6 * var(--step)) calc(14 * var(--step))
+    ),
+    var(--surface-tile-back);
+  box-shadow: none;
+}
+.practice__tile[data-played='true'] .practice__tile-value {
+  color: var(--ink-tile-back);
+}
+.practice__tile[data-played='true'] .practice__tile-tag {
+  color: var(--ink-tile-back);
+}
+.practice__tile[data-played='true'] .practice__tile-tag::before {
+  background: var(--ink-tile-back);
+}
+.practice__tile-played {
+  position: absolute;
+  top: var(--practice-played-inset-block);
+  right: var(--practice-played-inset-inline);
+  font-size: var(--practice-played-size);
+  font-weight: 800;
+  letter-spacing: var(--letter-spacing-caps);
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   The lesson: five steps, and the line underneath
+   ========================================================================== */
+.practice__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--practice-aside-gap);
+  min-height: 0;
+}
+.practice__steps-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(20 * var(--step));
+  padding: var(--practice-card-pad-block) var(--practice-card-pad-inline);
+  border: var(--border-width) solid var(--border-gold);
+  border-radius: var(--practice-card-radius);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-card);
+}
+.practice__steps-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.practice__steps-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--practice-steps-title-size);
+  font-weight: var(--font-weight-black);
+  color: var(--gold-value);
+}
+.practice__progress {
+  font-size: var(--practice-progress-size);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink-muted);
+}
+
+.practice__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--practice-steps-gap);
+}
+.practice__step {
+  display: grid;
+  grid-template-columns: var(--practice-step-number) minmax(0, 1fr);
+  gap: var(--practice-steps-gap);
+  align-items: start;
+}
+.practice__step-number {
+  width: var(--practice-step-number);
+  height: var(--practice-step-number);
+  border-radius: 50%;
+  background: var(--gold-fill);
+  color: var(--ink-on-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: var(--practice-step-number-size);
+  font-weight: var(--font-weight-black);
+}
+.practice__step-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-1);
+}
+.practice__step-title {
+  font-family: var(--font-display);
+  font-size: var(--practice-step-title-size);
+  font-weight: 800;
+  color: var(--ink);
+}
+.practice__step-text {
+  font-size: var(--practice-step-text-size);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+/* --- Before every tile is tried: a dashed invitation -------------------- */
+.practice__hint {
+  flex-shrink: 0;
+  margin: 0;
+  height: var(--practice-hint-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--practice-hint-pad);
+  border: var(--border-width) dashed var(--gold);
+  border-radius: var(--practice-hint-radius);
+  background: var(--practice-hint-surface);
+  font-size: var(--practice-hint-size);
+  font-weight: var(--font-weight-bold);
+  color: var(--practice-hint-ink);
+}
+.practice__hint::before {
+  content: '';
+  flex-shrink: 0;
+  width: var(--practice-hint-icon);
+  height: var(--practice-hint-icon);
+  background: var(--gold);
+  -webkit-mask: url('../media/bulb.svg') center / contain no-repeat;
+  mask: url('../media/bulb.svg') center / contain no-repeat;
+}
+
+/* --- Once it is: the way out, lit ---------------------------------------- */
+.practice__ready {
+  flex-shrink: 0;
+  height: var(--practice-hint-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 calc(14 * var(--step)) 0 var(--practice-hint-pad);
+  border: calc(2 * var(--step)) solid var(--practice-ready-border);
+  border-radius: var(--practice-hint-radius);
+  background: var(--practice-ready-surface);
+  box-shadow: var(--practice-ready-shadow);
+}
+.practice__ready-words {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--step));
+}
+.practice__ready-title {
+  font-family: var(--font-display);
+  font-size: var(--practice-ready-title-size);
+  font-weight: var(--font-weight-black);
+  color: var(--practice-ready-title-ink);
+}
+.practice__ready-text {
+  font-size: var(--practice-ready-text-size);
+  font-weight: 600;
+  color: var(--gold-text);
+}
+
+/* ==========================================================================
+   The three buttons: leave, restart, and the lit way out
+   ========================================================================== */
+.practice__leave,
+.practice__restart {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: calc(52 * var(--step));
+  padding: 0 calc(22 * var(--step));
+  white-space: nowrap;
+  border: var(--border-width) solid var(--gold);
+  border-radius: var(--practice-tile-radius);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-button);
+  color: var(--gold-text);
+  font-family: var(--font-sans);
+  font-size: calc(17 * var(--step));
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+.practice__leave::before,
+.practice__restart::before {
+  content: '';
+  flex-shrink: 0;
+  width: calc(20 * var(--step));
+  height: calc(20 * var(--step));
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.practice__leave {
+  --icon: url('../media/arrow-right.svg');
+}
+/* Back, so the arrow points the way it is going. */
+.practice__leave::before {
+  transform: scaleX(-1);
+}
+.practice__restart {
+  --icon: url('../media/replay.svg');
+}
+
+.practice__ready-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--practice-ready-button-height);
+  padding: 0 calc(30 * var(--step));
+  white-space: nowrap;
+  border: none;
+  border-radius: var(--practice-tile-radius);
+  background: var(--gold-fill);
+  box-shadow: var(--shadow-button);
+  color: var(--ink-on-gold);
+  font-family: var(--font-display);
+  font-size: var(--practice-ready-button-size);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-title);
+  cursor: pointer;
+}
+.practice__ready-button::after {
+  content: '';
+  width: calc(20 * var(--step));
+  height: calc(20 * var(--step));
+  background: currentColor;
+  -webkit-mask: url('../media/arrow-right.svg') center / contain no-repeat;
+  mask: url('../media/arrow-right.svg') center / contain no-repeat;
+}
+
+/* ==========================================================================
+   The team bar, borrowed whole from the Banquet
+   ========================================================================== */
+.practice__teams {
+  flex-shrink: 0;
+  height: var(--team-bar-height);
+}
+
+/* ==========================================================================
+   The way in, on the board's own header
+   ========================================================================== */
+.how-to-play-button {
+  /* Pushed to the left-hand end of the header band, away from the quiet
+     controls it shares the row with: it is an invitation, not a setting. */
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: calc(52 * var(--step));
+  padding: 0 calc(22 * var(--step)) 0 calc(16 * var(--step));
+  white-space: nowrap;
+  border: none;
+  border-radius: var(--practice-tile-radius);
+  background: var(--gold-fill);
+  box-shadow: var(--shadow-button);
+  color: var(--ink-on-gold);
+  font-family: var(--font-sans);
+  font-size: calc(17 * var(--step));
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+.how-to-play-button::before {
+  content: '';
+  flex-shrink: 0;
+  width: calc(22 * var(--step));
+  height: calc(22 * var(--step));
+  background: currentColor;
+  -webkit-mask: url('../media/help-circle.svg') center / contain no-repeat;
+  mask: url('../media/help-circle.svg') center / contain no-repeat;
+}
+
+/* The way back when the lesson itself is what broke. */
+.practice__escape {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0 0 calc(40 * var(--step));
+}
+.practice__escape-note {
+  font-size: calc(17 * var(--step));
+  color: var(--ink-muted);
+}

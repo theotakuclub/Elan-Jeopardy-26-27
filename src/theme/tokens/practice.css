@@ -1,0 +1,107 @@
+/* ==========================================================================
+   Tokens: How to Play
+
+   Raw values used only by the practice round. Imported from the top of
+   tokens.css, so it is read before anything that uses it.
+
+   Everything here is a primitive or a semantic token. Nothing else in the
+   theme may hold a hex code, an rgba() or a bare px — see docs/THEMING.md.
+
+   Sizes are design pixels: calc(52 * var(--step)) is 52px at 1920x1080.
+
+   A note on the look. The practice is drawn in the day look and borrows the
+   Banquet's palette wholesale — the same gold, the same ivory, the same
+   tiles — because the lesson is only honest if it looks like the night it
+   is teaching. What is here is the geometry the board does not have: a
+   two-column board standing beside a lesson, and the coach band.
+   ========================================================================== */
+
+:root {
+  /* --- The practice board ----------------------------------------------- */
+  --practice-header-height: calc(150 * var(--step));
+  --practice-main-pad-block: calc(22 * var(--step));
+  --practice-main-pad-inline: calc(56 * var(--step));
+  --practice-board-width: calc(760 * var(--step));
+  --practice-main-gap: calc(48 * var(--step));
+  --practice-column-gap: calc(16 * var(--step));
+  --practice-tile-gap: calc(14 * var(--step));
+  --practice-category-height: calc(88 * var(--step));
+  --practice-category-size: calc(26 * var(--step));
+  --practice-tile-radius: calc(12 * var(--step));
+  --practice-tile-value-size: calc(46 * var(--step));
+  --practice-tile-tag-size: calc(15 * var(--step));
+  --practice-tile-tag-gap: calc(8 * var(--step));
+  --practice-tile-icon: calc(20 * var(--step));
+  --practice-played-size: calc(13 * var(--step));
+  --practice-played-inset-block: calc(8 * var(--step));
+  --practice-played-inset-inline: calc(10 * var(--step));
+
+  /* --- The title ---------------------------------------------------------- */
+  --practice-title-size: calc(72 * var(--step));
+  --practice-subtitle-size: calc(20 * var(--step));
+  --practice-rule-width: calc(110 * var(--step));
+  --practice-brand-gap: calc(18 * var(--step));
+
+  /* --- The lesson beside it ---------------------------------------------- */
+  --practice-aside-gap: calc(18 * var(--step));
+  --practice-card-radius: calc(20 * var(--step));
+  --practice-card-pad-block: calc(28 * var(--step));
+  --practice-card-pad-inline: calc(36 * var(--step));
+  --practice-steps-title-size: calc(34 * var(--step));
+  --practice-progress-size: calc(16 * var(--step));
+  --practice-steps-gap: calc(18 * var(--step));
+  --practice-step-number: calc(52 * var(--step));
+  --practice-step-number-size: calc(24 * var(--step));
+  --practice-step-title-size: calc(25 * var(--step));
+  --practice-step-text-size: calc(19 * var(--step));
+
+  /* --- The hint, and what it becomes ------------------------------------- */
+  --practice-hint-height: calc(92 * var(--step));
+  --practice-hint-radius: calc(16 * var(--step));
+  --practice-hint-pad: calc(28 * var(--step));
+  --practice-hint-size: calc(21 * var(--step));
+  --practice-hint-icon: calc(30 * var(--step));
+  --practice-ready-title-size: calc(28 * var(--step));
+  --practice-ready-text-size: calc(17 * var(--step));
+  --practice-ready-button-height: calc(64 * var(--step));
+  --practice-ready-button-size: calc(21 * var(--step));
+
+  /* --- The coach band over a practice question --------------------------- */
+  --coach-height: calc(96 * var(--step));
+  --coach-pad-inline: calc(56 * var(--step));
+  --coach-gap: calc(22 * var(--step));
+  --coach-stamp-height: calc(34 * var(--step));
+  --coach-stamp-pad: calc(14 * var(--step));
+  --coach-stamp-size: calc(14 * var(--step));
+  --coach-stamp-radius: calc(8 * var(--step));
+  --coach-icon: calc(26 * var(--step));
+  --coach-label-size: calc(22 * var(--step));
+  --coach-text-size: calc(23 * var(--step));
+  --coach-divider-height: calc(44 * var(--step));
+}
+
+/* --- Day: the practice board's own surfaces ----------------------------- */
+:root,
+[data-look='day'] {
+  /* The dashed invitation under the lesson, and the card it becomes. */
+  --practice-hint-ink: var(--gold-800);
+  --practice-hint-surface: rgba(255, 250, 240, 0.6);
+  --practice-ready-surface: linear-gradient(160deg, #fff6dc 0%, #f7e7bd 100%);
+  --practice-ready-border: #b78b21;
+  --practice-ready-shadow: 0 10px 26px rgba(138, 98, 16, 0.25);
+  --practice-ready-title-ink: #4a3206;
+
+  /* The coach band over a clue: dark enough to read as an aside, warm
+     enough to belong to the Gala rather than to a browser's own chrome. */
+  --coach-surface: linear-gradient(90deg, #2f2414 0%, #45341a 100%);
+  --coach-border: var(--gold-600);
+  --coach-ink: #f3d98f;
+  --coach-text-ink: #f6ead2;
+  --coach-divider: rgba(243, 217, 143, 0.35);
+}
+
+/* --- Hell: the same band over the Deal, which is lit by fire ------------- */
+[data-look='hell'] {
+  --coach-surface: linear-gradient(90deg, #2b0707 0%, #3a0c09 100%);
+  --coach-border: #7a2a18;
+}

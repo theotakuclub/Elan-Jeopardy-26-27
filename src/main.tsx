@@ -21,6 +21,7 @@ import './theme/screens/question.css';
 import './theme/screens/auction.css';
 import './theme/screens/dessert.css';
 import './theme/screens/opening.css';
+import './theme/screens/practice.css';
 
 import { App } from './components/App';
 

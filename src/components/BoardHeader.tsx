@@ -10,13 +10,21 @@ import type { ReactNode } from 'react';
 interface BoardHeaderProps {
   /** "Appetizers" before midnight, "Main course" after it. */
   course: string;
+  /**
+   * An invitation at the left-hand end, opposite the quiet controls — How
+   * to play, and nothing else so far. It is a direct child of the band
+   * rather than one of the actions, because the design stands it at the
+   * other end of the room from them.
+   */
+  lead?: ReactNode;
   /** The quiet controls that sit at the right-hand end. */
   children: ReactNode;
 }
 
-export function BoardHeader({ course, children }: BoardHeaderProps) {
+export function BoardHeader({ course, lead, children }: BoardHeaderProps) {
   return (
     <header className="board-header">
+      {lead ?? null}
       <div className="board-header__brand">
         <h1 className="board-header__title">The Banquet</h1>
         <p className="board-header__course">
