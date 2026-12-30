@@ -702,6 +702,17 @@ describe('how a single picture meets its frame', () => {
     });
     expect(validateCategory('categories/broken.json', cat).ok).toBe(false);
   });
+
+  it('shows every Manga and Manhwa panel whole: not one of them is a 16:9 photograph', () => {
+    const file = JSON.parse(
+      readFileSync(join(DATA, 'categories', 'manga-and-manhwa-panels.json'), 'utf8'),
+    );
+    const parsed = CategorySchema.parse(file);
+    expect(parsed.questions).toHaveLength(5);
+    for (const question of parsed.questions) {
+      expect(question.imageFit, `${question.id} should be shown whole`).toBe('whole');
+    }
+  });
 });
 
 describe('galleryGroups', () => {

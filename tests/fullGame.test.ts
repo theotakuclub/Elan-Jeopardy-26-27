@@ -307,23 +307,23 @@ describe('a whole Gala of the Grotesque', () => {
     // The Poisoned Chalice: aimed at Team 6, it halves that team's next gain
     // and is spent the moment it bites.
     state = reducer(state, { type: 'USE_CURIO', curioId: CURIO_POISONED_CHALICE, targetTeamId: 'team-6' });
-    state = playTile(state, 'wordplay', 'wp-2', { 'team-6': right });
+    state = playTile(state, 'manga-and-manhwa-panels', 'mmp-2', { 'team-6': right });
     books.pay('team-6', 200); // 400, halved
-    expect(state.chalice?.firedOn).toBe(cellKey('wordplay', 'wp-2'));
+    expect(state.chalice?.firedOn).toBe(cellKey('manga-and-manhwa-panels', 'mmp-2'));
 
     // A second gain for the same team is untouched: the chalice is empty.
-    state = playTile(state, 'wordplay', 'wp-1', { 'team-6': right });
+    state = playTile(state, 'manga-and-manhwa-panels', 'mmp-1', { 'team-6': right });
     books.pay('team-6', 200);
     expect(scoresOf(state)).toEqual(books.all());
 
     // The Life Orb, three times over.
-    state = playTile(state, 'wordplay', 'wp-3', { 'team-5': right });
+    state = playTile(state, 'manga-and-manhwa-panels', 'mmp-3', { 'team-5': right });
     books.pay('team-5', 700); // round(600 × 1.5) − 200
 
-    state = playTile(state, 'wordplay', 'wp-4', { 'team-5': right }, ['team-5']);
+    state = playTile(state, 'manga-and-manhwa-panels', 'mmp-4', { 'team-5': right }, ['team-5']);
     books.pay('team-5', 1400); // 800 doubled, no boost on a contract, − 200
 
-    state = playTile(state, 'wordplay', 'wp-5', { 'team-5': wrong });
+    state = playTile(state, 'manga-and-manhwa-panels', 'mmp-5', { 'team-5': wrong });
     books.pay('team-5', -1200); // −1000, and the orb still charges its 200
     expect(scoresOf(state)).toEqual(books.all());
 
@@ -420,13 +420,13 @@ describe('a whole Gala of the Grotesque', () => {
 
     // Scoring a tile again corrects it; it never pays twice.
     const scored = scoresOf(state);
-    state = playTile(state, 'wordplay', 'wp-1', { 'team-6': right });
+    state = playTile(state, 'manga-and-manhwa-panels', 'mmp-1', { 'team-6': right });
     expect(scoresOf(state)).toEqual(scored);
     // ...and changing the verdict pays the difference, not the whole thing.
-    state = playTile(state, 'wordplay', 'wp-1', { 'team-6': wrong });
+    state = playTile(state, 'manga-and-manhwa-panels', 'mmp-1', { 'team-6': wrong });
     books.pay('team-6', -400); // the +200 it had is taken back, and 200 lost
     expect(scoresOf(state)).toEqual(books.all());
-    state = playTile(state, 'wordplay', 'wp-1', { 'team-6': right });
+    state = playTile(state, 'manga-and-manhwa-panels', 'mmp-1', { 'team-6': right });
     books.pay('team-6', 400);
     expect(scoresOf(state)).toEqual(books.all());
 

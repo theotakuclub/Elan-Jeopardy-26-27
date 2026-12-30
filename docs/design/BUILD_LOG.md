@@ -1766,3 +1766,37 @@ driven with a stubbed `showSaveFilePicker` — picking a file gives
 to every connected state for one run showed the chip return to *Autosave to
 file…* after the reset, which is the branch the paused case takes. The guard
 itself is one readable line.
+
+## 2026-12-30 — Manga and Manhwa Panels, and a picture shown whole
+
+Five panels arrived named by their point value, so the mapping needed no
+guessing. The category takes slot 7 from the `wordplay.json` placeholder,
+which stays on disk and leaves the board.
+
+Two things followed from that.
+
+**The board test follows the board.** `tests/fullGame.test.ts` plays the real
+shipped data, and five of its tiles were `wordplay:wp-1..5`. The new column is
+scored the same way — plain binary, the same five values — so the ids moved
+and not one expected figure changed.
+
+**A panel is not a photograph.** One picture in the stack layout is drawn in
+a fixed 1187×680 gold window with `object-fit: cover`, which is right for a
+Geoguessr street view and ruinous for a page of manga. Shot as it stood, the
+200 panel (1080×1858) was a mouth; the 1000 lost 41% of its height; even the
+landscape 800 lost 17%. Rather than change the default and move every screen
+already signed off, the question now says which it wants:
+**`imageFit: "frame" | "whole"`**, default `frame`, which is today's
+behaviour. All five panels ask for `whole` — shown entire, own proportions,
+bounded by a new `--clue-panel-height` (716) and `--clue-panel-height-revealed`
+(520). Nothing else on the board sets it, so nothing else moved.
+
+**Checks.** 398 tests (4 new: the default, the opt-in, a rejected value, and
+the shipped column), build green. All five clues and all five answers driven
+in the real app at 1920×1080 and 1366×768: every panel whole, the gold edge
+cut to the picture, `page 1080/1080` and `768/768` — nothing scrolls. The 800
+renders at its own 900×620 rather than being blown up to the ceiling; that is
+deliberate, and noted in the compare README.
+
+Shots: `docs/design/compare/manga-and-manhwa/` — ten clue/answer files at
+1920, five clues at 1366, the board at both.

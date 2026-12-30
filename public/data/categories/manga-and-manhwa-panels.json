@@ -1,0 +1,96 @@
+{
+  "id": "manga-and-manhwa-panels",
+  "name": "Manga and Manhwa Panels",
+  "questions": [
+    {
+      "id": "mmp-1",
+      "value": 200,
+      "type": "image",
+      "imageFit": "whole",
+      "prompt": "Guess the Manhwa.",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/manga-and-manhwa-panels/200/200_pts.png",
+            "alt": "A manhwa panel"
+          }
+        ]
+      },
+      "answer": {
+        "text": "The Greatest Estate Developer"
+      }
+    },
+    {
+      "id": "mmp-2",
+      "value": 400,
+      "type": "image",
+      "imageFit": "whole",
+      "prompt": "Guess the manga from the manga panel",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/manga-and-manhwa-panels/400/400_pts.png",
+            "alt": "A manga panel"
+          }
+        ]
+      },
+      "answer": {
+        "text": "Chainsaw Man"
+      }
+    },
+    {
+      "id": "mmp-3",
+      "value": 600,
+      "type": "image",
+      "imageFit": "whole",
+      "prompt": "Guess the manga from the manga panel",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/manga-and-manhwa-panels/600/600_pts.png",
+            "alt": "A manga panel"
+          }
+        ]
+      },
+      "answer": {
+        "text": "Berserk"
+      }
+    },
+    {
+      "id": "mmp-4",
+      "value": 800,
+      "type": "image",
+      "imageFit": "whole",
+      "prompt": "Guess the Manga from the Panel",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/manga-and-manhwa-panels/800/800_pts.png",
+            "alt": "A manga panel"
+          }
+        ]
+      },
+      "answer": {
+        "text": "Mashle"
+      }
+    },
+    {
+      "id": "mmp-5",
+      "value": 1000,
+      "type": "image",
+      "imageFit": "whole",
+      "prompt": "Guess the manhwa from the manhwa panel",
+      "media": {
+        "images": [
+          {
+            "src": "media/images/manga-and-manhwa-panels/1000/1000_pts.png",
+            "alt": "A manhwa panel"
+          }
+        ]
+      },
+      "answer": {
+        "text": "Tower of God"
+      }
+    }
+  ]
+}
